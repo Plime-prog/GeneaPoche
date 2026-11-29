@@ -74,7 +74,8 @@ fun EcranOutils(
     onOuvrirPersonne: (Long) -> Unit = {},
     // v0.143 : outil affiche pilote par l'application (pile de retour).
     outil: Int = 0,
-    onOutil: (Int) -> Unit = {}
+    onOutil: (Int) -> Unit = {},
+    onPicker: (Boolean) -> Unit = {}
 ) {
     var noteTexte by remember { mutableStateOf("") }
     var noteDefaut by remember { mutableStateOf(0L) }
@@ -111,6 +112,8 @@ fun EcranOutils(
                     FilterChip(selected = outil == 4, onClick = { onOutil(4) }, label = { Text("Ann\u00e9e") })
                     Spacer(Modifier.width(8.dp))
                     FilterChip(selected = outil == 5, onClick = { onOutil(5) }, label = { Text("Famille") })
+                    Spacer(Modifier.width(8.dp))
+                    FilterChip(selected = outil == 6, onClick = { onOutil(6) }, label = { Text("PDF") })
                 }
                 Spacer(Modifier.height(8.dp))
                 if (confirmation.isNotEmpty()) {
@@ -124,6 +127,7 @@ fun EcranOutils(
                         3 -> OutilHistoire(personnes, demanderNote)
                         4 -> OutilAnnee(personnes, onOuvrirPersonne, demanderNote)
                         5 -> OutilFamille(personnes, demanderNote)
+                        6 -> OutilPdf(personnes, onPicker)
                         else -> OutilParente(personnes, demanderNote)
                     }
                     Spacer(Modifier.height(24.dp))

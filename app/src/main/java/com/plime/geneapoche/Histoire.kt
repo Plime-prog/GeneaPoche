@@ -261,14 +261,15 @@ fun chronologieFamille(p: Personne, personnes: List<Personne>, masquerHorsVie: B
     if (p.dateNaissance.isNotBlank()) ajoute(p.dateNaissance, "Naissance")
     else if (p.naissanceCalculee.isNotBlank()) ajoute(p.naissanceCalculee, "Naissance (vers, calcul\u00E9e)")
     ajoute(p.dateBapteme, "Bapt\u00EAme", 1)
-    val conjoints = p.tousConjoints().mapNotNull { parId[it] }
-    if (p.dateMariage.isNotBlank()) {
-        val c0 = conjoints.firstOrNull()
-        val rang = if (conjoints.size > 1) " (1er)" else ""
-        ajoute(p.dateMariage, "Mariage" + (if (c0 != null) " avec " + c0.titre() else "") + rang, 1)
-    }
-    conjoints.forEachIndexed { i, c ->
-        if (i > 0 && c.dateMariage.isNotBlank()) ajoute(c.dateMariage, "Remariage avec " + c.titre(), 0, true)
+    // v0.158 : une ligne par UNION (mariage, remariage, divorce), plus le deces de chaque conjoint.
+    val unions = unionsDe(p, personnes)
+    if (unions.isEmpty() && p.dateMariage.isNotBlank()) ajoute(p.dateMariage, "Mariage", 1)
+    unions.forEachIndexed { i, u ->
+        val c = u.conjoint
+        val rang = if (unions.size > 1) " (" + (if (i == 0) "1er" else (i + 1).toString() + "e") + ")" else ""
+        if (u.date.isNotBlank()) ajoute(u.date, (if (i == 0) "Mariage" else "Remariage") + " avec " + c.titre() + rang, 1)
+        if ((u.fin == "divorce" || u.fin == "annulation") && u.dateFin.isNotBlank())
+            ajoute(u.dateFin, (if (u.fin == "divorce") "Divorce" else "Annulation du mariage") + " avec " + c.titre(), 1)
         if (c.dateDeces.isNotBlank()) ajoute(c.dateDeces, "D\u00E9c\u00E8s de " + (if (c.sexe == "F") "l'\u00E9pouse " else "l'\u00E9poux ") + c.titre(), 0, true)
     }
     p.enfants.mapNotNull { parId[it] }.forEach { e ->

@@ -380,3 +380,68 @@ class V157Test {
         assertEquals(0, groupeRecherche(s1)); assertEquals(2, groupeRecherche(null))
     }
 }
+
+class V158Test {
+    private fun trio(): List<Personne> {
+        val h = Personne(id = 1, nom = "A", prenoms = "Paul", sexe = "M", dateNaissance = "01/01/1830", dateDeces = "01/01/1890")
+        val f1 = Personne(id = 2, nom = "B", prenoms = "Anne", sexe = "F", conjoint = 1L, dateDeces = "10/03/1860", dateMariage = "01/06/1850")
+        val f2 = Personne(id = 3, nom = "C", prenoms = "Rose", sexe = "F", conjoint = 0L)
+        h.conjoint = 2L; h.dateMariage = "01/06/1850"
+        h.conjointsSupp.add(3L); f2.conjointsSupp.add(1L)
+        h.infoUnion(3L, true)!!.date = "02/09/1860"
+        return listOf(h, f1, f2)
+    }
+
+    @Test fun unionsOrdonneesEtDates() {
+        val l = trio()
+        val u = unionsDe(l[0], l)
+        assertEquals(listOf(2L, 3L), u.map { it.conjoint.id })
+        assertEquals("01/06/1850", u[0].date)
+        assertEquals("02/09/1860", u[1].date)
+    }
+
+    @Test fun remariageNEcrasePasLePremierMariage() {
+        val h = Personne(id = 1, nom = "A", prenoms = "P", conjoint = 2L, dateMariage = "01/06/1850", lieuMariage = "Nancy")
+        val nouvelle = Personne(id = 3, nom = "C", prenoms = "R")
+        val snap = snapMariage(h)
+        h.dateMariage = "02/09/1860"; h.lieuMariage = "Toul"
+        assertTrue(rangerRemariage(h, snap, nouvelle))
+        assertEquals("01/06/1850", h.dateMariage); assertEquals("Nancy", h.lieuMariage)
+        assertEquals("02/09/1860", h.infoUnion(3L)!!.date); assertEquals("Toul", h.infoUnion(3L)!!.lieu)
+    }
+
+    @Test fun unionsDansLeJson() {
+        val l = trio()
+        l[0].infoUnion(3L)!!.fin = "divorce"; l[0].infoUnion(3L)!!.dateFin = "01/01/1865"
+        val q = Personne.depuisJson(l[0].versJson())
+        assertEquals("02/09/1860", q.infoUnion(3L)!!.date)
+        assertEquals("divorce", q.infoUnion(3L)!!.fin)
+    }
+
+    @Test fun veuvageEtDelaiDeViduite() {
+        val l = trio()
+        l[2].sexe = "F"
+        // Rose (f2) : veuve ? non. On teste Paul veuf puis remarie : 10/03/1860 -> 02/09/1860 (5 mois, homme).
+        val h = reperesVeuvage(l[0], l)
+        assertTrue(h.any { it.startsWith("Veuf en 1860 de") })
+        assertTrue(h.any { it.startsWith("Remarié avec") && it.contains("5 mois") })
+        // Femme remariee en 1900 apres 200 jours : delai de viduite non respecte.
+        val m1 = Personne(id = 10, nom = "X", prenoms = "Jean", sexe = "M", dateDeces = "01/01/1900")
+        val m2 = Personne(id = 11, nom = "Y", prenoms = "Luc", sexe = "M")
+        val f = Personne(id = 12, nom = "Z", prenoms = "Marie", sexe = "F", conjoint = 10L, dateMariage = "01/01/1890")
+        f.conjointsSupp.add(11L); f.infoUnion(11L, true)!!.date = "20/07/1900"
+        val r = reperesVeuvage(f, listOf(m1, m2, f))
+        assertTrue(r.any { it.startsWith("Veuve en 1900") })
+        assertTrue(r.any { it.contains("avant la fin du délai de viduité") })
+    }
+
+    @Test fun conjointSosaEnPremierEtArbre() {
+        val s = Personne(id = 1, nom = "A", prenoms = "P", sosa = "2")
+        val a = Personne(id = 2, nom = "B", prenoms = "X")
+        val b = Personne(id = 3, nom = "C", prenoms = "Y", sosa = "3")
+        s.conjoint = 2L; s.conjointsSupp.add(3L)
+        assertEquals(listOf(3L, 2L), conjointsOrdonnes(s, listOf(s, a, b)).map { it.id })
+        val c = Personne(id = 4, nom = "D", prenoms = "Z", pere = 1L, mere = 3L)
+        assertEquals(setOf(1, 2, 3), ancetresParRang(c, listOf(s, a, b, c), 2).keys.map { if (it == 1) 1 else it }.toSet())
+    }
+}

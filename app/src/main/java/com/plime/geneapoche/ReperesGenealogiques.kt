@@ -22,7 +22,7 @@ fun majoriteMatrimoniale(annee: Int, femme: Boolean): Int? = when {
 }
 
 fun reperesGenealogiquesDe(p: Personne, personnes: List<Personne>): List<String> {
-    val naiss = anneeNaissanceRepere(p) ?: return emptyList()
+    val naiss = anneeNaissanceRepere(p) ?: return reperesVeuvage(p, personnes)
     val an = naiss.first
     val vers = if (naiss.second) "vers " else ""
     val femme = p.sexe == "F"
@@ -86,13 +86,7 @@ fun reperesGenealogiquesDe(p: Personne, personnes: List<Personne>): List<String>
             (if (recensements.size > 1) " à " + recensements.last() + " (" + recensements.size + " en tout)" else "") + ".")
     }
 
-    // Veuvage d'une femme : delai de viduite (Code civil, art. 228).
-    if (femme) {
-        val veuvage = p.tousConjoints().mapNotNull { id -> personnes.firstOrNull { it.id == id } }
-            .mapNotNull { anneeDe(it.dateDeces) }.maxOrNull()
-        if (veuvage != null && veuvage in 1804..2004)
-            res.add("Veuve en " + veuvage + " : un d\u00E9lai de viduit\u00E9 s'imposait avant un nouveau mariage (Code civil, art. 228 : dix mois r\u00E9volus en 1804 ; 300 jours depuis 1919).")
-    }
+    res.addAll(reperesVeuvage(p, personnes))
     return res
 }
 
@@ -140,3 +134,71 @@ fun libelleDureeGuerre(g: GuerreMobilisable): String {
 }
 
 private val MoisFr = listOf("janvier", "f\u00E9vrier", "mars", "avril", "mai", "juin", "juillet", "ao\u00FBt", "septembre", "octobre", "novembre", "d\u00E9cembre")
+
+
+private val RX_DATE_EXACTE = Regex("^\\s*(\\d{1,2})/(\\d{1,2})/(\\d{4})\\s*$")
+
+private fun dateExacteRepere(s: String): java.time.LocalDate? {
+    val m = RX_DATE_EXACTE.find(s) ?: return null
+    return try {
+        java.time.LocalDate.of(m.groupValues[3].toInt(), m.groupValues[2].toInt(), m.groupValues[1].toInt())
+    } catch (e: Exception) { null }
+}
+
+// v0.158 : veuvage et remariages, union par union (modele d'unions multiples).
+//  - veuf / veuve : le conjoint est decede AVANT la personne (ou la personne vit encore),
+//    et l'union n'a pas pris fin par divorce ou annulation ;
+//  - divorce / annulation : fin d'union saisie ;
+//  - remariage apres veuvage : delai ecoule si les dates sont exactes ; pour une femme,
+//    comparaison avec le delai de viduite (Code civil, art. 228 : dix mois revolus en 1804,
+//    300 jours depuis 1919) quand le remariage est de 1804 a 2004.
+fun reperesVeuvage(p: Personne, personnes: List<Personne>): List<String> {
+    val res = mutableListOf<String>()
+    val femme = p.sexe == "F"
+    val unions = unionsDe(p, personnes)
+    val decesP = anneeDe(p.dateDeces)
+    unions.forEachIndexed { i, u ->
+        val c = u.conjoint
+        val decesC = anneeDe(c.dateDeces)
+        if (u.fin == "divorce" || u.fin == "annulation") {
+            val quand = if (u.dateFin.isNotBlank()) " le " + dateAffichee(u.dateFin) else ""
+            res.add((if (u.fin == "divorce") (if (femme) "Divorc\u00E9e" else "Divorc\u00E9") else "Mariage annul\u00E9") + " d'avec " + c.titre() + quand + ".")
+        } else if (decesC != null && (decesP == null || decesC <= decesP)) {
+            res.add((if (femme) "Veuve" else "Veuf") + " en " + decesC + " de " + c.titre() + (if (unions.size > 1) " (union " + (i + 1) + ")" else "") + ".")
+        }
+        val suivante = unions.getOrNull(i + 1) ?: return@forEachIndexed
+        if (suivante.date.isBlank()) return@forEachIndexed
+        val finPrecedente = when {
+            u.fin == "divorce" || u.fin == "annulation" -> u.dateFin
+            decesC != null -> c.dateDeces
+            else -> ""
+        }
+        if (finPrecedente.isBlank()) return@forEachIndexed
+        val d1 = dateExacteRepere(finPrecedente)
+        val d2 = dateExacteRepere(suivante.date)
+        val nom = suivante.conjoint.titre()
+        val cause = if (u.fin == "divorce" || u.fin == "annulation") "la fin de l'union" else "le d\u00E9c\u00E8s de " + c.titre()
+        if (d1 != null && d2 != null) {
+            val jours = java.time.temporal.ChronoUnit.DAYS.between(d1, d2)
+            if (jours < 0) {
+                res.add("Remariage avec " + nom + " AVANT " + cause + " : dates \u00E0 v\u00E9rifier.")
+            } else {
+                val mois = java.time.temporal.ChronoUnit.MONTHS.between(d1, d2)
+                var txt = (if (femme) "Remari\u00E9e" else "Remari\u00E9") + " avec " + nom + " " + (if (mois >= 24) (mois / 12).toString() + " ans" else if (mois >= 1) mois.toString() + " mois" else jours.toString() + " jours") + " apr\u00E8s " + cause
+                val an2 = d2.year
+                if (femme && an2 in 1804..2004) {
+                    val trop = if (an2 >= 1919) jours < 300 else d1.plusMonths(10).isAfter(d2)
+                    txt += if (trop) " : avant la fin du d\u00E9lai de viduit\u00E9 (art. 228), dates \u00E0 v\u00E9rifier" else " : d\u00E9lai de viduit\u00E9 respect\u00E9 (art. 228)"
+                }
+                res.add(txt + ".")
+            }
+        } else {
+            val a1 = anneeDe(finPrecedente)
+            val a2 = anneeDe(suivante.date)
+            if (a1 != null && a2 != null) {
+                res.add((if (femme) "Remari\u00E9e" else "Remari\u00E9") + " avec " + nom + " en " + a2 + ", " + (a2 - a1) + " an(s) apr\u00E8s " + cause + " (ann\u00E9es seules).")
+            }
+        }
+    }
+    return res
+}

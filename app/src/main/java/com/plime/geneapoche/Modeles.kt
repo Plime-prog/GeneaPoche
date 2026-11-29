@@ -331,6 +331,8 @@ data class Personne(
     var mere: Long = 0L,
     var conjoint: Long = 0L,
     var conjointsSupp: MutableList<Long> = mutableListOf(),
+    // v0.158 : unions multiples (voir Unions.kt).
+    var unions: MutableList<InfoUnion> = mutableListOf(),
     var enfants: MutableList<Long> = mutableListOf(),
     // Blocs facultatifs crees par l'utilisateur : "bapteme", "sepulture"
     var blocsOuverts: MutableList<String> = mutableListOf(),
@@ -543,6 +545,12 @@ data class Personne(
         val supp = JSONArray()
         conjointsSupp.forEach { supp.put(it) }
         o.put("conjointsSupp", supp)
+        val un = JSONArray()
+        unions.forEach { u ->
+            un.put(JSONObject().put("c", u.conjointId).put("d", u.date).put("h", u.heure).put("l", u.lieu)
+                .put("p", u.dept).put("f", u.fin).put("df", u.dateFin))
+        }
+        o.put("unions", un)
         val tableau = JSONArray()
         enfants.forEach { tableau.put(it) }
         o.put("enfants", tableau)
@@ -661,6 +669,15 @@ data class Personne(
                 pere = o.optLong("pere", 0L),
                 mere = o.optLong("mere", 0L),
                 conjoint = o.optLong("conjoint", 0L),
+                unions = mutableListOf<InfoUnion>().apply {
+                    val un = o.optJSONArray("unions")
+                    if (un != null) for (i in 0 until un.length()) {
+                        val x = un.optJSONObject(i) ?: continue
+                        val cid = x.optLong("c", 0L)
+                        if (cid != 0L) add(InfoUnion(cid, x.optString("d", ""), x.optString("h", ""), x.optString("l", ""),
+                            x.optString("p", ""), x.optString("f", ""), x.optString("df", "")))
+                    }
+                },
                 conjointsSupp = mutableListOf<Long>().apply {
                     val supp = o.optJSONArray("conjointsSupp")
                     if (supp != null) {

@@ -1,5 +1,12 @@
 # Historique des versions
 
+## v0.158 — Aboville dépliable, unions multiples, PDF
+
+- **Personnes › Aboville** (ex-« Sosa ») : toucher un ancêtre déplie **sur place** ses conjoints (le conjoint Sosa d'abord) et ses enfants (compteur « Enfants (n) »), y compris l'enfant Sosa, répété ; chaque enfant se déplie de la même façon ; re-toucher replie. Un simple filet vertical par niveau, pas d'encadrés imbriqués ; bouton « Fiche » sur chaque ligne.
+- **Unions multiples** : nouveau modèle `InfoUnion` (date, heure, lieu, département, fin d'union) par conjoint. Les champs de mariage historiques décrivent l'union avec le conjoint principal ; un remariage n'écrase plus le premier mariage (acte de mariage, ajout depuis la fiche, import GEDCOM). Bloc « Unions » dans la fiche, lignes Mariage / Remariage / Divorce dans la chronologie, `FAM` GEDCOM avec `MARR` et `DIV`/`ANUL` par couple.
+- **Veuf / veuve** : repères union par union (veuf ou veuve seulement si le conjoint est mort avant la personne, divorce, remariage et délai écoulé, délai de viduité art. 228 comparé aux dates exactes).
+- **PDF hors réseau** (Outils › PDF) : fiche individuelle, arbre sur 4 à 6 générations, petit livre de famille avec récits ; personnes vivantes masquées par défaut ; PDF généré sur le téléphone et enregistré à l'endroit choisi.
+
 ## v0.157 — Menu Personnes revu
 
 - **Personnes** : le compteur global est supprimé ; trois menus : **Sosa (n)**, **A–Z (n)**, **Autres (n)**. Les menus Aboville et Branches sont supprimés.
