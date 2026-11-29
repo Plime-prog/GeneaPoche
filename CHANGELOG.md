@@ -1,5 +1,11 @@
 # Historique des versions
 
+## v0.157 — Menu Personnes revu
+
+- **Personnes** : le compteur global est supprimé ; trois menus : **Sosa (n)**, **A–Z (n)**, **Autres (n)**. Les menus Aboville et Branches sont supprimés.
+- **Sosa** : toucher un Sosa affiche ses **latéraux et descendants** (d'Aboville sans les Sosa ni les conjoints) sans ouvrir sa fiche, sauf s'il n'en a aucun. Navigation niveau par niveau (bouton Retour, bouton « Sa fiche »), avec le nombre de personnes à chaque niveau et au total.
+- **Recherches › Toutes** : trois menus **Sosa, Latéraux, Autres**, chacun avec son nombre.
+
 ## v0.156 — Sources vérifiées, fiabilité, Recherches
 
 - **Recherches** : « 5 du jour » et « Manques » sont désormais des sous-vues de l'onglet Recherches du Journal (puces Toutes / 5 du jour / Manques) ; la puce Manques a quitté la Boîte à outils.

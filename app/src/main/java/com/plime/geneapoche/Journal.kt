@@ -3,6 +3,7 @@ package com.plime.geneapoche
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -574,6 +575,10 @@ fun EcranJournal(
     // dans l'ordre croissant des numeros (Sosa puis d'Aboville).
     val prioritaires = ouvertes
         .sortedWith { a, b -> comparerNumeros(numeroDePiste(a, personnes), numeroDePiste(b, personnes)) }
+    // v0.157 : Toutes en trois menus (Sosa, lateraux, autres).
+    var groupeRech by remember { mutableStateOf(0) }
+    val groupesRech = prioritaires.groupBy { groupeRecherche(personneParId(personnes, it.personneId)) }
+    val prioritairesGroupe = groupesRech[groupeRech] ?: emptyList()
     val anomalies = anomaliesDeLArbre(personnes, anomaliesIgnorees)
     // v0.90 : anciennes saisies \u00E0 corriger (lieux, dates).
     val aCorriger = erreursSaisie(personnes)
@@ -613,6 +618,16 @@ fun EcranJournal(
             FilterChip(selected = vueJournal == 1, onClick = { onVueJournal(1) }, label = { Text("Toutes") })
             FilterChip(selected = vueJournal == 3, onClick = { onVueJournal(3) }, label = { Text("5 du jour") })
             FilterChip(selected = vueJournal == 4, onClick = { onVueJournal(4) }, label = { Text("Manques") })
+        }
+    }
+    if (vueJournal == 1) {
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            listOf("Sosa", "Lat\u00E9raux", "Autres").forEachIndexed { i, nom ->
+                FilterChip(selected = groupeRech == i, onClick = { groupeRech = i }, label = { Text(nom + " (" + (groupesRech[i]?.size ?: 0) + ")") })
+            }
         }
     }
     if (vueJournal == 4) {
@@ -971,7 +986,7 @@ fun EcranJournal(
         item { BlocNotesLibres(notesLibres, onNotesLibres) }
         // v0.100 (12.7) : recherche avancee (periode, lieu, statut, acte manquant).
         item { RechercheAvancee(personnes = personnes, onOuvrirPersonne = onOuvrirPersonne) }
-        if (prioritaires.isEmpty()) {
+        if (prioritairesGroupe.isEmpty()) {
             item {
                 Card(
                     Modifier.fillMaxWidth().padding(vertical = 4.dp),
@@ -979,21 +994,21 @@ fun EcranJournal(
                     border = BorderStroke(1.dp, Color(0xFF9CBF9A))
                 ) {
                     Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                        Text("Tout est renseign\u00E9 !", fontWeight = FontWeight.Bold)
-                        Text("Aucune recherche \u00E0 faire pour le moment.", style = MaterialTheme.typography.bodySmall)
+                        Text(if (prioritaires.isEmpty()) "Tout est renseign\u00E9 !" else "Rien dans ce menu", fontWeight = FontWeight.Bold)
+                        Text(if (prioritaires.isEmpty()) "Aucune recherche \u00E0 faire pour le moment." else "Aucune recherche de ce groupe ; voyez les autres menus.", style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
         } else {
             item {
                 Text(
-                    "Toutes les recherches : " + prioritaires.size.toString(),
+                    "Toutes les recherches : " + prioritairesGroupe.size.toString(),
                     Modifier.padding(top = 6.dp, bottom = 2.dp),
                     fontWeight = FontWeight.Bold, color = CouleurVertFonce
                 )
             }
         }
-        prioritaires.forEach { ps ->
+        prioritairesGroupe.forEach { ps ->
             item(key = "ouverte" + ps.id.toString()) {
                 LigneRechercheCompacte(ps, personnes, onSupprimer, onOuvrirPersonne, onSauver, onOuvrirRecherche)
             }

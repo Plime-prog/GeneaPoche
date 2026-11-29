@@ -19,3 +19,8 @@ La convention `6.2.4b` est donc une adaptation proche de la variante à lettres 
 
 - La numérotation est recalculée à chaque ouverture de l'application (avant : seulement après une modification de liens).
 - Les conjoints numérotés par lettre sont affichés sur les cartes et les fiches, mais **absents** de la liste d'Aboville et des Branches (ils restent dans A-Z et Autres).
+
+
+## v0.157
+
+Les menus « Aboville » et « Branches » de l'onglet Personnes sont supprimés : le menu Sosa donne accès, Sosa par Sosa, aux latéraux et descendants (numéros d'Aboville), conjoints exclus.
