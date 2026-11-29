@@ -680,6 +680,7 @@ fun AppEcran(
 
     fun ajouterMariage(nom: String, prenoms: String, date: String, commune: String, dept: String) {
         val p = personneParId(personnes, idOuvert) ?: return
+        val snapP = snapMariage(p)  // v0.158
         if (!p.blocsOuverts.contains("mariage")) p.blocsOuverts.add("mariage")
         if (p.dateMariage.isBlank() && date.isNotBlank()) p.dateMariage = dateGreg(date)
         if (p.lieuMariage.isBlank() && commune.isNotBlank()) p.lieuMariage = commune
@@ -714,16 +715,27 @@ fun AppEcran(
             IndexPersonnes.invalider()
             cible = nouvelle
         }
-        if (p.conjoint == 0L) {
-            p.conjoint = cible.id
-            cible.conjoint = p.id
-        } else {
-            if (!p.conjointsSupp.contains(cible.id)) p.conjointsSupp.add(cible.id)
-            if (!cible.conjointsSupp.contains(p.id)) cible.conjointsSupp.add(p.id)
+        // v0.158 : principal pour chacun s'il n'en a pas, supplementaire sinon ; les champs de
+        // mariage d'une personne qui a deja un autre conjoint principal vont dans l'union.
+        if (p.conjoint == 0L) p.conjoint = cible.id
+        else if (!p.conjointsSupp.contains(cible.id) && p.conjoint != cible.id) p.conjointsSupp.add(cible.id)
+        if (cible.conjoint == 0L) cible.conjoint = p.id
+        else if (!cible.conjointsSupp.contains(p.id) && cible.conjoint != p.id) cible.conjointsSupp.add(p.id)
+        rangerRemariage(p, snapP, cible)
+        val uP = p.infoUnion(cible.id)
+        val dMar = if (p.conjoint == cible.id) p.dateMariage else uP?.date.orEmpty()
+        val lMar = if (p.conjoint == cible.id) p.lieuMariage else uP?.lieu.orEmpty()
+        val pMar = if (p.conjoint == cible.id) p.deptMariage else uP?.dept.orEmpty()
+        if (cible.conjoint == p.id) {
+            if (cible.dateMariage.isBlank() && dMar.isNotBlank()) cible.dateMariage = dMar
+            if (cible.lieuMariage.isBlank() && lMar.isNotBlank()) cible.lieuMariage = lMar
+            if (cible.deptMariage.isBlank() && pMar.isNotBlank()) cible.deptMariage = pMar
+        } else if (dMar.isNotBlank() || lMar.isNotBlank()) {
+            val uc = cible.infoUnion(p.id, true)!!
+            if (uc.date.isBlank()) uc.date = dMar
+            if (uc.lieu.isBlank()) uc.lieu = lMar
+            if (uc.dept.isBlank()) uc.dept = pMar
         }
-        if (cible.dateMariage.isBlank() && p.dateMariage.isNotBlank()) cible.dateMariage = p.dateMariage
-        if (cible.lieuMariage.isBlank() && p.lieuMariage.isNotBlank()) cible.lieuMariage = p.lieuMariage
-        if (cible.deptMariage.isBlank() && p.deptMariage.isNotBlank()) cible.deptMariage = p.deptMariage
         enregistrer()
     }
 
@@ -1644,6 +1656,7 @@ fun AppEcran(
             identiteTxt += "Profession modifi\u00E9e : " + p.profession + " \u2192 " + a.profession.trim() + ". "
         if (a.nom.isNotBlank()) p.nom = a.nom.trim()
         if (a.prenoms.isNotBlank()) p.prenoms = a.prenoms.trim()
+        val snapMarie = snapMariage(p)  // v0.158 : premier mariage protege en cas de remariage
         // Date, heure et lieu de l'acte selon son type (fiche de la personne concernee).
         // Nouvel acte : ne remplit que les champs encore vides. Edition : le
         // formulaire pre-rempli devient la reference (champ vide = efface).
@@ -1883,10 +1896,16 @@ fun AppEcran(
         if (a.type == "M") {
             mariee = trouverOuCreer(a.marieeId, a.marieeNom, a.marieePrenoms, "F", "", "mariee" in a.nouveauxForces)
             if (mariee != null) {
+                val snapMariee = snapMariage(mariee)
                 if (a.date.isNotBlank()) mariee.dateMariage = dateGreg(a.date)
                 if (a.heure.isNotBlank()) mariee.heureMariage = a.heure
                 if (a.commune.isNotBlank()) mariee.lieuMariage = a.commune.trim()
                 if (a.dept.isNotBlank()) mariee.deptMariage = normaliserDept(a.dept)
+                if (!edition) {
+                    // v0.158 : un remariage va dans l'union, pas par-dessus le premier mariage.
+                    rangerRemariage(mariee, snapMariee, p)
+                    rangerRemariage(p, snapMarie, mariee)
+                }
                 if (a.marieeProf.isNotBlank()) mariee.profession = a.marieeProf.trim()
                 if (a.marieeAge.isNotBlank()) {
                     val inc = naissanceDepuisAge(mariee, a.date, a.marieeAge, "l'acte de mariage de " + p.titre() + epouseActe(), p.id)

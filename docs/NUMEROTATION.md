@@ -24,3 +24,8 @@ La convention `6.2.4b` est donc une adaptation proche de la variante à lettres 
 ## v0.157
 
 Les menus « Aboville » et « Branches » de l'onglet Personnes sont supprimés : le menu Sosa donne accès, Sosa par Sosa, aux latéraux et descendants (numéros d'Aboville), conjoints exclus.
+
+
+## v0.158
+
+Le menu « Sosa » devient « Aboville » : chaque ancêtre se déplie sur place (conjoints puis enfants, récursivement).

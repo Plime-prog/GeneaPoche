@@ -25,6 +25,7 @@ fun detacherReferences(personnes: List<Personne>, id: Long) {
         q.conjointsSupp.remove(id)
         q.enfants.remove(id)
     }
+    oublierUnions(personnes, id)
 }
 
 // Annuler : remet les liens captures par capturerLiensAvant (la personne
@@ -108,6 +109,8 @@ fun fusionnerFiches(personnes: List<Personne>, garde: Personne, supprime: Person
             remplacerListe(q.signatairesDe(t))
         }
     }
+    remplacerUnions(personnes.filter { it.id != supprimeId }, supprimeId, gardeId)
+    supprime.unions.filter { u -> garde.unions.none { it.conjointId == u.conjointId } && u.conjointId != gardeId }.forEach { garde.unions.add(it.copy()) }
     // D\u00E9doublonnage des listes de garde apr\u00E8s remplacement.
     dedupe(garde.enfants); dedupe(garde.conjointsSupp)
     listOf("N", "B", "M", "D", "S").forEach { t ->

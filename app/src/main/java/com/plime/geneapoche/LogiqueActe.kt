@@ -224,13 +224,10 @@ fun lierConjointsActe(a: Personne?, b: Personne?): Boolean {
     val dejaA = a.conjoint == b.id || a.conjointsSupp.contains(b.id)
     val dejaB = b.conjoint == a.id || b.conjointsSupp.contains(a.id)
     if (dejaA && dejaB) return false
-    if (a.conjoint == 0L && b.conjoint == 0L) {
-        a.conjoint = b.id
-        b.conjoint = a.id
-        return true
-    }
-    if (!dejaA) a.conjointsSupp.add(b.id)
-    if (!dejaB) b.conjointsSupp.add(a.id)
+    // v0.158 : chaque cote range l'autre en conjoint PRINCIPAL s'il n'en a pas encore,
+    // sinon en conjoint supplementaire (les champs de mariage suivent le principal).
+    if (!dejaA) { if (a.conjoint == 0L) a.conjoint = b.id else a.conjointsSupp.add(b.id) }
+    if (!dejaB) { if (b.conjoint == 0L) b.conjoint = a.id else b.conjointsSupp.add(a.id) }
     return true
 }
 

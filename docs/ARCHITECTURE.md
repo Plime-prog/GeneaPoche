@@ -1,6 +1,6 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 29 novembre 2026 (v0.157). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 29 novembre 2026 (v0.158). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
@@ -98,6 +98,15 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 - `decoderImageReduite` : 2048 px par défaut ; `android:largeHeap` ; `resumeMemoire`, `extraireFils` dans `DiagnosticBlocage`.
 - `departementsUtilises` (Geographie.kt) : damier limité aux départements présents.
 - Biographie : enfants via `enfantsChrono`.
+
+## Ajouts v0.158
+
+- `ArbreAboville.kt` : `NoeudAboville` (liste dépliable récursive, état = chemins ouverts), `conjointsOrdonnes`.
+- `Unions.kt` : `InfoUnion`, `unionsDe`, `snapMariage`/`rangerRemariage`, `oublierUnions`/`remplacerUnions` ; `Personne.unions` (JSON `unions`), fusion et suppression de fiches mises à jour ; `lierConjointsActe` : principal pour chacun s'il n'en a pas.
+- `UnionsUi.kt` : bloc « Unions » de la fiche. `Histoire.kt` (`chronologieFamille`) : une ligne par union.
+- `Export.kt` : `FAM` avec `MARR` de l'union réelle et `DIV`/`ANUL` ; import : mariage rangé dans les champs historiques ou dans l'union, divorce/annulation en fin d'union.
+- `ReperesGenealogiques.kt` : `reperesVeuvage`.
+- `Pdf.kt` (`EcrivainPdf` sur `android.graphics.pdf.PdfDocument`, `pdfFiche`, `pdfArbre`, `pdfLivre`, `ancetresParRang`) et `PdfUi.kt` (Outils › PDF). Aucun accès réseau.
 
 ## Ajouts v0.157
 

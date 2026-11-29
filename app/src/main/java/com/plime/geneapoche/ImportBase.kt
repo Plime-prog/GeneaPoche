@@ -93,6 +93,7 @@ fun fusionnerImportees(
                 mere = cible(imp.mere),
                 conjoint = cible(imp.conjoint),
                 conjointsSupp = convertir(imp.conjointsSupp),
+                unions = imp.unions.mapNotNull { u -> cible(u.conjointId).takeIf { it != 0L }?.let { u.copy(conjointId = it) } }.toMutableList(),
                 enfants = convertir(imp.enfants),
                 temoinsN = convertir(imp.temoinsN), temoinsB = convertir(imp.temoinsB),
                 temoinsM = convertir(imp.temoinsM), temoinsD = convertir(imp.temoinsD),

@@ -619,8 +619,8 @@ fun EcranApplication(
                     // commencent par elle sont affiches) ; re-toucher efface.
                     var lettreChoisie by remember { mutableStateOf<Char?>(null) }
                     // Branches : id du grand-parent choisi (filtre), null = tout.
-                    // v0.157 : pile de navigation Sosa > latéraux/descendants (ids).
-                    var pileSosa by remember { mutableStateOf<List<Long>>(emptyList()) }
+                    // v0.158 : noeuds depliés de l'arbre Aboville (chemins).
+                    var ouvertsAboville by remember { mutableStateOf<Set<String>>(emptySet()) }
                     // G3-14 : recherche immediate par nom ou lieu.
                     var recherche by remember { mutableStateOf("") }
                     val lettresUtilisees by lazy(LazyThreadSafetyMode.NONE) {
@@ -646,9 +646,8 @@ fun EcranApplication(
                         personnes.filter { it.numeroBrut().isEmpty() || estConjointNumerote(it) }
                             .sortedWith(compareBy({ it.nom.trim().uppercase() }, { it.prenoms.trim().uppercase() }))
                     } else {
-                        // v0.157 : Sosa (racine) ou latéraux/descendants du dernier touché.
-                        val haut = pileSosa.lastOrNull()?.let { personneParId(personnes, it) }
-                        if (haut == null) listeSosa(personnes) else enfantsAffiches(haut, personnes)
+                        // v0.158 : racines = ancetres Sosa ; chacun se deplie sur place.
+                        listeSosa(personnes)
                     }
                     // G3-14 : la recherche filtre sur nom, prenoms et lieux.
                     val entreesFiltrees: List<Any> = if (recherche.isBlank()) entrees else entrees.filter { entree ->
@@ -697,8 +696,8 @@ fun EcranApplication(
                         ) {
                                 FilterChip(
                                     selected = triPersonnes == 3,
-                                    onClick = { triPersonnes = 3; pileSosa = emptyList() },
-                                    label = { Text("Sosa (" + personnes.count { estSosa(it) } + ")") }
+                                    onClick = { triPersonnes = 3 },
+                                    label = { Text("Aboville (" + personnes.count { estSosa(it) } + ")") }
                                 )
                                 Spacer(Modifier.width(6.dp))
                                 FilterChip(
@@ -741,36 +740,14 @@ fun EcranApplication(
                                 }
                             }
                         if (triPersonnes == 3) {
-                            // v0.157 : en-tete de navigation, nombre de personnes a chaque niveau.
-                            val haut = pileSosa.lastOrNull()?.let { personneParId(personnes, it) }
-                            Row(
-                                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                if (haut != null) {
-                                    TextButton(onClick = { pileSosa = pileSosa.dropLast(1) }) { Text("\u2039 Retour") }
-                                    Column(Modifier.weight(1f)) {
-                                        Text(
-                                            "Lat\u00E9raux et descendants de " + haut.titre() + " (" + entrees.size + ")",
-                                            style = MaterialTheme.typography.titleSmall
-                                        )
-                                        Text(
-                                            nombreDescendantsAffiches(haut, personnes).toString() + " personne(s) au total, tous niveaux",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                    TextButton(onClick = { ficheHorsListe = false; onIdOuvert(haut.id) }) { Text("Sa fiche") }
-                                } else {
-                                    Text(
-                                        entrees.size.toString() + " anc\u00EAtre(s) Sosa \u2014 touchez-en un pour voir ses lat\u00E9raux et descendants",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
+                            Text(
+                                entrees.size.toString() + " anc\u00EAtre(s) Sosa \u2014 touchez une personne pour d\u00E9plier ses conjoints et enfants, re-touchez pour replier",
+                                Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
-                        if (deuxColonnes) {
+                        if (deuxColonnes && triPersonnes != 3) {
                             // G3-17 : tablette ou paysage, grille a deux
                             // colonnes avec les memes cles stables.
                             LazyVerticalGrid(
@@ -782,11 +759,7 @@ fun EcranApplication(
                                     item(key = p.id, contentType = "personne") {
                                         CartePersonne(
                                             p,
-                                            onOuvrir = {
-                                                // v0.157 : un Sosa (ou un lateral) qui a des lateraux/descendants s'ouvre en liste ; sinon sa fiche.
-                                                if (triPersonnes == 3 && enfantsAffiches(p, personnes).isNotEmpty()) pileSosa = pileSosa + p.id
-                                                else { ficheHorsListe = false; onIdOuvert(p.id) }
-                                            },
+                                            onOuvrir = { ficheHorsListe = false; onIdOuvert(p.id) },
                                             onSupprimer = { onConfirmSuppression(p) }
                                         )
                                     }
@@ -814,13 +787,18 @@ fun EcranApplication(
                                     }
                                     else -> item(key = (entree as Personne).id, contentType = "personne") {
                                         val p = entree as Personne
+                                        if (triPersonnes == 3) {
+                                            Box(Modifier.padding(horizontal = 12.dp)) {
+                                                NoeudAboville(
+                                                    p, personnes, p.id.toString(), ouvertsAboville,
+                                                    onBascule = { ch -> ouvertsAboville = if (ch in ouvertsAboville) ouvertsAboville - ch else ouvertsAboville + ch },
+                                                    onFiche = { q -> ficheHorsListe = false; onIdOuvert(q.id) }
+                                                )
+                                            }
+                                        } else
                                         CartePersonne(
                                             p,
-                                            onOuvrir = {
-                                                // v0.157 : un Sosa (ou un lateral) qui a des lateraux/descendants s'ouvre en liste ; sinon sa fiche.
-                                                if (triPersonnes == 3 && enfantsAffiches(p, personnes).isNotEmpty()) pileSosa = pileSosa + p.id
-                                                else { ficheHorsListe = false; onIdOuvert(p.id) }
-                                            },
+                                            onOuvrir = { ficheHorsListe = false; onIdOuvert(p.id) },
                                             onSupprimer = { onConfirmSuppression(p) }
                                         )
                                     }
@@ -942,7 +920,8 @@ fun EcranApplication(
                     enOnglet = true,
                     onOuvrirPersonne = { ficheHorsListe = true; onIdOuvert(it) },
                     outil = outilOuvert,
-                    onOutil = { outilOuvert = it }
+                    onOutil = { outilOuvert = it },
+                    onPicker = { picker(it) }
                 )
                 }
             } else if (onglet == 5) {

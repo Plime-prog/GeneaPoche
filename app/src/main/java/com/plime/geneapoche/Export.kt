@@ -224,7 +224,7 @@ fun construireGedcom(
     lignes.add("0 HEAD")
     lignes.add("1 SOUR GENEAPOCHE")
     lignes.add("2 NAME GeneaPoche")
-    lignes.add("2 VERS 0.157") // G2-02 : version REELLE de l'application ; un test verifie l'accord avec versionName
+    lignes.add("2 VERS 0.158") // G2-02 : version REELLE de l'application ; un test verifie l'accord avec versionName
     lignes.add("1 CHAR UTF-8")
     lignes.add("1 LANG fr")
     // G\u00E9n\u00E9aPoche 3 : double format d'export. 5.5.1 pour Heredis ;
@@ -394,17 +394,12 @@ fun construireGedcom(
             lignes.add("1 HUSB " + xrefIndi(cle.first))
             lignes.add("1 WIFE " + xrefIndi(cle.second))
         }
-        // v0.131 : l'emplacement de mariage d'une personne ne vaut que pour SA famille
-        // principale. Avant, il etait recopie dans toutes ses familles : la date du
-        // premier mariage de Henri sortait aussi dans sa famille avec Claire.
-        val epoux = personnes.firstOrNull { c ->
-            (c.id == cle.first || c.id == cle.second) &&
-                c.tousConjoints().firstOrNull() == (if (c.id == cle.first) cle.second else cle.first) &&
-                (c.dateMariage.trim().isNotEmpty() || c.lieuMariage.trim().isNotEmpty())
-        }
-        val dm = epoux?.let { dateGedcom(it.dateMariage) }
-        val hm = epoux?.let { heureGedcom(it.heureMariage) }
-        val lm = epoux?.let { lieuGedcom(it.lieuMariage, it.deptMariage) } ?: ""
+        // v0.158 : union reelle du couple (date, lieu, fin), principale ou non, vue de l'un ou l'autre epoux.
+        val uCouple = (a?.let { x -> unionsDe(x, personnes).firstOrNull { it.conjoint.id == cle.second } }
+            ?: b?.let { y -> unionsDe(y, personnes).firstOrNull { it.conjoint.id == cle.first } })
+        val dm = uCouple?.date?.takeIf { it.trim().isNotEmpty() }?.let { dateGedcom(it) }
+        val hm = uCouple?.heure?.takeIf { it.trim().isNotEmpty() }?.let { heureGedcom(it) }
+        val lm = uCouple?.takeIf { it.lieu.trim().isNotEmpty() }?.let { lieuGedcom(it.lieu, it.dept) } ?: ""
         // v0.90 : sources du mariage (celles des deux epoux, sans doublon).
         val citsMariage = mutableListOf<Citation>()
         listOf(cle.first, cle.second).forEach { pid ->
@@ -418,6 +413,11 @@ fun construireGedcom(
             if (hm != null) lignes.add("2 TIME " + hm)
             if (lm.isNotEmpty()) lignes.add("2 PLAC " + lm)
             lignes.addAll(lignesCitations(2, citsMariage, sourcesParId))
+        }
+        // v0.158 : fin d'union (divorce, annulation).
+        if (uCouple != null && (uCouple.fin == "divorce" || uCouple.fin == "annulation")) {
+            lignes.add(if (uCouple.fin == "divorce") "1 DIV" else "1 ANUL")
+            dateGedcom(uCouple.dateFin).takeIf { uCouple.dateFin.isNotBlank() }?.let { lignes.add("2 DATE " + it) }
         }
         enfants.forEach { e -> if (personnes.any { it.id == e }) lignes.add("1 CHIL " + xrefIndi(e)) }
     }
@@ -980,31 +980,38 @@ fun importerGedcomRapporte(texte: String): ResultatImport {
         if (ph != null && pw != null) {
             if (ph.conjoint == 0L) ph.conjoint = w else if (!ph.conjointsSupp.contains(w) && ph.conjoint != w) ph.conjointsSupp.add(w)
             if (pw.conjoint == 0L) pw.conjoint = h else if (!pw.conjointsSupp.contains(h) && pw.conjoint != h) pw.conjointsSupp.add(h)
-            if (ph.dateMariage.isEmpty() && fam.marrD.isNotEmpty()) ph.dateMariage = fam.marrD
-            if (pw.dateMariage.isEmpty() && fam.marrD.isNotEmpty()) pw.dateMariage = fam.marrD
-            if (ph.lieuMariage.isEmpty() && fam.marrL.isNotEmpty()) ph.lieuMariage = fam.marrL
-            if (ph.deptMariage.isEmpty() && fam.marrDept.isNotEmpty()) ph.deptMariage = fam.marrDept
-            if (pw.lieuMariage.isEmpty() && fam.marrL.isNotEmpty()) pw.lieuMariage = fam.marrL
-            if (pw.deptMariage.isEmpty() && fam.marrDept.isNotEmpty()) pw.deptMariage = fam.marrDept
-            // v0.131 : le modele n'a qu'UN emplacement de mariage par personne. Un autre
-            // mariage (remariage) ou un evenement de famille (divorce...) ne doit pas
-            // etre perdu : il devient un evenement libre "(avec X)".
+            // v0.158 : le mariage de la famille va dans les champs historiques si ce conjoint est le
+            // principal de la personne, sinon dans son union (remariages conserves, plus d'evenement libre).
             fun libelle(autre: Personne) = (autre.prenoms + " " + autre.nom).trim()
             fun ajouter(pp: Personne, autre: Personne, ev: EvenementLibre) {
                 val prochainId = (pp.evenementsLibres.maxOfOrNull { it.id } ?: 0L) + 1L
                 val avec = libelle(autre)
                 pp.evenementsLibres.add(ev.copy(id = prochainId, intitule = if (avec.isEmpty()) ev.intitule else ev.intitule + " (avec " + avec + ")"))
             }
-            fun mariageCouvert(pp: Personne) =
-                if (fam.marrD.isNotEmpty()) pp.dateMariage == fam.marrD else pp.lieuMariage == fam.marrL
-            if (fam.marrD.isNotEmpty() || fam.marrL.isNotEmpty()) {
-                val mariage = EvenementLibre(intitule = "Mariage", date = fam.marrD, lieu = fam.marrL, dept = fam.marrDept)
-                if (!mariageCouvert(ph)) ajouter(ph, pw, mariage)
-                if (!mariageCouvert(pw)) ajouter(pw, ph, mariage)
+            fun rangerMariage(x: Personne, y: Personne) {
+                if (fam.marrD.isEmpty() && fam.marrL.isEmpty()) return
+                if (x.conjoint == y.id) {
+                    if (x.dateMariage.isEmpty() && fam.marrD.isNotEmpty()) x.dateMariage = fam.marrD
+                    if (x.lieuMariage.isEmpty() && fam.marrL.isNotEmpty()) x.lieuMariage = fam.marrL
+                    if (x.deptMariage.isEmpty() && fam.marrDept.isNotEmpty()) x.deptMariage = fam.marrDept
+                } else {
+                    val u = x.infoUnion(y.id, true)!!
+                    if (u.date.isEmpty()) u.date = fam.marrD
+                    if (u.lieu.isEmpty()) u.lieu = fam.marrL
+                    if (u.dept.isEmpty()) u.dept = fam.marrDept
+                }
             }
+            rangerMariage(ph, pw)
+            rangerMariage(pw, ph)
             fam.evts.forEach { ev ->
-                ajouter(ph, pw, ev)
-                ajouter(pw, ph, ev)
+                if (ev.intitule == "Divorce" || ev.intitule == "Annulation de mariage") {
+                    val fin = if (ev.intitule == "Divorce") "divorce" else "annulation"
+                    ph.infoUnion(pw.id, true)!!.also { it.fin = fin; it.dateFin = ev.date }
+                    pw.infoUnion(ph.id, true)!!.also { it.fin = fin; it.dateFin = ev.date }
+                } else {
+                    ajouter(ph, pw, ev)
+                    ajouter(pw, ph, ev)
+                }
             }
         }
         fam.chil.forEach { xc ->
