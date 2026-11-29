@@ -60,7 +60,7 @@ class V159Test {
     // ------------------------------------------------------------ GEDCOM
     @Test fun gedcomRepublicain() {
         assertEquals("@#DFRENCH R@ 22 GERM 2", dateGedcom("22 Germinal An II"))
-        assertEquals("22 Germinal An II", dateFrancaise("@#DFRENCH R@ 22 GERM 2"))
+        assertEquals("22 Germinal an II", dateFrancaise("@#DFRENCH R@ 22 GERM 2"))
         assertEquals("@#DFRENCH R@ 3 COMP 3", dateGedcom("3 complémentaire an III"))
         assertNotNull(lireRepubli(dateFrancaise("@#DFRENCH R@ 3 COMP 3")))
         assertEquals("@#DFRENCH R@ 1 VEND 13", dateGedcom("1er vendémiaire an XIII"))
@@ -102,6 +102,7 @@ class V159Test {
         assertEquals("en retard de 1 jour (28/11/2026)", libelleEcheance(t(1, echeance = "28/11/2026"), auj))
         assertEquals("demain", libelleEcheance(t(1, echeance = "30/11/2026"), auj))
         assertTrue(echeanceSaisieValide("") && echeanceSaisieValide("5/12/2026"))
+        assertEquals("05/12/2026", normaliserEcheance("5.12.2026"))
         assertFalse(echeanceSaisieValide("31/02/2026")); assertFalse(echeanceSaisieValide("demain"))
     }
 

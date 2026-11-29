@@ -16,16 +16,20 @@ fun libelleStatut(code: String): String = StatutsTache.firstOrNull { it.first ==
 fun libellePriorite(p: Int): String = PrioritesTache.firstOrNull { it.first == p }?.second ?: "Normale"
 
 // Echeance lue (jj/mm/aaaa gregorien) ; null si vide ou invalide.
-fun echeanceDe(t: Piste): LocalDate? {
-    val s = t.echeance.trim()
-    if (s.isEmpty()) return null
-    val m = RX23.find(normaliserDate(s)) ?: return null
+fun echeanceDe(t: Piste): LocalDate? = lireEcheance(t.echeance)
+
+// "5/12/2026", "05.12.2026" ou "05/12/2026" -> date reelle, sinon null.
+fun lireEcheance(s: String): LocalDate? {
+    val m = RX20.find(s.trim()) ?: return null
     return try {
         LocalDate.of(m.groupValues[3].toInt(), m.groupValues[2].toInt(), m.groupValues[1].toInt())
     } catch (e: java.time.DateTimeException) {
         null
     }
 }
+
+// Forme enregistree : jj/mm/aaaa ; une saisie invalide est gardee telle quelle.
+fun normaliserEcheance(s: String): String = lireEcheance(s)?.let { dateCourte(it) } ?: s.trim()
 
 enum class EtatEcheance { SANS, EN_RETARD, AUJOURDHUI, CETTE_SEMAINE, PLUS_TARD }
 
@@ -108,15 +112,8 @@ fun filtrerTaches(taches: List<Piste>, filtre: Int, aujourdhui: LocalDate): List
 
 // Echeance saisie valide : vide, ou date COMPLETE jj/mm/aaaa reelle.
 fun echeanceSaisieValide(s: String): Boolean {
-    val t = s.trim()
-    if (t.isEmpty()) return true
-    val m = RX23.find(normaliserDate(t)) ?: return false
-    return try {
-        LocalDate.of(m.groupValues[3].toInt(), m.groupValues[2].toInt(), m.groupValues[1].toInt())
-        true
-    } catch (e: java.time.DateTimeException) {
-        false
-    }
+    if (s.trim().isEmpty()) return true
+    return lireEcheance(s) != null
 }
 
 // Terminer une tache : meme marque que les recherches terminees.

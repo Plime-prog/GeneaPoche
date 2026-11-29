@@ -219,7 +219,7 @@ fun OngletTaches(
                     t.statut = statut
                     t.priorite = priorite
                     t.minutes = minutes
-                    t.echeance = normaliserDate(echeance)
+                    t.echeance = normaliserEcheance(echeance)
                     edition = null
                     tick++
                     onSauver()
