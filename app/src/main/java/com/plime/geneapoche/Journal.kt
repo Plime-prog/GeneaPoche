@@ -601,10 +601,26 @@ fun EcranJournal(
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         FilterChip(selected = vueJournal == 0, onClick = { onVueJournal(0) }, label = { Text("Synth\u00E8se") })
-        FilterChip(selected = vueJournal == 1, onClick = { onVueJournal(1) }, label = { Text("Recherches") })
-        FilterChip(selected = vueJournal == 3, onClick = { onVueJournal(3) }, label = { Text("5 du jour") })
+        FilterChip(selected = vueJournal == 1 || vueJournal == 3 || vueJournal == 4, onClick = { onVueJournal(1) }, label = { Text("Recherches") })
         FilterChip(selected = vueJournal == 2, onClick = { onVueJournal(2) }, label = { Text("Stat.") })
     }
+    // v0.156 : "5 du jour" et "Manques" sont des sous-vues de Recherches.
+    if (vueJournal == 1 || vueJournal == 3 || vueJournal == 4) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            FilterChip(selected = vueJournal == 1, onClick = { onVueJournal(1) }, label = { Text("Toutes") })
+            FilterChip(selected = vueJournal == 3, onClick = { onVueJournal(3) }, label = { Text("5 du jour") })
+            FilterChip(selected = vueJournal == 4, onClick = { onVueJournal(4) }, label = { Text("Manques") })
+        }
+    }
+    if (vueJournal == 4) {
+        Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp).verticalScroll(rememberScrollState())) {
+            OutilManques(personnes, onOuvrirPersonne)
+            Spacer(Modifier.height(24.dp))
+        }
+    } else
     if (vueJournal == 2) {
         EcranStatistiques(
             personnes = personnes,

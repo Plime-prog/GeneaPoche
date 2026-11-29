@@ -2129,6 +2129,10 @@ fun AppEcran(
                 }
                 verifierLiensEtRapporter()
                 completerJournal()
+                // v0.156 : renumerotation a l'ouverture (Sosa, d'Aboville, lettres des
+                // conjoints) : les donnees deja saisies recoivent les nouveaux numeros ;
+                // seuls les fichiers reellement modifies sont reecrits.
+                if (personnes.isNotEmpty()) enregistrer()
             }
         }
         // G1-14 : au verrouillage, PLUS AUCUNE donnee ne reste en memoire

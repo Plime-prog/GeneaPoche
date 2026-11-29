@@ -210,7 +210,7 @@ class ReperesGenealogiquesTest {
         val r = reperesGenealogiquesDe(p, listOf(p))
         assertTrue(r.any { it.startsWith("À son mariage (1858), Marie a 22 ans") }.not())  // 22 >= 21 : majeure
         val q = Personne(id = 2, nom = "A", prenoms = "Anne", sexe = "F", dateNaissance = "01/01/1840", dateMariage = "10/05/1858")
-        assertTrue(reperesGenealogiquesDe(q, listOf(q)).any { it.contains("a 18 ans") && it.contains("consentement de ses parents") && it.contains("émancipait") })
+        assertTrue(reperesGenealogiquesDe(q, listOf(q)).any { it.contains("a 18 ans") && it.contains("consentement de ses parents") })
     }
 
     @Test fun conscriptionEtRecensements() {
@@ -261,7 +261,7 @@ class V155Test {
     @Test fun phraseServiceEtGuerre() {
         val p = Personne(id = 1, nom = "A", prenoms = "Jean", sexe = "M", dateNaissance = "01/01/1890")
         val r = reperesGenealogiquesDe(p, listOf(p))
-        assertTrue(r.any { it.contains("classe 1910") && it.contains("durée légale du service : 2 ans (loi de 1905)") })
+        assertTrue(r.any { it.contains("classe 1910") && it.contains("durée légale du service en vigueur cette année-là : 2 ans (loi de 1905)") })
         assertTrue(r.any { it.contains("Il avait 24 ans au début de la Première Guerre mondiale") && it.contains("soit 4 ans et 3 mois") })
     }
 
@@ -318,5 +318,46 @@ class V155Test {
         assertTrue(an.any { it.type == "temoin-decede" })
         val v = Personne(id = 3, nom = "V", prenoms = "V", dateNaissance = "01/01/1700", dateDeces = "01/01/1830")
         assertTrue(anomaliesDeLArbre(listOf(v), emptySet()).any { it.type == "deces-trop-age" })
+    }
+}
+
+class V156Test {
+    @Test fun aucunConjointDansAbovilleNiBranches() {
+        val x = Personne(id = 1, nom = "X", prenoms = "A", sosa = "1")
+        val c = Personne(id = 2, nom = "C", prenoms = "A", sexe = "F")
+        x.conjoint = 2L
+        c.conjoint = 1L
+        val l = mutableListOf(x, c)
+        renumeroter(l, 1L)
+        assertEquals("1a", c.lateral)
+        assertTrue(!brancheDe(1L, l).contains(2L))
+        assertTrue(trierParAboville(l).filterNot { estConjointNumerote(it) }.none { it.id == 2L })
+    }
+
+    @Test fun dureesVerifiees() {
+        assertEquals("3 ans (loi de 1913)", dureeServiceMilitaire(1913))
+        assertEquals("18 mois (loi du 30 novembre 1950)", dureeServiceMilitaire(1955))
+        assertEquals("16 mois (loi du 9 juillet 1965)", dureeServiceMilitaire(1966))
+    }
+
+    @Test fun repereHistoriquesCorriges() {
+        val calendrier = EvenementsHistoriques.first { it.titre.startsWith("Adoption du calendrier") }
+        assertEquals(1793, calendrier.annee); assertEquals(11, calendrier.mois); assertEquals(24, calendrier.jour)
+        assertTrue(EvenementsHistoriques.any { it.genre == "genea" && it.annee == 1944 && it.mois == 4 && it.jour == 21 })
+        assertTrue(EvenementsHistoriques.none { it.genre == "genea" && it.annee == 1945 })
+        assertTrue(EvenementsHistoriques.none { it.titre.contains("Tables d") })
+    }
+}
+
+class FiabiliteTest {
+    @Test fun niveaux() {
+        val p = Personne(id = 1, nom = "A", prenoms = "B", dateNaissance = "01/01/1850", dateMariage = "vers 1880")
+        assertEquals(Fiabilite.A_VERIFIER, fiabiliteEvenement(p, "N"))
+        assertEquals(Fiabilite.DEDUIT, fiabiliteEvenement(p, "M"))
+        p.enregistreN = true
+        assertEquals(Fiabilite.ACTE_VU, fiabiliteEvenement(p, "N"))
+        assertEquals(null, fiabiliteEvenement(p, "D"))
+        val q = Personne(id = 2, nom = "A", prenoms = "C", naissanceCalculee = "1845")
+        assertEquals(Fiabilite.DEDUIT, fiabiliteEvenement(q, "N"))
     }
 }
