@@ -19,6 +19,7 @@ Périmètre : France uniquement, actes N/B/M/D/S.
 - **Fiches par événements** : N/B/M/D/S regroupés dans l'ordre généalogique NBMDS, éditable par appui long via la saisie d'acte pré-remplie depuis la fiche.
 - **Saisie d'acte** : témoins, coche « Signe » derrière chaque personne citée, prêtre, officier d'état civil, transcription, conjoint survivant ou décédé persisté sur les actes D/S, enfant déclarant sur un décès ; actes enrichis (déclaration, légitimité, contrat de mariage, cérémonie, cimetière…).
 - **Numérotation automatique** : Sosa-Stradonitz et d'Aboville, rien ne se saisit.
+- **v0.156** : Recherches regroupe « 5 du jour » et « Manques », numérotation recalculée à l'ouverture, conjoints hors d'Aboville et Branches, repères et durées vérifiés sur sources, pastilles de fiabilité (acte vu / déduit / à vérifier).
 - **v0.155** : suivi des manques par génération (Outils), contrôle de cohérence étendu (témoins, déclarant, âge au décès), conjoints numérotés par lettre (6.2.4b) et sans recherche, branches sans conjoints, durée du service militaire. Voir `docs/NUMEROTATION.md`.
 - **v0.154** : repères généalogiques (datés et calculés), âge du parent remplacé par « (décédé) » après son décès, recherches horodatées, Personnes → fiche choisie. Voir `docs/REPERES-GENEALOGIQUES.md`.
 - **v0.153** : dates approximatives de proche en proche (enfants, petits-enfants), âge à l'acte proposé automatiquement, correctif du figement (expressions régulières compilées une seule fois).
@@ -64,7 +65,7 @@ Détails dans [SECURITY.md](SECURITY.md) et [PRIVACY.md](PRIVACY.md) (politique 
 
 ## Installation
 
-**Téléchargement direct de la dernière version (v0.155)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.155-release.apk` (signé) ou `GeneaPoche-v0.155-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
+**Téléchargement direct de la dernière version (v0.156)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.156-release.apk` (signé) ou `GeneaPoche-v0.156-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
 
 Sinon, depuis les sources :
 

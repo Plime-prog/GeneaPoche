@@ -40,7 +40,7 @@ fun reperesGenealogiquesDe(p: Personne, personnes: List<Personne>): List<String>
     }
     if (majeur != null && (fin == null || fin >= majeur.first))
         res.add((if (femme) "Majeure" else "Majeur") + " en " + vers + majeur.first + " (" + majeur.second + " ans" +
-            (if (majeur.second == 21) ", Code civil de 1804" else ", loi du 5 juillet 1974") + ").")
+            (if (majeur.second == 21) "" else ", loi du 5 juillet 1974") + ").")
 
     // Mariage : consentement des parents et emancipation.
     val anM = anneeDe(p.dateMariage)
@@ -51,7 +51,7 @@ fun reperesGenealogiquesDe(p: Personne, personnes: List<Personne>): List<String>
         if (seuil != null && age >= minimum && age < seuil) {
             res.add("À son mariage (" + anM + "), " + prenom + " a " + (if (naiss.second) "environ " else "") + age +
                 " ans : en dessous de la majorité matrimoniale (" + seuil + " ans), le consentement de ses parents était requis" +
-                (if (anM in 1804..1973 && age < 21) "; le mariage l'émancipait de plein droit" else "") + ".")
+                ".")
         }
     }
 
@@ -61,8 +61,8 @@ fun reperesGenealogiquesDe(p: Personne, personnes: List<Personne>): List<String>
         val classe = an + 20
         val duree = dureeServiceMilitaire(classe)
         res.add(ne + " en " + vers + an + ", il appartient \u00E0 la classe " + classe +
-            (if (classe < 1889) " : soumis au tirage au sort de la conscription \u00E0 20 ans" else " : service militaire obligatoire") +
-            (if (duree != null) " ; dur\u00E9e l\u00E9gale du service : " + duree + "." else "."))
+            (if (classe < 1905) " : inscrit \u00E0 20 ans sur les listes de conscription, soumis au tirage au sort (supprim\u00E9 par la loi du 21 mars 1905)" else " : service militaire obligatoire") +
+            (if (duree != null) " ; dur\u00E9e l\u00E9gale du service en vigueur cette ann\u00E9e-l\u00E0 : " + duree + " (indicatif)." else "."))
     }
     if (p.sexe == "M") {
         GuerresMobilisables.forEach { g ->
@@ -70,7 +70,7 @@ fun reperesGenealogiquesDe(p: Personne, personnes: List<Personne>): List<String>
             val vivant = fin == null || fin >= g.debut.year
             if (ageDebut in g.ageMin..g.ageMax && vivant) {
                 res.add("Il avait " + (if (naiss.second) "environ " else "") + ageDebut + " ans au d\u00E9but de " + g.nom + " (" +
-                    libelleDureeGuerre(g) + ") : en \u00E2ge d'\u00EAtre mobilis\u00E9.")
+                    libelleDureeGuerre(g) + ")" + (if (g.nom.contains("Alg\u00E9rie")) " ; service port\u00E9 \u00E0 27 mois ou plus selon les sources, avec maintiens sous les drapeaux" else "") + ".")
             }
         }
     }
@@ -78,18 +78,20 @@ fun reperesGenealogiquesDe(p: Personne, personnes: List<Personne>): List<String>
     // Recensements nominatifs (tous les 5 ans, 1836-1936) pendant sa vie.
     val debut = maxOf(an, 1836)
     val bout = minOf(fin ?: (an + 90), 1936)
-    val recensements = (debut..bout).filter { it >= 1836 && (it - 1836) % 5 == 0 }
+    // 1871 a ete reporte a 1872 ; pas de recensement en 1916 (RFGenealogie, archives departementales).
+    val recensements = (debut..bout).filter { it >= 1836 && (it - 1836) % 5 == 0 && it != 1916 }
+        .map { if (it == 1871) 1872 else it }
     if (recensements.isNotEmpty()) {
         res.add("Peut figurer aux recensements nominatifs de " + recensements.first() +
-            (if (recensements.size > 1) " à " + recensements.last() + " (" + recensements.size + " en tout, tous les 5 ans)" else "") + ".")
+            (if (recensements.size > 1) " à " + recensements.last() + " (" + recensements.size + " en tout)" else "") + ".")
     }
 
-    // Veuvage d'une femme : delai de viduite de 300 jours (Code civil, art. 228).
+    // Veuvage d'une femme : delai de viduite (Code civil, art. 228).
     if (femme) {
         val veuvage = p.tousConjoints().mapNotNull { id -> personnes.firstOrNull { it.id == id } }
             .mapNotNull { anneeDe(it.dateDeces) }.maxOrNull()
         if (veuvage != null && veuvage in 1804..2004)
-            res.add("Veuve en " + veuvage + " : elle ne pouvait pas se remarier avant 300 jours (délai de viduité, Code civil).")
+            res.add("Veuve en " + veuvage + " : un d\u00E9lai de viduit\u00E9 s'imposait avant un nouveau mariage (Code civil, art. 228 : dix mois r\u00E9volus en 1804 ; 300 jours depuis 1919).")
     }
     return res
 }
@@ -98,19 +100,20 @@ fun reperesGenealogiquesDe(p: Personne, personnes: List<Personne>): List<String>
 // les lois, les dispenses et le tirage au sort ont fait varier la duree reelle.
 fun dureeServiceMilitaire(classe: Int): String? = when {
     classe < 1798 -> null
-    classe < 1818 -> "dur\u00E9e variable (levées de la R\u00E9volution et de l'Empire)"
+    classe < 1818 -> "5 ans (loi Jourdan, 5 septembre 1798)"
     classe < 1832 -> "6 ans (loi de 1818)"
     classe < 1868 -> "7 ans (loi de 1832)"
-    classe < 1872 -> "5 ans (loi Niel, 1868)"
-    classe < 1889 -> "5 ans (loi de 1872 ; le tirage au sort pouvait la r\u00E9duire \u00E0 moins d'un an)"
+    classe < 1872 -> "5 ans d'active, puis r\u00E9serve (loi Niel, 4 f\u00E9vrier 1868)"
+    classe < 1889 -> "5 ans, ramen\u00E9s \u00E0 1 an pour la moiti\u00E9 du contingent d\u00E9sign\u00E9e par le tirage au sort (loi du 27 juillet 1872)"
     classe < 1905 -> "3 ans (loi de 1889)"
     classe < 1913 -> "2 ans (loi de 1905)"
     classe < 1923 -> "3 ans (loi de 1913)"
     classe < 1928 -> "18 mois (loi de 1923)"
     classe < 1935 -> "1 an (loi de 1928)"
-    classe < 1950 -> "2 ans (loi de 1935)"
-    classe < 1963 -> "18 mois"
-    classe < 1970 -> "16 mois"
+    classe < 1946 -> "2 ans (service port\u00E9 de 18 mois \u00E0 2 ans en 1935)"
+    classe < 1950 -> "12 mois"
+    classe < 1965 -> "18 mois (loi du 30 novembre 1950)"
+    classe < 1970 -> "16 mois (loi du 9 juillet 1965)"
     classe < 1992 -> "12 mois"
     classe <= 1996 -> "10 mois"
     else -> null
@@ -119,10 +122,10 @@ fun dureeServiceMilitaire(classe: Int): String? = when {
 class GuerreMobilisable(val nom: String, val debut: java.time.LocalDate, val fin: java.time.LocalDate, val ageMin: Int, val ageMax: Int)
 
 val GuerresMobilisables: List<GuerreMobilisable> = listOf(
-    GuerreMobilisable("la guerre franco-prussienne", java.time.LocalDate.of(1870, 7, 19), java.time.LocalDate.of(1871, 1, 28), 20, 40),
-    GuerreMobilisable("la Premi\u00E8re Guerre mondiale", java.time.LocalDate.of(1914, 8, 2), java.time.LocalDate.of(1918, 11, 11), 18, 48),
-    GuerreMobilisable("la Seconde Guerre mondiale", java.time.LocalDate.of(1939, 9, 3), java.time.LocalDate.of(1945, 5, 8), 20, 48),
-    GuerreMobilisable("la guerre d'Alg\u00E9rie", java.time.LocalDate.of(1954, 11, 1), java.time.LocalDate.of(1962, 3, 19), 18, 30)
+    GuerreMobilisable("la guerre franco-prussienne", java.time.LocalDate.of(1870, 7, 19), java.time.LocalDate.of(1871, 1, 28), 18, 60),
+    GuerreMobilisable("la Premi\u00E8re Guerre mondiale", java.time.LocalDate.of(1914, 8, 2), java.time.LocalDate.of(1918, 11, 11), 18, 60),
+    GuerreMobilisable("la Seconde Guerre mondiale", java.time.LocalDate.of(1939, 9, 3), java.time.LocalDate.of(1945, 5, 8), 18, 60),
+    GuerreMobilisable("la guerre d'Alg\u00E9rie", java.time.LocalDate.of(1954, 11, 1), java.time.LocalDate.of(1962, 3, 19), 18, 60)
 )
 
 // "du 2 ao\u00FBt 1914 au 11 novembre 1918, soit 4 ans et 3 mois".

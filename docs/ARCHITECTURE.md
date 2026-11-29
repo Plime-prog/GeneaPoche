@@ -1,6 +1,6 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 28 novembre 2026 (v0.155). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 29 novembre 2026 (v0.156). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
@@ -98,6 +98,14 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 - `decoderImageReduite` : 2048 px par défaut ; `android:largeHeap` ; `resumeMemoire`, `extraireFils` dans `DiagnosticBlocage`.
 - `departementsUtilises` (Geographie.kt) : damier limité aux départements présents.
 - Biographie : enfants via `enfantsChrono`.
+
+## Ajouts v0.156
+
+- `Fiabilite.kt` : `fiabiliteEvenement(p, type, citations)` (ACTE_VU / DEDUIT / A_VERIFIER), affichée dans la chronologie de la fiche (Fiches.kt).
+- `Journal.kt` : vues du Journal 1 = Recherches › Toutes, 3 = 5 du jour, 4 = Manques (`OutilManques`) ; la puce « Manques » a été retirée d'Outils.
+- `MainActivity.kt` : `enregistrer()` est appelé une fois après le chargement pour renuméroter les données existantes.
+- `EcranApplication.kt` : `parAboville` exclut `estConjointNumerote` ; l'onglet « Autres » les garde.
+- Données historiques vérifiées : `docs/SOURCES-HISTOIRE.md`.
 
 ## Ajouts v0.155
 

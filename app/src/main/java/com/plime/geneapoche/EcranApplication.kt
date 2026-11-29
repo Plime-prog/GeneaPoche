@@ -646,7 +646,8 @@ fun EcranApplication(
                     // A-Z : tout, ou la lettre choisie ; Aboville : n croissant ;
                     // Branches : tout, ou les personnes liees au grand-parent
                     // choisi (par les liens, quel que soit leur nom).
-                    val parAboville by lazy(LazyThreadSafetyMode.NONE) { trierParAboville(personnes) }
+                    // v0.156 : les conjoints (numero + lettre) n'apparaissent ni dans d'Aboville ni dans Branches.
+                    val parAboville by lazy(LazyThreadSafetyMode.NONE) { trierParAboville(personnes).filterNot { estConjointNumerote(it) } }
                     val entrees: List<Any> = if (triPersonnes == 0) {
                         if (lettreChoisie == null) {
                             triees.toList()
@@ -658,7 +659,7 @@ fun EcranApplication(
                     } else if (triPersonnes == 4) {
                         // v0.101 : menu Autres = TOUTES les personnes sans numero
                         // (ni Sosa ni d'Aboville), classees A-Z.
-                        personnes.filter { it.numeroBrut().isEmpty() }
+                        personnes.filter { it.numeroBrut().isEmpty() || estConjointNumerote(it) }
                             .sortedWith(compareBy({ it.nom.trim().uppercase() }, { it.prenoms.trim().uppercase() }))
                     } else if (triPersonnes == 3) {
                         // v0.94 : tri Sosa - seuls les ancetres de la ligne directe,
@@ -749,7 +750,7 @@ fun EcranApplication(
                                 FilterChip(
                                     selected = triPersonnes == 4,
                                     onClick = { triPersonnes = 4 },
-                                    label = { Text("Autres (" + personnes.count { it.numeroBrut().isEmpty() }.toString() + ")") }
+                                    label = { Text("Autres (" + personnes.count { it.numeroBrut().isEmpty() || estConjointNumerote(it) }.toString() + ")") }
                                 )
                         }
                         // Index alphabetique ou 4 branches : FIGE aussi.

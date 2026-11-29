@@ -13,3 +13,9 @@ Pas exactement. Les systèmes classiques ne numérotent pas les conjoints par un
 - **Beruck** est le seul à traiter explicitement les conjoints extérieurs à la famille (« alliés ») : le numéro de la moitié suivi de « & » et de l'initiale.
 
 La convention `6.2.4b` est donc une adaptation proche de la variante à lettres de d'Aboville. Explication des systèmes de numérotation (Geneawiki) : https://fr.geneawiki.com/wiki/Numérotation
+
+
+## v0.156
+
+- La numérotation est recalculée à chaque ouverture de l'application (avant : seulement après une modification de liens).
+- Les conjoints numérotés par lettre sont affichés sur les cartes et les fiches, mais **absents** de la liste d'Aboville et des Branches (ils restent dans A-Z et Autres).

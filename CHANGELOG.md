@@ -1,5 +1,13 @@
 # Historique des versions
 
+## v0.156 — Sources vérifiées, fiabilité, Recherches
+
+- **Recherches** : « 5 du jour » et « Manques » sont désormais des sous-vues de l'onglet Recherches du Journal (puces Toutes / 5 du jour / Manques) ; la puce Manques a quitté la Boîte à outils.
+- **Numérotation** : elle n'était recalculée qu'à la modification des liens, donc jamais sur les données déjà saisies ; elle est maintenant recalculée à chaque ouverture (seuls les fichiers modifiés sont réécrits). Les lettres des conjoints (« 6.2.4b ») apparaissent sur les cartes et les fiches.
+- **D'Aboville et Branches** : les conjoints n'y apparaissent plus (ils restent dans A-Z et Autres).
+- **Service militaire et repères historiques vérifiés** sur sources (Hérodote, Assemblée nationale, APHG, Larousse, Universalis, Sénat, Chemins de mémoire, Criminocorpus, Harvard…) : voir `docs/SOURCES-HISTOIRE.md`. Corrections : calendrier républicain = 24 novembre 1793 ; droit de vote des femmes = ordonnance du 21 avril 1944 ; loi de 1889 ≠ fin du tirage au sort (1905) ; délai de viduité de 1804 = dix mois révolus (300 jours depuis 1919) ; ordonnance de Villers-Cotterêts et de 1579, 1556, 1667 sans jour inventé ; 1914 = décret du 1er août ; État français = 11 juillet 1940. Retirés faute de source : âges mobilisables, tables décennales datées, âges de mariage de 1792, émancipation par le mariage. Ajoutés : 1860 (Nice et Savoie, local), 1872, 1905, 1913, 1933.
+- **Pastilles de fiabilité** sur les événements de la chronologie : vert « acte vu » (acte coché ou source rattachée), orange « déduit » (date calculée ou qualifiée), rouge « à vérifier » (date sans acte ni source).
+
 ## v0.155 — Manques par génération, conjoints, branches
 
 - **Suivi des manques** (Outils › Manques) : pour chaque génération d'ascendants, « n sur 2^g » avec jauge, et pour chaque ancêtre ce qu'il reste à trouver (naissance, mariage, décès, père, mère) ; toucher ouvre la fiche.

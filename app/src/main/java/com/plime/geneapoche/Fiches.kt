@@ -645,6 +645,18 @@ fun EcranPersonne(
                                             fontWeight = FontWeight.Medium,
                                             color = if (dEv.isEmpty() && lEv.isEmpty()) GrisManquant else Color.Unspecified
                                         )
+                                        // v0.156 : pastille de fiabilite (acte vu / deduit / a verifier).
+                                        fiabiliteEvenement(p, t, citations)?.let { fb ->
+                                            val cFb = when (fb) {
+                                                Fiabilite.ACTE_VU -> CouleurVert
+                                                Fiabilite.DEDUIT -> CouleurOrange
+                                                Fiabilite.A_VERIFIER -> CouleurRouge
+                                            }
+                                            Box(Modifier.size(8.dp).clip(CircleShape).background(cFb))
+                                            Spacer(Modifier.width(3.dp))
+                                            Text(fb.libelle, style = MaterialTheme.typography.labelSmall, color = cFb)
+                                            Spacer(Modifier.width(8.dp))
+                                        }
                                         // G3-11 : le remplissage n'est pas signale par
                                         // la couleur seule, un mot l'explicite.
                                         Text(
