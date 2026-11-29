@@ -421,10 +421,10 @@ class V158Test {
     @Test fun veuvageEtDelaiDeViduite() {
         val l = trio()
         l[2].sexe = "F"
-        // Rose (f2) : veuve ? non. On teste Paul veuf puis remarie : 10/03/1860 -> 02/09/1860 (6 mois, homme).
+        // Rose (f2) : veuve ? non. On teste Paul veuf puis remarie : 10/03/1860 -> 02/09/1860 (5 mois, homme).
         val h = reperesVeuvage(l[0], l)
         assertTrue(h.any { it.startsWith("Veuf en 1860 de") })
-        assertTrue(h.any { it.startsWith("Remarié avec") && it.contains("6 mois") })
+        assertTrue(h.any { it.startsWith("Remarié avec") && it.contains("5 mois") })
         // Femme remariee en 1900 apres 200 jours : delai de viduite non respecte.
         val m1 = Personne(id = 10, nom = "X", prenoms = "Jean", sexe = "M", dateDeces = "01/01/1900")
         val m2 = Personne(id = 11, nom = "Y", prenoms = "Luc", sexe = "M")
