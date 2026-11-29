@@ -1,5 +1,12 @@
 # Historique des versions
 
+## v0.159 — Tâches, calendriers républicain et julien, gros fichier
+
+- **Journal › Recherches** : « 5 du jour » devient **Priorités** ; nouvelle sous-vue **Tâches** juste après (Toutes / Priorités / Tâches / Manques).
+- **Tâches par personne** : une piste devient une tâche avec un **statut** (à faire, en cours, en attente), une **priorité** (haute, normale, basse), une **échéance** (jj/mm/aaaa) et une **durée estimée** (5, 10, 20, 30, 60 min), tous choisis par vous. Carte **« Que faire en 10 minutes ce soir ? »** (5, 10, 20, 30 ou 60 min) : prend, dans l'ordre de travail (en retard, priorité, échéance, numéro), les tâches ouvertes, non en attente et dotées d'une durée, qui tiennent dans le temps choisi. Filtres À faire / En cours / En attente / En retard, bouton « + Nouvelle tâche » (tâche libre sur une personne). Anciennes sauvegardes lues telles quelles (champs facultatifs). Voir `docs/TACHES-ET-CALENDRIERS.md`.
+- **Calendriers républicain (an I à XIV) et julien dans les actes** — audit : la conversion et les débuts d'année étaient justes (vérifiés), mais **les dates républicaines disparaissaient de l'export GEDCOM** (champ vide) et un export Heredis `@#DFRENCH R@ …` n'était pas relu. Corrigé : export `@#DFRENCH R@ 22 GERM 2` et `@#DJULIAN@ 5 OCT 1700`, relecture identique ; saisies d'acte « 1er vendémiaire an II », « 3e jour complémentaire an VIII », « sans-culottides », « therm. », « l'an XII » acceptées ; un début ambigu (« ven ») est refusé ; **dates juliennes** saisissables (« 05/10/1700 julien »), conservées telles quelles et converties à l'affichage, au tri, pour l'âge et l'année.
+- **Gros fichier** : `Test.ged` (faux arbre de 5 000 personnes, GEDCOM 5.5.1 UTF-8 au format Heredis, dates républicaines et juliennes comprises) généré par `outils/generer_test_ged.py` ; test JVM `GrosFichierTest` : import, renumérotation, diagnostics du Journal, export, réimport, avec mesures de temps et de mémoire.
+
 ## v0.158 — Aboville dépliable, unions multiples, PDF
 
 - **Personnes › Aboville** (ex-« Sosa ») : toucher un ancêtre déplie **sur place** ses conjoints (le conjoint Sosa d'abord) et ses enfants (compteur « Enfants (n) »), y compris l'enfant Sosa, répété ; chaque enfant se déplie de la même façon ; re-toucher replie. Un simple filet vertical par niveau, pas d'encadrés imbriqués ; bouton « Fiche » sur chaque ligne.

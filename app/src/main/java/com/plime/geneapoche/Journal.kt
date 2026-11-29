@@ -550,7 +550,9 @@ fun EcranJournal(
     vueJournal: Int = 0,
     onVueJournal: (Int) -> Unit = {},
     vueStat: Int = 0,
-    onVueStat: (Int) -> Unit = {}
+    onVueStat: (Int) -> Unit = {},
+    // v0.159 : creation d'une tache libre (sous-vue Taches).
+    onAjouterTache: (Piste) -> Unit = {}
 ) {
     // GeneaPoche 12 : bouton d'actualisation du diagnostic A LA DEMANDE.
     // key(rafraichir) force le recalcul complet des listes du diagnostic
@@ -606,17 +608,18 @@ fun EcranJournal(
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         FilterChip(selected = vueJournal == 0, onClick = { onVueJournal(0) }, label = { Text("Synth\u00E8se") })
-        FilterChip(selected = vueJournal == 1 || vueJournal == 3 || vueJournal == 4, onClick = { onVueJournal(1) }, label = { Text("Recherches") })
+        FilterChip(selected = vueJournal == 1 || vueJournal == 3 || vueJournal == 4 || vueJournal == 5, onClick = { onVueJournal(1) }, label = { Text("Recherches") })
         FilterChip(selected = vueJournal == 2, onClick = { onVueJournal(2) }, label = { Text("Stat.") })
     }
     // v0.156 : "5 du jour" et "Manques" sont des sous-vues de Recherches.
-    if (vueJournal == 1 || vueJournal == 3 || vueJournal == 4) {
+    if (vueJournal == 1 || vueJournal == 3 || vueJournal == 4 || vueJournal == 5) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             FilterChip(selected = vueJournal == 1, onClick = { onVueJournal(1) }, label = { Text("Toutes") })
-            FilterChip(selected = vueJournal == 3, onClick = { onVueJournal(3) }, label = { Text("5 du jour") })
+            FilterChip(selected = vueJournal == 3, onClick = { onVueJournal(3) }, label = { Text("Priorit\u00E9s") })
+            FilterChip(selected = vueJournal == 5, onClick = { onVueJournal(5) }, label = { Text("T\u00E2ches") })
             FilterChip(selected = vueJournal == 4, onClick = { onVueJournal(4) }, label = { Text("Manques") })
         }
     }
@@ -630,6 +633,15 @@ fun EcranJournal(
             }
         }
     }
+    if (vueJournal == 5) {
+        Column(Modifier.weight(1f)) {
+            OngletTaches(
+                pistes = pistes, personnes = personnes,
+                onOuvrirPersonne = onOuvrirPersonne, onOuvrirRecherche = onOuvrirRecherche,
+                onSauver = onSauver, onSupprimer = onSupprimer, onAjouter = onAjouterTache
+            )
+        }
+    } else
     if (vueJournal == 4) {
         Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp).verticalScroll(rememberScrollState())) {
             OutilManques(personnes, onOuvrirPersonne)
@@ -1019,7 +1031,7 @@ fun EcranJournal(
             val cinq = ouvertes.filter { it.id in selection }
             item {
                 Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                    Text("Vos 5 recherches du jour", fontWeight = FontWeight.Bold, color = CouleurVertFonce)
+                    Text("Vos 5 priorit\u00E9s du jour", fontWeight = FontWeight.Bold, color = CouleurVertFonce)
                     Text(
                         "Renouvel\u00E9es chaque jour \u00E0 minuit, ou avec le bouton \u00AB Autres recherches \u00BB ; une recherche termin\u00E9e dispara\u00EEt.",
                         style = MaterialTheme.typography.bodySmall,

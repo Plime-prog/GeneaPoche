@@ -1367,8 +1367,11 @@ fun champsEvenement(p: Personne, type: String): EvChamps = when (type) {
 }
 
 // Annee d'une date : gregorienne, ou conversion d'une date republicaine.
+// v0.159 : une date julienne ("05/10/1700 julien") donne l'annee GREGORIENNE
+// (le 25/12/1700 julien est le 05/01/1701).
 fun anneeDe(s: String): Int? =
-    RX3.find(s)?.value?.toIntOrNull()
+    julienAGregorien(s)?.takeLast(4)?.toIntOrNull()
+        ?: RX3.find(s)?.value?.toIntOrNull()
         ?: repubAGregorien(s)?.takeLast(4)?.toIntOrNull()
 
 // v0.84 : cle de tri chronologique : date COMPLETE convertie en nombre

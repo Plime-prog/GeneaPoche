@@ -156,31 +156,31 @@ fun DialogueEdition(
 
                 Spacer(Modifier.height(10.dp))
                 Text("Naissance", fontWeight = FontWeight.Bold)
-                Champ("Date (JJ/MM/AAAA)", dateNaissance, { dateNaissance = it }, erreur = !dateValide(dateNaissance), aide = "jj/mm/aaaa, aaaa ou date republicaine")
+                Champ("Date (JJ/MM/AAAA)", dateNaissance, { dateNaissance = it }, erreur = !dateValide(dateNaissance), aide = "jj/mm/aaaa, aaaa, date r\u00e9publicaine ou jj/mm/aaaa julien")
                 Champ("Heure (HH:mm)", heureNaissance, { heureNaissance = it }, erreur = !heureValide(heureNaissance), aide = "hh:mm")
                 Champ("Lieu (commune)", lieuNaissance, { lieuNaissance = it }, communes = true, onDept = { deptNaissance = it })
 
                 Spacer(Modifier.height(10.dp))
                 Text("Bapt\u00EAme", fontWeight = FontWeight.Bold)
-                Champ("Date", dateBapteme, { dateBapteme = it }, erreur = !dateValide(dateBapteme), aide = "jj/mm/aaaa, aaaa ou date republicaine")
+                Champ("Date", dateBapteme, { dateBapteme = it }, erreur = !dateValide(dateBapteme), aide = "jj/mm/aaaa, aaaa, date r\u00e9publicaine ou jj/mm/aaaa julien")
                 Champ("Heure", heureBapteme, { heureBapteme = it }, erreur = !heureValide(heureBapteme), aide = "hh:mm")
                 Champ("Lieu", lieuBapteme, { lieuBapteme = it }, communes = true, onDept = { deptBapteme = it })
 
                 Spacer(Modifier.height(10.dp))
                 Text("Mariage", fontWeight = FontWeight.Bold)
-                Champ("Date", dateMariage, { dateMariage = it }, erreur = !dateValide(dateMariage), aide = "jj/mm/aaaa, aaaa ou date republicaine")
+                Champ("Date", dateMariage, { dateMariage = it }, erreur = !dateValide(dateMariage), aide = "jj/mm/aaaa, aaaa, date r\u00e9publicaine ou jj/mm/aaaa julien")
                 Champ("Heure", heureMariage, { heureMariage = it }, erreur = !heureValide(heureMariage), aide = "hh:mm")
                 Champ("Lieu", lieuMariage, { lieuMariage = it }, communes = true, onDept = { deptMariage = it })
 
                 Spacer(Modifier.height(10.dp))
                 Text("D\u00E9c\u00E8s", fontWeight = FontWeight.Bold)
-                Champ("Date", dateDeces, { dateDeces = it }, erreur = !dateValide(dateDeces), aide = "jj/mm/aaaa, aaaa ou date republicaine")
+                Champ("Date", dateDeces, { dateDeces = it }, erreur = !dateValide(dateDeces), aide = "jj/mm/aaaa, aaaa, date r\u00e9publicaine ou jj/mm/aaaa julien")
                 Champ("Heure", heureDeces, { heureDeces = it }, erreur = !heureValide(heureDeces), aide = "hh:mm")
                 Champ("Lieu", lieuDeces, { lieuDeces = it }, communes = true, onDept = { deptDeces = it })
 
                 Spacer(Modifier.height(10.dp))
                 Text("S\u00E9pulture", fontWeight = FontWeight.Bold)
-                Champ("Date", dateSepulture, { dateSepulture = it }, erreur = !dateValide(dateSepulture), aide = "jj/mm/aaaa, aaaa ou date republicaine")
+                Champ("Date", dateSepulture, { dateSepulture = it }, erreur = !dateValide(dateSepulture), aide = "jj/mm/aaaa, aaaa, date r\u00e9publicaine ou jj/mm/aaaa julien")
                 Champ("Heure", heureSepulture, { heureSepulture = it }, erreur = !heureValide(heureSepulture), aide = "hh:mm")
                 Champ("Lieu", lieuSepulture, { lieuSepulture = it }, communes = true, onDept = { deptSepulture = it })
             }

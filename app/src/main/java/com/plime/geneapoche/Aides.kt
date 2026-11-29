@@ -106,6 +106,8 @@ fun normaliserDate(s: String): String {
         return m.groupValues[1].padStart(2, '0') + "/" +
             m.groupValues[2].padStart(2, '0') + "/" + m.groupValues[3]
     }
+    // v0.159 : date julienne ecrite librement -> forme canonique "05/10/1700 julien".
+    lireJulien(t)?.let { return libelleJulien(it) }
     return t
 }
 

@@ -171,31 +171,12 @@ fun moisRepubli(s: String): Int? {
 }
 
 fun repubAGregorien(s: String): String? {
-    val t = s.trim()
-    if (t.isEmpty()) return null
-    // "22 germinal an II" : jour, mois (lettres), puis "an" facultatif,
-    // numero d'an en chiffres arabes ou romains.
-    val m = Regex("^(\\d{1,2})\\s+(\\p{L}+)\\s+(?:an\\s+)?(\\p{L}+|\\d{1,4})$", RegexOption.IGNORE_CASE).find(t) ?: return null
-    val jour = m.groupValues[1].toIntOrNull() ?: return null
-    val mois = moisRepubli(m.groupValues[2]) ?: return null
-    val an = anneeRepubli(m.groupValues[3]) ?: return null
-    if (jour < 1 || jour > 30) return null
-    if (mois == 13 && jour > 6) return null
-    val debut = DebutAnRepubli[an - 1]
-    val base = java.time.LocalDate.of(debut.third, debut.second, debut.first)
-    val res = base.plusDays(((mois - 1) * 30 + jour - 1).toLong())
-    // Bornes : la date doit rester DANS l'an (le 6e jour complementaire
-    // n'existe que les ans sextiles III, VII, XI ; l'an XIV s'arrete
-    // au 31/12/1805, fin historique du calendrier).
-    val fin = if (an < 14) {
-        val d = DebutAnRepubli[an]
-        java.time.LocalDate.of(d.third, d.second, d.first).minusDays(1)
-    } else {
-        java.time.LocalDate.of(1805, 12, 31)
-    }
-    if (res.isBefore(base) || res.isAfter(fin)) return null
-    return res.dayOfMonth.toString().padStart(2, '0') + "/" +
-        res.monthValue.toString().padStart(2, '0') + "/" + res.year.toString()
+    // v0.159 : lecture reprise dans Calendriers.kt (formes d'acte "1er", "jour
+    // complementaire", "sans-culottides" ; ans II a XIII) et dates JULIENNES
+    // ("05/10/1700 julien") converties de la meme facon.
+    val r = lireRepubli(s)
+    if (r != null) return republicainVersGregorien(r)?.let { dateCourte(it) }
+    return julienAGregorien(s)
 }
 
 // Date systematique : une saisie republicaine est GARDEE TELLE QUELLE
@@ -785,6 +766,11 @@ data class Piste(
     var fin: String = "",
     var enCours: String = "", // ce qui est en cours de recherche (bloc c)
     var enCoursDate: Long = 0L, // v0.154 : horodatage (ms) du dernier enregistrement de la note
+    // v0.159 : TACHE = piste + statut, priorite, echeance et duree estimee.
+    var statut: String = "A", // "A" a faire, "E" en cours, "B" en attente (bloquee)
+    var priorite: Int = 2, // 1 haute, 2 normale, 3 basse
+    var echeance: String = "", // jj/mm/aaaa (vide = sans echeance)
+    var minutes: Int = 0, // duree estimee en minutes (0 = non estimee)
     var historique: MutableList<Recherche> = mutableListOf()
 ) {
     fun versJson(): JSONObject {
@@ -803,6 +789,10 @@ data class Piste(
         o.put("fin", fin)
         o.put("enCours", enCours)
         o.put("enCoursDate", enCoursDate)
+        o.put("statut", statut)
+        o.put("priorite", priorite)
+        o.put("echeance", echeance)
+        o.put("minutes", minutes)
         val tableau = JSONArray()
         historique.forEach { tableau.put(it.versJson()) }
         o.put("historique", tableau)
@@ -825,6 +815,10 @@ data class Piste(
             fin = o.optString("fin", ""),
             enCours = o.optString("enCours", ""),
             enCoursDate = o.optLong("enCoursDate", 0L),
+            statut = o.optString("statut", "A").ifEmpty { "A" },
+            priorite = o.optInt("priorite", 2),
+            echeance = o.optString("echeance", ""),
+            minutes = o.optInt("minutes", 0),
             historique = mutableListOf<Recherche>().apply {
                 val tableau = o.optJSONArray("historique")
                 if (tableau != null) {

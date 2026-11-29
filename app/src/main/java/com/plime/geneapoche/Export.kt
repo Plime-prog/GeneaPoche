@@ -22,6 +22,8 @@ fun estVivante(p: Personne, anneeCourante: Int): Boolean {
 fun dateGedcom(s: String): String? {
     val t = s.trim()
     if (t.isEmpty()) return null
+    // v0.159 : dates republicaine et julienne avec echappement de calendrier.
+    dateGedcomCalendrier(t)?.let { return it }
     // v0.128 : "vers 12/03/1850" gardait la date exacte et perdait "vers" ;
     // le format GEDCOM ne porte le qualificatif qu'avec une annee.
     Regex("^(vers|avant|apr\\u00E8s|apres)\\s+.*?(\\d{4})", RegexOption.IGNORE_CASE).find(t)?.let { m ->
@@ -224,7 +226,7 @@ fun construireGedcom(
     lignes.add("0 HEAD")
     lignes.add("1 SOUR GENEAPOCHE")
     lignes.add("2 NAME GeneaPoche")
-    lignes.add("2 VERS 0.158") // G2-02 : version REELLE de l'application ; un test verifie l'accord avec versionName
+    lignes.add("2 VERS 0.159") // G2-02 : version REELLE de l'application ; un test verifie l'accord avec versionName
     lignes.add("1 CHAR UTF-8")
     lignes.add("1 LANG fr")
     // G\u00E9n\u00E9aPoche 3 : double format d'export. 5.5.1 pour Heredis ;
@@ -438,6 +440,13 @@ fun construireGedcom(
 fun dateFrancaise(s: String): String {
     val t = s.trim()
     if (t.isEmpty()) return ""
+    // v0.159 : "@#DFRENCH R@ 22 GERM 2" -> "22 Germinal An II" ; "@#DJULIAN@ 5 OCT 1700"
+    // -> "05/10/1700 julien" ; l'echappement seul (GREGORIAN...) est retire.
+    if (t.contains("@#D")) {
+        val interne = dateGedcomCalendrierVersInterne(t)
+        if (interne != null && (lireRepubli(interne) != null || lireJulien(interne) != null)) return interne
+        if (interne != null) return dateFrancaise(interne)
+    }
     val moisAnglais = mapOf(
         "JAN" to 1, "FEB" to 2, "MAR" to 3, "APR" to 4, "MAY" to 5, "JUN" to 6,
         "JUL" to 7, "AUG" to 8, "SEP" to 9, "OCT" to 10, "NOV" to 11, "DEC" to 12
