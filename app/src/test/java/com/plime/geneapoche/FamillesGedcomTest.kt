@@ -23,10 +23,11 @@ class FamillesGedcomTest {
         ))
         val h = par(r.personnes, "Henri")
         val a = par(r.personnes, "Anne")
-        assertEquals("Divorce (avec Anne ROUX)", h.evenementsLibres.single().intitule)
-        assertEquals("03/03/1930", h.evenementsLibres.single().date)
-        assertEquals("Lille", h.evenementsLibres.single().lieu)
-        assertEquals("Divorce (avec Henri MARTIN)", a.evenementsLibres.single().intitule)
+        // v0.158 : le divorce est une FIN D'UNION portee par les deux conjoints.
+        assertEquals("divorce", h.infoUnion(a.id)!!.fin)
+        assertEquals("03/03/1930", h.infoUnion(a.id)!!.dateFin)
+        assertEquals("divorce", a.infoUnion(h.id)!!.fin)
+        assertTrue(h.evenementsLibres.isEmpty() && a.evenementsLibres.isEmpty())
         assertEquals("12/06/1920", h.dateMariage)
         assertEquals("12/06/1920", a.dateMariage)
         assertTrue(r.ignores.none { it.contains("DIV") })
@@ -48,10 +49,11 @@ class FamillesGedcomTest {
         assertEquals("1912", anne.dateMariage)
         assertEquals("1925", claire.dateMariage)
         assertEquals("Arras", claire.lieuMariage)
-        val ev = h.evenementsLibres.single()
-        assertEquals("Mariage (avec Claire PETIT)", ev.intitule)
-        assertEquals("1925", ev.date)
-        assertEquals("Arras", ev.lieu)
+        // v0.158 : le remariage est une union de Henri avec Claire (date et lieu conserves).
+        val u = h.infoUnion(claire.id)!!
+        assertEquals("1925", u.date)
+        assertEquals("Arras", u.lieu)
+        assertTrue(h.evenementsLibres.isEmpty())
         assertTrue(anne.evenementsLibres.isEmpty())
         assertTrue(claire.evenementsLibres.isEmpty())
     }
@@ -82,8 +84,9 @@ class FamillesGedcomTest {
         assertEquals("1912", h.dateMariage)
         assertEquals("1912", par(l, "Anne").dateMariage)
         assertEquals("1925", par(l, "Claire").dateMariage)
-        // le mariage 1925 reste visible chez Henri, une seule fois
-        assertEquals(listOf("Mariage (avec Claire Petit)"), h.evenementsLibres.map { it.intitule }.map { it.replace("PETIT", "Petit") })
+        // v0.158 : le mariage 1925 reste dans l'union de Henri avec Claire
+        assertEquals("1925", h.infoUnion(par(l, "Claire").id)!!.date)
+        assertTrue(h.evenementsLibres.isEmpty())
         assertTrue(par(l, "Anne").evenementsLibres.isEmpty())
         assertTrue(par(l, "Claire").evenementsLibres.isEmpty())
     }
