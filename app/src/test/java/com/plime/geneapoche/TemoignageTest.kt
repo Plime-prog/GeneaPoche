@@ -361,3 +361,22 @@ class FiabiliteTest {
         assertEquals(Fiabilite.DEDUIT, fiabiliteEvenement(q, "N"))
     }
 }
+
+class V157Test {
+    @Test fun lateraux_et_descendants_sans_sosa_ni_conjoints() {
+        val s1 = Personne(id = 1, nom = "X", prenoms = "A", sosa = "1")
+        val s2 = Personne(id = 2, nom = "X", prenoms = "P", sosa = "2")
+        val frere = Personne(id = 3, nom = "X", prenoms = "F", pere = 2L)
+        val neveu = Personne(id = 4, nom = "X", prenoms = "N", pere = 3L)
+        val conj = Personne(id = 5, nom = "Y", prenoms = "C", lateral = "2.1a")
+        s1.pere = 2L
+        s2.enfants.add(1L); s2.enfants.add(3L)
+        frere.enfants.add(4L)
+        val l = listOf(s1, s2, frere, neveu, conj)
+        assertEquals(listOf(1L, 2L), listeSosa(l).map { it.id })
+        assertEquals(listOf(3L), enfantsAffiches(s2, l).map { it.id })
+        assertEquals(2, nombreDescendantsAffiches(s2, l))
+        assertEquals(0, enfantsAffiches(neveu, l).size)
+        assertEquals(0, groupeRecherche(s1)); assertEquals(2, groupeRecherche(null))
+    }
+}

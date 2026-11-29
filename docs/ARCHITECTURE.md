@@ -1,6 +1,6 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 29 novembre 2026 (v0.156). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 29 novembre 2026 (v0.157). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
@@ -98,6 +98,12 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 - `decoderImageReduite` : 2048 px par défaut ; `android:largeHeap` ; `resumeMemoire`, `extraireFils` dans `DiagnosticBlocage`.
 - `departementsUtilises` (Geographie.kt) : damier limité aux départements présents.
 - Biographie : enfants via `enfantsChrono`.
+
+## Ajouts v0.157
+
+- `ListeSosa.kt` : `listeSosa`, `enfantsAffiches` (enfants non Sosa, non conjoints, ordre d'Aboville), `nombreDescendantsAffiches`, `groupeRecherche` (0 Sosa, 1 latéraux, 2 autres).
+- `EcranApplication.kt` (onglet Personnes) : tris Sosa (pile de navigation `pileSosa`), A–Z, Autres ; Aboville et Branches retirés (`brancheDe` reste utilisé par les tests).
+- `Journal.kt` : Recherches › Toutes filtrée par `groupeRech`.
 
 ## Ajouts v0.156
 

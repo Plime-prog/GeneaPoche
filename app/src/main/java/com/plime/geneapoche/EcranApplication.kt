@@ -619,7 +619,8 @@ fun EcranApplication(
                     // commencent par elle sont affiches) ; re-toucher efface.
                     var lettreChoisie by remember { mutableStateOf<Char?>(null) }
                     // Branches : id du grand-parent choisi (filtre), null = tout.
-                    var brancheChoisie by remember { mutableStateOf<Long?>(null) }
+                    // v0.157 : pile de navigation Sosa > latéraux/descendants (ids).
+                    var pileSosa by remember { mutableStateOf<List<Long>>(emptyList()) }
                     // G3-14 : recherche immediate par nom ou lieu.
                     var recherche by remember { mutableStateOf("") }
                     val lettresUtilisees by lazy(LazyThreadSafetyMode.NONE) {
@@ -628,48 +629,26 @@ fun EcranApplication(
                             .toSet()
                     }
 
-                    // Classement par branche : la racine est l'ancetre le plus haut
-                    // (pere, sinon mere) ; la branche porte le nom de cette racine.
-                    // Classement Aboville : numeros (Sosa ou d'Aboville) croissants,
-                    // segments compares un a un, non numeros en fin de liste.
-                    // Les 4 grands-parents du de cujus : une branche chacun.
-                    val pereC = personneParId(personnes, cujus?.pere ?: 0L)
-                    val mereC = personneParId(personnes, cujus?.mere ?: 0L)
-                    val grandsParents = listOfNotNull(
-                        personneParId(personnes, pereC?.pere ?: 0L),
-                        personneParId(personnes, pereC?.mere ?: 0L),
-                        personneParId(personnes, mereC?.pere ?: 0L),
-                        personneParId(personnes, mereC?.mere ?: 0L)
-                    ).distinctBy { it.id }
-
                     // Liste affichee selon le tri et les filtres :
                     // A-Z : tout, ou la lettre choisie ; Aboville : n croissant ;
                     // Branches : tout, ou les personnes liees au grand-parent
                     // choisi (par les liens, quel que soit leur nom).
                     // v0.156 : les conjoints (numero + lettre) n'apparaissent ni dans d'Aboville ni dans Branches.
-                    val parAboville by lazy(LazyThreadSafetyMode.NONE) { trierParAboville(personnes).filterNot { estConjointNumerote(it) } }
                     val entrees: List<Any> = if (triPersonnes == 0) {
                         if (lettreChoisie == null) {
                             triees.toList()
                         } else {
                             triees.filter { (it.nom.trim().uppercase().firstOrNull() ?: '?') == lettreChoisie }
                         }
-                    } else if (triPersonnes == 1) {
-                        parAboville
                     } else if (triPersonnes == 4) {
                         // v0.101 : menu Autres = TOUTES les personnes sans numero
                         // (ni Sosa ni d'Aboville), classees A-Z.
                         personnes.filter { it.numeroBrut().isEmpty() || estConjointNumerote(it) }
                             .sortedWith(compareBy({ it.nom.trim().uppercase() }, { it.prenoms.trim().uppercase() }))
-                    } else if (triPersonnes == 3) {
-                        // v0.94 : tri Sosa - seuls les ancetres de la ligne directe,
-                        // meme affichage que d'Aboville.
-                        // sosa est une chaine : tri numerique (1, 2, 3... 10, pas 1, 10, 2).
-                        personnes.filter { it.sosa.trim().isNotEmpty() && it.sosa.trim() != "0" }
-                            .sortedBy { it.sosa.trim().toLongOrNull() ?: Long.MAX_VALUE }
                     } else {
-                        val membres = brancheChoisie?.let { b -> brancheDe(b, personnes) } ?: emptySet()
-                        if (brancheChoisie == null) parAboville else parAboville.filter { it.id in membres }
+                        // v0.157 : Sosa (racine) ou latéraux/descendants du dernier touché.
+                        val haut = pileSosa.lastOrNull()?.let { personneParId(personnes, it) }
+                        if (haut == null) listeSosa(personnes) else enfantsAffiches(haut, personnes)
                     }
                     // G3-14 : la recherche filtre sur nom, prenoms et lieux.
                     val entreesFiltrees: List<Any> = if (recherche.isBlank()) entrees else entrees.filter { entree ->
@@ -716,34 +695,16 @@ fun EcranApplication(
                             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                                Text(
-                                    personnes.size.toString() + " personnes",
-                                    Modifier.padding(end = 8.dp),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
                                 FilterChip(
                                     selected = triPersonnes == 3,
-                                    onClick = { triPersonnes = 3 },
-                                    label = { Text("Sosa") }
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                FilterChip(
-                                    selected = triPersonnes == 1,
-                                    onClick = { triPersonnes = 1 },
-                                    label = { Text("Aboville") }
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                FilterChip(
-                                    selected = triPersonnes == 2,
-                                    onClick = { triPersonnes = 2 },
-                                    label = { Text("Branches") }
+                                    onClick = { triPersonnes = 3; pileSosa = emptyList() },
+                                    label = { Text("Sosa (" + personnes.count { estSosa(it) } + ")") }
                                 )
                                 Spacer(Modifier.width(6.dp))
                                 FilterChip(
                                     selected = triPersonnes == 0,
                                     onClick = { triPersonnes = 0 },
-                                    label = { Text("A\u2013Z") }
+                                    label = { Text("A\u2013Z (" + personnes.size + ")") }
                                 )
                                 Spacer(Modifier.width(6.dp))
                                 // v0.101 : Autres = personnes sans n\u00B0 (Sosa / d'Aboville).
@@ -777,36 +738,38 @@ fun EcranApplication(
                                             color = if (active) Color.White else if (utilisee) CouleurVertFonce else CouleurInactif
                                         )
                                     }
-                                } else if (triPersonnes == 2) {
-                                    if (grandsParents.isEmpty()) {
+                                }
+                            }
+                        if (triPersonnes == 3) {
+                            // v0.157 : en-tete de navigation, nombre de personnes a chaque niveau.
+                            val haut = pileSosa.lastOrNull()?.let { personneParId(personnes, it) }
+                            Row(
+                                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                if (haut != null) {
+                                    TextButton(onClick = { pileSosa = pileSosa.dropLast(1) }) { Text("\u2039 Retour") }
+                                    Column(Modifier.weight(1f)) {
                                         Text(
-                                            "D\u00E9finissez le de cujus et ses parents pour voir les 4 branches.",
+                                            "Lat\u00E9raux et descendants de " + haut.titre() + " (" + entrees.size + ")",
+                                            style = MaterialTheme.typography.titleSmall
+                                        )
+                                        Text(
+                                            nombreDescendantsAffiches(haut, personnes).toString() + " personne(s) au total, tous niveaux",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
-                                    grandsParents.forEach { gp ->
-                                        val active = brancheChoisie == gp.id
-                                        TextButton(
-                                            onClick = { brancheChoisie = if (active) null else gp.id },
-                                            contentPadding = PaddingValues(horizontal = 6.dp)
-                                        ) {
-                                            Text(
-                                                gp.nom.trim() + (if (gp.numeroBrut().isNotEmpty()) " (" + gp.numeroBrut() + ")" else ""),
-                                                Modifier
-                                                    .background(
-                                                        if (active) CouleurVertPale else Color.Transparent,
-                                                        RoundedCornerShape(50)
-                                                    )
-                                                    .padding(horizontal = 8.dp, vertical = 2.dp),
-                                                fontWeight = FontWeight.Bold,
-                                                color = if (active) CouleurVertFonce else MaterialTheme.colorScheme.onSurfaceVariant,
-                                                maxLines = 1
-                                            )
-                                        }
-                                    }
+                                    TextButton(onClick = { ficheHorsListe = false; onIdOuvert(haut.id) }) { Text("Sa fiche") }
+                                } else {
+                                    Text(
+                                        entrees.size.toString() + " anc\u00EAtre(s) Sosa \u2014 touchez-en un pour voir ses lat\u00E9raux et descendants",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
                                 }
                             }
+                        }
                         if (deuxColonnes) {
                             // G3-17 : tablette ou paysage, grille a deux
                             // colonnes avec les memes cles stables.
@@ -819,7 +782,11 @@ fun EcranApplication(
                                     item(key = p.id, contentType = "personne") {
                                         CartePersonne(
                                             p,
-                                            onOuvrir = { ficheHorsListe = false; onIdOuvert(p.id) },
+                                            onOuvrir = {
+                                                // v0.157 : un Sosa (ou un lateral) qui a des lateraux/descendants s'ouvre en liste ; sinon sa fiche.
+                                                if (triPersonnes == 3 && enfantsAffiches(p, personnes).isNotEmpty()) pileSosa = pileSosa + p.id
+                                                else { ficheHorsListe = false; onIdOuvert(p.id) }
+                                            },
                                             onSupprimer = { onConfirmSuppression(p) }
                                         )
                                     }
@@ -849,7 +816,11 @@ fun EcranApplication(
                                         val p = entree as Personne
                                         CartePersonne(
                                             p,
-                                            onOuvrir = { ficheHorsListe = false; onIdOuvert(p.id) },
+                                            onOuvrir = {
+                                                // v0.157 : un Sosa (ou un lateral) qui a des lateraux/descendants s'ouvre en liste ; sinon sa fiche.
+                                                if (triPersonnes == 3 && enfantsAffiches(p, personnes).isNotEmpty()) pileSosa = pileSosa + p.id
+                                                else { ficheHorsListe = false; onIdOuvert(p.id) }
+                                            },
                                             onSupprimer = { onConfirmSuppression(p) }
                                         )
                                     }
