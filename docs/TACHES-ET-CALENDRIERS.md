@@ -49,3 +49,18 @@ Sauvegardes : les nouveaux champs sont facultatifs dans le JSON ; une base ancie
 - Se relit tel quel dans l'application (Outils › Import) ; copie dans `app/src/test/resources/Test.ged`.
 
 `GrosFichierTest` (JUnit) : import, renumérotation, anomalies, doublons, anciennes saisies, personnes isolées, trous généalogiques, alertes, suggestions, export, réimport (aucune date ne bouge) ; temps et tas JVM écrits dans la sortie (« MESURE_V159 »). **Les chiffres du tas JVM sont indicatifs : Android compte autrement ; seul un essai sur le téléphone fait foi.**
+
+### Mesures (exécution de la CI GitHub, JVM de bureau, 29 novembre 2026)
+
+| Opération (5 000 personnes, 86 748 lignes, 1 594 Ko) | Résultat |
+|---|---|
+| Import GEDCOM | 4,0 s |
+| Renumérotation | 0,2 s |
+| Anomalies de l'arbre / doublons / anciennes saisies / isolées / trous / alertes | 0,47 s / 0,93 s / 0,06 s / 0,01 s / 0,08 s / 0,09 s |
+| Suggestions de recherche (toutes les personnes, 5 484 pistes) | 0,15 s |
+| Export GEDCOM (1 781 Ko) | **7,7 s** |
+| Réimport de l'export | 4,0 s |
+| Tas JVM : avant / après import (modèle gardé en mémoire) | 9 Mo / 17 Mo (**+8 Mo**) |
+| Dates lues | 557 républicaines, 39 juliennes, aucune date invalide |
+
+Lecture honnête : la mémoire du modèle est modeste ; le point lent est l'**export** (7,7 s sur un poste de CI, recherches linéaires répétées dans la liste des personnes), à améliorer. Sur un téléphone, les temps seront plus longs (non mesurés).
