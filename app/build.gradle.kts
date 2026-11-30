@@ -11,8 +11,8 @@ android {
         applicationId = "com.plime.geneapoche"
         minSdk = 26
         targetSdk = 36
-        versionCode = 159
-        versionName = "0.159"
+        versionCode = 160
+        versionName = "0.160"
     }
 
     signingConfigs {

@@ -1,5 +1,9 @@
 # Historique des versions
 
+## v0.160 — Correctif : gel de l'écran principal
+
+- Signalement (Samsung SM-A325F, Android 13) : écran bloqué plus de 4 s, pile dans `Matcher.replaceAll`. Cause (introduite en v0.159) : la lecture des dates républicaines recompilait cinq expressions régulières **à chaque affichage de date**. Corrigé : expressions compilées une seule fois, et sortie immédiate pour les dates sans lettres (jj/mm/aaaa, aaaa) et pour les dates sans « julien ». Aucun changement de comportement.
+
 ## v0.159 — Tâches, calendriers républicain et julien, gros fichier
 
 - **Journal › Recherches** : « 5 du jour » devient **Priorités** ; nouvelle sous-vue **Tâches** juste après (Toutes / Priorités / Tâches / Manques).
