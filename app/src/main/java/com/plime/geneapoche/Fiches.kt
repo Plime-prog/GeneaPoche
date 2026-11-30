@@ -409,6 +409,11 @@ fun EcranPersonne(
                     ordreTypes.forEach { t ->
                         entrees.add(cleDate(champsEvenement(p, t).date) to ("ev:" + t))
                     }
+                    // v0.169 : les mariages SUIVANTS (remariages) ont leur place dans la chronologie.
+                    val unionsSupp = unionsDe(p, personnes).filter { !it.principale }
+                    unionsSupp.forEach { u ->
+                        entrees.add(cleDate(u.date) to ("um:" + u.conjoint.id.toString()))
+                    }
                     p.evenementsLibres.forEach { ev ->
                         entrees.add((anneeDe(ev.date)?.toLong() ?: -1L) * 10000L to ("evl:" + ev.id.toString()))
                     }
@@ -476,6 +481,39 @@ fun EcranPersonne(
                                                 color = if (ev.date.trim().isEmpty() && ev.lieu.trim().isEmpty()) GrisManquant else Color.Unspecified
                                             )
                                             Icon(Icons.Filled.Create, contentDescription = null, Modifier.size(14.dp), tint = GrisManquant)
+                                        }
+                                    }
+                                }
+                            }
+                            cle.startsWith("um:") -> {
+                                val idU = cle.removePrefix("um:").toLongOrNull() ?: 0L
+                                val u = unionsSupp.firstOrNull { it.conjoint.id == idU }
+                                if (u != null) {
+                                    val dU = u.date.trim()
+                                    val remplisU = listOf(dU, u.lieu.trim(), u.dept.trim()).count { it.isNotEmpty() }
+                                    val couleurU = if (remplisU >= 3) CouleurVert else if (remplisU >= 1) CouleurOrange else CouleurRouge
+                                    Card(
+                                        Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                                        border = BorderStroke(1.dp, couleurU)
+                                    ) {
+                                        Row(
+                                            Modifier.fillMaxWidth().padding(8.dp).clickable { onOuvrir(u.conjoint.id) },
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Box(Modifier.size(10.dp).clip(CircleShape).background(couleurU))
+                                            Spacer(Modifier.width(8.dp))
+                                            val aU = ageDePersonne(p, dU)
+                                            Text(
+                                                dateLigne(dU).ifEmpty { "  /  /    " } +
+                                                    (if (aU.isNotEmpty()) " " + aU else "") +
+                                                    " M \u2013 Remariage avec " + u.conjoint.titre() +
+                                                    (if (u.lieu.trim().isNotEmpty()) " \u00E0 " + lieuAffiche(u.lieu.trim()) else ""),
+                                                Modifier.weight(1f),
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                fontWeight = FontWeight.Medium,
+                                                color = if (dU.isEmpty() && u.lieu.isBlank()) GrisManquant else Color.Unspecified
+                                            )
                                         }
                                     }
                                 }

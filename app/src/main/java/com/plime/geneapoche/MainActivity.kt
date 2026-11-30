@@ -287,6 +287,7 @@ fun AppEcran(
         if (!charge) return
         val maintenant = System.currentTimeMillis()
         val aRetirer = mutableListOf<Piste>()
+        val suggestionsMemo = HashMap<Long, Set<String>>()  // v0.169 : une fois par personne
         pistes.filter { !it.faite }.forEach { ps ->
             // G2-17 : les rapports d'integrite restent dans le journal
             // jusqu'a leur suppression manuelle.
@@ -299,7 +300,8 @@ fun AppEcran(
             // restent ouvertes jusqu'a re-validation manuelle.
             if (ps.categorie.startsWith("verif_") && pers != null) return@forEach
             val encoreManquante = pers != null &&
-                suggestionsPour(pers, personnes).any { it.cle == ps.categorie }
+                suggestionsMemo.getOrPut(pers.id) { suggestionsPour(pers, personnes).map { it.cle }.toHashSet() }
+                    .contains(ps.categorie)
             if (pers == null || !encoreManquante) {
                 aRetirer.add(ps)
             }
@@ -309,8 +311,13 @@ fun AppEcran(
         // G5 : creation PAR LOT (une seule ecriture de preferences pour tous
         // les identifiants, au lieu d'un commit par piste sur le thread UI).
         val aCreer = mutableListOf<Pair<Long, Suggestion>>()
+        // v0.169 : categories deja ouvertes, indexees UNE fois par personne (avant : la liste des
+        // pistes etait reparcourue pour chaque personne = n x n, gel a la suppression d'une
+        // personne dans une grande base).
+        val categoriesParPersonne = HashMap<Long, MutableSet<String>>()
+        for (ps in pistes.toList()) if (!ps.faite) categoriesParPersonne.getOrPut(ps.personneId) { HashSet() }.add(ps.categorie)
         personnes.filter { personnesTouchees == null || it.id in personnesTouchees!! }.forEach { p ->
-            val existantes = pistes.filter { !it.faite && it.personneId == p.id }.map { it.categorie }.toSet()
+            val existantes: Set<String> = categoriesParPersonne[p.id] ?: emptySet()
             suggestionsPour(p, personnes).forEach { s ->
                 if (categoriesIgnorees.contains(p.id.toString() + "|" + s.cle)) return@forEach
                 if (s.cle !in existantes) aCreer.add(p.id to s)
