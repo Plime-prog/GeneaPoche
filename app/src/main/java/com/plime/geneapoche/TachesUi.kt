@@ -93,6 +93,7 @@ fun OngletTaches(
     var tick by remember { mutableStateOf(0) }
     var budget by remember { mutableStateOf(10) }
     var filtre by remember { mutableStateOf(0) }
+    var limite by remember(filtre) { mutableStateOf(30) }
     var edition by remember { mutableStateOf<Piste?>(null) }
     var nouvelle by remember { mutableStateOf(false) }
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -157,7 +158,14 @@ fun OngletTaches(
         if (liste.isEmpty()) {
             Text("Rien dans ce menu.", Modifier.padding(8.dp), style = MaterialTheme.typography.bodySmall)
         }
-        liste.forEach { t -> LigneTache(t, personnes, aujourdhui) { edition = it } }
+        // v0.165 : la liste est dans une colonne defilante NON paresseuse : on n'affiche que les
+        // premieres lignes (avec 5 000 personnes, plus de 5 000 pistes figeaient l'ecran).
+        liste.take(limite).forEach { t -> LigneTache(t, personnes, aujourdhui) { edition = it } }
+        if (liste.size > limite) {
+            TextButton(onClick = { limite += 30 }) {
+                Text("Afficher 30 de plus (reste " + (liste.size - limite).toString() + ")")
+            }
+        }
         Spacer(Modifier.height(24.dp))
     }
 

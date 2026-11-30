@@ -1,5 +1,10 @@
 # Historique des versions
 
+## v0.165 — Correctif : la liste des Tâches n'affiche plus des milliers de lignes d'un coup
+
+- Rapport de gel (Samsung SM-A325F, base de 5 000 personnes) : la pile ne contient que des mesures de mise en page imbriquées, sans fonction de l'application identifiable (code masqué). Cause **probable, non prouvée** : une liste non paresseuse affichant des milliers de lignes. La sous-vue Tâches (v0.159) en était une : avec 5 000 personnes, plus de 5 000 pistes étaient mises en page d'un coup. Corrigé : 30 lignes à la fois, bouton « Afficher 30 de plus ».
+- Si le gel persiste, dites sur quel écran vous étiez (Personnes, Journal › quelle vue, Arbre, Outils…) : sans cela, je ne peux pas désigner l'écran fautif.
+
 ## v0.164 — Correctif : gel pendant le tri par numéro (5 000 personnes)
 
 - Nouveau rapport de gel (Samsung SM-A325F, après l'import de `Test.ged`) : la pile montre un tri (`Arrays.sort`) dont le comparateur lance une expression régulière. Cause : la clé de tri d'un numéro (`cleNumero`, une regex par segment) était recalculée **à chaque comparaison** ; trier des milliers de personnes par numéro faisait des centaines de milliers d'appels. Corrigé : la clé est mémorisée par numéro (`MemoTexte`). Résultat inchangé.
