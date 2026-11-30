@@ -20,7 +20,11 @@ fun formaterDateHeure(ts: Long): String =
 
 // Formats d'affichage partout dans l'application :
 // dates "jj/mm/aaaa", heures "14h05" (les valeurs saisies restent libres).
-fun dateAffichee(s: String): String {
+private val memoDateAffichee = MemoTexte<String>()
+
+fun dateAffichee(s: String): String = memoDateAffichee.lire(s) { dateAfficheeBrut(it) }!!
+
+private fun dateAfficheeBrut(s: String): String {
     val t = s.trim()
     RX20.find(t)?.let { m ->
         return m.groupValues[1].padStart(2, '0') + "/" + m.groupValues[2].padStart(2, '0') + "/" + m.groupValues[3]
@@ -70,7 +74,11 @@ fun lieuAffiche(s: String): String {
 // Format unique impose : jj/mm/aaaa (ou, a defaut, l'annee seule aaaa),
 // ou une date du calendrier republicain (ex "22 Germinal An II"), gardee
 // telle quelle et completee de sa conversion gregorienne a l'affichage.
-fun dateValide(s: String): Boolean {
+private val memoDateValide = MemoTexte<Boolean>()
+
+fun dateValide(s: String): Boolean = memoDateValide.lire(s) { dateValideBrut(it) }!!
+
+private fun dateValideBrut(s: String): Boolean {
     val t = s.trim()
     if (t.isEmpty()) return true
     RX23.find(t)?.let { m ->
@@ -164,7 +172,11 @@ fun messageErreur(e: Exception, defaut: String): String {
 
 // Date COMPL\u00C8TE : jour + mois + ann\u00E9e (ou date r\u00E9publicaine, convertie
 // \u00E0 l'affichage). Une ann\u00E9e seule (aaaa) est INCOMPL\u00C8TE.
-fun dateComplete(s: String): Boolean {
+private val memoDateComplete = MemoTexte<Boolean>()
+
+fun dateComplete(s: String): Boolean = memoDateComplete.lire(s) { dateCompleteBrut(it) }!!
+
+private fun dateCompleteBrut(s: String): Boolean {
     val t = s.trim()
     if (t.isEmpty()) return false
     if (RX20.matches(t)) return true

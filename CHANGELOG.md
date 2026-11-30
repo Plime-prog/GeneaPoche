@@ -1,5 +1,9 @@
 # Historique des versions
 
+## v0.161 — Correctif : gel de l'écran (analyse répétée des dates et des accents)
+
+- Deuxième signalement de gel (Samsung SM-A325F) : l'écran principal reste occupé plus de 4 s à créer des expressions régulières pendant l'affichage. Les listes (dont Aboville) relisent les mêmes dates et les mêmes noms à chaque image. Les fonctions pures `sansAccents`, `lireDate`, `anneeDe`, `cleDate`, `dateAffichee`, `dateValide`, `dateComplete` et `repubAGregorien` **mémorisent** désormais leur résultat par texte (mémoire bornée, résultat identique). Cause exacte non prouvée : pas de profil précis sur le téléphone ; si le gel persiste, renvoyer le rapport.
+
 ## v0.160 — Correctif : gel de l'écran principal
 
 - Signalement (Samsung SM-A325F, Android 13) : écran bloqué plus de 4 s, pile dans `Matcher.replaceAll`. Cause (introduite en v0.159) : la lecture des dates républicaines recompilait cinq expressions régulières **à chaque affichage de date**. Corrigé : expressions compilées une seule fois, et sortie immédiate pour les dates sans lettres (jj/mm/aaaa, aaaa) et pour les dates sans « julien ». Aucun changement de comportement.
