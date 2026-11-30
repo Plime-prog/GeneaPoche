@@ -1,5 +1,12 @@
 # Historique des versions
 
+## v0.168 — Correctif : saisie d'un second mariage (remariage) depuis « Ajouter un événement »
+
+- Problème signalé : sur une personne déjà mariée, « Ajouter un événement » puis « Mariage » reprenait le conjoint, la date, le lieu et la source du **premier** mariage (et, pour une femme, ouvrait même la correction du premier mariage) : impossible de saisir un second mariage vierge.
+- Corrigé : le formulaire s'ouvre maintenant **vide** (nouveau mariage) ; le conjoint à choisir ou saisir est celui du nouveau mariage. Le premier mariage reste intact (rangement de l'union déjà en place depuis la v0.158).
+- Si l'on enregistre un second mariage **sans indiquer de conjoint**, l'enregistrement est refusé avec un message clair (il écraserait sinon la date du premier mariage). Un mariage ne peut pas exister sans conjoint dans GénéaPoche.
+- Non testé sur téléphone ; tests unitaires ajoutés (V168Test).
+
 ## v0.167 — Correctif : le diagnostic du Journal se calcule en arrière-plan
 
 - Rapport de gel (Samsung SM-A325F, 5 000 personnes) après la v0.166 : même zone (calculs de dates et d'expressions régulières pendant l'affichage). La v0.166 avait mémorisé le diagnostic, mais son **premier calcul** (anomalies, doublons par paires, anciennes saisies, isolées, anniversaires, trous) durait plusieurs secondes sur le téléphone, sur le fil principal.
