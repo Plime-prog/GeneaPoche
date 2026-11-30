@@ -39,6 +39,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.key
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.setValue
@@ -516,6 +519,17 @@ fun erreursSaisie(personnes: List<Personne>): List<ErreurSaisie> {
     return res
 }
 
+// v0.167 : resultats du diagnostic de la Synthese (calcules en arriere-plan).
+class DiagnosticJournal(
+    val anomalies: List<AnomalieAVerifier>,
+    val aCorriger: List<ErreurSaisie>,
+    val doublons: List<Doublon>,
+    val isolees: List<Personne>,
+    val nonCertifiees: List<Personne>,
+    val anniversaires: List<AlerteJour>,
+    val trous: Pair<Int, Int>
+)
+
 @Composable
 fun EcranJournal(
     pistes: List<Piste>,
@@ -585,12 +599,36 @@ fun EcranJournal(
     } else emptyMap()
     val prioritaires: List<Piste> = if (vueRecherches) groupesRech.values.flatten() else emptyList()
     val prioritairesGroupe = groupesRech[groupeRech] ?: emptyList()
-    val anomalies = if (vueSynthese) remember(empreinte, rafraichir, anomaliesIgnorees) { anomaliesDeLArbre(personnes, anomaliesIgnorees) } else emptyList()
-    val aCorriger = if (vueSynthese) remember(empreinte, rafraichir) { erreursSaisie(personnes) } else emptyList()
-    val doublons = if (vueSynthese) remember(empreinte, rafraichir, gardes) { doublonsPotentiels(personnes, gardes) } else emptyList()
-    val isolees = if (vueSynthese) remember(empreinte, rafraichir) { personnesIsolees(personnes) } else emptyList()
-    val nonCertifiees = if (vueSynthese) remember(empreinte, rafraichir) { personnes.filterNot { identiteCertifiee(it) } } else emptyList()
-    val anniversaires = if (vueSynthese) remember(empreinte, rafraichir, jourLocal()) { alertesDuJour(personnes) } else emptyList()
+    // v0.167 : meme memorise, mais calcule HORS du fil principal (premier calcul de plusieurs
+    // secondes sur un telephone avec 5 000 personnes) ; la synthese affiche « Calcul en cours »
+    // jusqu'au resultat. Une erreur de concurrence (fiche modifiee pendant le calcul) donne un
+    // resultat vide, recalcule a la modification suivante.
+    val jourDiag = jourLocal()
+    val diag: DiagnosticJournal? = if (vueSynthese) {
+        produceState<DiagnosticJournal?>(null, empreinte, rafraichir, anomaliesIgnorees, gardes, jourDiag) {
+            value = withContext(Dispatchers.Default) {
+                try {
+                    DiagnosticJournal(
+                        anomaliesDeLArbre(personnes, anomaliesIgnorees),
+                        erreursSaisie(personnes),
+                        doublonsPotentiels(personnes, gardes),
+                        personnesIsolees(personnes),
+                        personnes.filterNot { identiteCertifiee(it) },
+                        alertesDuJour(personnes),
+                        trousGenealogiques(personnes)
+                    )
+                } catch (e: Exception) {
+                    DiagnosticJournal(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), Pair(0, 0))
+                }
+            }
+        }.value
+    } else null
+    val anomalies = diag?.anomalies ?: emptyList()
+    val aCorriger = diag?.aCorriger ?: emptyList()
+    val doublons = diag?.doublons ?: emptyList()
+    val isolees = diag?.isolees ?: emptyList()
+    val nonCertifiees = diag?.nonCertifiees ?: emptyList()
+    val anniversaires = diag?.anniversaires ?: emptyList()
     // GeneaPoche 12 : BUG CORRIGE - les identites non certifiees comptaient
     // AUSSI dans l'encadre : il ne doit pas disparaitre tant qu'il reste
     // quelque chose a examiner (anomalie, doublon, branche isolee, identite).
@@ -717,7 +755,7 @@ fun EcranJournal(
         // somme des renseignements manquants des indicateurs n/6 (date et
         // lieu de N, M, D) de toute la base.
         item {
-            val (trous, attendus) = remember(empreinte, rafraichir) { trousGenealogiques(personnes) }
+            val (trous, attendus) = diag?.trous ?: Pair(0, 0)
             Card(
                 Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable { onVueJournal(1) },
                 colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -821,6 +859,15 @@ fun EcranJournal(
                 TextButton(onClick = onReafficherAnomalies) {
                     Text("R\u00E9afficher les anomalies ignor\u00E9es", fontSize = 12.sp)
                 }
+            }
+        }
+        if (vueSynthese && diag == null) {
+            item {
+                Text(
+                    "Calcul du diagnostic en cours\u2026",
+                    Modifier.padding(8.dp), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
         if (diagnostic) {

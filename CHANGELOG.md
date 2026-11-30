@@ -1,5 +1,11 @@
 # Historique des versions
 
+## v0.167 — Correctif : le diagnostic du Journal se calcule en arrière-plan
+
+- Rapport de gel (Samsung SM-A325F, 5 000 personnes) après la v0.166 : même zone (calculs de dates et d'expressions régulières pendant l'affichage). La v0.166 avait mémorisé le diagnostic, mais son **premier calcul** (anomalies, doublons par paires, anciennes saisies, isolées, anniversaires, trous) durait plusieurs secondes sur le téléphone, sur le fil principal.
+- Corrigé : ce calcul se fait **en arrière-plan** ; la Synthèse affiche « Calcul du diagnostic en cours… » puis les résultats. Les autres vues (Recherches, Tâches, Manques) ne le déclenchent pas.
+- Je n'ai toujours **aucune mesure sur téléphone** : la durée réelle sur le Samsung reste inconnue.
+
 ## v0.166 — Correctif : le Journal ne recalcule plus tout à chaque affichage
 
 - Rapport de gel (Samsung SM-A325F, base de 5 000 personnes) : la pile s'arrête dans un calcul de dates (`LocalDate.of`) pendant l'affichage. Cause **trouvée dans le code** : l'écran Journal recalculait à **chaque recomposition**, et quelle que soit la sous-vue (même Tâches ou Manques), le tri de toutes les recherches, les anomalies, les anciennes saisies, les doublons (comparaison par paires), les personnes isolées, les identités non certifiées, les anniversaires du jour et les trous généalogiques.
