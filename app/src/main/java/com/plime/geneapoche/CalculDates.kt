@@ -12,7 +12,11 @@ import java.time.temporal.ChronoUnit
 // evenements, date +/- une duree, intervalle d'annees).
 // Logique PURE (aucune dependance Android) : testee en JVM.
 
-fun sansAccents(s: String): String =
+private val memoSansAccents = MemoTexte<String>()
+
+fun sansAccents(s: String): String = memoSansAccents.lire(s) { sansAccentsBrut(it) }!!
+
+private fun sansAccentsBrut(s: String): String =
     Normalizer.normalize(s, Normalizer.Form.NFD).replace(RX14, "")
 
 private val MoisSansAccent = listOf(
@@ -44,7 +48,11 @@ private fun sansSuffixeJour(t: String): String =
 
 // Lit une date COMPLETE : "05/10/1798", "5.10.1798", "5 octobre 1798",
 // "1er mai 1843", ou date republicaine ("14 Vend\u00e9miaire an VII").
-fun lireDate(s: String): LocalDate? {
+private val memoLireDate = MemoTexte<LocalDate>()
+
+fun lireDate(s: String): LocalDate? = memoLireDate.lire(s) { lireDateBrut(it) }
+
+private fun lireDateBrut(s: String): LocalDate? {
     val t = sansSuffixeJour(s.trim())
     if (t.isEmpty()) return null
     RX20.find(t)?.let { m ->

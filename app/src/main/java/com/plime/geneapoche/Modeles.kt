@@ -170,7 +170,11 @@ fun moisRepubli(s: String): Int? {
     return null
 }
 
-fun repubAGregorien(s: String): String? {
+private val memoRepub = MemoTexte<String>()
+
+fun repubAGregorien(s: String): String? = memoRepub.lire(s) { repubAGregorienBrut(it) }
+
+private fun repubAGregorienBrut(s: String): String? {
     // v0.159 : lecture reprise dans Calendriers.kt (formes d'acte "1er", "jour
     // complementaire", "sans-culottides" ; ans II a XIII) et dates JULIENNES
     // ("05/10/1700 julien") converties de la meme facon.
