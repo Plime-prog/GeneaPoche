@@ -633,6 +633,11 @@ fun EcranSaisieActe(
                         // cadre du marie) ; on le re-prerempli en mariage (elle = mariee,
                         // son mari = marie avec ses parents).
                         val pe = exPersonne
+                        if (t == "M" && type != "M" && pe != null && pe.id == personneId && !editionActe &&
+                            aDejaUneUnion(pe, personnes)) {
+                            // v0.168 : remariage = NOUVEAU mariage vide (le premier reste intact).
+                            remplirDepuis(prefillNouveauMariage(pe, personnes))
+                        } else
                         if (t == "M" && type != "M" && pe != null && pe.id == personneId &&
                             (pe.sexe == "F" || (pe.sexe.isBlank() && conjointPourMariage(pe, personnes)?.sexe == "M"))) {
                             val d0 = date; val h0 = heure; val c0 = commune; val dp0 = dept

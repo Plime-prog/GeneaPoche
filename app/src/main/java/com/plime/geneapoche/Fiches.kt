@@ -1163,6 +1163,25 @@ fun conjointPourMariage(p: Personne, personnes: List<Personne>): Personne? {
     return (if (d.isNotEmpty()) liens.firstOrNull { it.dateMariage.trim() == d } else null) ?: liens.first()
 }
 
+// v0.168 : "Ajouter un evenement" > "Mariage" sur une personne DEJA mariee : formulaire d'un
+// NOUVEAU mariage (remariage). Le conjoint, la date, le lieu, les temoins et la source du
+// premier mariage ne sont PAS repris : le second mariage part vide, le premier reste intact.
+fun aDejaUneUnion(p: Personne, personnes: List<Personne>): Boolean =
+    conjointPourMariage(p, personnes) != null &&
+        (p.dateMariage.isNotBlank() || p.lieuMariage.isNotBlank() || p.unions.isNotEmpty() || p.tousConjoints().size > 1)
+
+fun prefillNouveauMariage(p: Personne, personnes: List<Personne>): ActeSaisie {
+    val q = p.copy(
+        conjoint = 0L, conjointsSupp = mutableListOf(),
+        dateMariage = "", heureMariage = "", lieuMariage = "", deptMariage = "",
+        contratMariage = "", dispenses = "",
+        temoinsM = mutableListOf(), signatairesM = mutableListOf()
+    )
+    val sansConjoint = personnes.filter { it.id != p.id && it.conjoint != p.id && !it.conjointsSupp.contains(p.id) }
+    return prefillActe(q, sansConjoint, "M", editionFiche = false, citations = emptyList())
+        .copy(editionFiche = false, acteId = 0L)
+}
+
 data class EvChamps(val date: String, val heure: String, val lieu: String, val dept: String)
 
 // ---------------------------------------------------------------- Pr\u00E9-remplissage

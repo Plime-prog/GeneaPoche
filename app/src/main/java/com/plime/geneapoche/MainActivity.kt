@@ -1592,6 +1592,13 @@ fun AppEcran(
                 ?: matchPersonneActe(personnes, a.nom, a.prenoms, "")
             val exMariee = personneParId(personnes, a.marieeId)
                 ?: matchPersonneActe(personnes, a.marieeNom, a.marieePrenoms, "")
+            // v0.168 : second mariage sans conjoint -> refus clair (sinon il ECRASERAIT le premier).
+            if (exMarie != null && exMariee == null && a.marieeNom.isBlank() && a.marieePrenoms.isBlank() &&
+                aDejaUneUnion(exMarie, personnes)) {
+                message = "Second mariage non enregistr\u00E9 : indiquez ou choisissez la mari\u00E9e (ou le mari\u00E9) " +
+                    "de ce nouveau mariage. Le premier mariage reste inchang\u00E9."
+                return
+            }
             val refusSexe = refusSexeMariage(exMarie?.sexe ?: a.sexe, exMariee?.sexe ?: "")
             if (refusSexe != null) {
                 message = refusSexe
