@@ -1271,26 +1271,6 @@ fun AppEcran(
         }
     }
 
-    // v0.163 : le remplacement de la base (renumerotation, controle des liens, serialisation JSON et
-    // ecriture chiffree de TOUTES les personnes) se fait HORS du fil principal, sous un voile qui bloque
-    // les touches : avec 5 000 personnes, le faire sur le fil principal figeait l'ecran plus de 4 s.
-    fun remplacerBase(importees: List<Personne>) {
-        occupation = "Enregistrement de " + importees.size + " personnes... (ne touchez plus l'\u00E9cran)"
-        modele.blocage = true
-        scopeTravail.launch(Dispatchers.Default) {
-            try {
-                remplacerBaseDirect(importees)
-            } catch (e: Exception) {
-                withContext(Dispatchers.Main) { message = messageErreur(e, "\u00C9chec du remplacement de la base.") }
-            } finally {
-                withContext(Dispatchers.Main) {
-                    occupation = ""
-                    modele.blocage = false
-                }
-            }
-        }
-    }
-
     fun remplacerBaseDirect(importees: List<Personne>) {
         // G1-09 : sauvegarde automatique de la base avant remplacement.
         Stockage.sauvegardeAvantImport(ctx)
@@ -1324,6 +1304,26 @@ fun AppEcran(
         derniersJson.clear()
         enregistrer()
         message = importees.size.toString() + " personnes import\u00E9es. Sauvegarde de la base pr\u00E9c\u00E9dente conserv\u00E9e (menu \u00AB Restaurer la base d'avant import \u00BB)."
+    }
+
+    // v0.163 : le remplacement de la base (renumerotation, controle des liens, serialisation JSON et
+    // ecriture chiffree de TOUTES les personnes) se fait HORS du fil principal, sous un voile qui bloque
+    // les touches : avec 5 000 personnes, le faire sur le fil principal figeait l'ecran plus de 4 s.
+    fun remplacerBase(importees: List<Personne>) {
+        occupation = "Enregistrement de " + importees.size + " personnes... (ne touchez plus l'\u00E9cran)"
+        modele.blocage = true
+        scopeTravail.launch(Dispatchers.Default) {
+            try {
+                remplacerBaseDirect(importees)
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) { message = messageErreur(e, "\u00C9chec du remplacement de la base.") }
+            } finally {
+                withContext(Dispatchers.Main) {
+                    occupation = ""
+                    modele.blocage = false
+                }
+            }
+        }
     }
 
     // G\u00E9n\u00E9aPoche 3 : \u00E9v\u00E9nements libres de la chronologie (intitul\u00E9
