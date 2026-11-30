@@ -1,6 +1,6 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 29 novembre 2026 (v0.158). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 29 novembre 2026 (v0.159). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
@@ -98,6 +98,13 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 - `decoderImageReduite` : 2048 px par défaut ; `android:largeHeap` ; `resumeMemoire`, `extraireFils` dans `DiagnosticBlocage`.
 - `departementsUtilises` (Geographie.kt) : damier limité aux départements présents.
 - Biographie : enfants via `enfantsChrono`.
+
+## Ajouts v0.159
+
+- `Taches.kt` (logique pure) : statuts, priorités, `etatEcheance`, `ordonnerTaches`, `tachesPourDuree` (« que faire en N minutes »), `filtrerTaches`, `terminerTache`. `Piste` gagne `statut`, `priorite`, `echeance`, `minutes` (JSON facultatif, défauts « A », 2, vide, 0). `TachesUi.kt` : `OngletTaches`. `Journal.kt` : vue 5 = Tâches, vue 3 renommée Priorités.
+- `Calendriers.kt` : `lireRepubli`, `moisRepubliSur`, `lireJulien`, `julienVersGregorien`, `dateGedcomCalendrier`, `dateGedcomCalendrierVersInterne`. `repubAGregorien` (Modeles.kt) lit le républicain puis le julien ; tout le code qui convertissait déjà (tri, âge, année, affichage) gère donc le julien. `dateGedcom` / `dateFrancaise` (Export.kt) écrivent et relisent les échappements `@#DFRENCH R@` / `@#DJULIAN@`.
+- `GrosFichierTest` + `app/src/test/resources/Test.ged` (généré par `outils/generer_test_ged.py`).
+- Détail : `docs/TACHES-ET-CALENDRIERS.md`.
 
 ## Ajouts v0.158
 

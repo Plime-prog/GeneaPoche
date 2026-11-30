@@ -972,7 +972,8 @@ fun EcranApplication(
                     vueJournal = vueJournal,
                     onVueJournal = { vueJournal = it },
                     vueStat = vueStat,
-                    onVueStat = { vueStat = it }
+                    onVueStat = { vueStat = it },
+                    onAjouterTache = { ps -> (pistes as? MutableList<Piste>)?.add(ps); enregistrer() }
                 )
                 }
             }

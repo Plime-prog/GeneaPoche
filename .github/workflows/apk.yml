@@ -86,6 +86,12 @@ jobs:
             exit 1
           fi
 
+      # v0.159 : mesures de temps et de memoire du test sur le gros fichier (Test.ged).
+      - name: Mesures du gros fichier
+        if: always()
+        run: |
+          grep -rh "MESURE_V159" app/build/test-results 2>/dev/null | sed 's/^ *//' | sort -u || true
+
       # v0.140 : controle de la signature. Sans secrets, les deux APK DOIVENT porter
       # le certificat stable du depot (sinon Android refuse la mise a jour).
       - name: Verifier la signature des APK
