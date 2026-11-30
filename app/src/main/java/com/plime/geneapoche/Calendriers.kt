@@ -24,14 +24,31 @@ private val RX_REPUBLI = Regex(
 
 // Normalise les ecritures d'acte : "1er" -> "1", "2e", "3eme" ; "jour(s)
 // complementaire(s)", "sans-culottides" -> "complementaire" ; "l'an" -> "an".
+private val RX_ORD_REPUBLI = Regex("^(\\d{1,2})\\s*(?:er|re|e|\u00e8me|eme)\\b", RegexOption.IGNORE_CASE)
+private val RX_LAN_REPUBLI = Regex("\\bl'\\s*an\\b", RegexOption.IGNORE_CASE)
+private val RX_JOURS_COMPL = Regex("\\bjours?\\s+compl[\u00e9e]mentaires?\\b", RegexOption.IGNORE_CASE)
+private val RX_SANS_CUL = Regex("\\bsans[- ]?culottides?\\b", RegexOption.IGNORE_CASE)
+private val RX_COMPL = Regex("\\bcompl[\u00e9e]mentaires?\\b", RegexOption.IGNORE_CASE)
+private val RX_ESP_REPUBLI = Regex("\\s+")
+
+// Une date republicaine contient forcement des LETTRES (mois). Les dates ordinaires
+// (jj/mm/aaaa, aaaa) sortent tout de suite : cette lecture est appelee a chaque
+// affichage de date (correctif v0.160 : plus aucune compilation de regex par appel).
+private fun contientLettre(s: String): Boolean {
+    for (c in s) if (c.isLetter()) return true
+    return false
+}
+
+// Normalise les ecritures d'acte : "1er" -> "1", "2e", "3eme" ; "jour(s)
+// complementaire(s)", "sans-culottides" -> "complementaire" ; "l'an" -> "an".
 private fun normaliserRepubli(s: String): String {
-    var t = s.trim().replace('’', '\'')
-    t = t.replace(Regex("^(\\d{1,2})\\s*(?:er|re|e|ème|eme)\\b", RegexOption.IGNORE_CASE), "$1")
-    t = t.replace(Regex("(?i)\\bl'\\s*an\\b"), "an")
-    t = t.replace(Regex("(?i)\\bjours?\\s+compl[ée]mentaires?\\b"), "complementaire")
-    t = t.replace(Regex("(?i)\\bsans[- ]?culottides?\\b"), "complementaire")
-    t = t.replace(Regex("(?i)\\bcompl[ée]mentaires?\\b"), "complementaire")
-    return t.replace(Regex("\\s+"), " ")
+    var t = s.trim().replace('\u2019', '\'')
+    t = RX_ORD_REPUBLI.replace(t, "$1")
+    t = RX_LAN_REPUBLI.replace(t, "an")
+    t = RX_JOURS_COMPL.replace(t, "complementaire")
+    t = RX_SANS_CUL.replace(t, "complementaire")
+    t = RX_COMPL.replace(t, "complementaire")
+    return RX_ESP_REPUBLI.replace(t, " ")
 }
 
 // Mois republicain avec refus d'un debut AMBIGU ("ven" = vendemiaire ou ventose).
@@ -52,6 +69,7 @@ fun moisRepubliSur(s: String): Int? {
 // ou hors des bornes reelles (an I a XIV, 6e jour complementaire seulement
 // les ans sextiles III, VII, XI).
 fun lireRepubli(s: String): DateRepublicaine? {
+    if (!contientLettre(s)) return null
     val t = normaliserRepubli(s)
     if (t.isEmpty()) return null
     val m = RX_REPUBLI.find(t) ?: return null
@@ -76,6 +94,7 @@ private val RX_JULIEN_LETTRES = Regex(
 data class DateJulienne(val jour: Int, val mois: Int, val an: Int)
 
 fun lireJulien(s: String): DateJulienne? {
+    if (s.length < 9 || !s.contains("jul", ignoreCase = true)) return null
     val t = s.trim()
     var j: Int; var mo: Int; var a: Int
     val n = RX_JULIEN_NUM.find(t)
