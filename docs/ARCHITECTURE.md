@@ -1,6 +1,6 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 29 novembre 2026 (v0.163). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 29 novembre 2026 (v0.164). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
@@ -98,6 +98,10 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 - `decoderImageReduite` : 2048 px par défaut ; `android:largeHeap` ; `resumeMemoire`, `extraireFils` dans `DiagnosticBlocage`.
 - `departementsUtilises` (Geographie.kt) : damier limité aux départements présents.
 - Biographie : enfants via `enfantsChrono`.
+
+## Ajouts v0.164
+
+- `cleNumero` mémorisée par numéro (`MemoTexte`, 50 000 entrées). Règle : une clé de tri coûteuse se calcule une fois par élément ou se mémorise, jamais dans le comparateur.
 
 ## Ajouts v0.163
 

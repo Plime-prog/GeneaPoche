@@ -37,8 +37,13 @@ fun anneeNaissance(p: Personne): Int =
 // Cle de tri par numero croissant (Sosa ou d'Aboville) : le numero est
 // decoupe en segments compares un a un ("1.3" < "1.10" < "2"), les
 // personnes sans numero passent en fin de liste.
-fun cleNumero(p: Personne): List<Int> {
-    val t = p.numeroBrut().trim()
+// v0.164 : memorisee par numero (texte) : les tris appelaient cette fonction (avec une regex par
+// segment) a CHAQUE comparaison, soit des centaines de milliers d'appels pour 5 000 personnes.
+private val memoCleNumero = MemoTexte<List<Int>>(max = 50000)
+
+fun cleNumero(p: Personne): List<Int> = memoCleNumero.lire(p.numeroBrut().trim()) { cleNumeroTexte(it) }!!
+
+private fun cleNumeroTexte(t: String): List<Int> {
     if (t.isEmpty()) return listOf(Int.MAX_VALUE)
     // v0.155 : "4b" (conjoint) = [4, 0, rang] : juste apres "4", avant ses enfants "4.1".
     return t.split(".").flatMap { seg ->
