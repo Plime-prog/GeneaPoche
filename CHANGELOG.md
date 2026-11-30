@@ -1,5 +1,10 @@
 # Historique des versions
 
+## v0.164 — Correctif : gel pendant le tri par numéro (5 000 personnes)
+
+- Nouveau rapport de gel (Samsung SM-A325F, après l'import de `Test.ged`) : la pile montre un tri (`Arrays.sort`) dont le comparateur lance une expression régulière. Cause : la clé de tri d'un numéro (`cleNumero`, une regex par segment) était recalculée **à chaque comparaison** ; trier des milliers de personnes par numéro faisait des centaines de milliers d'appels. Corrigé : la clé est mémorisée par numéro (`MemoTexte`). Résultat inchangé.
+- Limites restantes à 5 000 personnes : l'écran Personnes recalcule encore ses listes à chaque affichage et chaque enregistrement réécrit toute la base. À améliorer si vous gardez de très grandes bases.
+
 ## v0.163 — Correctif : l'enregistrement après import ne fige plus l'écran
 
 - Test sur téléphone (Samsung SM-A325F) avec `Test.ged` (5 000 personnes) : après la confirmation de l'import, l'écran se bloquait plus de 4 s, la pile montrant `JSONArray.toString`. Cause : le remplacement de la base (renumérotation, contrôle des liens, sérialisation JSON et écriture chiffrée de toutes les personnes) s'exécutait sur le fil principal. Corrigé : ce travail se fait **en arrière-plan**, derrière une fenêtre modale « Enregistrement de N personnes… » qui bloque les touches (et le retour) jusqu'à la fin.
