@@ -78,6 +78,9 @@ class ModeleVueGeneaPoche : ViewModel() {
     var dialogueDelai by mutableStateOf(false)
     // G2-06 : indicateur d'occupation (image, GEDCOM, sauvegarde).
     var occupation by mutableStateOf("")
+    // v0.163 : vrai pendant un travail long en arriere-plan (enregistrement apres import) :
+    // un voile bloque les touches pour qu'aucune modification ne se melange au travail.
+    var blocage by mutableStateOf(false)
     // G3-19 : derniere suppression annulable (Snackbar "Annuler").
     var annulation by mutableStateOf<AnnulationSuppression?>(null)
 }

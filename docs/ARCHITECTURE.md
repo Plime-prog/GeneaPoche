@@ -1,6 +1,6 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 29 novembre 2026 (v0.162). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 29 novembre 2026 (v0.163). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
@@ -98,6 +98,10 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 - `decoderImageReduite` : 2048 px par défaut ; `android:largeHeap` ; `resumeMemoire`, `extraireFils` dans `DiagnosticBlocage`.
 - `departementsUtilises` (Geographie.kt) : damier limité aux départements présents.
 - Biographie : enfants via `enfantsChrono`.
+
+## Ajouts v0.163
+
+- `MainActivity.remplacerBase` lance `remplacerBaseDirect` sur `Dispatchers.Default` ; `ModeleVue.blocage` affiche un `Dialog` modal (touches et retour bloqués). Les écritures d'état Compose depuis l'arrière-plan passent par le snapshot global. `enregistrer()` reste synchrone pour les modifications courantes (limite connue sur 5 000 personnes).
 
 ## Ajouts v0.162
 
