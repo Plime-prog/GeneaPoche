@@ -1271,7 +1271,27 @@ fun AppEcran(
         }
     }
 
+    // v0.163 : le remplacement de la base (renumerotation, controle des liens, serialisation JSON et
+    // ecriture chiffree de TOUTES les personnes) se fait HORS du fil principal, sous un voile qui bloque
+    // les touches : avec 5 000 personnes, le faire sur le fil principal figeait l'ecran plus de 4 s.
     fun remplacerBase(importees: List<Personne>) {
+        occupation = "Enregistrement de " + importees.size + " personnes... (ne touchez plus l'\u00E9cran)"
+        modele.blocage = true
+        scopeTravail.launch(Dispatchers.Default) {
+            try {
+                remplacerBaseDirect(importees)
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) { message = messageErreur(e, "\u00C9chec du remplacement de la base.") }
+            } finally {
+                withContext(Dispatchers.Main) {
+                    occupation = ""
+                    modele.blocage = false
+                }
+            }
+        }
+    }
+
+    fun remplacerBaseDirect(importees: List<Personne>) {
         // G1-09 : sauvegarde automatique de la base avant remplacement.
         Stockage.sauvegardeAvantImport(ctx)
         personnes.clear()
@@ -2385,6 +2405,21 @@ fun AppEcran(
                 onPurgerAnnulation = { modele.annulation = null }
             )
         )
+        // v0.163 : fenetre modale (touches et retour bloques) pendant un travail long en arriere-plan.
+        if (modele.blocage) {
+            androidx.compose.ui.window.Dialog(
+                onDismissRequest = {},
+                properties = androidx.compose.ui.window.DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false)
+            ) {
+                Surface(shape = RoundedCornerShape(12.dp), color = Color.White) {
+                    Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                        CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 3.dp)
+                        Spacer(Modifier.width(14.dp))
+                        Text(occupation.ifEmpty { "Enregistrement en cours..." })
+                    }
+                }
+            }
+        }
         // G2-06 : indicateur d'occupation (image, GEDCOM, sauvegarde).
         if (occupation.isNotEmpty()) {
             Surface(

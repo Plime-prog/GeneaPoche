@@ -1,5 +1,10 @@
 # Historique des versions
 
+## v0.163 — Correctif : l'enregistrement après import ne fige plus l'écran
+
+- Test sur téléphone (Samsung SM-A325F) avec `Test.ged` (5 000 personnes) : après la confirmation de l'import, l'écran se bloquait plus de 4 s, la pile montrant `JSONArray.toString`. Cause : le remplacement de la base (renumérotation, contrôle des liens, sérialisation JSON et écriture chiffrée de toutes les personnes) s'exécutait sur le fil principal. Corrigé : ce travail se fait **en arrière-plan**, derrière une fenêtre modale « Enregistrement de N personnes… » qui bloque les touches (et le retour) jusqu'à la fin.
+- **Limite connue, non corrigée** : chaque modification ultérieure réenregistre toutes les personnes, sur le fil principal ; avec 5 000 personnes sur ce téléphone, un simple enregistrement peut encore durer plusieurs secondes. Une base réelle de quelques centaines de personnes n'est pas concernée. Piste : enregistrement incrémental ou asynchrone (à concevoir).
+
 ## v0.162 — Correctif : gel à l'import d'un gros fichier (expressions régulières recompilées)
 
 - Test sur téléphone (Samsung SM-A325F) : après l'import de `Test.ged` (5 000 personnes), l'écran se bloque ; la pile montre `Pattern.compile` pendant un appui. Cause **trouvée dans le code** : plusieurs expressions régulières étaient **recompilées à chaque appel**, notamment à chaque lieu (une expression par département : 96 compilations par lieu), à chaque ligne et à chaque date du GEDCOM. Sur 5 000 personnes cela fait des centaines de milliers de compilations. Corrigé : toutes sont compilées une seule fois (`Export.kt`, `SourcesGedcom.kt`, `Archives.kt`, `Journal.kt`, `Modeles.kt`). Résultat inchangé.
