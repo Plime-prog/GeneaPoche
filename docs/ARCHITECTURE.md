@@ -1,6 +1,6 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 30 novembre 2026 (v0.168). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 30 novembre 2026 (v0.169). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
@@ -98,6 +98,10 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 - `decoderImageReduite` : 2048 px par défaut ; `android:largeHeap` ; `resumeMemoire`, `extraireFils` dans `DiagnosticBlocage`.
 - `departementsUtilises` (Geographie.kt) : damier limité aux départements présents.
 - Biographie : enfants via `enfantsChrono`.
+
+## Ajouts v0.169
+
+- `Fiches.kt` : entrées `um:<conjoint>` de la chronologie (unions non principales via `unionsDe`). `MainActivity.completerJournal` : pistes indexées par personne (plus de n × n).
 
 ## Ajouts v0.168
 

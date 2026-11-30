@@ -1,5 +1,10 @@
 # Historique des versions
 
+## v0.169 — Correctifs : remariage dans la chronologie, gel à la suppression d'une personne
+
+- **Chronologie** : les mariages suivants (remariages) n'apparaissaient pas ; chaque union supplémentaire a maintenant sa ligne « M – Remariage avec … », triée par date (touchez-la pour ouvrir la fiche du conjoint).
+- **Gel à la suppression d'une personne** (rapport sur le Samsung SM-A325F, grande base) : cause trouvée dans le code : la mise à jour des pistes du Journal, déclenchée par chaque enregistrement complet, reparcourait **toute** la liste des pistes pour **chaque** personne (n × n) et recalculait les suggestions pour chaque piste. Les pistes sont désormais indexées une seule fois par personne. Aucune mesure sur téléphone.
+
 ## v0.168 — Correctif : saisie d'un second mariage (remariage) depuis « Ajouter un événement »
 
 - Problème signalé : sur une personne déjà mariée, « Ajouter un événement » puis « Mariage » reprenait le conjoint, la date, le lieu et la source du **premier** mariage (et, pour une femme, ouvrait même la correction du premier mariage) : impossible de saisir un second mariage vierge.
