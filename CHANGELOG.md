@@ -1,5 +1,10 @@
 # Historique des versions
 
+## v0.162 — Correctif : gel à l'import d'un gros fichier (expressions régulières recompilées)
+
+- Test sur téléphone (Samsung SM-A325F) : après l'import de `Test.ged` (5 000 personnes), l'écran se bloque ; la pile montre `Pattern.compile` pendant un appui. Cause **trouvée dans le code** : plusieurs expressions régulières étaient **recompilées à chaque appel**, notamment à chaque lieu (une expression par département : 96 compilations par lieu), à chaque ligne et à chaque date du GEDCOM. Sur 5 000 personnes cela fait des centaines de milliers de compilations. Corrigé : toutes sont compilées une seule fois (`Export.kt`, `SourcesGedcom.kt`, `Archives.kt`, `Journal.kt`, `Modeles.kt`). Résultat inchangé.
+- Le rapport de gel de la v0.161 est ce qui a permis de la trouver ; la v0.161 (mémorisation) reste utile mais ne suffisait pas.
+
 ## v0.161 — Correctif : gel de l'écran (analyse répétée des dates et des accents)
 
 - Deuxième signalement de gel (Samsung SM-A325F) : l'écran principal reste occupé plus de 4 s à créer des expressions régulières pendant l'affichage. Les listes (dont Aboville) relisent les mêmes dates et les mêmes noms à chaque image. Les fonctions pures `sansAccents`, `lireDate`, `anneeDe`, `cleDate`, `dateAffichee`, `dateValide`, `dateComplete` et `repubAGregorien` **mémorisent** désormais leur résultat par texte (mémoire bornée, résultat identique). Cause exacte non prouvée : pas de profil précis sur le téléphone ; si le gel persiste, renvoyer le rapport.

@@ -123,7 +123,7 @@ fun titreCourt(p: Personne): String {
 fun jourMoisDe(date: String): Pair<Int, Int>? {
     val d = date.trim()
     if (d.isEmpty()) return null
-    val regex = Regex("^(\\d{1,2})/(\\d{1,2})/(\\d{4})$")
+    val regex = RXJ_JMA
     val m = regex.find(d)
     if (m != null) return Pair(m.groupValues[1].toInt(), m.groupValues[2].toInt())
     val g = repubAGregorien(d) ?: return null
@@ -487,7 +487,7 @@ private fun propositionLieu(l: String): String {
 
 fun erreursSaisie(personnes: List<Personne>): List<ErreurSaisie> {
     val res = mutableListOf<ErreurSaisie>()
-    val normalise = Regex(", (\\d{5}|2[AB]\\d{3})(,|$)")
+    val normalise = RXJ_CP
     for (p in personnes) {
         val champs = listOf(
             "naissance" to p.lieuNaissance,
@@ -1303,3 +1303,6 @@ fun LigneRechercheCompacte(
         }
     }
 }
+
+private val RXJ_JMA = Regex("^(\\d{1,2})/(\\d{1,2})/(\\d{4})$")
+private val RXJ_CP = Regex(", (\\d{5}|2[AB]\\d{3})(,|$)")

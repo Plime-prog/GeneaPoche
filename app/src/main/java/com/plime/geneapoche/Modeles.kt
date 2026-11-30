@@ -29,7 +29,7 @@ fun sansPays(s: String): String =
 // compatibilit\u00E9 des anciennes bases). Vide si le lieu n'a pas de code.
 fun deptDuLieu(l: String): String {
     // v0.93 : insensible a la casse (codes de Corse "2a004" d'anciennes bases).
-    val m = Regex("(^|, )(\\d{5}|2[AB]\\d{3})(,|$)", RegexOption.IGNORE_CASE).find(l.trim()) ?: return ""
+    val m = RXM_CP.find(l.trim()) ?: return ""
     return m.groupValues[2].take(2).uppercase()
 }
 
@@ -843,3 +843,5 @@ data class Piste(
 
 
 
+
+private val RXM_CP = Regex("(^|, )(\\d{5}|2[AB]\\d{3})(,|$)", RegexOption.IGNORE_CASE)
