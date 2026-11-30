@@ -55,10 +55,10 @@ fun periodeGedcom(p: String): String? {
 
 fun periodeDepuisGedcom(v: String): String {
     val t = v.trim()
-    Regex("^(?:FROM\\s+)?(\\d{4})\\s+TO\\s+(\\d{4})$", RegexOption.IGNORE_CASE).find(t)?.let { m ->
+    RXS_1.find(t)?.let { m ->
         return m.groupValues[1] + "-" + m.groupValues[2]
     }
-    Regex("^BET\\s+(\\d{4})\\s+AND\\s+(\\d{4})$", RegexOption.IGNORE_CASE).find(t)?.let { m ->
+    RXS_2.find(t)?.let { m ->
         return m.groupValues[1] + "-" + m.groupValues[2]
     }
     return dateFrancaise(t)
@@ -400,3 +400,8 @@ fun lireSourcesGedcom(lignes: List<String>, idPersonne: Map<String, Long>): Sour
     }
     return SourcesLues(sources, citations)
 }
+
+// v0.162 : expressions compilees UNE SEULE FOIS (avant : recompilees a chaque date lue ou ecrite,
+// soit des dizaines de milliers de compilations a l'import d'un gros fichier).
+private val RXS_1 = Regex("^(?:FROM\\s+)?(\\d{4})\\s+TO\\s+(\\d{4})$", RegexOption.IGNORE_CASE)
+private val RXS_2 = Regex("^BET\\s+(\\d{4})\\s+AND\\s+(\\d{4})$", RegexOption.IGNORE_CASE)

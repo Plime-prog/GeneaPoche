@@ -26,7 +26,7 @@ fun dateGedcom(s: String): String? {
     dateGedcomCalendrier(t)?.let { return it }
     // v0.128 : "vers 12/03/1850" gardait la date exacte et perdait "vers" ;
     // le format GEDCOM ne porte le qualificatif qu'avec une annee.
-    Regex("^(vers|avant|apr\\u00E8s|apres)\\s+.*?(\\d{4})", RegexOption.IGNORE_CASE).find(t)?.let { m ->
+    RXE_1.find(t)?.let { m ->
         val q = when (m.groupValues[1].lowercase()) { "vers" -> "ABT"; "avant" -> "BEF"; else -> "AFT" }
         return q + " " + m.groupValues[2]
     }
@@ -44,16 +44,16 @@ fun dateGedcom(s: String): String? {
         }
         if (reelle) return jour.toString() + " " + moisGedcom(mois) + " " + m.groupValues[3]
     }
-    Regex("vers\\s+(\\d{4})", RegexOption.IGNORE_CASE).find(t)?.let { m ->
+    RXE_2.find(t)?.let { m ->
         return "ABT " + m.groupValues[1]
     }
-    Regex("avant\\s+(\\d{4})", RegexOption.IGNORE_CASE).find(t)?.let { m ->
+    RXE_3.find(t)?.let { m ->
         return "BEF " + m.groupValues[1]
     }
-    Regex("apr\\u00E8s\\s+(\\d{4})", RegexOption.IGNORE_CASE).find(t)?.let { m ->
+    RXE_4.find(t)?.let { m ->
         return "AFT " + m.groupValues[1]
     }
-    Regex("(\\d{1,2})\\s*(janvier|fevrier|f\\u00E9vrier|mars|avril|mai|juin|juillet|aout|ao\\u00FBt|septembre|octobre|novembre|decembre|d\\u00E9cembre)\\s+(\\d{4})", RegexOption.IGNORE_CASE).find(t)?.let { m ->
+    RXE_5.find(t)?.let { m ->
         val nom = m.groupValues[2].lowercase(Locale.FRANCE)
         val index = when (nom) {
             "janvier" -> 1; "fevrier", "f\u00E9vrier" -> 2; "mars" -> 3; "avril" -> 4; "mai" -> 5
@@ -226,7 +226,7 @@ fun construireGedcom(
     lignes.add("0 HEAD")
     lignes.add("1 SOUR GENEAPOCHE")
     lignes.add("2 NAME GeneaPoche")
-    lignes.add("2 VERS 0.161") // G2-02 : version REELLE de l'application ; un test verifie l'accord avec versionName
+    lignes.add("2 VERS 0.162") // G2-02 : version REELLE de l'application ; un test verifie l'accord avec versionName
     lignes.add("1 CHAR UTF-8")
     lignes.add("1 LANG fr")
     // G\u00E9n\u00E9aPoche 3 : double format d'export. 5.5.1 pour Heredis ;
@@ -457,7 +457,7 @@ fun dateFrancaise(s: String): String {
     // on garde donc le qualificatif et l'annee ("vers 1850").
     val annees = RX40.findAll(t).map { it.value }.toList()
     if (annees.isNotEmpty()) {
-        val q = Regex("^(ABT|ABOUT|EST|CAL|BEF|BEFORE|AFT|AFTER|BET|BETWEEN)\\b", RegexOption.IGNORE_CASE)
+        val q = RXE_QUALIF
             .find(t)?.groupValues?.get(1)?.uppercase()
         when (q) {
             "ABT", "ABOUT", "EST", "CAL" -> return "vers " + annees[0]
@@ -473,16 +473,16 @@ fun dateFrancaise(s: String): String {
         // chaque export/reimport.
         if (mois != null) return m.groupValues[1].padStart(2, '0') + "/" + mois.toString().padStart(2, '0') + "/" + m.groupValues[3]
     }
-    Regex("ABT\\s+(\\d{4})", RegexOption.IGNORE_CASE).find(t)?.let { m ->
+    RXE_6.find(t)?.let { m ->
         return "vers " + m.groupValues[1]
     }
-    Regex("BEF\\s+(\\d{4})", RegexOption.IGNORE_CASE).find(t)?.let { m ->
+    RXE_7.find(t)?.let { m ->
         return "avant " + m.groupValues[1]
     }
-    Regex("AFT\\s+(\\d{4})", RegexOption.IGNORE_CASE).find(t)?.let { m ->
+    RXE_8.find(t)?.let { m ->
         return "apr\u00e8s " + m.groupValues[1]
     }
-    Regex("BET\\s+(\\d{4})\\s+AND\\s+(\\d{4})", RegexOption.IGNORE_CASE).find(t)?.let { m ->
+    RXE_9.find(t)?.let { m ->
         return "entre " + m.groupValues[1] + " et " + m.groupValues[2]
     }
     RX28.find(t)?.let { m ->
@@ -615,7 +615,7 @@ fun importerGedcomRapporte(texte: String): ResultatImport {
     val notesPartagees = mutableMapOf<String, String>()
     val notesUtilisees = mutableSetOf<String>()
     lignes.forEach { l ->
-        val mn = Regex("^0\\s+(@[^@]+@)\\s+NOTE(?:\\s(.*))?$", RegexOption.DOT_MATCHES_ALL).find(l.trim())
+        val mn = RXE_NOTE0.find(l.trim())
         if (mn != null) notesPartagees[mn.groupValues[1]] = mn.groupValues[2].replace("@@", "@")
     }
     fun texteNote(valeur: String): String {
@@ -677,7 +677,7 @@ fun importerGedcomRapporte(texte: String): ResultatImport {
     var dateTampon = ""
 
     lignes.forEach { ligne ->
-        val m = Regex("^(\\d+)\\s+(.*)$", RegexOption.DOT_MATCHES_ALL).find(ligne) ?: return@forEach
+        val m = RXE_LIGNE.find(ligne) ?: return@forEach
         val niveau = m.groupValues[1].toIntOrNull() ?: return@forEach
         val contenu = m.groupValues[2].trim()
         if (niveau == 0) {
@@ -1055,3 +1055,18 @@ fun importerGedcom(texte: String): List<Personne> = importerGedcomRapporte(texte
 
 
 
+
+// v0.162 : expressions compilees UNE SEULE FOIS (avant : recompilees a chaque date lue ou ecrite,
+// soit des dizaines de milliers de compilations a l'import d'un gros fichier).
+private val RXE_1 = Regex("^(vers|avant|apr\\u00E8s|apres)\\s+.*?(\\d{4})", RegexOption.IGNORE_CASE)
+private val RXE_2 = Regex("vers\\s+(\\d{4})", RegexOption.IGNORE_CASE)
+private val RXE_3 = Regex("avant\\s+(\\d{4})", RegexOption.IGNORE_CASE)
+private val RXE_4 = Regex("apr\\u00E8s\\s+(\\d{4})", RegexOption.IGNORE_CASE)
+private val RXE_5 = Regex("(\\d{1,2})\\s*(janvier|fevrier|f\\u00E9vrier|mars|avril|mai|juin|juillet|aout|ao\\u00FBt|septembre|octobre|novembre|decembre|d\\u00E9cembre)\\s+(\\d{4})", RegexOption.IGNORE_CASE)
+private val RXE_6 = Regex("ABT\\s+(\\d{4})", RegexOption.IGNORE_CASE)
+private val RXE_7 = Regex("BEF\\s+(\\d{4})", RegexOption.IGNORE_CASE)
+private val RXE_8 = Regex("AFT\\s+(\\d{4})", RegexOption.IGNORE_CASE)
+private val RXE_9 = Regex("BET\\s+(\\d{4})\\s+AND\\s+(\\d{4})", RegexOption.IGNORE_CASE)
+private val RXE_QUALIF = Regex("^(ABT|ABOUT|EST|CAL|BEF|BEFORE|AFT|AFTER|BET|BETWEEN)\\b", RegexOption.IGNORE_CASE)
+private val RXE_NOTE0 = Regex("^0\\s+(@[^@]+@)\\s+NOTE(?:\\s(.*))?$", RegexOption.DOT_MATCHES_ALL)
+private val RXE_LIGNE = Regex("^(\\d+)\\s+(.*)$", RegexOption.DOT_MATCHES_ALL)

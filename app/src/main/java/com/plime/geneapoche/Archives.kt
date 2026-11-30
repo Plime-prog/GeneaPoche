@@ -47,8 +47,8 @@ fun numeroDepartement(t: String): Int? {
         val d = insee.groupValues[1].toIntOrNull()
         if (d != null && NomsDepartements.containsKey(d)) return d
     }
-    for ((n, nom) in NomsDepartements) {
-        if (Regex("(?i)\\b" + Regex.escape(nom) + "\\b").containsMatchIn(t)) return n
+    for ((n, rx) in RegexNomsDepartements) {
+        if (rx.containsMatchIn(t)) return n
     }
     return null
 }
@@ -60,3 +60,8 @@ fun numeroDepartement(t: String): Int? {
 // par l'utilisateur lui-meme.
 
 
+
+// v0.162 : une expression par departement, compilee une seule fois (avant : 96 compilations par lieu).
+private val RegexNomsDepartements: List<Pair<Int, Regex>> by lazy {
+    NomsDepartements.map { (n, nom) -> n to Regex("(?i)\\b" + Regex.escape(nom) + "\\b") }
+}

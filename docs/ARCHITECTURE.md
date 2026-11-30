@@ -1,6 +1,6 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 29 novembre 2026 (v0.161). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 29 novembre 2026 (v0.162). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
@@ -98,6 +98,10 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 - `decoderImageReduite` : 2048 px par défaut ; `android:largeHeap` ; `resumeMemoire`, `extraireFils` dans `DiagnosticBlocage`.
 - `departementsUtilises` (Geographie.kt) : damier limité aux départements présents.
 - Biographie : enfants via `enfantsChrono`.
+
+## Ajouts v0.162
+
+- Règle : **aucune `Regex(...)` ni `toRegex()` dans le corps d'une fonction appelée en boucle** ; toujours un `val` de niveau fichier (ou `by lazy`). Corrigé dans `Export.kt` (`RXE_*`), `SourcesGedcom.kt` (`RXS_*`), `Archives.kt` (`RegexNomsDepartements`), `Journal.kt` (`RXJ_*`), `Modeles.kt` (`RXM_CP`).
 
 ## Ajouts v0.161
 
