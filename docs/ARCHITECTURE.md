@@ -1,6 +1,6 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 29 novembre 2026 (v0.165). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 29 novembre 2026 (v0.166). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
@@ -98,6 +98,10 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 - `decoderImageReduite` : 2048 px par défaut ; `android:largeHeap` ; `resumeMemoire`, `extraireFils` dans `DiagnosticBlocage`.
 - `departementsUtilises` (Geographie.kt) : damier limité aux départements présents.
 - Biographie : enfants via `enfantsChrono`.
+
+## Ajouts v0.166
+
+- `EcranJournal` : `empreinte` (hash des personnes) et `empreintePistes` servent de clés à des `remember` ; diagnostic (anomalies, saisies, doublons, isolées, identités, anniversaires, trous) calculé seulement en vue Synthèse (`vueJournal == 0`), tri et groupes des recherches seulement en vues 1 et 3. Règle : aucun calcul O(n) ou O(n²) dans le corps d'un composable sans `remember`.
 
 ## Ajouts v0.165
 

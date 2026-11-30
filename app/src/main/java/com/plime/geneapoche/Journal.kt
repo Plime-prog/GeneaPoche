@@ -567,29 +567,30 @@ fun EcranJournal(
     val ctxJournal = LocalContext.current
     LaunchedEffect(Unit) { BaseCommunes.charger(ctxJournal) }
     key(rafraichir) {
-    val ouvertes = pistes.filter { !it.faite }
-    // REGLE DES 75 ANS : seules les recherches dont l'\u00E9v\u00E9nement vis\u00E9 est
-    // survenu il y a PLUS de 75 ans \u00E0 la date du jour sont affich\u00E9es (actes
-    // librement communicables). Tri : l'\u00E9v\u00E9nement le plus proche de nous
-    // d'abord. Plafond : 10 recherches au total. Chaque carte rappelle le
-    // num\u00E9ro d'Aboville de la personne concern\u00E9e.
-    // v0.138 : TOUTES les recherches ouvertes, en liste compacte non deployee,
-    // dans l'ordre croissant des numeros (Sosa puis d'Aboville).
-    val prioritaires = ouvertes
-        .sortedWith { a, b -> comparerNumeros(numeroDePiste(a, personnes), numeroDePiste(b, personnes)) }
-    // v0.157 : Toutes en trois menus (Sosa, lateraux, autres).
+    // v0.166 : ces calculs (tri des recherches, anomalies, doublons, isolees, anniversaires...) etaient
+    // refaits a CHAQUE recomposition, quelle que soit la sous-vue ; avec 5 000 personnes cela bloquait
+    // l'ecran. Ils sont maintenant MEMORISES (recalcules si une fiche, une piste, le bouton Actualiser
+    // ou les anomalies ignorees changent) et ne sont calcules que dans la vue qui les affiche.
+    val empreinte = personnes.fold(personnes.size) { h, p -> h * 31 + p.hashCode() }
+    val empreintePistes = pistes.fold(pistes.size) { h, ps -> h * 31 + (if (ps.faite) 1 else 0) + ps.id.toInt() }
+    val ouvertes = remember(empreintePistes) { pistes.filter { !it.faite } }
+    val vueSynthese = vueJournal == 0
+    val vueRecherches = vueJournal == 1 || vueJournal == 3
+    // Tri : numero (Sosa puis d'Aboville) ; groupes Sosa / lateraux / autres.
     var groupeRech by remember { mutableStateOf(0) }
-    val groupesRech = prioritaires.groupBy { groupeRecherche(personneParId(personnes, it.personneId)) }
+    val groupesRech: Map<Int, List<Piste>> = if (vueRecherches) remember(empreinte, empreintePistes) {
+        ouvertes
+            .sortedWith { a, b -> comparerNumeros(numeroDePiste(a, personnes), numeroDePiste(b, personnes)) }
+            .groupBy { groupeRecherche(personneParId(personnes, it.personneId)) }
+    } else emptyMap()
+    val prioritaires: List<Piste> = if (vueRecherches) groupesRech.values.flatten() else emptyList()
     val prioritairesGroupe = groupesRech[groupeRech] ?: emptyList()
-    val anomalies = anomaliesDeLArbre(personnes, anomaliesIgnorees)
-    // v0.90 : anciennes saisies \u00E0 corriger (lieux, dates).
-    val aCorriger = erreursSaisie(personnes)
-    // G\u00E9n\u00E9aPoche 11 (11.2) : diagnostic complet de l'arbre.
-    val doublons = doublonsPotentiels(personnes, gardes)
-    val isolees = personnesIsolees(personnes)
-    val nonCertifiees = personnes.filterNot { identiteCertifiee(it) }
-    // G\u00E9n\u00E9aPoche 12 (12.3) : anniversaires du jour (alertes locales).
-    val anniversaires = alertesDuJour(personnes)
+    val anomalies = if (vueSynthese) remember(empreinte, rafraichir, anomaliesIgnorees) { anomaliesDeLArbre(personnes, anomaliesIgnorees) } else emptyList()
+    val aCorriger = if (vueSynthese) remember(empreinte, rafraichir) { erreursSaisie(personnes) } else emptyList()
+    val doublons = if (vueSynthese) remember(empreinte, rafraichir, gardes) { doublonsPotentiels(personnes, gardes) } else emptyList()
+    val isolees = if (vueSynthese) remember(empreinte, rafraichir) { personnesIsolees(personnes) } else emptyList()
+    val nonCertifiees = if (vueSynthese) remember(empreinte, rafraichir) { personnes.filterNot { identiteCertifiee(it) } } else emptyList()
+    val anniversaires = if (vueSynthese) remember(empreinte, rafraichir, jourLocal()) { alertesDuJour(personnes) } else emptyList()
     // GeneaPoche 12 : BUG CORRIGE - les identites non certifiees comptaient
     // AUSSI dans l'encadre : il ne doit pas disparaitre tant qu'il reste
     // quelque chose a examiner (anomalie, doublon, branche isolee, identite).
@@ -716,7 +717,7 @@ fun EcranJournal(
         // somme des renseignements manquants des indicateurs n/6 (date et
         // lieu de N, M, D) de toute la base.
         item {
-            val (trous, attendus) = trousGenealogiques(personnes)
+            val (trous, attendus) = remember(empreinte, rafraichir) { trousGenealogiques(personnes) }
             Card(
                 Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable { onVueJournal(1) },
                 colors = CardDefaults.cardColors(containerColor = Color.White),

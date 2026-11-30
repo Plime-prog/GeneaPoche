@@ -1,5 +1,11 @@
 # Historique des versions
 
+## v0.166 — Correctif : le Journal ne recalcule plus tout à chaque affichage
+
+- Rapport de gel (Samsung SM-A325F, base de 5 000 personnes) : la pile s'arrête dans un calcul de dates (`LocalDate.of`) pendant l'affichage. Cause **trouvée dans le code** : l'écran Journal recalculait à **chaque recomposition**, et quelle que soit la sous-vue (même Tâches ou Manques), le tri de toutes les recherches, les anomalies, les anciennes saisies, les doublons (comparaison par paires), les personnes isolées, les identités non certifiées, les anniversaires du jour et les trous généalogiques.
+- Corrigé : ces calculs sont **mémorisés** (recalculés si une fiche, une piste, « Actualiser » ou les anomalies ignorées changent) et **ne sont faits que dans la vue qui les affiche** (Synthèse : diagnostic ; Recherches : tri et groupes).
+- Reste à vérifier sur téléphone : d'autres écrans (Personnes, Statistiques, Arbre) peuvent avoir le même défaut avec 5 000 personnes.
+
 ## v0.165 — Correctif : la liste des Tâches n'affiche plus des milliers de lignes d'un coup
 
 - Rapport de gel (Samsung SM-A325F, base de 5 000 personnes) : la pile ne contient que des mesures de mise en page imbriquées, sans fonction de l'application identifiable (code masqué). Cause **probable, non prouvée** : une liste non paresseuse affichant des milliers de lignes. La sous-vue Tâches (v0.159) en était une : avec 5 000 personnes, plus de 5 000 pistes étaient mises en page d'un coup. Corrigé : 30 lignes à la fois, bouton « Afficher 30 de plus ».
