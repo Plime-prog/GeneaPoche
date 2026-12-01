@@ -1,6 +1,10 @@
-# Reste à faire — état au 1er décembre 2026 (v0.172)
+# Reste à faire — état au 1er décembre 2026 (v0.173)
 
 *Récapitulatif honnête : ce qui est fait, ce qui reste, ce qui n'est pas vérifié. Mis à jour à chaque version.*
+
+## 0. Banc d'essai émulateur (v0.173)
+
+Existe : parcours sur 5 000 personnes, téléphone et tablette virtuels (`docs/BANC-EMULATEUR.md`). **À ajouter** : saisie et enregistrement d'une fiche / d'un mariage, suppression d'une personne, import par le sélecteur, petite taille d'écran, grande police, Android plus ancien.
 
 ## 1. Rien n'a été mesuré sur un téléphone
 
