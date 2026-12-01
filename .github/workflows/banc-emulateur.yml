@@ -64,6 +64,8 @@ jobs:
       - name: Emulateur Android
         timeout-minutes: 20
         run: |
+          set -o pipefail
+          (
           SDK="$ANDROID_HOME"
           ls -l /dev/kvm || echo "ATTENTION : pas de /dev/kvm"
           echo "== licences"; yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
@@ -86,6 +88,7 @@ jobs:
           "$SDK/platform-tools/adb" shell settings put global transition_animation_scale 0 || true
           "$SDK/platform-tools/adb" shell settings put global animator_duration_scale 0 || true
           echo "== pret"
+          ) 2>&1 | tee /tmp/etape-emulateur.log
 
       - name: Parcours sur 5 000 personnes
         timeout-minutes: 25
@@ -94,7 +97,9 @@ jobs:
       - name: Resultats du banc
         if: always()
         run: |
-          "$ANDROID_HOME/platform-tools/adb" logcat -d -s BANC | tee /tmp/banc-logcat.txt || true
+          timeout 30 "$ANDROID_HOME/platform-tools/adb" logcat -d -s BANC | tee /tmp/banc-logcat.txt || true
+          echo "### Emulateur ${{ matrix.nom }}" >> "$GITHUB_STEP_SUMMARY"
+          tail -40 /tmp/etape-emulateur.log >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
           echo "### Banc ${{ matrix.nom }}" >> "$GITHUB_STEP_SUMMARY"
           grep -E "APPAREIL|ETAPE|BILAN|DONNEES" /tmp/banc-logcat.txt | sed 's/^.*BANC *: *//' >> "$GITHUB_STEP_SUMMARY" || true
 
@@ -105,5 +110,6 @@ jobs:
           name: banc-${{ matrix.nom }}
           path: |
             /tmp/banc-logcat.txt
+            /tmp/etape-emulateur.log
             /tmp/emulateur.log
             app/build/reports/androidTests
