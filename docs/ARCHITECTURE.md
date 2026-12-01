@@ -1,6 +1,6 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 30 novembre 2026 (v0.172). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 30 novembre 2026 (v0.173). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
@@ -98,6 +98,10 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 - `decoderImageReduite` : 2048 px par défaut ; `android:largeHeap` ; `resumeMemoire`, `extraireFils` dans `DiagnosticBlocage`.
 - `departementsUtilises` (Geographie.kt) : damier limité aux départements présents.
 - Biographie : enfants via `enfantsChrono`.
+
+## Ajouts v0.173
+
+- `app/src/androidTest/…/BancGrosFichierTest.kt` + `.github/workflows/banc-emulateur.yml` : banc d'essai émulateur (voir `docs/BANC-EMULATEUR.md`). Dépendances `androidTestImplementation` uniquement.
 
 ## Ajouts v0.172
 

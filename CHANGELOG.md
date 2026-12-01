@@ -1,5 +1,11 @@
 # Historique des versions
 
+## v0.173 — Banc d'essai sur émulateur (téléphone et tablette)
+
+- Nouveau workflow « Banc emulateur » : démarre un émulateur Android 13 sur un serveur GitHub, charge les 5 000 personnes de `Test.ged`, tape le code PIN sur le vrai pavé, parcourt les onglets, les défilements, la rotation et le verrouillage, et **échoue si l'écran reste figé plus de 4 s**. Deux appareils : téléphone moyen et tablette. Voir `docs/BANC-EMULATEUR.md`.
+- Premiers résultats : pire figeage 1,6 s (téléphone) et 2,5 s (tablette), au démarrage. Un émulateur n'est pas votre Samsung : indicatif seulement ; les saisies, enregistrements et suppressions ne sont pas encore couverts.
+- L'application elle-même ne change pas ; les bibliothèques de test ne sont que dans l'APK de test, jamais dans les APK livrés.
+
 ## v0.172 — Correctif : gel à l'enregistrement d'un mariage / d'une fiche avec une grande base
 
 - Rapport (saisie de deux remariages, Samsung SM-A325F, base de test de 5 000 personnes) : l'enregistrement déclenché par un toucher reconstruisait tout le JSON de la base **sur le fil principal** (trace : `JSONArray.toString`) et figeait l'écran plus de 4 s.

@@ -1,0 +1,120 @@
+name: Banc emulateur
+
+# v0.173 : banc d'essai sur emulateur Android (gros fichier de 5 000 personnes). Lancement manuel
+# (onglet Actions) ou sur les branches « banc-* ». Hors du workflow APK : il n'en ralentit pas les versions.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['banc-*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: banc-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  banc:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nom: telephone-moyen
+            appareil: pixel_4a
+            api: 33
+          - nom: tablette
+            appareil: pixel_c
+            api: 33
+    name: banc (${{ matrix.nom }})
+    steps:
+      - name: Recuperer le depot
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: JDK 17
+        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Gradle 9.8.2
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          gradle-version: '9.8.2'
+
+      - name: Wrapper Gradle
+        run: |
+          gradle wrapper --gradle-version 9.8.2 --no-daemon
+          chmod +x gradlew
+
+      # KVM : indispensable pour un emulateur rapide sur le serveur.
+      - name: Activer KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Fichier de test (5 000 personnes fictives)
+        run: |
+          mkdir -p app/src/androidTest/assets
+          cp app/src/test/resources/Test.ged app/src/androidTest/assets/Test.ged
+
+      - name: Emulateur Android
+        timeout-minutes: 20
+        run: |
+          set -o pipefail
+          (
+          SDK="$ANDROID_HOME"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          ls -l /dev/kvm || echo "ATTENTION : pas de /dev/kvm"
+          echo "== licences"; yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          echo "== installation des paquets"
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "emulator" "platform-tools" "system-images;android-${{ matrix.api }};google_apis;x86_64" | tail -3
+          echo "== creation de l'appareil"
+          echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd -n banc -k "system-images;android-${{ matrix.api }};google_apis;x86_64" -d "${{ matrix.appareil }}" --force
+          "$SDK/cmdline-tools/latest/bin/avdmanager" list avd | head -20
+          "$SDK/emulator/emulator" -accel-check || true
+          echo "== demarrage"
+          nohup "$SDK/emulator/emulator" -avd banc -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > /tmp/emulateur.log 2>&1 < /dev/null &
+          sleep 20
+          timeout 300 "$SDK/platform-tools/adb" wait-for-device || { echo "emulateur introuvable"; tail -40 /tmp/emulateur.log; exit 1; }
+          for i in $(seq 1 90); do
+            [ "$("$SDK/platform-tools/adb" shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break
+            sleep 5
+          done
+          [ "$("$SDK/platform-tools/adb" shell getprop sys.boot_completed | tr -d '\r')" = "1" ] || { echo "demarrage trop long"; tail -40 /tmp/emulateur.log; exit 1; }
+          "$SDK/platform-tools/adb" shell input keyevent 82 || true
+          "$SDK/platform-tools/adb" shell settings put global window_animation_scale 0 || true
+          "$SDK/platform-tools/adb" shell settings put global transition_animation_scale 0 || true
+          "$SDK/platform-tools/adb" shell settings put global animator_duration_scale 0 || true
+          echo "== pret"
+          ) 2>&1 | tee /tmp/etape-emulateur.log
+
+      - name: Parcours sur 5 000 personnes
+        timeout-minutes: 25
+        run: |
+          set -o pipefail
+          ./gradlew connectedDebugAndroidTest --no-daemon --stacktrace 2>&1 | tee /tmp/banc.log
+
+      - name: Resultats du banc
+        if: always()
+        run: |
+          timeout 30 "$ANDROID_HOME/platform-tools/adb" logcat -d -s BANC | tee /tmp/banc-logcat.txt || true
+          echo "### Emulateur ${{ matrix.nom }}" >> "$GITHUB_STEP_SUMMARY"
+          tail -40 /tmp/etape-emulateur.log >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          echo "### Banc ${{ matrix.nom }}" >> "$GITHUB_STEP_SUMMARY"
+          grep -E "APPAREIL|ETAPE|BILAN|DONNEES" /tmp/banc-logcat.txt | sed 's/^.*BANC *: *//' >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Archiver les rapports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: banc-${{ matrix.nom }}
+          path: |
+            /tmp/banc-logcat.txt
+            /tmp/etape-emulateur.log
+            /tmp/emulateur.log
+            app/build/reports/androidTests
