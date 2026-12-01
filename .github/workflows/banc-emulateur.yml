@@ -62,23 +62,33 @@ jobs:
           cp app/src/test/resources/Test.ged app/src/androidTest/assets/Test.ged
 
       - name: Emulateur Android
+        timeout-minutes: 20
         run: |
           SDK="$ANDROID_HOME"
-          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "$SDK/cmdline-tools/latest/bin/sdkmanager" "emulator" "platform-tools" "system-images;android-${{ matrix.api }};google_apis;x86_64" > /dev/null
+          ls -l /dev/kvm || echo "ATTENTION : pas de /dev/kvm"
+          echo "== licences"; yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          echo "== installation des paquets"
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "emulator" "platform-tools" "system-images;android-${{ matrix.api }};google_apis;x86_64" | tail -3
+          echo "== creation de l'appareil"
           echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd -n banc -k "system-images;android-${{ matrix.api }};google_apis;x86_64" -d "${{ matrix.appareil }}" --force
-          nohup "$SDK/emulator/emulator" -avd banc -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > /tmp/emulateur.log 2>&1 &
-          "$SDK/platform-tools/adb" wait-for-device
-          for i in $(seq 1 120); do
+          "$SDK/emulator/emulator" -accel-check || true
+          echo "== demarrage"
+          nohup "$SDK/emulator/emulator" -avd banc -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > /tmp/emulateur.log 2>&1 < /dev/null &
+          sleep 20
+          timeout 300 "$SDK/platform-tools/adb" wait-for-device || { echo "emulateur introuvable"; tail -40 /tmp/emulateur.log; exit 1; }
+          for i in $(seq 1 90); do
             [ "$("$SDK/platform-tools/adb" shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break
             sleep 5
           done
+          [ "$("$SDK/platform-tools/adb" shell getprop sys.boot_completed | tr -d '\r')" = "1" ] || { echo "demarrage trop long"; tail -40 /tmp/emulateur.log; exit 1; }
           "$SDK/platform-tools/adb" shell input keyevent 82 || true
           "$SDK/platform-tools/adb" shell settings put global window_animation_scale 0 || true
           "$SDK/platform-tools/adb" shell settings put global transition_animation_scale 0 || true
           "$SDK/platform-tools/adb" shell settings put global animator_duration_scale 0 || true
+          echo "== pret"
 
       - name: Parcours sur 5 000 personnes
+        timeout-minutes: 25
         run: ./gradlew connectedDebugAndroidTest --no-daemon --stacktrace 2>&1 | tee /tmp/banc.log
 
       - name: Resultats du banc
