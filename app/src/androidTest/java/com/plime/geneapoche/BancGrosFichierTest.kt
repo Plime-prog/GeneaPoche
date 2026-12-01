@@ -85,14 +85,20 @@ class BancGrosFichierTest {
             etape("demarrage et deverrouillage", 3000) {
                 scenario = ActivityScenario.launch(MainActivity::class.java)
                 scenario!!.onActivity { it.verrou.deverrouille = true }
-                val vu = device.wait(Until.hasObject(By.text("Journal")), 180_000)
+                val vu = device.wait(Until.hasObject(By.text("Journal")), 90_000)
                 if (!vu) {
                     Log.e(TAG, "ECRAN INTROUVABLE (arbre de l'ecran ci-dessous)")
                     val sortie = java.io.ByteArrayOutputStream()
                     device.dumpWindowHierarchy(sortie)
-                    Log.e(TAG, sortie.toString().take(3500))
+                    val xml = sortie.toString()
+                    Log.e(TAG, "paquet de l'application a l'ecran : " + device.currentPackageName)
+                    val textes = Regex("package=\"([^\"]+)\"[^>]*?(?:text|content-desc)=\"([^\"]+)\"").findAll(xml)
+                        .map { it.groupValues[1] + ":" + it.groupValues[2] }.distinct().take(60).toList()
+                    Log.e(TAG, "textes visibles : " + textes.joinToString(" | "))
+                    val appTextes = Regex("text=\"([^\"]+)\"").findAll(xml).map { it.groupValues[1] }.distinct().take(60).toList()
+                    Log.e(TAG, "tous les textes : " + appTextes.joinToString(" | "))
                 }
-                assertTrue("L'application ne s'est pas affichee en 180 s", vu)
+                assertTrue("L'application ne s'est pas affichee en 90 s", vu)
             }
             // attendre la fin du chargement / de l'enregistrement initial (voile)
             etape("fin du chargement", 1000) { SystemClock.sleep(8000) }
