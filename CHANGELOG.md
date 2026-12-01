@@ -1,5 +1,12 @@
 # Historique des versions
 
+## v0.172 — Correctif : gel à l'enregistrement d'un mariage / d'une fiche avec une grande base
+
+- Rapport (saisie de deux remariages, Samsung SM-A325F, base de test de 5 000 personnes) : l'enregistrement déclenché par un toucher reconstruisait tout le JSON de la base **sur le fil principal** (trace : `JSONArray.toString`) et figeait l'écran plus de 4 s.
+- Au-delà de **1 000 personnes**, tout enregistrement déclenché par un toucher se fait désormais **hors du fil principal**, sous le voile anti-touches, les enregistrements se suivant un par un. En dessous (votre base réelle : 146 personnes) rien ne change : enregistrement immédiat comme avant.
+- Le résultat est « optimiste » en mode différé : un échec éventuel s'affiche ensuite dans le message habituel.
+- Aucune mesure sur téléphone.
+
 ## v0.171 — Documentation et nombre de tests vérifié
 
 - Nombre de tests mis à jour (README : 423 → 428 ; ARCHITECTURE : 315 → 428, 73 fichiers de code, 52 fichiers de test) et **vérifié automatiquement** : un test échoue si le chiffre du README ou de `docs/ARCHITECTURE.md` n'est plus exact.
