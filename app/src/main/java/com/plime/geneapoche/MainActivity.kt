@@ -607,9 +607,17 @@ fun AppEcran(
         // G2-19 : les pistes de la personne supprimee disparaissent avec
         // elle (aucune reference orpheline ne subsiste dans le journal).
         pistes.removeAll { it.personneId == p.id }
-        enregistrer()
         pileFiches.removeAll { it == p.id }
         if (idOuvert == p.id) idOuvert = 0L
+        // v0.170 : l'enregistrement complet se fait hors du fil principal (voile anti-touches).
+        modele.blocage = true
+        scopeTravail.launch(Dispatchers.Default) {
+            try {
+                enregistrer()
+            } finally {
+                withContext(Dispatchers.Main) { modele.blocage = false }
+            }
+        }
         // G3-19 : la chaine exacte declenche le bouton "Annuler" du Snackbar.
         message = "Personne supprim\u00E9e."
     }
@@ -2185,7 +2193,19 @@ fun AppEcran(
                 // v0.156 : renumerotation a l'ouverture (Sosa, d'Aboville, lettres des
                 // conjoints) : les donnees deja saisies recoivent les nouveaux numeros ;
                 // seuls les fichiers reellement modifies sont reecrits.
-                if (personnes.isNotEmpty()) enregistrer()
+                // v0.170 : cet enregistrement complet (a CHAQUE deverrouillage, donc aussi apres une
+                // rotation d'ecran + PIN) figeait l'ecran plus de 4 s avec 5 000 personnes : il se fait
+                // maintenant hors du fil principal, sous le voile qui bloque les touches.
+                if (personnes.isNotEmpty()) {
+                    modele.blocage = true
+                    try {
+                        withContext(Dispatchers.Default) { enregistrer() }
+                    } catch (e: Exception) {
+                        message = messageErreur(e, "\u00C9chec de l'enregistrement initial.")
+                    } finally {
+                        modele.blocage = false
+                    }
+                }
             }
         }
         // G1-14 : au verrouillage, PLUS AUCUNE donnee ne reste en memoire
