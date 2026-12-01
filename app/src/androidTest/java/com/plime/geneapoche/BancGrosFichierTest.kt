@@ -36,15 +36,15 @@ class BancGrosFichierTest {
         Thread {
             while (surveille) {
                 val envoye = SystemClock.uptimeMillis()
-                val fait = AtomicLong(0)
+                val fait = AtomicLong(-1)
                 h.post { fait.set(SystemClock.uptimeMillis() - envoye) }
                 // tant que le message n'est pas execute, le retard en cours compte deja
-                while (fait.get() == 0L && surveille) {
+                while (fait.get() < 0L && surveille) {
                     val enCours = SystemClock.uptimeMillis() - envoye
                     if (enCours > 50) pire.accumulateAndGet(enCours) { a, b -> maxOf(a, b) }
                     Thread.sleep(25)
                 }
-                pire.accumulateAndGet(fait.get()) { a, b -> maxOf(a, b) }
+                if (fait.get() >= 0L) pire.accumulateAndGet(fait.get()) { a, b -> maxOf(a, b) }
                 Thread.sleep(50)
             }
         }.also { it.isDaemon = true }.start()
