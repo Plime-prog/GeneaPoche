@@ -87,7 +87,7 @@ class BancGrosFichierTest {
                 scenario!!.onActivity { it.verrou.deverrouille = true }
                 val vu = device.wait(Until.hasObject(By.text("Journal")), 180_000)
                 if (!vu) {
-                    Log.e(TAG, "ECRAN INTROUVABLE : " + device.dumpWindowHierarchy().let { "voir logcat" })
+                    Log.e(TAG, "ECRAN INTROUVABLE (arbre de l'ecran ci-dessous)")
                     val sortie = java.io.ByteArrayOutputStream()
                     device.dumpWindowHierarchy(sortie)
                     Log.e(TAG, sortie.toString().take(3500))

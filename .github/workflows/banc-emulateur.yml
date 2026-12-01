@@ -95,7 +95,9 @@ jobs:
 
       - name: Parcours sur 5 000 personnes
         timeout-minutes: 25
-        run: ./gradlew connectedDebugAndroidTest --no-daemon --stacktrace 2>&1 | tee /tmp/banc.log
+        run: |
+          set -o pipefail
+          ./gradlew connectedDebugAndroidTest --no-daemon --stacktrace 2>&1 | tee /tmp/banc.log
 
       - name: Resultats du banc
         if: always()
