@@ -11,8 +11,10 @@ android {
         applicationId = "com.plime.geneapoche"
         minSdk = 26
         targetSdk = 36
-        versionCode = 172
-        versionName = "0.172"
+        versionCode = 173
+        versionName = "0.173"
+        // v0.173 : banc d'essai sur emulateur (voir docs/BANC-EMULATEUR.md), hors APK livres.
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
@@ -91,4 +93,8 @@ dependencies {
     // G2-10 : tests unitaires JVM.
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20260814")
+    // v0.173 : banc d'essai emulateur (uniquement dans l'APK de test, jamais dans l'application).
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
 }
