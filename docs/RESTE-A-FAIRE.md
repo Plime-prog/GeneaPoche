@@ -1,4 +1,4 @@
-# Reste à faire — état au 1er décembre 2026 (v0.171)
+# Reste à faire — état au 1er décembre 2026 (v0.172)
 
 *Récapitulatif honnête : ce qui est fait, ce qui reste, ce qui n'est pas vérifié. Mis à jour à chaque version.*
 
@@ -16,6 +16,7 @@ Toutes les mesures de performance (import de `Test.ged` : 5 000 personnes fictiv
 | 0.165 | liste des tâches non paginée | non |
 | 0.166–0.167 | Journal recalculé à chaque affichage ; diagnostic en arrière-plan | non |
 | 0.169 | pistes parcourues personne par personne (n × n) lors d'un enregistrement | non |
+| 0.172 | enregistrement après un toucher (mariage, fiche) hors du fil principal au-delà de 1 000 personnes | non |
 | 0.170 | enregistrement complet à chaque déverrouillage (rotation d'écran + PIN) et à la suppression, déplacé hors du fil principal | non |
 
 **Ouvert** : un « petit écran figé » vu après le test des recherches minutées (« Que faire en 10 minutes ce soir ? »), dont les détails sont oubliés. À reproduire : noter l'écran, la durée choisie (5/10/20/30/60 min) et le geste, puis coller le rapport.

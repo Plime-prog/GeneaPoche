@@ -1,6 +1,6 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 30 novembre 2026 (v0.171). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 30 novembre 2026 (v0.172). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
@@ -98,6 +98,10 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 - `decoderImageReduite` : 2048 px par défaut ; `android:largeHeap` ; `resumeMemoire`, `extraireFils` dans `DiagnosticBlocage`.
 - `departementsUtilises` (Geographie.kt) : damier limité aux départements présents.
 - Biographie : enfants via `enfantsChrono`.
+
+## Ajouts v0.172
+
+- `MainActivity.enregistrer` : au-delà de `SEUIL_ENREGISTREMENT_DIFFERE` (1 000 personnes) et depuis le fil principal, l'enregistrement s'exécute sur `Dispatchers.Default` (verrou `Mutex`, voile `modele.blocage` à compteur) ; sinon `enregistrerDirect` est appelé tel quel.
 
 ## Ajouts v0.171
 

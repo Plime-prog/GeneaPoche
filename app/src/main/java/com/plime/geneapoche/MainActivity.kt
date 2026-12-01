@@ -62,6 +62,8 @@ import kotlinx.coroutines.delay
 import kotlin.reflect.KMutableProperty1
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.rememberCoroutineScope
@@ -70,6 +72,9 @@ import java.io.ByteArrayOutputStream
 
 
 // ---------------------------------------------------------------- Etat de verrouillage
+
+// v0.172 : au-dela de ce nombre de personnes, l'enregistrement declenche par un toucher se fait en arriere-plan.
+const val SEUIL_ENREGISTREMENT_DIFFERE = 1000
 
 class Verrou {
     var deverrouille by mutableStateOf(false)
@@ -439,7 +444,37 @@ fun AppEcran(
         seuilSauvegarde = v
     }
 
+    // v0.172 : avec une GRANDE base (plus de 1 000 personnes), un enregistrement declenche par un
+    // toucher (saisie d'un mariage, d'une fiche...) reconstruisait tout le JSON sur le fil principal et
+    // figeait l'ecran plus de 4 s. Il se fait maintenant hors du fil principal, sous le voile anti-touches,
+    // les enregistrements se suivant un par un (verrou). Une base normale (146 personnes) garde
+    // l'enregistrement immediat d'avant, sans aucun changement. En mode differe, le resultat est
+    // optimiste (true) : un echec s'affiche ensuite dans le message habituel.
+    val verrouEnregistrement = remember { Mutex() }
+    val enregistrementsEnCours = remember { java.util.concurrent.atomic.AtomicInteger(0) }
+
     fun enregistrer(recalculNumerotation: Boolean = true, personnesTouchees: Set<Long>? = null): Boolean {
+        val surFilPrincipal = android.os.Looper.myLooper() == android.os.Looper.getMainLooper()
+        if (!surFilPrincipal || personnes.size <= SEUIL_ENREGISTREMENT_DIFFERE) {
+            return enregistrerDirect(recalculNumerotation, personnesTouchees)
+        }
+        enregistrementsEnCours.incrementAndGet()
+        modele.blocage = true
+        scopeTravail.launch(Dispatchers.Default) {
+            try {
+                verrouEnregistrement.withLock { enregistrerDirect(recalculNumerotation, personnesTouchees) }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) { message = messageErreur(e, "\u00C9chec de l'enregistrement.") }
+            } finally {
+                withContext(Dispatchers.Main) {
+                    if (enregistrementsEnCours.decrementAndGet() <= 0) modele.blocage = false
+                }
+            }
+        }
+        return true
+    }
+
+    fun enregistrerDirect(recalculNumerotation: Boolean = true, personnesTouchees: Set<Long>? = null): Boolean {
         // G1-04 : donnees illisibles -> AUCUNE sauvegarde, ne rien ecraser.
         if (fichiersIllisibles.isNotEmpty()) {
             message = "Donn\u00E9es illisibles : enregistrement bloqu\u00E9 (restaurez la copie .bak)."
