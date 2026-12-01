@@ -1,5 +1,11 @@
 # Historique des versions
 
+## v0.171 — Documentation et nombre de tests vérifié
+
+- Nombre de tests mis à jour (README : 423 → 428 ; ARCHITECTURE : 315 → 428, 73 fichiers de code, 52 fichiers de test) et **vérifié automatiquement** : un test échoue si le chiffre du README ou de `docs/ARCHITECTURE.md` n'est plus exact.
+- Nouveau `docs/RESTE-A-FAIRE.md` : gels traités par version (aucun vérifié sur téléphone), gel ouvert après les recherches minutées, limites avec 5 000 personnes, tâches à revoir.
+- Aucun changement de comportement de l'application.
+
 ## v0.170 — Correctif : gel après le code PIN (liste des personnes) et à la suppression
 
 - **Cause trouvée** (rapport : liste des personnes juste après avoir ressaisi le PIN suite à une rotation d'écran) : à **chaque déverrouillage**, l'application refaisait un enregistrement complet (renumérotation, dates approximatives, sérialisation JSON de toute la base) **sur le fil principal**. Avec 5 000 personnes, l'écran figeait plus de 4 s.

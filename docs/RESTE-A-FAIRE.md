@@ -1,0 +1,50 @@
+# Reste à faire — état au 1er décembre 2026 (v0.171)
+
+*Récapitulatif honnête : ce qui est fait, ce qui reste, ce qui n'est pas vérifié. Mis à jour à chaque version.*
+
+## 1. Rien n'a été mesuré sur un téléphone
+
+Toutes les mesures de performance (import de `Test.ged` : 5 000 personnes fictives, ≈ 2,5 s ; export ≈ 3,4 s ; mémoire +8 Mo) viennent de la CI (JVM), pas du Samsung SM-A325F. Les corrections de gel sont des **hypothèses tirées des traces** (obfusquées par R8, donc sans noms de fonctions).
+
+## 2. Gels signalés — état
+
+| Version | Cause trouvée / corrigée | Vérifié sur téléphone ? |
+|---|---|---|
+| 0.160–0.162 | expressions régulières recompilées à chaque appel (dates, GEDCOM, départements) | non |
+| 0.163 | enregistrement de toute la base sur le fil principal après un import | non |
+| 0.164 | expression régulière dans un comparateur de tri | non |
+| 0.165 | liste des tâches non paginée | non |
+| 0.166–0.167 | Journal recalculé à chaque affichage ; diagnostic en arrière-plan | non |
+| 0.169 | pistes parcourues personne par personne (n × n) lors d'un enregistrement | non |
+| 0.170 | enregistrement complet à chaque déverrouillage (rotation d'écran + PIN) et à la suppression, déplacé hors du fil principal | non |
+
+**Ouvert** : un « petit écran figé » vu après le test des recherches minutées (« Que faire en 10 minutes ce soir ? »), dont les détails sont oubliés. À reproduire : noter l'écran, la durée choisie (5/10/20/30/60 min) et le geste, puis coller le rapport.
+
+## 3. Limites connues avec une très grande base (5 000 personnes)
+
+- Chaque enregistrement ultérieur (modifier une fiche, saisir un acte, cocher) reconstruit encore le JSON de **toute** la base sur le fil principal : lent à 5 000 personnes. Chantier possible : enregistrement incrémental ou asynchrone partout (« grandes bases »).
+- Personnes, Statistiques et Arbre peuvent recalculer à chaque affichage : à vérifier écran par écran avec un rapport précis.
+- La base réelle (146 personnes) n'est pas concernée par ces lenteurs.
+
+## 4. À revoir ensemble : les tâches
+
+Annoncé par l'utilisateur : « nous reverrons les tâches » (statut, priorité, échéance, durée, carte « que faire en 10 minutes ce soir ? »). Rien n'est modifié en attendant ses retours. Voir `docs/TACHES-ET-CALENDRIERS.md`.
+
+## 5. Calendriers et historique
+
+- Calendriers républicain (an I–XIV) et julien : audités et testés (voir `docs/TACHES-ET-CALENDRIERS.md`) ; les cas réels du téléphone restent à confirmer par la saisie d'actes de l'an II à l'an XIII.
+- Règle : aucune donnée historique sans source vérifiée.
+
+## 6. Remariage (v0.168–0.169)
+
+Le formulaire « Ajouter un événement → Mariage » ouvre un mariage vierge pour une personne déjà mariée ; les remariages figurent dans la chronologie. Un mariage sans conjoint est refusé. À confirmer sur le téléphone avec une vraie fiche.
+
+## 7. Entretien du dépôt
+
+- Branches `retours-v…` conservées volontairement (règle du projet) ; les listes de suppression possibles sont dans `docs/BRANCHES-A-SUPPRIMER-*.md`.
+- Nombre de tests : annoncé dans le README et `docs/ARCHITECTURE.md`, **vérifié par un test** (`DocumentationTestsTest`) : la CI devient rouge si le chiffre est faux.
+- Vie privée : aucune permission INTERNET, aucun code réseau (test `AucuneConnexionTest`).
+
+## 8. Avant d'installer une nouvelle version
+
+Faire une sauvegarde `.gpbak` (avec phrase secrète) puis installer l'APK release.
