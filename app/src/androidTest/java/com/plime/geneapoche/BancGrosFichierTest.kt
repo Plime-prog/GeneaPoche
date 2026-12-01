@@ -66,6 +66,17 @@ class BancGrosFichierTest {
         return true
     }
 
+    // ecran de verrouillage : pave numerique puis bouton (description « Deverrouiller »).
+    private fun saisirPin() {
+        if (!device.wait(Until.hasObject(By.textContains("Entrez votre code PIN")), 30_000)) {
+            Log.w(TAG, "ecran PIN introuvable")
+            return
+        }
+        for (c in "246810") if (!toucher(c.toString())) Log.w(TAG, "pave PIN : chiffre introuvable " + c)
+        val valider = device.findObject(By.desc("D\u00E9verrouiller"))
+        if (valider != null) valider.click() else Log.w(TAG, "bouton Deverrouiller introuvable")
+    }
+
     @Test fun parcoursSurCinqMillePersonnes() {
         val modele = Build()
         Log.i(TAG, "APPAREIL " + modele)
@@ -78,13 +89,15 @@ class BancGrosFichierTest {
         personnes.forEach { tableau.put(it.versJson()) }
         assertTrue(Stockage.sauverTextePersonnes(ctx, tableau.toString()))
         Log.i(TAG, "DONNEES " + personnes.size + " personnes ecrites")
+        // l'application demarre VERROUILLEE, comme sur le telephone : le PIN se tape sur le pave.
+        Stockage.verrouillerStockage()
 
         demarrerSentinelle()
         var scenario: ActivityScenario<MainActivity>? = null
         try {
             etape("demarrage et deverrouillage", 3000) {
                 scenario = ActivityScenario.launch(MainActivity::class.java)
-                scenario!!.onActivity { it.verrou.deverrouille = true }
+                saisirPin()
                 val vu = device.wait(Until.hasObject(By.text("Journal")), 90_000)
                 if (!vu) {
                     Log.e(TAG, "ECRAN INTROUVABLE (arbre de l'ecran ci-dessous)")
@@ -127,14 +140,10 @@ class BancGrosFichierTest {
             etape("retour portrait", 3000) { device.setOrientationNatural() }
             // verrouillage puis nouveau code PIN, comme apres une rotation d'ecran
             etape("verrouillage", 1500) {
+                Stockage.verrouillerStockage()
                 scenario!!.onActivity { it.verrou.deverrouille = false }
             }
-            etape("saisie du code PIN", 2000) {
-                var ok = true
-                for (c in "246810") if (!toucher(c.toString())) ok = false
-                if (!ok) Log.w(TAG, "pave PIN : chiffre introuvable")
-                toucher("Valider")
-            }
+            etape("saisie du code PIN", 2000) { saisirPin() }
             etape("apres le PIN : attente", 1000) { SystemClock.sleep(10_000) }
         } finally {
             surveille = false
