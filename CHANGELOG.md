@@ -1,5 +1,11 @@
 # Historique des versions
 
+## v0.170 — Correctif : gel après le code PIN (liste des personnes) et à la suppression
+
+- **Cause trouvée** (rapport : liste des personnes juste après avoir ressaisi le PIN suite à une rotation d'écran) : à **chaque déverrouillage**, l'application refaisait un enregistrement complet (renumérotation, dates approximatives, sérialisation JSON de toute la base) **sur le fil principal**. Avec 5 000 personnes, l'écran figeait plus de 4 s.
+- Cet enregistrement tourne maintenant en arrière-plan, sous le voile qui bloque les touches (comme pour l'import). Même chose pour l'enregistrement qui suit la suppression d'une personne.
+- Aucune mesure sur téléphone. Votre base réelle (146 personnes) n'est pas concernée au même degré.
+
 ## v0.169 — Correctifs : remariage dans la chronologie, gel à la suppression d'une personne
 
 - **Chronologie** : les mariages suivants (remariages) n'apparaissaient pas ; chaque union supplémentaire a maintenant sa ligne « M – Remariage avec … », triée par date (touchez-la pour ouvrir la fiche du conjoint).
