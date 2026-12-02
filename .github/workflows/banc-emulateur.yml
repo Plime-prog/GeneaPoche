@@ -106,7 +106,7 @@ jobs:
           echo "### Emulateur ${{ matrix.nom }}" >> "$GITHUB_STEP_SUMMARY"
           tail -40 /tmp/etape-emulateur.log >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
           echo "### Banc ${{ matrix.nom }}" >> "$GITHUB_STEP_SUMMARY"
-          grep -E "APPAREIL|ETAPE|BILAN|DONNEES" /tmp/banc-logcat.txt | sed 's/^.*BANC *: *//' >> "$GITHUB_STEP_SUMMARY" || true
+          grep -E " (I|W|E) BANC" /tmp/banc-logcat.txt | sed 's/^.*BANC *: *//' >> "$GITHUB_STEP_SUMMARY" || true
 
       - name: Archiver les rapports
         if: always()
