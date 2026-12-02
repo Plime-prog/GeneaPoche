@@ -672,6 +672,15 @@ fun AppEcran(
         message = "Suppression annul\u00E9e."
     }
 
+    // v0.175 : bouton Annuler apres un enregistrement (evenement libre,
+    // saisie rapide) : la fonction d'annulation est posee par
+    // enregistrerActe et executee ici via le Snackbar.
+    fun annulerEnregistrement() {
+        val f = modele.annulationEnregistrement ?: return
+        modele.annulationEnregistrement = null
+        f()
+    }
+
     fun lier(role: String, cibleId: Long) {
         val p = personneParId(personnes, idOuvert) ?: return
         val cible = personneParId(personnes, cibleId) ?: return
@@ -1631,6 +1640,20 @@ fun AppEcran(
             val i = cible.evenementsLibres.indexOfFirst { it.id == idEv }
             if (i >= 0) cible.evenementsLibres[i] = ev else cible.evenementsLibres.add(ev)
             enregistrer(false, setOf(cible.id))
+            // v0.175 : bouton Annuler (Snackbar) apres un enregistrement :
+            // retire l'evenement qui vient d'etre ajoute (saisie rapide et
+            // evenements libres). L'edition d'un evenement existant n'est
+            // pas annulable par ce bouton (v1).
+            if (i < 0) {
+                val cibleAnnul = cible
+                modele.annulationEnregistrement = {
+                    cibleAnnul.evenementsLibres.removeAll { it.id == idEv }
+                    enregistrer(false, setOf(cibleAnnul.id))
+                    message = "\u00C9v\u00E9nement annul\u00E9."
+                }
+            } else {
+                modele.annulationEnregistrement = null
+            }
             message = "\u00C9v\u00E9nement enregistr\u00E9 : " + a.intitule.trim().ifEmpty { "sans intitul\u00E9" }
             return
         }
@@ -2353,6 +2376,8 @@ fun AppEcran(
                 deuxColonnes = classeTaille.widthSizeClass != androidx.compose.material3.windowsizeclass.WindowWidthSizeClass.Compact,
                 // G3-19 : une suppression peut etre annulee.
                 annulationPossible = modele.annulation != null,
+                // v0.175 : un enregistrement peut etre annule.
+                annulationEnregistrementPossible = modele.annulationEnregistrement != null,
                 // v0.78 : paires de doublons "gardees les deux".
                 doublonsGardes = doublonsGardes,
                 anomaliesIgnorees = anomaliesIgnorees,
@@ -2480,6 +2505,8 @@ fun AppEcran(
                 afficherCleSauvegarde = { cleRecuperation = Stockage.lirePhraseSauvegarde(ctx) },
                 // G3-19 : annulation d'une suppression via le Snackbar.
                 onAnnulerSuppression = { annulerSuppression() },
+                // v0.175 : annulation d'un enregistrement via le Snackbar.
+                onAnnulerEnregistrement = { annulerEnregistrement() },
                 onPurgerAnnulation = { modele.annulation = null }
             )
         )
