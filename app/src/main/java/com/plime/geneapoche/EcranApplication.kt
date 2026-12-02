@@ -238,6 +238,10 @@ class ActionsApplication(
     val reglagesTheme: () -> Unit,
     // G3-19 : annulation d'une suppression via le Snackbar.
     val onAnnulerSuppression: () -> Unit,
+    // v0.175 : annulation d'un enregistrement (evenement libre, saisie
+    // rapide) via le meme Snackbar.
+    val annulationEnregistrementPossible: Boolean = false,
+    val onAnnulerEnregistrement: () -> Unit = {},
     val onPurgerAnnulation: () -> Unit,
     // G2-18 residuel : identifiants strictement croissants aussi pour les
     // nouvelles personnes creees par le dialogue d'edition.
@@ -399,14 +403,18 @@ fun EcranApplication(
     LaunchedEffect(message) {
         if (message.isNotEmpty()) {
             val apresSuppression = message == "Personne supprim\u00E9e." && annulationPossible
+            // v0.175 : Annuler aussi apres un enregistrement (evenement
+            // libre, saisie rapide) tant que l'annulation est en attente.
+            val apresEnregistrement = !apresSuppression && annulationEnregistrementPossible &&
+                message.startsWith("\u00C9v\u00E9nement enregistr")
             val resultat = etatSnackbar.showSnackbar(
                 message,
-                actionLabel = if (apresSuppression) "Annuler" else null,
+                actionLabel = if (apresSuppression || apresEnregistrement) "Annuler" else null,
                 duration = SnackbarDuration.Short
             )
             onMessage("")
             if (resultat == SnackbarResult.ActionPerformed) {
-                onAnnulerSuppression()
+                if (apresSuppression) onAnnulerSuppression() else onAnnulerEnregistrement()
             } else if (apresSuppression) {
                 onPurgerAnnulation()
             }
