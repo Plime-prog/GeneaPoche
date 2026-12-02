@@ -86,4 +86,6 @@ class ModeleVueGeneaPoche : ViewModel() {
     // v0.175 : action d'annulation d'un enregistrement (evenement libre,
     // saisie rapide) : executee par le bouton Annuler du Snackbar.
     var annulationEnregistrement by mutableStateOf<(() -> Unit)?>(null)
+    // v0.175 : date (ms) de la derniere sauvegarde .gpbak (rappel).
+    var derniereSauvegarde by mutableStateOf(0L)
 }
