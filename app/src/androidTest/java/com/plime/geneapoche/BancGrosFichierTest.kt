@@ -103,6 +103,8 @@ class BancGrosFichierTest {
 
     // ecran de verrouillage : pave numerique puis bouton (description « Deverrouiller »).
     private fun saisirPin() {
+        // une boite « n'repond pas » du systeme de l'emulateur (serveur charge) ne doit pas gener le banc
+        for (mot in listOf("Wait", "Attendre")) device.findObject(By.text(mot))?.click()
         if (!device.wait(Until.hasObject(By.textContains("Entrez votre code PIN")), 30_000)) {
             Log.w(TAG, "ecran PIN introuvable")
             return
