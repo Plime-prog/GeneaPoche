@@ -1243,7 +1243,7 @@ fun prefillActe(p: Personne, personnes: List<Personne>, t: String?, editionFiche
     val signataires = p.signatairesDe(type).mapNotNull { id ->
         when {
             id == 0L -> "P\u00E8re"
-            id == p.id -> "Concerne(e)"
+            id == p.id -> "Concern\u00e9(e)"
             mere != null && id == mere.id -> "M\u00E8re"
             conj != null && id == conj.id -> "Mari\u00E9e"
             pConj != null && id == pConj.id -> "P\u00E8re de la mari\u00E9e"
@@ -1401,12 +1401,12 @@ fun prefillActe(p: Personne, personnes: List<Personne>, t: String?, editionFiche
             mMarieeDeces = mere?.dateDeces ?: "", mMarieeLieuDeces = mere?.lieuDeces ?: "",
             signataires = base.signataires.map { s ->
                 when (s) {
-                    "Concerne(e)" -> "Mari\u00E9e"
+                    "Concern\u00e9(e)" -> "Mari\u00E9e"
                     "P\u00E8re" -> "P\u00E8re de la mari\u00E9e"
                     "M\u00E8re" -> "M\u00E8re de la mari\u00E9e"
                     "P\u00E8re de la mari\u00E9e" -> "P\u00E8re"
                     "M\u00E8re de la mari\u00E9e" -> "M\u00E8re"
-                    "Mari\u00E9e" -> "Concerne(e)"
+                    "Mari\u00E9e" -> "Concern\u00e9(e)"
                     else -> s
                 }
             }
