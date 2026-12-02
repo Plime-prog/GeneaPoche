@@ -29,6 +29,7 @@ class BancGrosFichierTest {
     private val device = UiDevice.getInstance(inst)
     private val pire = AtomicLong(0)
     @Volatile private var surveille = true
+    @Volatile private var derniereDump = 0L
     private val resultats = mutableListOf<Pair<String, Long>>()
 
     private fun demarrerSentinelle() {
@@ -42,6 +43,14 @@ class BancGrosFichierTest {
                 while (fait.get() < 0L && surveille) {
                     val enCours = SystemClock.uptimeMillis() - envoye
                     if (enCours > 50) pire.accumulateAndGet(enCours) { a, b -> maxOf(a, b) }
+                    // pendant un figeage : pile du fil principal (noms de fonctions reels en debug)
+                    if (enCours > 1500 && SystemClock.uptimeMillis() - derniereDump > 1500) {
+                        derniereDump = SystemClock.uptimeMillis()
+                        val pile = Looper.getMainLooper().thread.stackTrace
+                        val utile = pile.filter { it.className.startsWith("com.plime") }.take(12)
+                        Log.w(TAG, "PILE figeage " + enCours + " ms : haut = " + pile.take(4).joinToString(" < ") { it.className.substringAfterLast('.') + "." + it.methodName + ":" + it.lineNumber })
+                        Log.w(TAG, "PILE app : " + utile.joinToString(" < ") { it.className.substringAfterLast('.') + "." + it.methodName + ":" + it.lineNumber })
+                    }
                     Thread.sleep(25)
                 }
                 if (fait.get() >= 0L) pire.accumulateAndGet(fait.get()) { a, b -> maxOf(a, b) }
@@ -83,6 +92,15 @@ class BancGrosFichierTest {
 
     }
 
+    // Apres le PIN, l'application enregistre toute la base en arriere-plan sous un voile
+    // « Enregistrement en cours... » : on mesure sa duree puis on attend qu'il disparaisse.
+    private fun attendreFinEnregistrement() {
+        val t0 = SystemClock.uptimeMillis()
+        device.wait(Until.hasObject(By.textContains("Enregistrement en cours")), 5_000)
+        val fini = device.wait(Until.gone(By.textContains("Enregistrement en cours")), 180_000)
+        Log.i(TAG, "BLOCAGE enregistrement initial : " + (SystemClock.uptimeMillis() - t0) + " ms (fini=" + fini + ")")
+    }
+
     // ecran de verrouillage : pave numerique puis bouton (description « Deverrouiller »).
     private fun saisirPin() {
         if (!device.wait(Until.hasObject(By.textContains("Entrez votre code PIN")), 30_000)) {
@@ -119,7 +137,7 @@ class BancGrosFichierTest {
                 assertTrue("L'application ne s'est pas affichee en 90 s", vu)
             }
             // attendre la fin du chargement / de l'enregistrement initial (voile)
-            etape("fin du chargement", 1000) { SystemClock.sleep(8000) }
+            etape("fin du chargement", 1000) { attendreFinEnregistrement() }
 
             for (onglet in listOf("Personnes", "Journal", "Arbre", "Outils", "Sources", "Saisie", "Personnes")) {
                 etape("onglet " + onglet) { if (!toucher(onglet)) Log.w(TAG, "onglet introuvable : " + onglet) }
@@ -149,7 +167,7 @@ class BancGrosFichierTest {
                 scenario!!.onActivity { it.verrou.deverrouille = false }
             }
             etape("saisie du code PIN", 2000) { saisirPin() }
-            etape("apres le PIN : attente", 1000) { SystemClock.sleep(10_000) }
+            etape("apres le PIN : attente", 1000) { attendreFinEnregistrement() }
         } finally {
             surveille = false
             try { scenario?.close() } catch (_: Exception) {}
@@ -194,7 +212,7 @@ class BancGrosFichierTest {
                 saisirPin()
                 assertTrue("L'application ne s'est pas affichee", device.wait(Until.hasObject(By.text("Journal")), 90_000))
             }
-            etape("fin du chargement", 1000) { SystemClock.sleep(8000) }
+            etape("fin du chargement", 1000) { attendreFinEnregistrement() }
 
             // --- recherche dans Personnes
             etape("onglet Personnes") { toucher("Personnes") }
@@ -208,12 +226,14 @@ class BancGrosFichierTest {
 
             // --- Journal : recherches et taches minutees
             etape("Journal") { toucher("Journal") }
-            for (chip in listOf("T\u00E2ches", "Priorit\u00E9s", "Manques", "Toutes", "Stat.", "Synth\u00E8se")) {
+            for (chip in listOf("Stat.", "Synth\u00E8se")) {
                 etape("Journal : " + chip) { if (!toucher(chip)) Log.w(TAG, "puce introuvable : " + chip) }
             }
             etape("Journal : Recherches") {
-                val o = device.findObject(By.textStartsWith("Recherch"))
-                if (o != null) o.click() else Log.w(TAG, "puce Recherches introuvable : " + textesVisibles())
+                if (!toucher("Recherches")) Log.w(TAG, "puce Recherches introuvable : " + textesVisibles())
+            }
+            for (chip in listOf("Priorit\u00E9s", "Manques", "Toutes")) {
+                etape("Journal : " + chip) { if (!toucher(chip)) Log.w(TAG, "puce introuvable : " + chip) }
             }
             etape("Journal : puce Taches") { toucher("T\u00E2ches") }
             for (m in listOf("5 min", "10 min", "20 min", "30 min", "60 min", "10 min")) {
@@ -227,6 +247,7 @@ class BancGrosFichierTest {
             etape("retour a Personnes") { toucher("Personnes") }
             etape("ouvrir une fiche") { device.click(device.displayWidth / 2, device.displayHeight / 3) }
             Log.i(TAG, "FICHE textes : " + textesVisibles())
+            etape("fiche : deplier Enfant(s)") { toucherDefilant("Enfant(s)") }
             etape("fiche : Ajouter un enfant") {
                 if (!toucherDefilant("Ajouter un enfant")) Log.w(TAG, "bouton Ajouter un enfant introuvable")
             }
@@ -237,6 +258,7 @@ class BancGrosFichierTest {
                 if (champs.size >= 2) { champs[0].text = "TESTBANC"; champs[1].text = "Enfant" }
                 if (!toucher("Enregistrer")) Log.w(TAG, "Enregistrer introuvable : " + textesVisibles())
             }
+            etape("fiche : onglet Biographie") { toucher("Biographie") }
             etape("fiche : Ajouter un evenement") {
                 if (!toucherDefilant("Ajouter un \u00E9v\u00E9nement")) Log.w(TAG, "bouton Ajouter un evenement introuvable")
             }
@@ -245,28 +267,33 @@ class BancGrosFichierTest {
             etape("evenement : Enregistrer", 4000) { if (!toucherDefilant("Enregistrer")) Log.w(TAG, "Enregistrer introuvable") }
             etape("retour") { device.pressBack() }
 
-            // --- suppression d'une personne
-            etape("fiche : Supprimer", 4000) {
-                val o = device.findObject(By.textContains("Supprimer"))
-                if (o != null) o.click() else Log.w(TAG, "bouton Supprimer introuvable")
-                SystemClock.sleep(800)
-                Log.i(TAG, "SUPPRESSION textes : " + textesVisibles())
+            // --- suppression d'une personne (appui long sur l'identite, puis Supprimer)
+            etape("fiche : onglet Fiche") { toucher("Fiche") }
+            etape("fiche : appui long sur l'identite", 2000) {
+                val o = device.findObject(By.textContains("LEGRAND")) ?: device.findObject(By.textContains(" "))
+                o?.let { it.click(1500L) } ?: Log.w(TAG, "identite introuvable")
+                Log.i(TAG, "IDENTITE textes : " + textesVisibles())
             }
-            etape("suppression : confirmer", 5000) { if (!toucher("Supprimer")) Log.w(TAG, "confirmation introuvable") }
+            etape("suppression : Supprimer", 3000) { if (!toucher("Supprimer")) Log.w(TAG, "bouton Supprimer introuvable") }
+            Log.i(TAG, "SUPPRESSION textes : " + textesVisibles())
+            etape("suppression : confirmer", 8000) { if (!toucher("Supprimer")) Log.w(TAG, "confirmation introuvable") }
+            etape("apres suppression : enregistrement", 1000) { attendreFinEnregistrement() }
 
             // --- menu Saisie (double ecran)
             etape("Saisie : menu") { toucher("Saisie") }
             Log.i(TAG, "SAISIE textes : " + textesVisibles())
-            etape("Saisie : premier acte") {
-                val choix = device.findObjects(By.clickable(true)).firstOrNull { (it.text ?: "").length > 3 && it.text != "Saisie" }
-                Log.i(TAG, "SAISIE bouton : " + (choix?.text ?: "aucun"))
-                choix?.click()
-            }
+            etape("Saisie : acte de mariage") { if (!toucher("M \u00B7 Mariage")) Log.w(TAG, "M · Mariage introuvable") }
             Log.i(TAG, "ACTE textes : " + textesVisibles())
             etape("acte : defilement", 1000) { device.findObject(By.scrollable(true))?.let { repeat(3) { _ -> it.fling(Direction.DOWN) } } }
             etape("retour du formulaire") { device.pressBack() }
+            etape("Saisie : retour au menu") { toucher("Saisie") }
+            etape("Saisie : Source") { if (!toucher("Source")) Log.w(TAG, "Source introuvable") }
+            Log.i(TAG, "SAISIE-SOURCE textes : " + textesVisibles())
+            etape("Saisie : retour au menu 2") { toucher("Saisie") }
+            etape("Saisie : Personne complete") { if (!toucher("Personne compl\u00E8te")) Log.w(TAG, "Personne complete introuvable") }
+            Log.i(TAG, "PERSONNE-COMPLETE textes : " + textesVisibles())
             etape("Sources : menu") { toucher("Sources") }
-            etape("Sources : Nouvelle source") { if (!toucher("Nouvelle source")) Log.w(TAG, "Nouvelle source introuvable") }
+            etape("Sources : Nouvelle") { if (!toucher("Nouvelle")) Log.w(TAG, "Nouvelle introuvable") }
             Log.i(TAG, "SOURCE textes : " + textesVisibles())
         } finally {
             surveille = false
