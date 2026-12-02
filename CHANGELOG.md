@@ -1,5 +1,12 @@
 # Historique des versions
 
+## v0.174 — Banc étendu aux gestes réels ; démarrage après le PIN allégé
+
+- **Banc d'essai émulateur étendu** (5 000 personnes) : recherche dans Personnes, ouverture de fiche, ajout d'un enfant et d'un événement, **suppression d'une personne**, Journal (Recherches, Priorités, Tâches, Manques, Stat., Synthèse), **tâches minutées** (5/10/20/30/60 min), menu Saisie (actes), Sources. Pendant un figeage, le banc relève la **pile du fil principal** (noms de fonctions réels : l'APK de debug n'est pas obfusqué).
+- **Trouvaille du banc** : après le PIN, `verifierLiensEtRapporter` et `completerJournal` (suggestions pour 5 000 personnes) tournaient encore sur le fil principal (≈ 2 s sur serveur, donc probablement bien plus sur téléphone). Ils s'exécutent désormais en arrière-plan, avec l'enregistrement initial, sous le voile.
+- Mesures émulateur (pire figeage) : démarrage 2,0 s ; suppression d'une personne 1,6 s ; tâches minutées < 0,4 s ; recherche, Journal, rotation < 0,8 s. Un émulateur n'est pas votre téléphone.
+- Les gestes de saisie complets (enregistrer un enfant, un mariage, un acte, une source) ne sont **pas encore** reproduits par le banc : les champs et boutons n'ont pas tous été atteints (voir `docs/BANC-EMULATEUR.md`).
+
 ## v0.173 — Banc d'essai sur émulateur (téléphone et tablette)
 
 - Nouveau workflow « Banc emulateur » : démarre un émulateur Android 13 sur un serveur GitHub, charge les 5 000 personnes de `Test.ged`, tape le code PIN sur le vrai pavé, parcourt les onglets, les défilements, la rotation et le verrouillage, et **échoue si l'écran reste figé plus de 4 s**. Deux appareils : téléphone moyen et tablette. Voir `docs/BANC-EMULATEUR.md`.

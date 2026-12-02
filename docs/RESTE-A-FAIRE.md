@@ -1,10 +1,10 @@
-# Reste à faire — état au 1er décembre 2026 (v0.173)
+# Reste à faire — état au 1er décembre 2026 (v0.174)
 
 *Récapitulatif honnête : ce qui est fait, ce qui reste, ce qui n'est pas vérifié. Mis à jour à chaque version.*
 
-## 0. Banc d'essai émulateur (v0.173)
+## 0. Banc d'essai émulateur (v0.174)
 
-Existe : parcours sur 5 000 personnes, téléphone et tablette virtuels (`docs/BANC-EMULATEUR.md`). **À ajouter** : saisie et enregistrement d'une fiche / d'un mariage, suppression d'une personne, import par le sélecteur, petite taille d'écran, grande police, Android plus ancien.
+Existe : deux parcours sur 5 000 personnes (navigation, recherches, Journal, tâches minutées, suppression), téléphone et tablette virtuels (`docs/BANC-EMULATEUR.md`). **À ajouter** : enregistrement d'un enfant / mariage / acte / source de bout en bout, import par le sélecteur, petite taille d'écran, grande police, Android plus ancien ; ordre des deux parcours (le second repart d'un écran déjà modifié).
 
 ## 1. Rien n'a été mesuré sur un téléphone
 
@@ -20,10 +20,11 @@ Toutes les mesures de performance (import de `Test.ged` : 5 000 personnes fictiv
 | 0.165 | liste des tâches non paginée | non |
 | 0.166–0.167 | Journal recalculé à chaque affichage ; diagnostic en arrière-plan | non |
 | 0.169 | pistes parcourues personne par personne (n × n) lors d'un enregistrement | non |
+| 0.174 | verification des liens + journal + enregistrement initial après le PIN hors du fil principal (trouvé par le banc émulateur) | non |
 | 0.172 | enregistrement après un toucher (mariage, fiche) hors du fil principal au-delà de 1 000 personnes | non |
 | 0.170 | enregistrement complet à chaque déverrouillage (rotation d'écran + PIN) et à la suppression, déplacé hors du fil principal | non |
 
-**Ouvert** : un « petit écran figé » vu après le test des recherches minutées (« Que faire en 10 minutes ce soir ? »), dont les détails sont oubliés. À reproduire : noter l'écran, la durée choisie (5/10/20/30/60 min) et le geste, puis coller le rapport.
+**Ouvert** : un « petit écran figé » vu après le test des recherches minutées (« Que faire en 10 minutes ce soir ? »), détails oubliés. Le banc (5/10/20/30/60 min) ne le reproduit pas sur émulateur (< 0,4 s) : à surveiller sur téléphone.
 
 ## 3. Limites connues avec une très grande base (5 000 personnes)
 
@@ -40,9 +41,9 @@ Annoncé par l'utilisateur : « nous reverrons les tâches » (statut, priorité
 - Calendriers républicain (an I–XIV) et julien : audités et testés (voir `docs/TACHES-ET-CALENDRIERS.md`) ; les cas réels du téléphone restent à confirmer par la saisie d'actes de l'an II à l'an XIII.
 - Règle : aucune donnée historique sans source vérifiée.
 
-## 6. Remariage (v0.168–0.169)
+## 6. Remariage (v0.168–0.169) — confirmé
 
-Le formulaire « Ajouter un événement → Mariage » ouvre un mariage vierge pour une personne déjà mariée ; les remariages figurent dans la chronologie. Un mariage sans conjoint est refusé. À confirmer sur le téléphone avec une vraie fiche.
+Le formulaire « Ajouter un événement → Mariage » ouvre un mariage vierge pour une personne déjà mariée ; les remariages figurent dans la chronologie. Un mariage sans conjoint est refusé. **Confirmé sur le téléphone par l'utilisateur (2 décembre 2026)** : « cela fonctionne ».
 
 ## 7. Entretien du dépôt
 

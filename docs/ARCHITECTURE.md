@@ -1,6 +1,6 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 30 novembre 2026 (v0.173). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 30 novembre 2026 (v0.174). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
@@ -98,6 +98,10 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 - `decoderImageReduite` : 2048 px par défaut ; `android:largeHeap` ; `resumeMemoire`, `extraireFils` dans `DiagnosticBlocage`.
 - `departementsUtilises` (Geographie.kt) : damier limité aux départements présents.
 - Biographie : enfants via `enfantsChrono`.
+
+## Ajouts v0.174
+
+- `MainActivity.kt` : `verifierLiensEtRapporter` + `completerJournal` + `enregistrer` du déverrouillage s'exécutent ensemble sur `Dispatchers.Default`. `BancGrosFichierTest` : second test (saisies, recherches, suppression, Journal, tâches) et pile du fil principal pendant un figeage.
 
 ## Ajouts v0.173
 

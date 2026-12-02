@@ -1,4 +1,4 @@
-# Banc d'essai sur émulateur (v0.173)
+# Banc d'essai sur émulateur (v0.174)
 
 *Ce que c'est, ce que ça prouve, ce que ça ne prouve pas.*
 
@@ -26,10 +26,16 @@ Le résultat se lit dans l'onglet *Résumé* de l'exécution (étape par étape)
 
 Toutes les autres étapes sont sous 1 s. Aucun dépassement des 4 s.
 
+## Deuxième parcours (v0.174) : gestes réels
+
+`saisiesRecherchesEtEnregistrements` : recherche dans Personnes (nom puis lieu), Journal (Recherches, Priorités, Tâches, Manques, Stat., Synthèse), **tâches minutées** (5, 10, 20, 30, 60 min), ouverture d'une fiche, ajout d'enfant et d'événement, **suppression d'une personne** (appui long sur l'identité → Supprimer → confirmer), menu Saisie. Pendant un figeage de plus de 1,5 s, le banc journalise la **pile du fil principal** (lignes `PILE`) : c'est ainsi qu'a été trouvé le calcul du Journal qui bloquait après le PIN.
+
+Pire figeage mesuré (téléphone virtuel) : démarrage 2,0 s, suppression 1,6 s, le reste < 0,8 s ; tâches minutées < 0,4 s.
+
 ## Ce que ça ne prouve PAS
 
 - **Ce n'est pas votre Samsung SM-A325F.** Le processeur du serveur est différent (souvent plus rapide qu'un téléphone d'entrée de gamme) : un temps de 1,6 s ici peut valoir bien plus sur le téléphone. Le banc sert à **repérer les écrans qui deviennent lents**, pas à garantir un temps. Comparer toujours avec vos rapports de gel.
-- **Couverture limitée** : le parcours ne **saisit ni n'enregistre** encore de fiche, de mariage ou de tâche, ni ne supprime une personne, ni n'importe `Test.ged` par le sélecteur de fichiers. Les gels signalés au remariage et à la suppression ne sont donc **pas** reproduits par ce banc. À ajouter ensuite.
+- **Couverture encore partielle** : l'enregistrement d'un enfant, d'un mariage, d'un acte ou d'une source n'est pas encore atteint de bout en bout (les boutons de ces formulaires n'ont pas tous été trouvés par le banc : les lignes `W BANC` du journal les listent), ni l'import de `Test.ged` par le sélecteur de fichiers. Le gel du remariage de la v0.171 n'aurait donc pas été détecté.
 - Pas de surcouche constructeur (Samsung One UI), de clavier réel ni de gestes réels.
 - Une tablette virtuelle reproduit la taille d'écran, pas un modèle précis.
 

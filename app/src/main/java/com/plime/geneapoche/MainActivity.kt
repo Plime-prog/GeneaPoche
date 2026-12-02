@@ -2223,8 +2223,13 @@ fun AppEcran(
                 } catch (e: Exception) {
                     derniersJson.clear()
                 }
-                verifierLiensEtRapporter()
-                completerJournal()
+                // v0.174 : le banc d'essai emulateur (pile du fil principal) a montre que
+                // verifierLiensEtRapporter + completerJournal (suggestions de 5 000 personnes) bloquaient
+                // l'ecran 2 s sur serveur apres le PIN : ils tournent maintenant hors du fil principal.
+                if (personnes.isEmpty()) {
+                    verifierLiensEtRapporter()
+                    completerJournal()
+                }
                 // v0.156 : renumerotation a l'ouverture (Sosa, d'Aboville, lettres des
                 // conjoints) : les donnees deja saisies recoivent les nouveaux numeros ;
                 // seuls les fichiers reellement modifies sont reecrits.
@@ -2234,7 +2239,11 @@ fun AppEcran(
                 if (personnes.isNotEmpty()) {
                     modele.blocage = true
                     try {
-                        withContext(Dispatchers.Default) { enregistrer() }
+                        withContext(Dispatchers.Default) {
+                            verifierLiensEtRapporter()
+                            completerJournal()
+                            enregistrer()
+                        }
                     } catch (e: Exception) {
                         message = messageErreur(e, "\u00C9chec de l'enregistrement initial.")
                     } finally {
