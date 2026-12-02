@@ -66,6 +66,23 @@ class BancGrosFichierTest {
         return true
     }
 
+    // 5 000 personnes ecrites chiffrees (comme apres un import) ; l'application demarre ensuite VERROUILLEE.
+    private fun preparerDonnees() {
+        Log.i(TAG, "APPAREIL " + Build())
+        // 1. donnees : PIN + 5 000 personnes ecrites chiffrees, comme apres un import
+        val texte = inst.context.assets.open("Test.ged").readBytes().toString(Charsets.UTF_8)
+        Stockage.definirPin(ctx, "246810") // deja defini lors d'un 2e test : sans importance
+        assertTrue(Stockage.deverrouiller(ctx, "246810"))
+        val personnes = importerGedcomRapporte(texte).personnes
+        val tableau = org.json.JSONArray()
+        personnes.forEach { tableau.put(it.versJson()) }
+        assertTrue(Stockage.sauverTextePersonnes(ctx, tableau.toString()))
+        Log.i(TAG, "DONNEES " + personnes.size + " personnes ecrites")
+        // l'application demarre VERROUILLEE, comme sur le telephone : le PIN se tape sur le pave.
+        Stockage.verrouillerStockage()
+
+    }
+
     // ecran de verrouillage : pave numerique puis bouton (description « Deverrouiller »).
     private fun saisirPin() {
         if (!device.wait(Until.hasObject(By.textContains("Entrez votre code PIN")), 30_000)) {
@@ -78,19 +95,7 @@ class BancGrosFichierTest {
     }
 
     @Test fun parcoursSurCinqMillePersonnes() {
-        val modele = Build()
-        Log.i(TAG, "APPAREIL " + modele)
-        // 1. donnees : PIN + 5 000 personnes ecrites chiffrees, comme apres un import
-        val texte = inst.context.assets.open("Test.ged").readBytes().toString(Charsets.UTF_8)
-        assertTrue(Stockage.definirPin(ctx, "246810"))
-        assertTrue(Stockage.deverrouiller(ctx, "246810"))
-        val personnes = importerGedcomRapporte(texte).personnes
-        val tableau = org.json.JSONArray()
-        personnes.forEach { tableau.put(it.versJson()) }
-        assertTrue(Stockage.sauverTextePersonnes(ctx, tableau.toString()))
-        Log.i(TAG, "DONNEES " + personnes.size + " personnes ecrites")
-        // l'application demarre VERROUILLEE, comme sur le telephone : le PIN se tape sur le pave.
-        Stockage.verrouillerStockage()
+        preparerDonnees()
 
         demarrerSentinelle()
         var scenario: ActivityScenario<MainActivity>? = null
@@ -151,6 +156,124 @@ class BancGrosFichierTest {
         }
         val trop = resultats.filter { it.second > SEUIL_MS }
         Log.i(TAG, "BILAN " + resultats.size + " etapes, " + trop.size + " au-dessus de " + SEUIL_MS + " ms")
+        assertTrue("Figeages de plus de " + SEUIL_MS + " ms : " + trop.joinToString { it.first + " = " + it.second + " ms" }, trop.isEmpty())
+    }
+
+    private fun textesVisibles(): String {
+        val sortie = java.io.ByteArrayOutputStream()
+        device.dumpWindowHierarchy(sortie)
+        return Regex("text=\"([^\"]+)\"").findAll(sortie.toString()).map { it.groupValues[1] }
+            .filter { it.length < 60 }.distinct().take(70).joinToString(" | ")
+    }
+
+    private fun taper(texte: String) {
+        device.executeShellCommand("input text " + texte)
+    }
+
+    private fun effacer(n: Int) = repeat(n) { device.pressKeyCode(android.view.KeyEvent.KEYCODE_DEL) }
+
+    private fun toucherDefilant(texte: String): Boolean {
+        repeat(4) {
+            if (toucher(texte)) return true
+            device.findObject(By.scrollable(true))?.scroll(Direction.DOWN, 0.8f)
+            SystemClock.sleep(400)
+        }
+        return false
+    }
+
+    // Gestes les plus frequents du telephone : recherches, fiches, ajouts d'enfants et d'evenements,
+    // Journal et taches minutees, menu Saisie. Les etapes dont un bouton est introuvable sont
+    // signalees (W) mais n'echouent pas : seul un FIGEAGE de plus de 4 s fait echouer le test.
+    @Test fun saisiesRecherchesEtEnregistrements() {
+        preparerDonnees()
+        demarrerSentinelle()
+        var scenario: ActivityScenario<MainActivity>? = null
+        try {
+            etape("demarrage et deverrouillage", 3000) {
+                scenario = ActivityScenario.launch(MainActivity::class.java)
+                saisirPin()
+                assertTrue("L'application ne s'est pas affichee", device.wait(Until.hasObject(By.text("Journal")), 90_000))
+            }
+            etape("fin du chargement", 1000) { SystemClock.sleep(8000) }
+
+            // --- recherche dans Personnes
+            etape("onglet Personnes") { toucher("Personnes") }
+            etape("recherche : clic dans le champ") {
+                if (!toucher("Rechercher un nom ou un lieu")) Log.w(TAG, "champ de recherche introuvable : " + textesVisibles())
+            }
+            etape("recherche : taper un nom") { taper("MARTIN") }
+            etape("recherche : effacer") { effacer(6) }
+            etape("recherche : taper un lieu") { taper("Paris") }
+            etape("recherche : effacer le lieu") { effacer(5) }
+
+            // --- Journal : recherches et taches minutees
+            etape("Journal") { toucher("Journal") }
+            for (chip in listOf("T\u00E2ches", "Priorit\u00E9s", "Manques", "Toutes", "Stat.", "Synth\u00E8se")) {
+                etape("Journal : " + chip) { if (!toucher(chip)) Log.w(TAG, "puce introuvable : " + chip) }
+            }
+            etape("Journal : Recherches") {
+                val o = device.findObject(By.textStartsWith("Recherch"))
+                if (o != null) o.click() else Log.w(TAG, "puce Recherches introuvable : " + textesVisibles())
+            }
+            etape("Journal : puce Taches") { toucher("T\u00E2ches") }
+            for (m in listOf("5 min", "10 min", "20 min", "30 min", "60 min", "10 min")) {
+                etape("taches minutees : " + m) { if (!toucher(m)) Log.w(TAG, "duree introuvable : " + m + " : " + textesVisibles()) }
+            }
+            etape("taches : defilement", 1000) {
+                device.findObject(By.scrollable(true))?.let { repeat(3) { _ -> it.fling(Direction.DOWN) } }
+            }
+
+            // --- fiche : ouverture, ajout d'un enfant, d'un evenement
+            etape("retour a Personnes") { toucher("Personnes") }
+            etape("ouvrir une fiche") { device.click(device.displayWidth / 2, device.displayHeight / 3) }
+            Log.i(TAG, "FICHE textes : " + textesVisibles())
+            etape("fiche : Ajouter un enfant") {
+                if (!toucherDefilant("Ajouter un enfant")) Log.w(TAG, "bouton Ajouter un enfant introuvable")
+            }
+            etape("enfant : Saisir un enfant") { if (!toucher("Saisir un enfant")) Log.w(TAG, "Saisir un enfant introuvable") }
+            etape("enfant : remplir et enregistrer", 4000) {
+                val champs = device.findObjects(By.clazz("android.widget.EditText"))
+                Log.i(TAG, "champs de saisie : " + champs.size)
+                if (champs.size >= 2) { champs[0].text = "TESTBANC"; champs[1].text = "Enfant" }
+                if (!toucher("Enregistrer")) Log.w(TAG, "Enregistrer introuvable : " + textesVisibles())
+            }
+            etape("fiche : Ajouter un evenement") {
+                if (!toucherDefilant("Ajouter un \u00E9v\u00E9nement")) Log.w(TAG, "bouton Ajouter un evenement introuvable")
+            }
+            Log.i(TAG, "EVENEMENT textes : " + textesVisibles())
+            etape("evenement : Mariage") { if (!toucher("Mariage")) Log.w(TAG, "puce Mariage introuvable") }
+            etape("evenement : Enregistrer", 4000) { if (!toucherDefilant("Enregistrer")) Log.w(TAG, "Enregistrer introuvable") }
+            etape("retour") { device.pressBack() }
+
+            // --- suppression d'une personne
+            etape("fiche : Supprimer", 4000) {
+                val o = device.findObject(By.textContains("Supprimer"))
+                if (o != null) o.click() else Log.w(TAG, "bouton Supprimer introuvable")
+                SystemClock.sleep(800)
+                Log.i(TAG, "SUPPRESSION textes : " + textesVisibles())
+            }
+            etape("suppression : confirmer", 5000) { if (!toucher("Supprimer")) Log.w(TAG, "confirmation introuvable") }
+
+            // --- menu Saisie (double ecran)
+            etape("Saisie : menu") { toucher("Saisie") }
+            Log.i(TAG, "SAISIE textes : " + textesVisibles())
+            etape("Saisie : premier acte") {
+                val choix = device.findObjects(By.clickable(true)).firstOrNull { (it.text ?: "").length > 3 && it.text != "Saisie" }
+                Log.i(TAG, "SAISIE bouton : " + (choix?.text ?: "aucun"))
+                choix?.click()
+            }
+            Log.i(TAG, "ACTE textes : " + textesVisibles())
+            etape("acte : defilement", 1000) { device.findObject(By.scrollable(true))?.let { repeat(3) { _ -> it.fling(Direction.DOWN) } } }
+            etape("retour du formulaire") { device.pressBack() }
+            etape("Sources : menu") { toucher("Sources") }
+            etape("Sources : Nouvelle source") { if (!toucher("Nouvelle source")) Log.w(TAG, "Nouvelle source introuvable") }
+            Log.i(TAG, "SOURCE textes : " + textesVisibles())
+        } finally {
+            surveille = false
+            try { scenario?.close() } catch (_: Exception) {}
+        }
+        val trop = resultats.filter { it.second > SEUIL_MS }
+        Log.i(TAG, "BILAN SAISIES " + resultats.size + " etapes, " + trop.size + " au-dessus de " + SEUIL_MS + " ms")
         assertTrue("Figeages de plus de " + SEUIL_MS + " ms : " + trop.joinToString { it.first + " = " + it.second + " ms" }, trop.isEmpty())
     }
 
