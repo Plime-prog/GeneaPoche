@@ -824,8 +824,8 @@ fun EcranSaisieActe(
             if (type == "M") {
                 Spacer(Modifier.weight(1f))
                 Checkbox(
-                    checked = signataires.contains("Concerne(e)"),
-                    onCheckedChange = { if (signataires.contains("Concerne(e)")) signataires.remove("Concerne(e)") else signataires.add("Concerne(e)") }
+                    checked = signataires.contains("Concern\u00e9(e)"),
+                    onCheckedChange = { if (signataires.contains("Concern\u00e9(e)")) signataires.remove("Concern\u00e9(e)") else signataires.add("Concern\u00e9(e)") }
                 )
             }
         }
