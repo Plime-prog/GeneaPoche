@@ -791,7 +791,6 @@ object Stockage {
         FichiersSurs.ecrireSecurise(ctx.filesDir, nom, octets)
 
     private fun lireFichier(ctx: Context, nom: String): ByteArray? = FichiersSurs.lireFichier(ctx.filesDir, nom)
-}
 
     // v0.175 : date de la derniere sauvegarde .gpbak (manuelle et
     // automatique), pour le rappel du menu GEDCOM.
