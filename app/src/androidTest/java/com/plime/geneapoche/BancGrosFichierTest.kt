@@ -114,6 +114,7 @@ class BancGrosFichierTest {
 
     @Test fun parcoursSurCinqMillePersonnes() {
         preparerDonnees()
+        cacherClavier()
 
         demarrerSentinelle()
         var scenario: ActivityScenario<MainActivity>? = null
@@ -184,11 +185,22 @@ class BancGrosFichierTest {
             .filter { it.length < 60 }.distinct().take(70).joinToString(" | ")
     }
 
+    // Saisie dans le champ qui a le focus (classe EditText), sans clavier virtuel : evite que le
+    // clavier ne cache la barre d'onglets et que l'autocorrection ne deforme le texte.
     private fun taper(texte: String) {
-        device.executeShellCommand("input text " + texte)
+        val champ = device.findObject(By.clazz("android.widget.EditText"))
+        if (champ != null) champ.text = texte else Log.w(TAG, "champ de saisie introuvable pour : " + texte)
     }
 
-    private fun effacer(n: Int) = repeat(n) { device.pressKeyCode(android.view.KeyEvent.KEYCODE_DEL) }
+    private fun effacer(@Suppress("UNUSED_PARAMETER") n: Int) = taper("")
+
+    private fun cacherClavier() {
+        val etat = device.executeShellCommand("dumpsys input_method")
+        if (etat.contains("mInputShown=true") || etat.contains("isInputViewShown=true")) {
+            device.pressBack()
+            SystemClock.sleep(500)
+        }
+    }
 
     private fun toucherDefilant(texte: String): Boolean {
         repeat(4) {
@@ -204,6 +216,7 @@ class BancGrosFichierTest {
     // signalees (W) mais n'echouent pas : seul un FIGEAGE de plus de 4 s fait echouer le test.
     @Test fun saisiesRecherchesEtEnregistrements() {
         preparerDonnees()
+        cacherClavier()
         demarrerSentinelle()
         var scenario: ActivityScenario<MainActivity>? = null
         try {
@@ -221,8 +234,10 @@ class BancGrosFichierTest {
             }
             etape("recherche : taper un nom") { taper("MARTIN") }
             etape("recherche : effacer") { effacer(6) }
+            etape("recherche : clavier") { cacherClavier() }
             etape("recherche : taper un lieu") { taper("Paris") }
             etape("recherche : effacer le lieu") { effacer(5) }
+            etape("recherche : clavier 2") { cacherClavier() }
 
             // --- Journal : recherches et taches minutees
             etape("Journal") { toucher("Journal") }
