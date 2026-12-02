@@ -2100,7 +2100,7 @@ fun AppEcran(
         // une coche retiree fait disparaitre le signataire.
         fun idSignataire(l: String): Long? = when {
             l == "P\u00E8re" -> 0L
-            l == "Concerne(e)" -> p.id
+            l == "Concern\u00e9(e)" -> p.id
             l == "M\u00E8re" -> mere?.id
             l == "Mari\u00E9e" || l == "Conjoint(e)" -> mariee?.id
             l == "P\u00E8re de la mari\u00E9e" -> mariee?.let { personneParId(personnes, it.pere) }?.id
