@@ -289,6 +289,8 @@ fun EcranApplication(
     // v0.101 : la saisie est le 6e onglet (plus de bouton +).
     val saisieOuverte = onglet == 5
     var sourceSaisieOuverte by remember { mutableStateOf(false) }
+    // v0.175 : saisie rapide d'un acte minimal (30 secondes, a completer plus tard).
+    var acteRapideOuvert by remember { mutableStateOf(false) }
     // v0.96 : une image est chargee dans l'ecran scinde -> le bandeau du
     // haut (barre de titre de l'application) est masque pour agrandir la
     // zone de visualisation.
@@ -308,7 +310,7 @@ fun EcranApplication(
             saisieType = null
             saisieParentEnfant = 0L
             saisieIntitulePre = ""
-            if (o != 5) { imageSaisiePresente = false; sourceSaisieOuverte = false; if (saisieOuverte) onEditionOuverte(false) }
+            if (o != 5) { imageSaisiePresente = false; sourceSaisieOuverte = false; acteRapideOuvert = false; if (saisieOuverte) onEditionOuverte(false) }
         }
         if (o == 0 && idToucheArbre != 0L) {
             ficheHorsListe = true
@@ -349,6 +351,7 @@ fun EcranApplication(
             pickerRole.isNotEmpty() -> onPickerRole("")
             editionOuverte -> onEditionOuverte(false)
             sourceSaisieOuverte -> sourceSaisieOuverte = false
+            acteRapideOuvert -> acteRapideOuvert = false
             saisieOuverte && saisieType != null -> saisieType = null
             else -> {
                 val cible = depilerEcran(pileEcrans, codeEcran(onglet, idOuvert, sousCourant))
@@ -372,7 +375,7 @@ fun EcranApplication(
             }
         }
     }
-    val peutRetourner = pickerRole.isNotEmpty() || editionOuverte || sourceSaisieOuverte || (saisieOuverte && saisieType != null) ||
+    val peutRetourner = pickerRole.isNotEmpty() || editionOuverte || sourceSaisieOuverte || acteRapideOuvert || (saisieOuverte && saisieType != null) ||
         pileEcrans.isNotEmpty() || idOuvert != 0L
     BackHandler(enabled = peutRetourner) { retourArriere() }
 
@@ -1298,6 +1301,24 @@ fun EcranApplication(
                                         Text("  Source", fontSize = 12.sp, maxLines = 1)
                                     }
                                 }
+                                // v0.175 : saisie rapide (acte minimal en 30 secondes).
+                                Row(
+                                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
+                                ) {
+                                    OutlinedButton(
+                                        onClick = { acteRapideOuvert = true },
+                                        Modifier.fillMaxWidth()
+                                    ) {
+                                        Text("  Acte rapide (30 secondes)", fontSize = 12.sp, maxLines = 1)
+                                    }
+                                }
+                                if (acteRapideOuvert) {
+                                    DialogueActeRapide(
+                                        personnes = personnes,
+                                        onEnregistrer = enregistrerActe,
+                                        onFermer = { acteRapideOuvert = false }
+                                    )
+                                }
                                 Box(Modifier.weight(1f)) {
                                     EcranSaisie(
                                         personnes = personnes,
@@ -1721,7 +1742,7 @@ fun EcranApplication(
             // Menus de l'application TOUJOURS visibles en bas, meme fiche ouverte.
             // Choisir un onglet ferme la fiche et affiche l'onglet demande.
             SnackbarHost(etatSnackbar)
-            BarreOnglets(onglet) { o -> if (saisieOuverte || o == 5) { saisieType = null; saisieParentEnfant = 0L; if (o != 5) { imageSaisiePresente = false; sourceSaisieOuverte = false; if (saisieOuverte) onEditionOuverte(false) } }; if (o == 0 && ficheHorsListe && idOuvert != 0L) { ficheHorsListe = false; onOnglet(0) } else { onOnglet(o); onIdOuvert(0L) } }
+            BarreOnglets(onglet) { o -> if (saisieOuverte || o == 5) { saisieType = null; saisieParentEnfant = 0L; if (o != 5) { imageSaisiePresente = false; sourceSaisieOuverte = false; acteRapideOuvert = false; if (saisieOuverte) onEditionOuverte(false) } }; if (o == 0 && ficheHorsListe && idOuvert != 0L) { ficheHorsListe = false; onOnglet(0) } else { onOnglet(o); onIdOuvert(0L) } }
         }
     }
 
