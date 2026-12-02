@@ -216,6 +216,8 @@ fun AppEcran(
     var charge by modele::charge
     var aPin by remember { mutableStateOf(false) }
     var message by modele::message
+    // v0.175 : date de la derniere sauvegarde .gpbak (rappel du menu GEDCOM).
+    modele.derniereSauvegarde = Stockage.lireDerniereSauvegarde(ctx)
     var idOuvert by modele::idOuvert
     var onglet by modele::onglet
     var editionOuverte by modele::editionOuverte
@@ -389,6 +391,8 @@ fun AppEcran(
                 }
                 withContext(Dispatchers.Main) {
                     Stockage.razCompteurSauvegarde(ctx)
+                    // v0.175 : la sauvegarde automatique compte aussi dans le rappel.
+                    if (ok) { Stockage.noterDerniereSauvegarde(ctx); modele.derniereSauvegarde = System.currentTimeMillis() }
                     message = if (ok)
                         "Sauvegarde automatique cr\u00E9\u00E9e dans le dossier choisi (restauration : cl\u00E9 de r\u00E9cup\u00E9ration)."
                     else
@@ -1438,7 +1442,12 @@ fun AppEcran(
                 if (Sauvegarde.exporter(ctx, uri, phrase, personnes, pistes, sources.toList(), citations.toList(), notesC)) {
                     // 12.2 : rappel de suppression du fichier partag\u00E9.
                     Stockage.noterFichierPartage(ctx, uri.lastPathSegment?.substringAfterLast('/') ?: "sauvegarde .gpbak")
-                    withContext(Dispatchers.Main) { message = "Sauvegarde .gpbak cr\u00E9\u00E9e : conservez-la et notez la phrase secr\u00E8te." }
+                    withContext(Dispatchers.Main) {
+                        // v0.175 : rappel « derniere sauvegarde il y a N jours ».
+                        Stockage.noterDerniereSauvegarde(ctx)
+                        modele.derniereSauvegarde = System.currentTimeMillis()
+                        message = "Sauvegarde .gpbak cr\u00E9\u00E9e : conservez-la et notez la phrase secr\u00E8te."
+                    }
                 } else {
                     withContext(Dispatchers.Main) { message = "\u00C9chec de la sauvegarde .gpbak (v\u00E9rifiez le fichier et la phrase)." }
                 }
@@ -2378,6 +2387,8 @@ fun AppEcran(
                 annulationPossible = modele.annulation != null,
                 // v0.175 : un enregistrement peut etre annule.
                 annulationEnregistrementPossible = modele.annulationEnregistrement != null,
+                // v0.175 : date de la derniere sauvegarde (rappel).
+                derniereSauvegarde = modele.derniereSauvegarde,
                 // v0.78 : paires de doublons "gardees les deux".
                 doublonsGardes = doublonsGardes,
                 anomaliesIgnorees = anomaliesIgnorees,
