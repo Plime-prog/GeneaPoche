@@ -47,7 +47,7 @@ object Incidents {
             try {
                 val trace = android.util.Log.getStackTraceString(e)
                 val rt = Runtime.getRuntime()
-                val texte = "Fil : " + t.name + "\nMemoire utilisee : " +
+                val texte = "Fil : " + t.name + "\nM\u00e9moire utilis\u00e9e : " +
                     ((rt.totalMemory() - rt.freeMemory()) / 1048576L).toString() + " Mo / max " +
                     (rt.maxMemory() / 1048576L).toString() + " Mo\n\n" + trace.take(6000)
                 java.io.File(appCtx.filesDir, NOM).writeText(texte)
