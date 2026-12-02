@@ -174,6 +174,10 @@ class EtatApplication(
     // G3-19 : une suppression de personne vient d'avoir lieu (Snackbar
     // avec "Annuler").
     val annulationPossible: Boolean = false,
+    // v0.175 : un enregistrement (evenement, saisie rapide) peut etre annule.
+    val annulationEnregistrementPossible: Boolean = false,
+    // v0.175 : date (ms) de la derniere sauvegarde .gpbak (rappel).
+    val derniereSauvegarde: Long = 0L,
     // v0.78 : paires de doublons "gard\u00E9es les deux" (diagnostic).
     val doublonsGardes: Set<String> = emptySet(),
     // v0.88 : anomalies a verifier ignorees (cles).
@@ -240,10 +244,7 @@ class ActionsApplication(
     val onAnnulerSuppression: () -> Unit,
     // v0.175 : annulation d'un enregistrement (evenement libre, saisie
     // rapide) via le meme Snackbar.
-    val annulationEnregistrementPossible: Boolean = false,
     val onAnnulerEnregistrement: () -> Unit = {},
-    // v0.175 : date (ms) de la derniere sauvegarde .gpbak (rappel).
-    val derniereSauvegarde: Long = 0L,
     val onPurgerAnnulation: () -> Unit,
     // G2-18 residuel : identifiants strictement croissants aussi pour les
     // nouvelles personnes creees par le dialogue d'edition.
