@@ -83,4 +83,7 @@ class ModeleVueGeneaPoche : ViewModel() {
     var blocage by mutableStateOf(false)
     // G3-19 : derniere suppression annulable (Snackbar "Annuler").
     var annulation by mutableStateOf<AnnulationSuppression?>(null)
+    // v0.175 : action d'annulation d'un enregistrement (evenement libre,
+    // saisie rapide) : executee par le bouton Annuler du Snackbar.
+    var annulationEnregistrement by mutableStateOf<(() -> Unit)?>(null)
 }
