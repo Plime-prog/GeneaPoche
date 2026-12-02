@@ -242,6 +242,8 @@ class ActionsApplication(
     // rapide) via le meme Snackbar.
     val annulationEnregistrementPossible: Boolean = false,
     val onAnnulerEnregistrement: () -> Unit = {},
+    // v0.175 : date (ms) de la derniere sauvegarde .gpbak (rappel).
+    val derniereSauvegarde: Long = 0L,
     val onPurgerAnnulation: () -> Unit,
     // G2-18 residuel : identifiants strictement croissants aussi pour les
     // nouvelles personnes creees par le dialogue d'edition.
@@ -1371,6 +1373,17 @@ fun EcranApplication(
                         Text(personnes.size.toString() + " personnes", fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(2.dp))
                         Text("Version " + versionApplication(LocalContext.current), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        // v0.175 : rappel « derniere sauvegarde il y a N jours ».
+                        val joursSauvegarde = if (derniereSauvegarde > 0L)
+                            ((System.currentTimeMillis() - derniereSauvegarde) / 86400000L).toString() else ""
+                        val sauvegardeAncienne = joursSauvegarde.isEmpty() || joursSauvegarde.toInt() >= 30
+                        Text(
+                            if (joursSauvegarde.isEmpty()) "Aucune sauvegarde .gpbak depuis cette installation."
+                            else "Derni\u00e8re sauvegarde il y a " + joursSauvegarde + " jour" + (if (joursSauvegarde == "1") "" else "s") + ".",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = if (sauvegardeAncienne) FontWeight.Bold else null,
+                            color = if (sauvegardeAncienne) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                         // v0.104 : dernier arret brutal de l'application (trace locale).
                         val ctxIncident = LocalContext.current
                         var incident by remember { mutableStateOf(Incidents.lire(ctxIncident)) }
