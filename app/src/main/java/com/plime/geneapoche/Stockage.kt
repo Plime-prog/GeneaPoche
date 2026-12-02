@@ -792,3 +792,12 @@ object Stockage {
 
     private fun lireFichier(ctx: Context, nom: String): ByteArray? = FichiersSurs.lireFichier(ctx.filesDir, nom)
 }
+
+    // v0.175 : date de la derniere sauvegarde .gpbak (manuelle et
+    // automatique), pour le rappel du menu GEDCOM.
+    fun noterDerniereSauvegarde(ctx: Context) {
+        prefs(ctx).edit().putLong("derniere_sauvegarde", System.currentTimeMillis()).commit()
+    }
+
+    fun lireDerniereSauvegarde(ctx: Context): Long = prefs(ctx).getLong("derniere_sauvegarde", 0L)
+}
