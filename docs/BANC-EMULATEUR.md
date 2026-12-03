@@ -46,3 +46,4 @@ Pire figeage mesuré (téléphone virtuel) : démarrage 2,0 s, suppression 1,6 s
 ## Pour l'étendre
 
 Ajouter des étapes dans `BancGrosFichierTest.etape(...)`, ou une entrée dans la matrice du workflow (`appareil` = profil `avdmanager list device`, `api` = niveau Android).
+
