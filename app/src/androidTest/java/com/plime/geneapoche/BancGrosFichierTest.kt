@@ -356,13 +356,19 @@ class BancGrosFichierTest {
     // source dans le carnet ; sinon le test echoue.
     @Test
     fun acteEtSourceDeBoutEnBout() {
-        // Une instance residuelle de l'application (test precedent) peut
-        // reecrire les fichiers pendant la preparation et les rendre
-        // illisibles : on la force a s'arreter avant de reecrire les donnees.
+        // Un test precedent coupe en pleine ecriture peut laisser des fichiers
+        // corrompus : l'application afficherait « Données illisibles » qui masque
+        // tout. On ne peut PAS arreter l'application par « am force-stop » :
+        // l'instrumentation tourne DANS le processus de l'application, elle
+        // serait tuee avec lui (echec immediat « Process crashed »). On supprime
+        // donc les fichiers de donnees avant de les reecrire :
+        // preparerDonnees ecrit juste apres une base complete et lisible,
+        // plus rien ne peut etre « illisible » au demarrage.
         try {
-            inst.uiAutomation.executeShellCommand("am force-stop com.plime.geneapoche").close()
+            val noms = listOf("personnes.bin", "journal.bin", "sources.bin", "notes_libres.bin", "actes.bin")
+            val suffixes = listOf("", ".bak", ".tmp", ".old", ".importbak")
+            for (n in noms) for (s in suffixes) java.io.File(inst.context.filesDir, n + s).delete()
         } catch (_: Exception) {}
-        Thread.sleep(2000)
         preparerDonnees()
         cacherClavier()
         demarrerSentinelle()
