@@ -8,7 +8,7 @@ on:
     branches: ['banc-*']
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: banc-${{ github.ref }}
@@ -124,3 +124,26 @@ jobs:
             /tmp/etape-emulateur.log
             /tmp/emulateur.log
             app/build/reports/androidTests
+
+      # v0.176 : publier dans la branche le detail des tests echoues (lisible sans connexion)
+      - name: Publier le rapport d'echec
+        if: failure()
+        run: |
+          {
+            echo "# Rapport banc ${{ matrix.nom }}"
+            date -u
+            echo
+            for xml in $(find app/build/outputs app/build/test-results -name 'TEST-*.xml' 2>/dev/null); do
+              echo "== $xml"
+              echo
+              grep -oE '<testcase name="[^"]*" classname="[^"]*"' "$xml" | head -60 || true
+              echo "--- echecs ---"
+              grep -B2 -A6 '<failure' "$xml" | head -120 || true
+              echo
+            done
+          } > rapport-banc-${{ matrix.nom }}.md
+          git config user.name "banc-rapport"
+          git config user.email "banc-rapport@users.noreply.github.com"
+          git add rapport-banc-${{ matrix.nom }}.md
+          git commit -m "Rapport banc ${{ matrix.nom }} (echec parcours)" || true
+          git push || true
