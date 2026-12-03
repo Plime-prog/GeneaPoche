@@ -132,37 +132,24 @@ jobs:
           {
             echo "# Rapport banc ${{ matrix.nom }}"
             date -u
-            echo "## Etat de /tmp"
-            ls -l /tmp/*.log /tmp/*.txt 2>/dev/null || true
-            wc -c /tmp/banc.log 2>/dev/null || true
-            echo "## Fin etape-emulateur.log"
-            echo "```"
-            tail -n 30 /tmp/etape-emulateur.log 2>/dev/null || echo "(absent)"
-            echo "```"
-            echo "## Fin emulateur.log"
-            echo "```"
-            tail -n 15 /tmp/emulateur.log 2>/dev/null || echo "(absent)"
-            echo "```"
-            echo "## Fin du log gradle (dernieres lignes)"
-            echo "```"
-            tail -n 200 /tmp/banc.log 2>/dev/null || echo "(log absent)"
-            echo "```"
-            echo "## Fichiers de resultats"
-            find app/build/outputs app/build/test-results -name "TEST-*" 2>/dev/null || true
-            echo "## Contenu XML (extraits)"
-            echo "```"
-            find app/build/outputs app/build/test-results -name "TEST-*.xml" -exec sh -c 'echo "=== $1"; head -c 6000 "$1"' _ {} \; 2>/dev/null || true
-            echo "```"
-            date -u
             echo
-            for xml in $(find app/build/outputs app/build/test-results -name 'TEST-*.xml' 2>/dev/null); do
-              echo "== $xml"
-              echo
-              grep -oE '<testcase name="[^"]*" classname="[^"]*"' "$xml" | head -60 || true
-              echo "--- echecs ---"
-              grep -B2 -A6 '<failure' "$xml" | head -120 || true
-              echo
-            done
+            echo "== etat de /tmp"
+            ls -l /tmp/*.log /tmp/*.txt 2>/dev/null || true
+            echo
+            echo "== 120 dernieres lignes du log gradle"
+            tail -n 120 /tmp/banc.log 2>/dev/null || echo "(log absent)"
+            echo
+            echo "== 20 dernieres lignes de etape-emulateur.log"
+            tail -n 20 /tmp/etape-emulateur.log 2>/dev/null || echo "(absent)"
+            echo
+            echo "== 10 dernieres lignes de emulateur.log"
+            tail -n 10 /tmp/emulateur.log 2>/dev/null || echo "(absent)"
+            echo
+            echo "== fichiers de resultats de test"
+            find app/build/outputs app/build/test-results -name "TEST-*.xml" 2>/dev/null || true
+            echo
+            echo "== extraits XML"
+            find app/build/outputs app/build/test-results -name 'TEST-*.xml' -exec sh -c 'echo "--- $1"; head -c 4000 "$1"' _ {} \; 2>/dev/null || true
           } > rapport-banc-${{ matrix.nom }}.md
           git config user.name "banc-rapport"
           git config user.email "banc-rapport@users.noreply.github.com"
