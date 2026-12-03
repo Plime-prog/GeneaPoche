@@ -214,6 +214,18 @@ class BancGrosFichierTest {
         return true
     }
 
+    // v0.176 : variante DEFILANTE de toucherContient (le bouton peut etre hors ecran
+    // sur un petit telephone d'emulation).
+    private fun toucherContientDefilant(texte: String): Boolean {
+        repeat(5) {
+            val o = device.findObject(By.textContains(texte))
+            if (o != null) { o.click(); return true }
+            device.findObject(By.scrollable(true))?.scroll(Direction.DOWN, 0.8f)
+            SystemClock.sleep(400)
+        }
+        return false
+    }
+
     private fun toucherDefilant(texte: String): Boolean {
         repeat(4) {
             if (toucher(texte)) return true
@@ -353,7 +365,7 @@ class BancGrosFichierTest {
             // --- acte rapide (v0.175) : enregistre, puis ANNULE
             etape("Saisie : onglet") { toucher("Saisie") }
             etape("acte rapide : ouvrir le dialogue") {
-                assertTrue("bouton Acte rapide introuvable", toucherContient("Acte rapide (30 secondes)"))
+                assertTrue("bouton Acte rapide introuvable", toucherContientDefilant("Acte rapide (30 secondes)"))
             }
             etape("acte rapide : recherche de la personne", 1500) {
                 val champ = device.findObject(By.clazz("android.widget.EditText"))
