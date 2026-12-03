@@ -132,6 +132,17 @@ jobs:
           {
             echo "# Rapport banc ${{ matrix.nom }}"
             date -u
+            echo "## Etat de /tmp"
+            ls -l /tmp/*.log /tmp/*.txt 2>/dev/null || true
+            wc -c /tmp/banc.log 2>/dev/null || true
+            echo "## Fin etape-emulateur.log"
+            echo "```"
+            tail -n 30 /tmp/etape-emulateur.log 2>/dev/null || echo "(absent)"
+            echo "```"
+            echo "## Fin emulateur.log"
+            echo "```"
+            tail -n 15 /tmp/emulateur.log 2>/dev/null || echo "(absent)"
+            echo "```"
             echo "## Fin du log gradle (dernieres lignes)"
             echo "```"
             tail -n 200 /tmp/banc.log 2>/dev/null || echo "(log absent)"
