@@ -2,9 +2,9 @@
 
 *Récapitulatif honnête : ce qui est fait, ce qui reste, ce qui n'est pas vérifié. Mis à jour à chaque version.*
 
-## 0. Banc d'essai émulateur (v0.174)
+## 0. Banc d'essai émulateur (v0.174, étendu v0.176)
 
-Existe : deux parcours sur 5 000 personnes (navigation, recherches, Journal, tâches minutées, suppression), téléphone et tablette virtuels (`docs/BANC-EMULATEUR.md`). **À ajouter** : enregistrement d'un enfant / mariage / acte / source de bout en bout, import par le sélecteur, petite taille d'écran, grande police, Android plus ancien ; ordre des deux parcours (le second repart d'un écran déjà modifié).
+Existe : deux parcours sur 5 000 personnes (navigation, recherches, Journal, tâches minutées, suppression), téléphone et tablette virtuels (`docs/BANC-EMULATEUR.md`), et depuis la v0.176 un **troisième parcours qui vérifie les saisies de bout en bout** : acte rapide enregistré puis annulé, acte de naissance complet avec création de fiche (retrouvée dans Personnes), création d'une source (retrouvée dans le carnet). **À ajouter** : import par le sélecteur, petite taille d'écran, grande police, Android plus ancien, mariage complet par le formulaire d'acte, vérification du résultat de l'enfant ajouté au deuxième parcours ; ordre des deux premiers parcours (le second repart d'un écran déjà modifié).
 
 ## 1. Rien n'a été mesuré sur un téléphone
 

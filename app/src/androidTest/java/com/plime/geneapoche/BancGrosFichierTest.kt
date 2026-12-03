@@ -204,6 +204,15 @@ class BancGrosFichierTest {
         }
     }
 
+    // v0.176 : bouton repere par un MORCEAU de texte (les libelles composes
+    // comme «  Acte rapide (30 secondes) » ont des espaces de gabarit).
+    private fun toucherContient(texte: String): Boolean {
+        val o = device.findObject(By.textContains(texte))
+        if (o == null) return false
+        o.click()
+        return true
+    }
+
     private fun toucherDefilant(texte: String): Boolean {
         repeat(4) {
             if (toucher(texte)) return true
@@ -319,6 +328,124 @@ class BancGrosFichierTest {
         val trop = resultats.filter { it.second > SEUIL_MS }
         Log.i(TAG, "BILAN SAISIES " + resultats.size + " etapes, " + trop.size + " au-dessus de " + SEUIL_MS + " ms")
         assertTrue("Figeages de plus de " + SEUIL_MS + " ms : " + trop.joinToString { it.first + " = " + it.second + " ms" }, trop.isEmpty())
+    }
+
+    // v0.176 : SAISIE DE BOUT EN BOUT, VERIFIEE cette fois : acte rapide (v0.175)
+    // enregistre puis annule, acte de naissance complet avec creation de fiche,
+    // creation d'une source. Contrairement aux autres parcours, le RESULTAT est
+    // verifie a l'ecran : la fiche creee doit apparaitre dans Personnes, la
+    // source dans le carnet ; sinon le test echoue.
+    @Test
+    fun acteEtSourceDeBoutEnBout() {
+        preparerDonnees()
+        cacherClavier()
+        demarrerSentinelle()
+        var scenario: ActivityScenario<MainActivity>? = null
+        try {
+            etape("demarrage et deverrouillage", 3000) {
+                scenario = ActivityScenario.launch(MainActivity::class.java)
+                saisirPin()
+                assertTrue("L'application ne s'est pas affichee", device.wait(Until.hasObject(By.text("Journal")), 90_000))
+            }
+            etape("fin du chargement", 1000) { attendreFinEnregistrement() }
+
+            // --- acte rapide (v0.175) : enregistre, puis ANNULE
+            etape("Saisie : onglet") { toucher("Saisie") }
+            etape("acte rapide : ouvrir le dialogue") {
+                assertTrue("bouton Acte rapide introuvable", toucherContient("Acte rapide (30 secondes)"))
+            }
+            etape("acte rapide : recherche de la personne", 1500) {
+                val champ = device.findObject(By.clazz("android.widget.EditText"))
+                if (champ != null) champ.text = "MARTIN" else Log.w(TAG, "champ Personne concernee introuvable")
+            }
+            etape("acte rapide : choisir un candidat") {
+                val candidat = device.findObjects(By.textContains("MARTIN"))
+                    .firstOrNull { it.className != "android.widget.EditText" }
+                if (candidat != null) candidat.click() else Log.w(TAG, "aucun candidat MARTIN")
+            }
+            etape("acte rapide : date", 500) {
+                val champs = device.findObjects(By.clazz("android.widget.EditText"))
+                if (champs.size >= 2) champs[1].text = "12/06/1900" else Log.w(TAG, "champ date introuvable (" + champs.size + " champs)")
+            }
+            etape("acte rapide : enregistrer", 500) {
+                assertTrue("bouton Enregistrer du dialogue introuvable", toucher("Enregistrer"))
+                assertTrue(
+                    "message d'enregistrement de l'evenement absent",
+                    device.wait(Until.hasObject(By.textContains("\u00C9v\u00E9nement enregistr\u00E9")), 10_000)
+                )
+            }
+            etape("acte rapide : bouton Annuler", 500) {
+                assertTrue("bouton Annuler du Snackbar introuvable", toucher("Annuler"))
+                assertTrue(
+                    "message d'annulation absent",
+                    device.wait(Until.hasObject(By.textContains("\u00C9v\u00E9nement annul\u00E9")), 10_000)
+                )
+            }
+
+            // --- acte de naissance complet : creation de fiche verifiee
+            etape("acte naissance : ouvrir le formulaire") {
+                assertTrue("puce N \u00B7 Naissance introuvable", toucher("N \u00B7 Naissance"))
+            }
+            etape("acte naissance : remplir le formulaire", 500) {
+                val champs = device.findObjects(By.clazz("android.widget.EditText"))
+                Log.i(TAG, "ACTE champs de saisie : " + champs.size)
+                // ordre du formulaire : Commune, Date, Heure, Nom, Prenoms
+                val valeurs = listOf("Bourges", "12/06/1900", "", "BANCTEST", "Banc Un")
+                champs.forEachIndexed { i, c -> if (i < valeurs.size && valeurs[i].isNotEmpty()) c.text = valeurs[i] }
+            }
+            etape("acte naissance : enregistrer", 500) {
+                assertTrue("bouton Enregistrer introuvable", toucher("Enregistrer"))
+                if (device.wait(Until.hasObject(By.text("Noms inconnus")), 10_000)) {
+                    assertTrue("bouton Creer les fiches introuvable", toucher("Cr\u00E9er les fiches"))
+                }
+                val avrt = device.findObject(By.text("Enregistrer quand m\u00EAme"))
+                if (avrt != null) avrt.click()
+            }
+            etape("acte naissance : enregistrement en arriere-plan") { attendreFinEnregistrement() }
+            etape("verification : la fiche creee est dans Personnes", 1500) {
+                assertTrue("onglet Personnes introuvable", toucher("Personnes"))
+                SystemClock.sleep(1000)
+                assertTrue("champ de recherche introuvable", toucher("Rechercher un nom ou un lieu"))
+                taper("BANCTEST")
+                SystemClock.sleep(1200)
+                cacherClavier()
+                assertTrue(
+                    "la fiche BANCTEST creee n'apparait pas dans la liste",
+                    device.wait(Until.hasObject(By.textContains("BANCTEST")), 15_000)
+                )
+                effacer(0)
+                cacherClavier()
+            }
+
+            // --- carnet de sources : creation verifiee
+            etape("Sources : onglet") { toucher("Sources") }
+            etape("Sources : Nouvelle") { assertTrue("bouton Nouvelle introuvable", toucher("Nouvelle")) }
+            etape("source : remplir", 500) {
+                val champs = device.findObjects(By.clazz("android.widget.EditText"))
+                Log.i(TAG, "SOURCE champs de saisie : " + champs.size)
+                // ordre : Titre, Commune, Periode, Depot, Cote, Lien, Transcription, Notes
+                val valeurs = listOf("Source du banc (titre)", "", "", "Archives du banc", "4 E 9999")
+                champs.forEachIndexed { i, c -> if (i < valeurs.size && valeurs[i].isNotEmpty()) c.text = valeurs[i] }
+            }
+            etape("source : enregistrer", 500) {
+                assertTrue("bouton Enregistrer la source introuvable", toucher("Enregistrer la source"))
+            }
+            etape("verification : la source est dans le carnet", 1000) {
+                assertTrue(
+                    "la source creee n'apparait pas dans la liste",
+                    device.wait(Until.hasObject(By.textContains("Source du banc")), 10_000)
+                )
+            }
+        } finally {
+            surveille = false
+            try { scenario?.close() } catch (_: Exception) {}
+        }
+        val trop = resultats.filter { it.second > SEUIL_MS }
+        Log.i(TAG, "BILAN BOUT-EN-BOUT " + resultats.size + " etapes, " + trop.size + " au-dessus de " + SEUIL_MS + " ms")
+        assertTrue(
+            "Figeages de plus de " + SEUIL_MS + " ms : " + trop.joinToString { it.first + " = " + it.second + " ms" },
+            trop.isEmpty()
+        )
     }
 
     private fun Build(): String = android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL + " Android " +

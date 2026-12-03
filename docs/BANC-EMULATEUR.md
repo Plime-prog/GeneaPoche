@@ -1,4 +1,4 @@
-# Banc d'essai sur émulateur (v0.174)
+# Banc d'essai sur émulateur (v0.173, étendu v0.174 et v0.176)
 
 *Ce que c'est, ce que ça prouve, ce que ça ne prouve pas.*
 
@@ -32,10 +32,14 @@ Toutes les autres étapes sont sous 1 s. Aucun dépassement des 4 s.
 
 Pire figeage mesuré (téléphone virtuel) : démarrage 2,0 s, suppression 1,6 s, le reste < 0,8 s ; tâches minutées < 0,4 s.
 
+## Troisième parcours (v0.176) : saisies vérifiées de bout en bout
+
+`acteEtSourceDeBoutEnBout` : ouvre « Acte rapide (30 secondes) », choisit une personne (recherche « MARTIN »), enregistre et **vérifie le message** « Événement enregistré », touche **Annuler** puis vérifie « Événement annulé » (la saisie rapide et l'annulation de la v0.175 sont donc testées par le banc) ; saisit ensuite un **acte de naissance complet** du menu Saisie (Bourges, 12/06/1900, nom BANCTEST), confirme « Créer les fiches » dans le dialogue « Noms inconnus », puis **recherche la fiche BANCTEST dans Personnes** (le test échoue si elle n'apparaît pas) ; crée enfin une **source** (« Nouvelle » → titre, dépôt, cote → « Enregistrer la source ») et vérifie qu'elle figure dans le carnet. Chaque étape reste soumise au seuil de gel de 4 s.
+
 ## Ce que ça ne prouve PAS
 
 - **Ce n'est pas votre Samsung SM-A325F.** Le processeur du serveur est différent (souvent plus rapide qu'un téléphone d'entrée de gamme) : un temps de 1,6 s ici peut valoir bien plus sur le téléphone. Le banc sert à **repérer les écrans qui deviennent lents**, pas à garantir un temps. Comparer toujours avec vos rapports de gel.
-- **Couverture encore partielle** : l'enregistrement d'un enfant, d'un mariage, d'un acte ou d'une source n'est pas encore atteint de bout en bout (les boutons de ces formulaires n'ont pas tous été trouvés par le banc : les lignes `W BANC` du journal les listent), ni l'import de `Test.ged` par le sélecteur de fichiers. Le gel du remariage de la v0.171 n'aurait donc pas été détecté.
+- **Couverture des saisies** : depuis la v0.176, le troisième parcours (`acteEtSourceDeBoutEnBout`) enregistre et **vérifie** un acte rapide (avec annulation), un acte de naissance complet (fiche créée puis retrouvée dans Personnes) et une source (retrouvée dans le carnet). Restent non couverts : l'import de `Test.ged` par le sélecteur de fichiers, la saisie d'un mariage complet par le formulaire d'acte, et la vérification du résultat de l'enfant ajouté au deuxième parcours (l'enregistrement existe, pas la vérification).
 - Pas de surcouche constructeur (Samsung One UI), de clavier réel ni de gestes réels.
 - Une tablette virtuelle reproduit la taille d'écran, pas un modèle précis.
 
