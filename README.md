@@ -19,7 +19,7 @@ Périmètre : France uniquement, actes N/B/M/D/S.
 - **Fiches par événements** : N/B/M/D/S regroupés dans l'ordre généalogique NBMDS, éditable par appui long via la saisie d'acte pré-remplie depuis la fiche.
 - **Saisie d'acte** : témoins, coche « Signe » derrière chaque personne citée, prêtre, officier d'état civil, transcription, conjoint survivant ou décédé persisté sur les actes D/S, enfant déclarant sur un décès ; actes enrichis (déclaration, légitimité, contrat de mariage, cérémonie, cimetière…).
 - **Numérotation automatique** : Sosa-Stradonitz et d'Aboville, rien ne se saisit.
-- **v0.175** : révision complète du français affiché (accents, orthographe) ; garde-fou orthographique en test.
+- **v0.175** : révision complète du français affiché (accents, orthographe) ; garde-fou orthographique en test ; acte rapide, bouton Annuler, rappel de sauvegarde.
 - **v0.174** : banc étendu (recherches, suppression, tâches minutées) ; démarrage après le PIN allégé.
 - **v0.173** : banc d'essai sur émulateur (téléphone et tablette, 5 000 personnes).
 - **v0.172** : enregistrement hors du fil principal pour les grandes bases (plus de 1 000 personnes).

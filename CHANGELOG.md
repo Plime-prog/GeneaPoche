@@ -1,6 +1,8 @@
 # Historique des versions
 
-## v0.175 — Révision du français affiché
+## v0.175 — Révision du français affiché ; saisie rapide, annulation, rappel de sauvegarde
+
+- **Reprise des ajouts du 2 décembre** présents sur la branche principale : bouton « Acte rapide (30 secondes) » (acte minimal marqué « à compléter »), bouton **Annuler** après un enregistrement ou une suppression, rappel « Dernière sauvegarde il y a N jours » dans le menu GEDCOM. Textes relus et corrects ; non essayés sur le téléphone.
 
 - **Relecture complète** des quelque 2 300 textes affichés par l'application (menus, boutons, messages, aides, documents PDF, journal, histoire, parenté) : accents, ligatures, orthographe, accords.
 - Fautes corrigées : « Concerne(e) » → « Concerné(e) » (fiches et saisie d'acte), « sa soeur » → « sa sœur », « indechiffrable » → « indéchiffrable », « remplaceée » → « remplacée », « l import » → « l'import », « côtes » → « cotes » (cotes d'archives), « Echec » → « Échec ».
