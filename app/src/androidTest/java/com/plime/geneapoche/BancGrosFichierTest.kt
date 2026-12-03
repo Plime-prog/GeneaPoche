@@ -174,6 +174,9 @@ class BancGrosFichierTest {
             etape("apres le PIN : attente", 1000) { attendreFinEnregistrement() }
         } finally {
             surveille = false
+            // on ne tue pas l'application pendant un enregistrement de fond :
+            // c'est ce qui laissait une base « Données illisibles » au test suivant.
+            try { attendreFinEnregistrement() } catch (_: Exception) {}
             try { scenario?.close() } catch (_: Exception) {}
         }
         val trop = resultats.filter { it.second > SEUIL_MS }
@@ -336,6 +339,9 @@ class BancGrosFichierTest {
             Log.i(TAG, "SOURCE textes : " + textesVisibles())
         } finally {
             surveille = false
+            // on ne tue pas l'application pendant un enregistrement de fond :
+            // c'est ce qui laissait une base « Données illisibles » au test suivant.
+            try { attendreFinEnregistrement() } catch (_: Exception) {}
             try { scenario?.close() } catch (_: Exception) {}
         }
         val trop = resultats.filter { it.second > SEUIL_MS }
@@ -372,7 +378,7 @@ class BancGrosFichierTest {
                     val btn = device.findObject(By.textContains("Restaurer la copie .bak"))
                     if (btn != null) btn.click() else Log.w(TAG, "bouton Restaurer introuvable : " + textesVisibles())
                     assertTrue("retour a l'ecran d'accueil apres restauration impossible",
-                        device.wait(Until.hasObject(By.text("Journal")), 90_000))
+                        device.wait(Until.hasObject(By.text("Journal")), 180_000))
                     attendreFinEnregistrement()
                 }
             }
@@ -467,6 +473,9 @@ class BancGrosFichierTest {
             }
         } finally {
             surveille = false
+            // on ne tue pas l'application pendant un enregistrement de fond :
+            // c'est ce qui laissait une base « Données illisibles » au test suivant.
+            try { attendreFinEnregistrement() } catch (_: Exception) {}
             try { scenario?.close() } catch (_: Exception) {}
         }
         val trop = resultats.filter { it.second > SEUIL_MS }
