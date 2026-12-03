@@ -93,6 +93,16 @@ class BancGrosFichierTest {
 
     }
 
+    // v0.176 : inventaire des fichiers de donnees (nom, taille, age en s)
+    // pour identifier QUI reecrit quoi entre la preparation et le demarrage.
+    private fun inventaireFichiers(quand: String) {
+        val t = SystemClock.uptimeMillis()
+        val l = inst.context.filesDir.listFiles()
+            ?.filter { it.name.contains(".bin") || it.name.contains(".bak") || it.name.contains(".tmp") }
+            ?.joinToString(" | ") { it.name + " " + it.length() + "o t-" + (t - it.lastModified()) / 1000 + "s" }
+        Log.i(TAG, "INVENTAIRE[" + quand + "] " + (l ?: "(vide)"))
+    }
+
     // Apres le PIN, l'application enregistre toute la base en arriere-plan sous un voile
     // « Enregistrement en cours... » : on mesure sa duree puis on attend qu'il disparaisse.
     private fun attendreFinEnregistrement() {
@@ -370,6 +380,7 @@ class BancGrosFichierTest {
             for (n in noms) for (s in suffixes) java.io.File(inst.context.filesDir, n + s).delete()
         } catch (_: Exception) {}
         preparerDonnees()
+        inventaireFichiers("apres preparation test 2")
         cacherClavier()
         demarrerSentinelle()
         var scenario: ActivityScenario<MainActivity>? = null
@@ -388,6 +399,9 @@ class BancGrosFichierTest {
                 val dlg = device.findObject(By.textContains("illisibles"))
                 if (dlg != null) {
                     Log.i(TAG, "DONNEES-ILLISIBLES : restauration de la copie .bak")
+                    inventaireFichiers("dialogue illisibles vu")
+                    Thread.sleep(3000)
+                    inventaireFichiers("dialogue illisibles vu + 3s")
                     val btn = device.findObject(By.textContains("Restaurer la copie .bak"))
                     if (btn != null) btn.click() else Log.w(TAG, "bouton Restaurer introuvable : " + textesVisibles())
                     // La restauration est lourde (dechiffrement + parse de 5 000
