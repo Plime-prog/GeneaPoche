@@ -103,6 +103,11 @@ jobs:
         if: always()
         run: |
           timeout 30 "$ANDROID_HOME/platform-tools/adb" logcat -d -s BANC | tee /tmp/banc-logcat.txt || true
+          # v0.176 : faire remonter le nom des tests echoues dans les annotations
+          for xml in $(find app/build/outputs -name "TEST-*.xml" 2>/dev/null); do
+            echo "== $xml"
+            grep -oE '<failure[^>]*message="[^"]{0,200}"' "$xml" 2>/dev/null | head -5 || true
+          done
           echo "### Emulateur ${{ matrix.nom }}" >> "$GITHUB_STEP_SUMMARY"
           tail -40 /tmp/etape-emulateur.log >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
           echo "### Banc ${{ matrix.nom }}" >> "$GITHUB_STEP_SUMMARY"
