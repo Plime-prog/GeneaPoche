@@ -132,6 +132,17 @@ jobs:
           {
             echo "# Rapport banc ${{ matrix.nom }}"
             date -u
+            echo "## Fin du log gradle (dernieres lignes)"
+            echo "```"
+            tail -n 200 /tmp/banc.log 2>/dev/null || echo "(log absent)"
+            echo "```"
+            echo "## Fichiers de resultats"
+            find app/build/outputs app/build/test-results -name "TEST-*" 2>/dev/null || true
+            echo "## Contenu XML (extraits)"
+            echo "```"
+            find app/build/outputs app/build/test-results -name "TEST-*.xml" -exec sh -c 'echo "=== $1"; head -c 6000 "$1"' _ {} \; 2>/dev/null || true
+            echo "```"
+            date -u
             echo
             for xml in $(find app/build/outputs app/build/test-results -name 'TEST-*.xml' 2>/dev/null); do
               echo "== $xml"
