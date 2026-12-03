@@ -47,4 +47,4 @@ Pire figeage mesuré (téléphone virtuel) : démarrage 2,0 s, suppression 1,6 s
 
 Ajouter des étapes dans `BancGrosFichierTest.etape(...)`, ou une entrée dans la matrice du workflow (`appareil` = profil `avdmanager list device`, `api` = niveau Android).
 
-<!-- relance banc v0.176 apres 429 maven (run 27) -->
+<!-- relance banc v0.176 apres 429 maven (runs 27-28), reprises reseau Gradle ajoutees -->
