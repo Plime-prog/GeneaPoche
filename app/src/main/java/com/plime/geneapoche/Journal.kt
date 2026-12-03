@@ -1249,7 +1249,7 @@ fun CarteRecherche(
             OutlinedTextField(
                 value = noteJournal,
                 onValueChange = { noteJournal = it },
-                label = { Text("Recherche : pages, c\u00F4tes, notes...") },
+                label = { Text("Recherche : pages, cotes, notes...") },
                 minLines = 2,
                 modifier = Modifier.fillMaxWidth()
             )

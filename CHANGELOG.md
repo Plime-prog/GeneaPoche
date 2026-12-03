@@ -1,5 +1,14 @@
 # Historique des versions
 
+## v0.175 — Révision du français affiché
+
+- **Relecture complète** des quelque 2 300 textes affichés par l'application (menus, boutons, messages, aides, documents PDF, journal, histoire, parenté) : accents, ligatures, orthographe, accords.
+- Fautes corrigées : « Concerne(e) » → « Concerné(e) » (fiches et saisie d'acte), « sa soeur » → « sa sœur », « indechiffrable » → « indéchiffrable », « remplaceée » → « remplacée », « l import » → « l'import », « côtes » → « cotes » (cotes d'archives), « Echec » → « Échec ».
+- **Rapport de gel** : l'en-tête devient « FIGÉ (écran principal bloqué plus de 4 s) », avec « Mémoire utilisée » et « MÉMOIRE FAIBLE » correctement accentués.
+- Nom du workflow « Banc émulateur » accentué dans GitHub.
+- Les clés internes (données enregistrées, formats GEDCOM, expressions régulières) ne changent pas : aucune donnée existante n'est touchée.
+- Nouveau test `TextesFrancaisTest` : refuse les fautes déjà corrigées dans les textes affichés (429 tests).
+
 ## v0.174 — Banc étendu aux gestes réels ; démarrage après le PIN allégé
 
 - **Banc d'essai émulateur étendu** (5 000 personnes) : recherche dans Personnes, ouverture de fiche, ajout d'un enfant et d'un événement, **suppression d'une personne**, Journal (Recherches, Priorités, Tâches, Manques, Stat., Synthèse), **tâches minutées** (5/10/20/30/60 min), menu Saisie (actes), Sources. Pendant un figeage, le banc relève la **pile du fil principal** (noms de fonctions réels : l'APK de debug n'est pas obfusqué).
@@ -9,7 +18,7 @@
 
 ## v0.173 — Banc d'essai sur émulateur (téléphone et tablette)
 
-- Nouveau workflow « Banc emulateur » : démarre un émulateur Android 13 sur un serveur GitHub, charge les 5 000 personnes de `Test.ged`, tape le code PIN sur le vrai pavé, parcourt les onglets, les défilements, la rotation et le verrouillage, et **échoue si l'écran reste figé plus de 4 s**. Deux appareils : téléphone moyen et tablette. Voir `docs/BANC-EMULATEUR.md`.
+- Nouveau workflow « Banc émulateur » : démarre un émulateur Android 13 sur un serveur GitHub, charge les 5 000 personnes de `Test.ged`, tape le code PIN sur le vrai pavé, parcourt les onglets, les défilements, la rotation et le verrouillage, et **échoue si l'écran reste figé plus de 4 s**. Deux appareils : téléphone moyen et tablette. Voir `docs/BANC-EMULATEUR.md`.
 - Premiers résultats : pire figeage 1,6 s (téléphone) et 2,5 s (tablette), au démarrage. Un émulateur n'est pas votre Samsung : indicatif seulement ; les saisies, enregistrements et suppressions ne sont pas encore couverts.
 - L'application elle-même ne change pas ; les bibliothèques de test ne sont que dans l'APK de test, jamais dans les APK livrés.
 

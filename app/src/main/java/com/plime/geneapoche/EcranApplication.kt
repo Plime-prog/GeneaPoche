@@ -1533,9 +1533,9 @@ fun EcranApplication(
                         Column {
                             Text(
                                 if (demandePhraseExport)
-                                    "La sauvegarde contiendra toute la base (personnes et journal), chiffr\u00E9e par votre phrase secr\u00E8te. Sans elle, le fichier est indechiffrable."
+                                    "La sauvegarde contiendra toute la base (personnes et journal), chiffr\u00E9e par votre phrase secr\u00E8te. Sans elle, le fichier est ind\u00E9chiffrable."
                                 else
-                                    "Choisissez le fichier .gpbak : la base actuelle sera remplace\u00E9e par son contenu.",
+                                    "Choisissez le fichier .gpbak : la base actuelle sera remplac\u00E9e par son contenu.",
                                 style = MaterialTheme.typography.bodySmall
                             )
                             OutlinedTextField(

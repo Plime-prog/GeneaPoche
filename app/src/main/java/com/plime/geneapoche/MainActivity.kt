@@ -2354,7 +2354,7 @@ fun AppEcran(
                 aPin = true
                 verrou.deverrouille = true
             } else {
-                message = "Echec de la cr\u00E9ation du PIN."
+                message = "\u00C9chec de la cr\u00E9ation du PIN."
             }
         })
     } else if (!verrou.deverrouille) {

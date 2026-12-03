@@ -1505,7 +1505,7 @@ fun evenementsFamille(p: Personne, personnes: List<Personne>): List<Pair<Int, St
     val idsFratrie = mutableSetOf<Long>()
     listOfNotNull(pere, mere).forEach { par -> par.enfants.forEach { id -> if (id != p.id) idsFratrie.add(id) } }
     idsFratrie.mapNotNull { personneParId(personnes, it) }.forEach { fr ->
-        val lienFr = if (fr.sexe == "F") "sa soeur" else "son fr\u00E8re"
+        val lienFr = if (fr.sexe == "F") "sa s\u0153ur" else "son fr\u00E8re"
         ligne(
             fr.dateMariage, fr.lieuMariage, fr.deptMariage,
             "Mariage de " + lienFr + " " + fr.titre() + conjointDeTxt(fr, personnes)        )?.let { res.add(it) }

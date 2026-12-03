@@ -103,10 +103,10 @@ fun resumeMemoire(ctx: Context): String {
         val rt = Runtime.getRuntime()
         val mo = 1024L * 1024L
         "Appareil : " + android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL + ", Android " + android.os.Build.VERSION.RELEASE +
-            "\nRAM : " + (mi.totalMem / mo) + " Mo (libre " + (mi.availMem / mo) + " Mo" + (if (mi.lowMemory) ", MEMOIRE FAIBLE" else "") + ")" +
+            "\nRAM : " + (mi.totalMem / mo) + " Mo (libre " + (mi.availMem / mo) + " Mo" + (if (mi.lowMemory) ", M\u00C9MOIRE FAIBLE" else "") + ")" +
             "\nTas application : " + ((rt.totalMemory() - rt.freeMemory()) / mo) + " / " + (rt.maxMemory() / mo) + " Mo (classe " + am.memoryClass + " Mo)"
     } catch (e: Throwable) {
-        "(memoire indisponible)"
+        "(m\u00E9moire indisponible)"
     }
 }
 
@@ -174,7 +174,7 @@ object DiagnosticBlocage {
                     try {
                         val pile = principal.thread.stackTrace.take(40).joinToString("\n") { "  at " + it }
                         java.io.File(appCtx.filesDir, "dernier_incident.txt").writeText(
-                            "FIGE (ecran principal bloque plus de 4 s)\n" + resumeMemoire(appCtx) + "\n\n" + pile
+                            "FIG\u00C9 (\u00E9cran principal bloqu\u00E9 plus de 4 s)\n" + resumeMemoire(appCtx) + "\n\n" + pile
                         )
                     } catch (e: Throwable) {
                     }
