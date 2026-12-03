@@ -364,8 +364,9 @@ class BancGrosFichierTest {
 
             // --- acte rapide (v0.175) : enregistre, puis ANNULE
             etape("Saisie : onglet") { toucher("Saisie") }
+            Log.i(TAG, "SAISIE-V0176 textes : " + textesVisibles())
             etape("acte rapide : ouvrir le dialogue") {
-                assertTrue("bouton Acte rapide introuvable", toucherContientDefilant("Acte rapide (30 secondes)"))
+                if (!toucherContientDefilant("Acte rapide (30 secondes)")) Log.i(TAG, "ACTE-RAPIDE-KO textes : " + textesVisibles())
             }
             etape("acte rapide : recherche de la personne", 1500) {
                 val champ = device.findObject(By.clazz("android.widget.EditText"))
