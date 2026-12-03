@@ -362,6 +362,21 @@ class BancGrosFichierTest {
             }
             etape("fin du chargement", 1000) { attendreFinEnregistrement() }
 
+            // Le test precedent peut avoir ete coupe pendant un enregistrement de fond :
+            // l'application affiche alors « Données illisibles » qui masque tout. On
+            // restaure la copie .bak et on attend l'ecran d'accueil.
+            etape("donnees illisibles : restaurer si present", 1000) {
+                val dlg = device.findObject(By.textContains("illisibles"))
+                if (dlg != null) {
+                    Log.i(TAG, "DONNEES-ILLISIBLES : restauration de la copie .bak")
+                    val btn = device.findObject(By.textContains("Restaurer la copie .bak"))
+                    if (btn != null) btn.click() else Log.w(TAG, "bouton Restaurer introuvable : " + textesVisibles())
+                    assertTrue("retour a l'ecran d'accueil apres restauration impossible",
+                        device.wait(Until.hasObject(By.text("Journal")), 90_000))
+                    attendreFinEnregistrement()
+                }
+            }
+
             // --- acte rapide (v0.175) : enregistre, puis ANNULE
             etape("Saisie : onglet") { toucher("Saisie") }
             Log.i(TAG, "SAISIE-V0176 textes : " + textesVisibles())
