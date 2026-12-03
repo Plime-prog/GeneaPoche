@@ -244,7 +244,7 @@ fun DialogueImportGedcom(
                     // G2-04 : avertissement listant ce que l import ignore.
                     if (rapport.isNotEmpty()) {
                         Text(
-                            "\u00C9l\u00E9ments ignor\u00E9s par l import (aucune perte silencieuse) :",
+                            "\u00C9l\u00E9ments ignor\u00E9s par l'import (aucune perte silencieuse) :",
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.padding(top = 8.dp)
                         )

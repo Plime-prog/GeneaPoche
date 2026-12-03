@@ -4,7 +4,7 @@
 
 ## Principe
 
-Le workflow GitHub **« Banc emulateur »** (`.github/workflows/banc-emulateur.yml`) démarre un émulateur Android 13 (API 33) sur un serveur GitHub avec accélération matérielle (KVM), installe l'application de débogage et lance le test `BancGrosFichierTest` (dossier `app/src/androidTest`). Il se lance à la main (onglet **Actions** → « Banc emulateur » → *Run workflow*) ou sur toute branche dont le nom commence par `banc-`. Il est **séparé** du workflow des APK : il ne ralentit pas les versions.
+Le workflow GitHub **« Banc émulateur »** (`.github/workflows/banc-emulateur.yml`) démarre un émulateur Android 13 (API 33) sur un serveur GitHub avec accélération matérielle (KVM), installe l'application de débogage et lance le test `BancGrosFichierTest` (dossier `app/src/androidTest`). Il se lance à la main (onglet **Actions** → « Banc emulateur » → *Run workflow*) ou sur toute branche dont le nom commence par `banc-`. Il est **séparé** du workflow des APK : il ne ralentit pas les versions.
 
 ## Ce que fait le test
 

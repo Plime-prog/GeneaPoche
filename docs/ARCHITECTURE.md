@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 30 novembre 2026 (v0.174). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 3 décembre 2026 (v0.175). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Aucune permission Android, aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (73 fichiers, ~25 700 lignes) ; tests JVM dans `app/src/test/…` (52 fichiers, 428 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Aucune permission Android, aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (74 fichiers, ~25 700 lignes) ; tests JVM dans `app/src/test/…` (53 fichiers, 429 tests).
 
 ## Couches
 
@@ -98,6 +98,13 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 - `decoderImageReduite` : 2048 px par défaut ; `android:largeHeap` ; `resumeMemoire`, `extraireFils` dans `DiagnosticBlocage`.
 - `departementsUtilises` (Geographie.kt) : damier limité aux départements présents.
 - Biographie : enfants via `enfantsChrono`.
+
+## Ajouts v0.175
+
+- Ajouts du 2 décembre repris tels quels : `DialogueActeRapide.kt` (acte minimal), bouton Annuler après enregistrement (Snackbar, `EtatApplication`), date de la dernière sauvegarde `.gpbak` (`Stockage`).
+
+- `TextesFrancaisTest` : garde-fou qui refuse, dans les textes affichés (littéraux de `app/src/main`), les fautes déjà corrigées (« Echec », « soeur », « Concerne(e) », « Memoire »…). Les clés internes (données, GEDCOM, expressions régulières) ne sont pas touchées.
+- Corrections de texte : `Fiches`, `SaisieActe`, `MainActivity`, `EcranApplication`, `DialoguesApp`, `Journal`, `ImageReduite` (rapport de gel : « FIGÉ (écran principal bloqué plus de 4 s) »).
 
 ## Ajouts v0.174
 

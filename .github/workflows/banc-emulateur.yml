@@ -1,4 +1,4 @@
-name: Banc emulateur
+name: Banc émulateur
 
 # v0.173 : banc d'essai sur emulateur Android (gros fichier de 5 000 personnes). Lancement manuel
 # (onglet Actions) ou sur les branches « banc-* ». Hors du workflow APK : il n'en ralentit pas les versions.
