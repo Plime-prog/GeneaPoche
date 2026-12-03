@@ -145,6 +145,9 @@ jobs:
             echo "== 10 dernieres lignes de emulateur.log"
             tail -n 10 /tmp/emulateur.log 2>/dev/null || echo "(absent)"
             echo
+            echo "== logcat BANC"
+            cat /tmp/banc-logcat.txt 2>/dev/null || true
+            echo
             echo "== fichiers de resultats de test"
             find app/build/outputs app/build/test-results -name "TEST-*.xml" 2>/dev/null || true
             echo
