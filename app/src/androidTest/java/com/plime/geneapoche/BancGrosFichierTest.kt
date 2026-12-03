@@ -356,6 +356,13 @@ class BancGrosFichierTest {
     // source dans le carnet ; sinon le test echoue.
     @Test
     fun acteEtSourceDeBoutEnBout() {
+        // Une instance residuelle de l'application (test precedent) peut
+        // reecrire les fichiers pendant la preparation et les rendre
+        // illisibles : on la force a s'arreter avant de reecrire les donnees.
+        try {
+            inst.uiAutomation.executeShellCommand("am force-stop com.plime.geneapoche").close()
+        } catch (_: Exception) {}
+        Thread.sleep(2000)
         preparerDonnees()
         cacherClavier()
         demarrerSentinelle()
