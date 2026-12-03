@@ -1,5 +1,9 @@
 # Historique des versions
 
+## v0.176 — Banc : les saisies de bout en bout sont vérifiées
+
+- Troisième parcours du banc émulateur (`acteEtSourceDeBoutEnBout`, 5 000 personnes) : l'**acte rapide** de la v0.175 est enregistré puis **annulé** (messages « Événement enregistré » et « Événement annulé » vérifiés à l'écran) ; un **acte de naissance complet** est saisi dans le formulaire du menu Saisie, confirmé par « Créer les fiches » du dialogue « Noms inconnus », et **la fiche créée est recherchée dans Personnes** (le test échoue si elle n'apparaît pas) ; une **source** est créée (« Nouvelle » → « Enregistrer la source ») et **retrouvée dans le carnet**. Contrairement aux deux premiers parcours, le résultat est vérifié, pas seulement le geste.
+- Application inchangée par ailleurs. Restent non couverts par le banc : l'import de `Test.ged` par le sélecteur de fichiers, la saisie d'un mariage complet par le formulaire d'acte, la vérification du résultat de l'enfant ajouté au deuxième parcours (voir `docs/RESTE-A-FAIRE.md` et `docs/BANC-EMULATEUR.md`).
 ## v0.175 — Révision du français affiché ; saisie rapide, annulation, rappel de sauvegarde
 
 - **Reprise des ajouts du 2 décembre** présents sur la branche principale : bouton « Acte rapide (30 secondes) » (acte minimal marqué « à compléter »), bouton **Annuler** après un enregistrement ou une suppression, rappel « Dernière sauvegarde il y a N jours » dans le menu GEDCOM. Textes relus et corrects ; non essayés sur le téléphone.
