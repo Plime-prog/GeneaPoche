@@ -106,7 +106,8 @@ jobs:
           # v0.176 : faire remonter le nom des tests echoues dans les annotations
           for xml in $(find app/build/outputs -name "TEST-*.xml" 2>/dev/null); do
             echo "== $xml"
-            grep -oE '<failure[^>]*message="[^"]{0,200}"' "$xml" 2>/dev/null | head -5 || true
+            while read -r l; do echo "::error::$xml $l"; done < <(grep -oE '<failure[^>]*message="[^"]{0,200}"' "$xml" 2>/dev/null | head -5)
+            while read -r l; do echo "::error::$xml $l"; done < <(grep -oE '<testcase[^>]*name="[^"]+"[^>]*classname="[^"]+"[^>]*>' "$xml" | grep -B1 '<failure' | head -10) || true
           done
           echo "### Emulateur ${{ matrix.nom }}" >> "$GITHUB_STEP_SUMMARY"
           tail -40 /tmp/etape-emulateur.log >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
