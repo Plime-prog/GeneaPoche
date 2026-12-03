@@ -1,22 +1,22 @@
 # Rapport banc telephone-moyen
-Thu Dec  3 16:11:03 UTC 2026
+Thu Dec  3 16:23:39 UTC 2026
 
 == etat de /tmp
--rw-r----- 1 runner runner    468 Dec  3 16:03 /tmp/adb.1001.log
--rw-r--r-- 1 runner runner  13821 Dec  3 16:11 /tmp/banc-logcat.txt
--rw-r--r-- 1 runner runner  25171 Dec  3 16:11 /tmp/banc.log
--rw-r--r-- 1 runner runner  13483 Dec  3 16:04 /tmp/emulateur.log
--rw-r--r-- 1 runner runner  16550 Dec  3 16:04 /tmp/etape-emulateur.log
--rw-r--r-- 1 runner runner 153015 Dec  3 16:11 /tmp/kotlin-daemon.2026-12-03.16-04-28-335.00.log
+-rw-r----- 1 runner runner    470 Dec  3 16:14 /tmp/adb.1001.log
+-rw-r--r-- 1 runner runner  16247 Dec  3 16:23 /tmp/banc-logcat.txt
+-rw-r--r-- 1 runner runner  21931 Dec  3 16:23 /tmp/banc.log
+-rw-r--r-- 1 runner runner  13483 Dec  3 16:15 /tmp/emulateur.log
+-rw-r--r-- 1 runner runner  16550 Dec  3 16:15 /tmp/etape-emulateur.log
+-rw-r--r-- 1 runner runner 153020 Dec  3 16:23 /tmp/kotlin-daemon.2026-12-03.16-16-00-842.00.log
 
 == 120 dernieres lignes du log gradle
-	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:290)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:282)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:132)
-	at org.gradle.composite.internal.DefaultBuildController.doRun(DefaultBuildController.java:182)
-	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.lambda$run$0(DefaultBuildController.java:199)
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.execute(DefaultTaskNodeExecutor.java:133)
+	at org.gradle.execution.plan.LocalTaskNode.execute(LocalTaskNode.java:229)
+	at org.gradle.execution.DefaultBuildWorkExecutor.lambda$executePlan$0(DefaultBuildWorkExecutor.java:153)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.lambda$execute$0(DefaultPlanExecutor.java:476)
 	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
-	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:199)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:475)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:392)
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:65)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 Caused by: org.gradle.api.tasks.VerificationException: There were failing tests. See the report at: file:///home/runner/work/GeneaPoche/GeneaPoche/app/build/reports/androidTests/connected/debug/index.html
@@ -125,10 +125,10 @@ Caused by: org.gradle.api.tasks.VerificationException: There were failing tests.
 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:38)
 	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:68)
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:364)
-	... 55 more
+	... 25 more
 
 
-BUILD FAILED in 6m 53s
+BUILD FAILED in 8m 5s
 68 actionable tasks: 68 executed
 
 == 20 dernieres lignes de etape-emulateur.log
@@ -162,7 +162,7 @@ INFO         | emulatorSetupEnvironment: Environment scene is not required
 USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
 WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
 WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
-INFO         | Boot completed in 43001 ms
+INFO         | Boot completed in 47496 ms
 INFO         | Increasing screen off timeout, logcat buffer size to 2M.
 
 == fichiers de resultats de test
@@ -171,23 +171,23 @@ app/build/outputs/androidTest-results/connected/debug/TEST-banc(AVD) - 13.xml
 == extraits XML
 --- app/build/outputs/androidTest-results/connected/debug/TEST-banc(AVD) - 13.xml
 <?xml version='1.0' encoding='UTF-8' ?>
-<testsuites tests="3" failures="1" errors="0" skipped="0" time="0.000" timestamp="2026-12-03T16:10:58" hostname="localhost">
-  <testsuite name="com.plime.geneapoche.BancGrosFichierTest" tests="3" failures="1" errors="0" skipped="0" time="283.235" timestamp="2026-12-03T16:10:58" hostname="localhost">
+<testsuites tests="3" failures="1" errors="0" skipped="0" time="0.000" timestamp="2026-12-03T16:23:34" hostname="localhost">
+  <testsuite name="com.plime.geneapoche.BancGrosFichierTest" tests="3" failures="1" errors="0" skipped="0" time="311.157" timestamp="2026-12-03T16:23:34" hostname="localhost">
     <properties>
       <property name="device" value="emulator-5554" />
     </properties>
-    <testcase name="saisiesRecherchesEtEnregistrements" classname="com.plime.geneapoche.BancGrosFichierTest" time="159.784" />
-    <testcase name="acteEtSourceDeBoutEnBout" classname="com.plime.geneapoche.BancGrosFichierTest" time="29.545">
+    <testcase name="saisiesRecherchesEtEnregistrements" classname="com.plime.geneapoche.BancGrosFichierTest" time="181.882" />
+    <testcase name="acteEtSourceDeBoutEnBout" classname="com.plime.geneapoche.BancGrosFichierTest" time="33.854">
       <failure>java.lang.AssertionError: bouton Acte rapide introuvable
 	at org.junit.Assert.fail(Assert.java:89)
 	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.plime.geneapoche.BancGrosFichierTest.acteEtSourceDeBoutEnBout$lambda$3(BancGrosFichierTest.kt:356)
+	at com.plime.geneapoche.BancGrosFichierTest.acteEtSourceDeBoutEnBout$lambda$3(BancGrosFichierTest.kt:368)
 	at com.plime.geneapoche.BancGrosFichierTest$$ExternalSyntheticLambda13.invoke(D8$$SyntheticClass:0)
 	at com.plime.geneapoche.BancGrosFichierTest.etape(BancGrosFichierTest.kt:66)
 	at com.plime.geneapoche.BancGrosFichierTest.etape$default(BancGrosFichierTest.kt:63)
-	at com.plime.geneapoche.BancGrosFichierTest.acteEtSourceDeBoutEnBout(BancGrosFichierTest.kt:355)
+	at com.plime.geneapoche.BancGrosFichierTest.acteEtSourceDeBoutEnBout(BancGrosFichierTest.kt:367)
 </failure>
     </testcase>
-    <testcase name="parcoursSurCinqMillePersonnes" classname="com.plime.geneapoche.BancGrosFichierTest" time="93.906" />
+    <testcase name="parcoursSurCinqMillePersonnes" classname="com.plime.geneapoche.BancGrosFichierTest" time="95.421" />
   </testsuite>
 </testsuites>
