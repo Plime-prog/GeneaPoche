@@ -385,9 +385,11 @@ class BancGrosFichierTest {
                     var ok = false
                     repeat(36) {
                         if (device.hasObject(By.text("Journal"))) { ok = true; return@repeat }
+                        if (it % 3 == 0) Log.w(TAG, "RESTAUR-ATTENTE " + it + " textes : " + textesVisibles())
                         (device.findObject(By.text("Attendre")) ?: device.findObject(By.text("Wait")))?.click()
                         Thread.sleep(5000)
                     }
+                    if (!ok) Log.w(TAG, "RESTAURATION-KO textes : " + textesVisibles())
                     assertTrue("retour a l'ecran d'accueil apres restauration impossible", ok)
                     attendreFinEnregistrement()
                 }
