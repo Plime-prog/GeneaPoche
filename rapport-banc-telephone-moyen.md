@@ -1,13 +1,13 @@
 # Rapport banc telephone-moyen
-Thu Dec  3 16:43:41 UTC 2026
+Thu Dec  3 16:59:38 UTC 2026
 
 == etat de /tmp
--rw-r----- 1 runner runner    468 Dec  3 16:41 /tmp/adb.1001.log
--rw-r--r-- 1 runner runner      0 Dec  3 16:43 /tmp/banc-logcat.txt
--rw-r--r-- 1 runner runner  45042 Dec  3 16:43 /tmp/banc.log
--rw-r--r-- 1 runner runner  13483 Dec  3 16:41 /tmp/emulateur.log
--rw-r--r-- 1 runner runner  16550 Dec  3 16:41 /tmp/etape-emulateur.log
--rw-r--r-- 1 runner runner 153021 Dec  3 16:43 /tmp/kotlin-daemon.2026-12-03.16-41-50-394.00.log
+-rw-r----- 1 runner runner    468 Dec  3 16:57 /tmp/adb.1001.log
+-rw-r--r-- 1 runner runner      0 Dec  3 16:59 /tmp/banc-logcat.txt
+-rw-r--r-- 1 runner runner  45042 Dec  3 16:59 /tmp/banc.log
+-rw-r--r-- 1 runner runner  13483 Dec  3 16:57 /tmp/emulateur.log
+-rw-r--r-- 1 runner runner  16550 Dec  3 16:57 /tmp/etape-emulateur.log
+-rw-r--r-- 1 runner runner 152809 Dec  3 16:59 /tmp/kotlin-daemon.2026-12-03.16-57-48-940.00.log
 
 == 120 dernieres lignes du log gradle
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
@@ -162,7 +162,7 @@ INFO         | emulatorSetupEnvironment: Environment scene is not required
 USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
 WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
 WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
-INFO         | Boot completed in 42438 ms
+INFO         | Boot completed in 42876 ms
 INFO         | Increasing screen off timeout, logcat buffer size to 2M.
 
 == logcat BANC
