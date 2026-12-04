@@ -457,8 +457,9 @@ class BancGrosFichierTest {
                 var annule = false
                 var msgVu = ""
                 repeat(80) {
-                    val m = device.findObject(By.textContains("\u00C9v\u00E9nement"))
-                    if (m != null && msgVu.isEmpty()) { msgVu = m.text; Log.i(TAG, "MESSAGE-EVENEMENT : " + msgVu) }
+                    // libelle EXACT du message : evite la puce « E · Événement » du menu
+                    val m = device.findObject(By.textContains("\u00C9v\u00E9nement enregistr"))
+                    if (m != null && msgVu.isEmpty()) { msgVu = m.text; Log.i(TAG, "MESSAGE-EVENEMENT : " + msgVu + " | textes : " + textesVisibles()) }
                     if (!msgVu.isEmpty() && toucher("Annuler")) { annule = true; return@repeat }
                     if (it == 40) Log.w(TAG, "ENREGISTREMENT-KO textes : " + textesVisibles())
                     Thread.sleep(300)
