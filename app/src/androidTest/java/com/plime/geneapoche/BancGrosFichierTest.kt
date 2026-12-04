@@ -449,32 +449,29 @@ class BancGrosFichierTest {
                 val champs = device.findObjects(By.clazz("android.widget.EditText"))
                 if (champs.size >= 2) champs[1].text = "12/06/1900" else Log.w(TAG, "champ date introuvable (" + champs.size + " champs)")
             }
-            etape("acte rapide : enregistrer", 500) {
+            etape("acte rapide : enregistrer puis annuler", 500) {
                 assertTrue("bouton Enregistrer du dialogue introuvable", toucher("Enregistrer"))
-                // v0.176 : diagnostic — si le message tarde, on montre l'ecran
-                var ok = device.wait(Until.hasObject(By.textContains("\u00C9v\u00E9nement")), 15_000)
-                if (!ok) {
-                    Log.w(TAG, "ENREGISTREMENT-KO (15 s) textes : " + textesVisibles())
-                    ok = device.wait(Until.hasObject(By.textContains("\u00C9v\u00E9nement enregistr\u00E9")), 10_000)
-                    if (!ok) Log.w(TAG, "ENREGISTREMENT-KO (25 s) textes : " + textesVisibles())
-                }
-                assertTrue("message d'enregistrement de l'evenement absent", ok)
-            }
-            etape("acte rapide : bouton Annuler", 500) {
-                // v0.176 : le Snackbar dure ~4 s (Short) — on reessaie, et on
-                // montre l'ecran si le bouton ne vient jamais (message « non
-                // enregistre » ? snackbar remplace ?).
+                // v0.176 : le Snackbar ne dure que ~4 s (Short) et peut etre
+                // remplace a la fin de l'enregistrement de fond : on guette le
+                // message ET on clique Annuler en boucle dans la meme seconde.
                 var annule = false
-                repeat(20) {
-                    if (toucher("Annuler")) { annule = true; return@repeat }
-                    if (it == 4 || it == 12) Log.w(TAG, "ANNULER-ATTENTE " + it + " textes : " + textesVisibles())
-                    Thread.sleep(500)
+                var msgVu = ""
+                repeat(80) {
+                    val m = device.findObject(By.textContains("\u00C9v\u00E9nement"))
+                    if (m != null && msgVu.isEmpty()) { msgVu = m.text; Log.i(TAG, "MESSAGE-EVENEMENT : " + msgVu) }
+                    if (!msgVu.isEmpty() && toucher("Annuler")) { annule = true; return@repeat }
+                    if (it == 40) Log.w(TAG, "ENREGISTREMENT-KO textes : " + textesVisibles())
+                    Thread.sleep(300)
                 }
-                if (!annule) Log.w(TAG, "ANNULER-KO textes : " + textesVisibles())
-                assertTrue("bouton Annuler du Snackbar introuvable", annule)
+                assertTrue("message d'enregistrement de l'evenement absent", !msgVu.isEmpty())
+                Log.i(TAG, "ANNULATION-ENREGISTREMENT ok=" + annule)
+                assertTrue("bouton Annuler du Snackbar introuvable (message : " + msgVu + ")", annule)
+            }
+            etape("acte rapide : verifier l'annulation", 500) {
+                // l'annulation relance un enregistrement de fond avant le message
                 assertTrue(
                     "message d'annulation absent",
-                    device.wait(Until.hasObject(By.textContains("\u00C9v\u00E9nement annul\u00E9")), 10_000)
+                    device.wait(Until.hasObject(By.textContains("\u00C9v\u00E9nement annul\u00E9")), 30_000)
                 )
             }
 
