@@ -483,11 +483,16 @@ class BancGrosFichierTest {
                         vue = device.wait(Until.hasObject(By.textContains(cibleRapide.ifEmpty { "MARTINEZ" })), 10_000)
                     }
                     assertTrue("fiche de la personne choisie introuvable", vue)
-                    val fiche = device.findObject(By.textContains(cibleRapide.ifEmpty { "MARTIN" }))
-                    if (fiche != null) fiche.click()
-                    SystemClock.sleep(1500)
-                    if (!toucher("Chronologie")) Log.i(TAG, "CHRONOLOGIE-KO textes : " + textesVisibles())
-                    SystemClock.sleep(800)
+                    // ouvrir la fiche : clic, puis attente de l'ecran fiche ; on
+                    // reclique jusqu'a 3 fois si la liste ne reagit pas
+                    var ouverte = false
+                    repeat(3) {
+                        device.findObject(By.textContains(cibleRapide.ifEmpty { "MARTIN" }))?.click()
+                        if (device.wait(Until.hasObject(By.textContains("Chronologie")), 8_000)) { ouverte = true; return@repeat }
+                        Log.w(TAG, "FICHE-OUVERTURE-KO essai " + it + " textes : " + textesVisibles())
+                    }
+                    assertTrue("la fiche ne s'ouvre pas", ouverte)
+                    toucher("Chronologie")
                     assertTrue(
                         "l'acte rapide ne figure pas dans la chronologie de la fiche",
                         device.wait(Until.hasObject(By.textContains("Acte de naissance vu")), 10_000)
