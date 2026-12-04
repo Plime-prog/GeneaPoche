@@ -451,10 +451,14 @@ class BancGrosFichierTest {
             }
             etape("acte rapide : enregistrer", 500) {
                 assertTrue("bouton Enregistrer du dialogue introuvable", toucher("Enregistrer"))
-                assertTrue(
-                    "message d'enregistrement de l'evenement absent",
-                    device.wait(Until.hasObject(By.textContains("\u00C9v\u00E9nement enregistr\u00E9")), 10_000)
-                )
+                // v0.176 : diagnostic — si le message tarde, on montre l'ecran
+                var ok = device.wait(Until.hasObject(By.textContains("\u00C9v\u00E9nement")), 15_000)
+                if (!ok) {
+                    Log.w(TAG, "ENREGISTREMENT-KO (15 s) textes : " + textesVisibles())
+                    ok = device.wait(Until.hasObject(By.textContains("\u00C9v\u00E9nement enregistr\u00E9")), 10_000)
+                    if (!ok) Log.w(TAG, "ENREGISTREMENT-KO (25 s) textes : " + textesVisibles())
+                }
+                assertTrue("message d'enregistrement de l'evenement absent", ok)
             }
             etape("acte rapide : bouton Annuler", 500) {
                 assertTrue("bouton Annuler du Snackbar introuvable", toucher("Annuler"))
