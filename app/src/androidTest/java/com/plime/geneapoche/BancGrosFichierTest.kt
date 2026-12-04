@@ -461,7 +461,17 @@ class BancGrosFichierTest {
                 assertTrue("message d'enregistrement de l'evenement absent", ok)
             }
             etape("acte rapide : bouton Annuler", 500) {
-                assertTrue("bouton Annuler du Snackbar introuvable", toucher("Annuler"))
+                // v0.176 : le Snackbar dure ~4 s (Short) — on reessaie, et on
+                // montre l'ecran si le bouton ne vient jamais (message « non
+                // enregistre » ? snackbar remplace ?).
+                var annule = false
+                repeat(20) {
+                    if (toucher("Annuler")) { annule = true; return@repeat }
+                    if (it == 4 || it == 12) Log.w(TAG, "ANNULER-ATTENTE " + it + " textes : " + textesVisibles())
+                    Thread.sleep(500)
+                }
+                if (!annule) Log.w(TAG, "ANNULER-KO textes : " + textesVisibles())
+                assertTrue("bouton Annuler du Snackbar introuvable", annule)
                 assertTrue(
                     "message d'annulation absent",
                     device.wait(Until.hasObject(By.textContains("\u00C9v\u00E9nement annul\u00E9")), 10_000)
