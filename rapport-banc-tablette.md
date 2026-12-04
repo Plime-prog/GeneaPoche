@@ -1,22 +1,22 @@
 # Rapport banc tablette
-Thu Dec  3 22:41:40 UTC 2026
+Fri Dec  4 06:04:26 UTC 2026
 
 == etat de /tmp
--rw-r----- 1 runner runner    468 Dec  3 22:30 /tmp/adb.1001.log
--rw-r--r-- 1 runner runner  19446 Dec  3 22:41 /tmp/banc-logcat.txt
--rw-r--r-- 1 runner runner  25172 Dec  3 22:41 /tmp/banc.log
--rw-r--r-- 1 runner runner  13790 Dec  3 22:41 /tmp/emulateur.log
--rw-r--r-- 1 runner runner  16549 Dec  3 22:31 /tmp/etape-emulateur.log
--rw-r--r-- 1 runner runner 152803 Dec  3 22:41 /tmp/kotlin-daemon.2026-12-03.22-31-26-531.00.log
+-rw-r----- 1 runner runner    468 Dec  4 05:55 /tmp/adb.1001.log
+-rw-r--r-- 1 runner runner  18601 Dec  4 06:04 /tmp/banc-logcat.txt
+-rw-r--r-- 1 runner runner  21932 Dec  4 06:04 /tmp/banc.log
+-rw-r--r-- 1 runner runner  14012 Dec  4 06:04 /tmp/emulateur.log
+-rw-r--r-- 1 runner runner  16549 Dec  4 05:56 /tmp/etape-emulateur.log
+-rw-r--r-- 1 runner runner 152803 Dec  4 06:04 /tmp/kotlin-daemon.2026-12-04.05-57-02-080.00.log
 
 == 120 dernieres lignes du log gradle
-	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:290)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:282)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:132)
-	at org.gradle.composite.internal.DefaultBuildController.doRun(DefaultBuildController.java:182)
-	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.lambda$run$0(DefaultBuildController.java:199)
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.execute(DefaultTaskNodeExecutor.java:133)
+	at org.gradle.execution.plan.LocalTaskNode.execute(LocalTaskNode.java:229)
+	at org.gradle.execution.DefaultBuildWorkExecutor.lambda$executePlan$0(DefaultBuildWorkExecutor.java:153)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.lambda$execute$0(DefaultPlanExecutor.java:476)
 	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
-	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:199)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:475)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:392)
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:65)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 Caused by: org.gradle.api.tasks.VerificationException: There were failing tests. See the report at: file:///home/runner/work/GeneaPoche/GeneaPoche/app/build/reports/androidTests/connected/debug/index.html
@@ -125,10 +125,10 @@ Caused by: org.gradle.api.tasks.VerificationException: There were failing tests.
 	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:38)
 	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:68)
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:364)
-	... 55 more
+	... 25 more
 
 
-BUILD FAILED in 10m 38s
+BUILD FAILED in 7m 52s
 68 actionable tasks: 68 executed
 
 == 20 dernieres lignes de etape-emulateur.log
@@ -154,153 +154,150 @@ accel
 == pret
 
 == 10 dernieres lignes de emulateur.log
-INFO         | emulatorSetupEnvironment: Environment scene is not required
-USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
-WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
-WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
-INFO         | Boot completed in 42931 ms
+INFO         | Boot completed in 98081 ms
 INFO         | Increasing screen off timeout, logcat buffer size to 2M.
-ERROR        | Failed to find ColorBuffer: 206
+ERROR        | Failed to find ColorBuffer: 248
 ERROR        | Failed to bind to texture: invalid color buffer.
-ERROR        | Failed to find ColorBuffer: 354
+ERROR        | Failed to find ColorBuffer: 318
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 322
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 415
 ERROR        | Failed to bind to texture: invalid color buffer.
 
 == logcat BANC
 --------- beginning of main
-12-03 22:33:15.942  6784  6799 I BANC    : APPAREIL Google sdk_gphone64_x86_64 Android 13 (API 33) 2560x1680 dpi 320
-12-03 22:33:25.113  6784  6799 I BANC    : DONNEES 5000 personnes ecrites
-12-03 22:33:37.051  6784  6799 I BANC    : ETAPE demarrage et deverrouillage : figeage max 1479 ms (duree 11734 ms)
-12-03 22:33:40.370  6784  6799 I BANC    : BLOCAGE enregistrement initial : 3319 ms (fini=true)
-12-03 22:33:41.371  6784  6799 I BANC    : ETAPE fin du chargement : figeage max 100 ms (duree 4320 ms)
-12-03 22:33:42.932  6784  6799 I BANC    : ETAPE onglet Personnes : figeage max 148 ms (duree 1561 ms)
-12-03 22:33:44.526  6784  6799 I BANC    : ETAPE recherche : clic dans le champ : figeage max 79 ms (duree 1594 ms)
-12-03 22:33:47.292  6784  6799 I BANC    : ETAPE recherche : taper un nom : figeage max 242 ms (duree 2766 ms)
-12-03 22:33:49.405  6784  6799 I BANC    : ETAPE recherche : effacer : figeage max 175 ms (duree 2113 ms)
-12-03 22:33:51.632  6784  6799 I BANC    : ETAPE recherche : clavier : figeage max 47 ms (duree 2227 ms)
-12-03 22:33:53.174  6784  6799 I BANC    : ETAPE recherche : taper un lieu : figeage max 13 ms (duree 1540 ms)
-12-03 22:33:54.680  6784  6799 I BANC    : ETAPE recherche : effacer le lieu : figeage max 23 ms (duree 1506 ms)
-12-03 22:33:56.329  6784  6799 I BANC    : ETAPE recherche : clavier 2 : figeage max 1 ms (duree 1649 ms)
-12-03 22:33:57.937  6784  6799 I BANC    : ETAPE Journal : figeage max 78 ms (duree 1607 ms)
-12-03 22:33:57.960  6784  6799 W BANC    : puce introuvable : Stat.
-12-03 22:33:59.460  6784  6799 I BANC    : ETAPE Journal : Stat. : figeage max 1 ms (duree 1523 ms)
-12-03 22:34:01.023  6784  6799 I BANC    : ETAPE Journal : Synthèse : figeage max 70 ms (duree 1562 ms)
-12-03 22:34:02.606  6784  6799 I BANC    : ETAPE Journal : Recherches : figeage max 91 ms (duree 1583 ms)
-12-03 22:34:04.181  6784  6799 I BANC    : ETAPE Journal : Priorités : figeage max 26 ms (duree 1574 ms)
-12-03 22:34:05.750  6784  6799 I BANC    : ETAPE Journal : Manques : figeage max 175 ms (duree 1569 ms)
-12-03 22:34:07.354  6784  6799 I BANC    : ETAPE Journal : Toutes : figeage max 100 ms (duree 1604 ms)
-12-03 22:34:08.922  6784  6799 I BANC    : ETAPE Journal : puce Taches : figeage max 289 ms (duree 1568 ms)
-12-03 22:34:08.998  6784  6799 W BANC    : duree introuvable : 5 min : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | Synthèse | Recherches | Stat. | Toutes | Priorités | Tâches | Manques | Que faire en 10 minutes ce soir ? | 5 min | 10 min | 20 min | 30 min | 60 min | Toutes les tâches : 5484 | + Nouvelle tâche | Toutes (5484) | À faire (5484) | En cours (0) | En attente (0) | En retard (0) | 1 | Rechercher l'acte de mariage de LEGRAND Georges | LEGRAND Georges · À faire · priorité normale | Rechercher le conjoint de LEGRAND Georges | Rechercher les enfants de LEGRAND Georges | 6.2.1 | Rechercher l'acte de mariage de GARCIA Charles | GARCIA Charles · À faire · priorité normale | Rechercher le conjoint de GARCIA Charles | Rechercher les enfants de GARCIA Charles | Ma généalogie dans ma poche – v0.176 | Personnes | Journal | Arbre | Outils | Sources | Saisie | 10:34
-12-03 22:34:10.499  6784  6799 I BANC    : ETAPE taches minutees : 5 min : figeage max 1 ms (duree 1576 ms)
-12-03 22:34:12.067  6784  6799 I BANC    : ETAPE taches minutees : 10 min : figeage max 73 ms (duree 1569 ms)
-12-03 22:34:13.638  6784  6799 I BANC    : ETAPE taches minutees : 20 min : figeage max 32 ms (duree 1570 ms)
-12-03 22:34:15.201  6784  6799 I BANC    : ETAPE taches minutees : 30 min : figeage max 70 ms (duree 1564 ms)
-12-03 22:34:16.772  6784  6799 I BANC    : ETAPE taches minutees : 60 min : figeage max 80 ms (duree 1571 ms)
-12-03 22:34:18.338  6784  6799 I BANC    : ETAPE taches minutees : 10 min : figeage max 64 ms (duree 1565 ms)
-12-03 22:34:34.903  6784  6799 I BANC    : ETAPE taches : defilement : figeage max 130 ms (duree 16565 ms)
-12-03 22:34:36.471  6784  6799 I BANC    : ETAPE retour a Personnes : figeage max 75 ms (duree 1568 ms)
-12-03 22:34:38.115  6784  6799 I BANC    : ETAPE ouvrir une fiche : figeage max 72 ms (duree 1644 ms)
-12-03 22:34:38.150  6784  6799 I BANC    : FICHE textes : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | Rechercher un nom ou un lieu | Aboville (1023) | A–Z (5000) | Autres (1288) | · | 1 | LEGRAND Georges | 1975 | Fiche | ▾ | 2 | ROUSSEAU Pierre | 1943 · 1 enfant | ⚭ Épouse : ROUSSEL Élisabeth (3) | Enfants (1) | ▸ | 3 | ROUSSEL Élisabeth | 1947 · 1 enfant | 4 | ROUSSEL Georges | 1914 – 1998 · 1 enfant | 5 | ANDRE Suzanne | 1913 – 2000 · 1 enfant | 6 | ROBERT Auguste | 1919 – 1982 · 2 enfants | 7 | GARCIA Madeleine | 1913 – 1989 · 2 enfants | BERNARD Émile | Ma généalogie dans ma poche – v0.176 | Personnes | Journal | Arbre | Outils | Sources | Saisie | 10:34
-12-03 22:34:48.670  6784  6799 I BANC    : ETAPE fiche : deplier Enfant(s) : figeage max 104 ms (duree 10519 ms)
-12-03 22:34:57.468  6784  6799 W BANC    : bouton Ajouter un enfant introuvable
-12-03 22:34:58.968  6784  6799 I BANC    : ETAPE fiche : Ajouter un enfant : figeage max 144 ms (duree 10298 ms)
-12-03 22:34:58.974  6784  6799 W BANC    : Saisir un enfant introuvable
-12-03 22:35:00.474  6784  6799 I BANC    : ETAPE enfant : Saisir un enfant : figeage max 1 ms (duree 1506 ms)
-12-03 22:35:00.610  6784  6799 I BANC    : champs de saisie : 1
-12-03 22:35:00.632  6784  6799 W BANC    : Enregistrer introuvable : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | Rechercher un nom ou un lieu | Aboville (1023) | A–Z (5000) | Autres (1288) | ▸ | 45 | 1829 – 1909 · 1 enfant | Fiche | 46 | ANDRE Marcel | 1826 – 1888 · 1 enfant | 47 | ROUSSEL Pauline | 1828 – 1894 · 1 enfant | 48 | MERCIER Auguste | 1828 – 1921 · 2 enfants | 50 | BERNARD André | 1833 – 1909 · 1 enfant | 51 | GIRARD Suzanne | 1829 – 1895 · 1 enfant | 52 | MARTIN Louis | 1830 – 1887 · 1 enfant | 53 | VINCENT Odette | 1834 – 1915 · 1 enfant | 54 | FOURNIER François | 1828 – 1867 · 1 enfant | Ma généalogie dans ma poche – v0.176 | Personnes | Journal | Arbre | Outils | Sources | Saisie | 10:35
-12-03 22:35:04.633  6784  6799 I BANC    : ETAPE enfant : remplir et enregistrer : figeage max 1 ms (duree 4158 ms)
-12-03 22:35:06.138  6784  6799 I BANC    : ETAPE fiche : onglet Biographie : figeage max 1 ms (duree 1505 ms)
-12-03 22:35:15.081  6784  6799 W BANC    : bouton Ajouter un evenement introuvable
-12-03 22:35:16.582  6784  6799 I BANC    : ETAPE fiche : Ajouter un evenement : figeage max 97 ms (duree 10443 ms)
-12-03 22:35:16.597  6784  6799 I BANC    : EVENEMENT textes : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | Rechercher un nom ou un lieu | Aboville (1023) | A–Z (5000) | Autres (1288) | ▸ | 63 | NICOLAS Claire | 1830 – 1895 · 1 enfant | Fiche | 64 | DURAND Marcel | 1802 – 1851 · 1 enfant | 65 | MERCIER Henriette | 1803 – 1863 · 1 enfant | 66 | ANDRE Marcel | 1799 – 1860 · 1 enfant | 67 | VINCENT Marguerite | 1801 – 1854 · 1 enfant | 68 | BERTRAND Alfred | 1805 – 1853 · 1 enfant | 69 | NICOLAS Anne | 1801 – 1858 · 1 enfant | 70 | PERRIN François | 1805 – 1863 · 1 enfant | 71 | FAURE Marie | 1802 – 1879 · 1 enfant | 72 | PETIT Marcel | Ma généalogie dans ma poche – v0.176 | Personnes | Journal | Arbre | Outils | Sources | Saisie | 10:35
-12-03 22:35:16.606  6784  6799 W BANC    : puce Mariage introuvable
-12-03 22:35:18.107  6784  6799 I BANC    : ETAPE evenement : Mariage : figeage max 1 ms (duree 1509 ms)
-12-03 22:35:27.375  6784  6799 W BANC    : Enregistrer introuvable
-12-03 22:35:31.375  6784  6799 I BANC    : ETAPE evenement : Enregistrer : figeage max 131 ms (duree 13268 ms)
-12-03 22:35:33.919  6784  6799 I BANC    : ETAPE retour : figeage max 338 ms (duree 2543 ms)
-12-03 22:35:35.445  6784  6799 I BANC    : ETAPE fiche : onglet Fiche : figeage max 0 ms (duree 1526 ms)
-12-03 22:35:37.603  6784  6799 I BANC    : IDENTITE textes : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | 10:35
-12-03 22:35:39.603  6784  6799 I BANC    : ETAPE fiche : appui long sur l'identite : figeage max 227 ms (duree 4158 ms)
-12-03 22:35:39.639  6784  6799 W BANC    : bouton Supprimer introuvable
-12-03 22:35:42.640  6784  6799 I BANC    : ETAPE suppression : Supprimer : figeage max 1 ms (duree 3036 ms)
-12-03 22:35:42.664  6784  6799 I BANC    : SUPPRESSION textes : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | 10:35 | Rechercher l'acte de mariage de LEGRAND Georges | Statut | À faire | En cours | En attente | Priorité | Haute | Normale | Basse | Durée estimée | ? | 5 min | 10 min | 20 min | 30 min | 60 min | Échéance (jj/mm/aaaa) | Ouvrir la fiche | Faire la recherche | Annuler | Enregistrer
-12-03 22:35:42.686  6784  6799 W BANC    : confirmation introuvable
-12-03 22:35:50.686  6784  6799 I BANC    : ETAPE suppression : confirmer : figeage max 19 ms (duree 8022 ms)
-12-03 22:35:55.698  6784  6799 I BANC    : BLOCAGE enregistrement initial : 5012 ms (fini=true)
-12-03 22:35:56.699  6784  6799 I BANC    : ETAPE apres suppression : enregistrement : figeage max 3 ms (duree 6012 ms)
-12-03 22:35:58.203  6784  6799 I BANC    : ETAPE Saisie : menu : figeage max 1 ms (duree 1504 ms)
-12-03 22:35:58.213  6784  6799 I BANC    : SAISIE textes : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | 10:35 | Rechercher l'acte de mariage de LEGRAND Georges | Statut | À faire | En cours | En attente | Priorité | Haute | Normale | Basse | Durée estimée | ? | 5 min | 10 min | 20 min | 30 min | 60 min | Échéance (jj/mm/aaaa) | Ouvrir la fiche | Faire la recherche | Annuler | Enregistrer
-12-03 22:35:58.219  6784  6799 W BANC    : M · Mariage introuvable
-12-03 22:35:59.719  6784  6799 I BANC    : ETAPE Saisie : acte de mariage : figeage max 0 ms (duree 1506 ms)
-12-03 22:35:59.727  6784  6799 I BANC    : ACTE textes : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | 10:35 | Rechercher l'acte de mariage de LEGRAND Georges | Statut | À faire | En cours | En attente | Priorité | Haute | Normale | Basse | Durée estimée | ? | 5 min | 10 min | 20 min | 30 min | 60 min | Échéance (jj/mm/aaaa) | Ouvrir la fiche | Faire la recherche | Annuler | Enregistrer
-12-03 22:36:00.731  6784  6799 I BANC    : ETAPE acte : defilement : figeage max 1 ms (duree 1004 ms)
-12-03 22:36:03.278  6784  6799 I BANC    : ETAPE retour du formulaire : figeage max 37 ms (duree 2547 ms)
-12-03 22:36:04.892  6784  6799 I BANC    : ETAPE Saisie : retour au menu : figeage max 54 ms (duree 1613 ms)
-12-03 22:36:04.906  6784  6799 W BANC    : Source introuvable
-12-03 22:36:06.406  6784  6799 I BANC    : ETAPE Saisie : Source : figeage max 1 ms (duree 1514 ms)
-12-03 22:36:06.415  6784  6799 I BANC    : SAISIE-SOURCE textes : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | Image à transcrire |   Personne complète |   Source |   Acte rapide (30 secondes) | Actes | N · Naissance | B · Baptême | M · Mariage | D · Décès | S · Sépulture | E · Événement | Militaire | Recensement | Enfant | Personnes | Journal | Arbre | Outils | Sources | Saisie | 10:36
-12-03 22:36:07.958  6784  6799 I BANC    : ETAPE Saisie : retour au menu 2 : figeage max 22 ms (duree 1543 ms)
-12-03 22:36:07.963  6784  6799 W BANC    : Personne complete introuvable
-12-03 22:36:09.463  6784  6799 I BANC    : ETAPE Saisie : Personne complete : figeage max 1 ms (duree 1505 ms)
-12-03 22:36:09.475  6784  6799 I BANC    : PERSONNE-COMPLETE textes : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | Image à transcrire |   Personne complète |   Source |   Acte rapide (30 secondes) | Actes | N · Naissance | B · Baptême | M · Mariage | D · Décès | S · Sépulture | E · Événement | Militaire | Recensement | Enfant | Personnes | Journal | Arbre | Outils | Sources | Saisie | 10:36
-12-03 22:36:11.031  6784  6799 I BANC    : ETAPE Sources : menu : figeage max 10 ms (duree 1556 ms)
-12-03 22:36:12.610  6784  6799 I BANC    : ETAPE Sources : Nouvelle : figeage max 68 ms (duree 1579 ms)
-12-03 22:36:12.632  6784  6799 I BANC    : SOURCE textes : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | Carnet de sources | Retour | Nouvelle source | Titre (référence complète) | Suggérer le titre à partir des champs | Type de document | Acte de naissance | Acte de baptême | Acte de mariage | Acte de décès | Acte de sépulture | Recensement | Acte notarié | Registre militaire | Autre document | Commune | Période (1872, 1860-1872) | Dépôt (Archives départementales du Cher...) | Cote (4 E 1234) | Lien Internet (facultatif, jamais nécessaire) | Transcription | Notes | Ma généalogie dans ma poche – v0.176 | Personnes | Journal | Arbre | Outils | Sources | Saisie | 10:36
-12-03 22:36:17.730  6784  6799 I BANC    : BLOCAGE enregistrement initial : 5097 ms (fini=true)
-12-03 22:36:18.212  6784  6799 I BANC    : BILAN SAISIES 51 etapes, 0 au-dessus de 4000 ms
-12-03 22:36:18.240  6784  6799 I BANC    : APPAREIL Google sdk_gphone64_x86_64 Android 13 (API 33) 2560x1680 dpi 320
-12-03 22:36:29.782  6784  6799 I BANC    : DONNEES 5000 personnes ecrites
-12-03 22:36:39.928  6784  6799 I BANC    : ETAPE demarrage et deverrouillage : figeage max 556 ms (duree 9999 ms)
-12-03 22:36:44.995  6784  6799 I BANC    : BLOCAGE enregistrement initial : 5067 ms (fini=true)
-12-03 22:36:45.995  6784  6799 I BANC    : ETAPE fin du chargement : figeage max 64 ms (duree 6067 ms)
-12-03 22:36:45.999  6784  6799 I BANC    : DONNEES-ILLISIBLES : restauration de la copie .bak
-12-03 22:36:47.505  6784  6799 W BANC    : RESTAUR-ATTENTE 0 textes : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | Données illisibles | Fermer | Restaurer la copie .bak | 10:36
-12-03 22:37:02.538  6784  6799 W BANC    : RESTAUR-ATTENTE 3 textes : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | Données illisibles | Fermer | Restaurer la copie .bak | 10:37
-12-03 22:37:17.572  6784  6799 W BANC    : RESTAUR-ATTENTE 6 textes : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | Données illisibles | Fermer | Restaurer la copie .bak | 10:37
-12-03 22:37:32.606  6784  6799 W BANC    : RESTAUR-ATTENTE 9 textes : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | Données illisibles | Fermer | Restaurer la copie .bak | 10:37
-12-03 22:37:47.638  6784  6799 W BANC    : RESTAUR-ATTENTE 12 textes : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | Données illisibles | Fermer | Restaurer la copie .bak | 10:37
-12-03 22:38:02.676  6784  6799 W BANC    : RESTAUR-ATTENTE 15 textes : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | Données illisibles | Fermer | Restaurer la copie .bak | 10:38
-12-03 22:38:17.777  6784  6799 W BANC    : RESTAUR-ATTENTE 18 textes : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | Données illisibles | Fermer | Restaurer la copie .bak | 10:38
-12-03 22:38:32.807  6784  6799 W BANC    : RESTAUR-ATTENTE 21 textes : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | Données illisibles | Fermer | Restaurer la copie .bak | 10:38
-12-03 22:38:47.839  6784  6799 W BANC    : RESTAUR-ATTENTE 24 textes : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | Données illisibles | Fermer | Restaurer la copie .bak | 10:38
-12-03 22:39:02.874  6784  6799 W BANC    : RESTAUR-ATTENTE 27 textes : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | Données illisibles | Fermer | Restaurer la copie .bak | 10:39
-12-03 22:39:17.907  6784  6799 W BANC    : RESTAUR-ATTENTE 30 textes : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | Données illisibles | Fermer | Restaurer la copie .bak | 10:39
-12-03 22:39:32.935  6784  6799 W BANC    : RESTAUR-ATTENTE 33 textes : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | Données illisibles | Fermer | Restaurer la copie .bak | 10:39
-12-03 22:39:47.967  6784  6799 W BANC    : RESTAURATION-KO textes : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | Données illisibles | Fermer | Restaurer la copie .bak | 10:39
-12-03 22:39:53.024  6784  6799 I BANC    : BLOCAGE enregistrement initial : 5056 ms (fini=true)
-12-03 22:39:53.863  6784  6799 I BANC    : APPAREIL Google sdk_gphone64_x86_64 Android 13 (API 33) 2560x1680 dpi 320
-12-03 22:40:04.338  6784  6799 I BANC    : DONNEES 5000 personnes ecrites
-12-03 22:40:14.909  6784  6799 I BANC    : ETAPE demarrage et deverrouillage : figeage max 558 ms (duree 10443 ms)
-12-03 22:40:20.009  6784  6799 I BANC    : BLOCAGE enregistrement initial : 5100 ms (fini=true)
-12-03 22:40:21.009  6784  6799 I BANC    : ETAPE fin du chargement : figeage max 20 ms (duree 6100 ms)
-12-03 22:40:21.013  6784  6799 W BANC    : onglet introuvable : Personnes
-12-03 22:40:22.513  6784  6799 I BANC    : ETAPE onglet Personnes : figeage max 1 ms (duree 1504 ms)
-12-03 22:40:22.759  6784  6799 W BANC    : onglet introuvable : Journal
-12-03 22:40:24.259  6784  6799 I BANC    : ETAPE onglet Journal : figeage max 1 ms (duree 1746 ms)
-12-03 22:40:24.266  6784  6799 W BANC    : onglet introuvable : Arbre
-12-03 22:40:25.766  6784  6799 I BANC    : ETAPE onglet Arbre : figeage max 1 ms (duree 1507 ms)
-12-03 22:40:25.771  6784  6799 W BANC    : onglet introuvable : Outils
-12-03 22:40:27.271  6784  6799 I BANC    : ETAPE onglet Outils : figeage max 1 ms (duree 1505 ms)
-12-03 22:40:27.275  6784  6799 W BANC    : onglet introuvable : Sources
-12-03 22:40:28.775  6784  6799 I BANC    : ETAPE onglet Sources : figeage max 1 ms (duree 1504 ms)
-12-03 22:40:28.780  6784  6799 W BANC    : onglet introuvable : Saisie
-12-03 22:40:30.280  6784  6799 I BANC    : ETAPE onglet Saisie : figeage max 1 ms (duree 1505 ms)
-12-03 22:40:30.285  6784  6799 W BANC    : onglet introuvable : Personnes
-12-03 22:40:31.785  6784  6799 I BANC    : ETAPE onglet Personnes : figeage max 1 ms (duree 1505 ms)
-12-03 22:40:32.591  6784  6799 W BANC    : liste introuvable
-12-03 22:40:33.591  6784  6799 I BANC    : ETAPE liste des personnes : defilement : figeage max 1 ms (duree 1806 ms)
-12-03 22:40:35.222  6784  6799 I BANC    : ETAPE ouvrir une fiche (toucher le milieu) : figeage max 3 ms (duree 1631 ms)
-12-03 22:40:37.780  6784  6799 I BANC    : ETAPE retour : figeage max 1 ms (duree 2558 ms)
-12-03 22:40:39.588  6784  6799 I BANC    : ETAPE Journal : defilement : figeage max 1 ms (duree 1808 ms)
-12-03 22:40:44.046  6784  6799 I BANC    : ETAPE rotation paysage : figeage max 513 ms (duree 4457 ms)
-12-03 22:40:45.568  6784  6799 I BANC    : ETAPE onglet Personnes en paysage : figeage max 6 ms (duree 1522 ms)
-12-03 22:40:50.033  6784  6799 I BANC    : ETAPE retour portrait : figeage max 406 ms (duree 4465 ms)
-12-03 22:40:51.534  6784  6799 I BANC    : ETAPE verrouillage : figeage max 1 ms (duree 1501 ms)
-12-03 22:41:22.214  6784  6799 W BANC    : ecran PIN introuvable
-12-03 22:41:24.214  6784  6799 I BANC    : ETAPE saisie du code PIN : figeage max 2 ms (duree 32680 ms)
-12-03 22:41:29.274  6784  6799 I BANC    : BLOCAGE enregistrement initial : 5060 ms (fini=true)
-12-03 22:41:30.274  6784  6799 I BANC    : ETAPE apres le PIN : attente : figeage max 1 ms (duree 6060 ms)
-12-03 22:41:35.362  6784  6799 I BANC    : BLOCAGE enregistrement initial : 5087 ms (fini=true)
-12-03 22:41:36.772  6784  6799 I BANC    : BILAN 19 etapes, 0 au-dessus de 4000 ms
+12-04 05:58:57.136  6789  6804 I BANC    : APPAREIL Google sdk_gphone64_x86_64 Android 13 (API 33) 2560x1680 dpi 320
+12-04 05:59:08.907  6789  6804 I BANC    : DONNEES 5000 personnes ecrites
+12-04 05:59:20.922  6789  6804 I BANC    : ETAPE demarrage et deverrouillage : figeage max 1056 ms (duree 11739 ms)
+12-04 05:59:24.097  6789  6804 I BANC    : BLOCAGE enregistrement initial : 3174 ms (fini=true)
+12-04 05:59:25.098  6789  6804 I BANC    : ETAPE fin du chargement : figeage max 110 ms (duree 4175 ms)
+12-04 05:59:26.676  6789  6804 I BANC    : ETAPE onglet Personnes : figeage max 396 ms (duree 1578 ms)
+12-04 05:59:28.256  6789  6804 I BANC    : ETAPE recherche : clic dans le champ : figeage max 60 ms (duree 1580 ms)
+12-04 05:59:29.838  6789  6804 I BANC    : ETAPE recherche : taper un nom : figeage max 333 ms (duree 1582 ms)
+12-04 05:59:31.352  6789  6804 I BANC    : ETAPE recherche : effacer : figeage max 154 ms (duree 1514 ms)
+12-04 05:59:33.688  6789  6804 I BANC    : ETAPE recherche : clavier : figeage max 15 ms (duree 2336 ms)
+12-04 05:59:35.198  6789  6804 I BANC    : ETAPE recherche : taper un lieu : figeage max 3 ms (duree 1510 ms)
+12-04 05:59:36.705  6789  6804 I BANC    : ETAPE recherche : effacer le lieu : figeage max 66 ms (duree 1507 ms)
+12-04 05:59:38.331  6789  6804 I BANC    : ETAPE recherche : clavier 2 : figeage max 1 ms (duree 1626 ms)
+12-04 05:59:39.954  6789  6804 I BANC    : ETAPE Journal : figeage max 64 ms (duree 1623 ms)
+12-04 05:59:39.981  6789  6804 W BANC    : puce introuvable : Stat.
+12-04 05:59:41.482  6789  6804 I BANC    : ETAPE Journal : Stat. : figeage max 1 ms (duree 1527 ms)
+12-04 05:59:43.074  6789  6804 I BANC    : ETAPE Journal : Synthèse : figeage max 51 ms (duree 1593 ms)
+12-04 05:59:44.656  6789  6804 I BANC    : ETAPE Journal : Recherches : figeage max 148 ms (duree 1582 ms)
+12-04 05:59:46.257  6789  6804 I BANC    : ETAPE Journal : Priorités : figeage max 115 ms (duree 1600 ms)
+12-04 05:59:47.856  6789  6804 I BANC    : ETAPE Journal : Manques : figeage max 249 ms (duree 1599 ms)
+12-04 05:59:49.418  6789  6804 I BANC    : ETAPE Journal : Toutes : figeage max 95 ms (duree 1562 ms)
+12-04 05:59:50.989  6789  6804 I BANC    : ETAPE Journal : puce Taches : figeage max 370 ms (duree 1570 ms)
+12-04 05:59:51.078  6789  6804 W BANC    : duree introuvable : 5 min : Synthèse | Recherches | Stat. | Toutes | Priorités | Tâches | Manques | Que faire en 10 minutes ce soir ? | 5 min | 10 min | 20 min | 30 min | 60 min | Toutes les tâches : 5484 | + Nouvelle tâche | Toutes (5484) | À faire (5484) | En cours (0) | En attente (0) | En retard (0) | 1 | Rechercher l'acte de mariage de LEGRAND Georges | LEGRAND Georges · À faire · priorité normale | Rechercher le conjoint de LEGRAND Georges | Rechercher les enfants de LEGRAND Georges | 6.2.1 | Rechercher l'acte de mariage de GARCIA Charles | GARCIA Charles · À faire · priorité normale | Rechercher le conjoint de GARCIA Charles | Rechercher les enfants de GARCIA Charles | GénéaPoche | Ma généalogie dans ma poche – v0.176 | Personnes | Journal | Arbre | Outils | Sources | Saisie | Gmail | Chrome | YouTube | Photos | Messages | 5:59
+12-04 05:59:52.578  6789  6804 I BANC    : ETAPE taches minutees : 5 min : figeage max 1 ms (duree 1590 ms)
+12-04 05:59:54.143  6789  6804 I BANC    : ETAPE taches minutees : 10 min : figeage max 42 ms (duree 1564 ms)
+12-04 05:59:55.696  6789  6804 I BANC    : ETAPE taches minutees : 20 min : figeage max 18 ms (duree 1552 ms)
+12-04 05:59:57.270  6789  6804 I BANC    : ETAPE taches minutees : 30 min : figeage max 42 ms (duree 1575 ms)
+12-04 05:59:58.831  6789  6804 I BANC    : ETAPE taches minutees : 60 min : figeage max 42 ms (duree 1561 ms)
+12-04 06:00:00.404  6789  6804 I BANC    : ETAPE taches minutees : 10 min : figeage max 24 ms (duree 1572 ms)
+12-04 06:00:17.088  6789  6804 I BANC    : ETAPE taches : defilement : figeage max 114 ms (duree 16685 ms)
+12-04 06:00:18.680  6789  6804 I BANC    : ETAPE retour a Personnes : figeage max 148 ms (duree 1592 ms)
+12-04 06:00:20.313  6789  6804 I BANC    : ETAPE ouvrir une fiche : figeage max 42 ms (duree 1633 ms)
+12-04 06:00:20.329  6789  6804 I BANC    : FICHE textes : Synthèse | Recherches | Stat. | Toutes | Priorités | Tâches | Manques | Que faire en 60 minutes ce soir ? | 5 min | 10 min | 20 min | 30 min | 60 min | Toutes les tâches : 5484 | + Nouvelle tâche | Toutes (5484) | À faire (5484) | En cours (0) | En attente (0) | En retard (0) | 1 | Rechercher l'acte de mariage de LEGRAND Georges | LEGRAND Georges · À faire · priorité normale | Rechercher le conjoint de LEGRAND Georges | Rechercher les enfants de LEGRAND Georges | 6.2.1 | Rechercher l'acte de mariage de GARCIA Charles | GARCIA Charles · À faire · priorité normale | Rechercher le conjoint de GARCIA Charles | Rechercher les enfants de GARCIA Charles | GénéaPoche | Ma généalogie dans ma poche – v0.176 | Personnes | Journal | Arbre | Outils | Sources | Saisie | Gmail | Chrome | YouTube | Photos | Messages | 6:00
+12-04 06:00:30.716  6789  6804 I BANC    : ETAPE fiche : deplier Enfant(s) : figeage max 131 ms (duree 10386 ms)
+12-04 06:00:39.618  6789  6804 W BANC    : bouton Ajouter un enfant introuvable
+12-04 06:00:41.118  6789  6804 I BANC    : ETAPE fiche : Ajouter un enfant : figeage max 97 ms (duree 10402 ms)
+12-04 06:00:41.123  6789  6804 W BANC    : Saisir un enfant introuvable
+12-04 06:00:42.623  6789  6804 I BANC    : ETAPE enfant : Saisir un enfant : figeage max 1 ms (duree 1505 ms)
+12-04 06:00:42.641  6789  6804 I BANC    : champs de saisie : 1
+12-04 06:00:42.660  6789  6804 W BANC    : Enregistrer introuvable : Rechercher un nom ou un lieu | Aboville (1023) | A–Z (5000) | Autres (1288) | ▸ | 45 | 1829 – 1909 · 1 enfant | Fiche | 46 | ANDRE Marcel | 1826 – 1888 · 1 enfant | 47 | ROUSSEL Pauline | 1828 – 1894 · 1 enfant | 48 | MERCIER Auguste | 1828 – 1921 · 2 enfants | 49 | ROBERT Marie | 1826 – 1900 · 2 enfants | 50 | BERNARD André | 1833 – 1909 · 1 enfant | 51 | GIRARD Suzanne | 1829 – 1895 · 1 enfant | 52 | MARTIN Louis | 1830 – 1887 · 1 enfant | 53 | VINCENT Odette | 1834 – 1915 · 1 enfant | 54 | FOURNIER François | 1828 – 1867 · 1 enfant | GénéaPoche | Ma généalogie dans ma poche – v0.176 | Personnes | Journal | Arbre | Outils | Sources | Saisie | Gmail | Chrome | YouTube | Photos | Messages | 6:00
+12-04 06:00:46.660  6789  6804 I BANC    : ETAPE enfant : remplir et enregistrer : figeage max 1 ms (duree 4037 ms)
+12-04 06:00:48.165  6789  6804 I BANC    : ETAPE fiche : onglet Biographie : figeage max 1 ms (duree 1505 ms)
+12-04 06:00:57.068  6789  6804 W BANC    : bouton Ajouter un evenement introuvable
+12-04 06:00:58.568  6789  6804 I BANC    : ETAPE fiche : Ajouter un evenement : figeage max 114 ms (duree 10403 ms)
+12-04 06:00:58.583  6789  6804 I BANC    : EVENEMENT textes : Rechercher un nom ou un lieu | Aboville (1023) | A–Z (5000) | Autres (1288) | ▸ | 63 | NICOLAS Claire | 1830 – 1895 · 1 enfant | Fiche | 64 | DURAND Marcel | 1802 – 1851 · 1 enfant | 65 | MERCIER Henriette | 1803 – 1863 · 1 enfant | 66 | ANDRE Marcel | 67 | VINCENT Marguerite | 1801 – 1854 · 1 enfant | 68 | BERTRAND Alfred | 1805 – 1853 · 1 enfant | 69 | NICOLAS Anne | 1801 – 1858 · 1 enfant | 70 | PERRIN François | 1805 – 1863 · 1 enfant | 71 | FAURE Marie | 1802 – 1879 · 1 enfant | 72 | PETIT Marcel | GénéaPoche | Ma généalogie dans ma poche – v0.176 | Personnes | Journal | Arbre | Outils | Sources | Saisie | Gmail | Chrome | YouTube | Photos | Messages | 6:00
+12-04 06:00:58.600  6789  6804 W BANC    : puce Mariage introuvable
+12-04 06:01:00.101  6789  6804 I BANC    : ETAPE evenement : Mariage : figeage max 1 ms (duree 1517 ms)
+12-04 06:01:09.349  6789  6804 W BANC    : Enregistrer introuvable
+12-04 06:01:13.349  6789  6804 I BANC    : ETAPE evenement : Enregistrer : figeage max 142 ms (duree 13248 ms)
+12-04 06:01:15.907  6789  6804 I BANC    : ETAPE retour : figeage max 327 ms (duree 2558 ms)
+12-04 06:01:15.911  6789  6804 W BANC    : ETAPE fiche : onglet Fiche : exception androidx.test.uiautomator.StaleObjectException
+12-04 06:01:17.411  6789  6804 I BANC    : ETAPE fiche : onglet Fiche : figeage max 0 ms (duree 1504 ms)
+12-04 06:01:19.429  6789  6804 I BANC    : IDENTITE textes : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | 6:01
+12-04 06:01:21.429  6789  6804 I BANC    : ETAPE fiche : appui long sur l'identite : figeage max 164 ms (duree 4017 ms)
+12-04 06:01:21.484  6789  6804 W BANC    : bouton Supprimer introuvable
+12-04 06:01:24.485  6789  6804 I BANC    : ETAPE suppression : Supprimer : figeage max 1 ms (duree 3055 ms)
+12-04 06:01:24.507  6789  6804 I BANC    : SUPPRESSION textes : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | Rechercher l'acte de mariage de LEGRAND Georges | Statut | À faire | En cours | En attente | Priorité | Haute | Normale | Basse | Durée estimée | ? | 5 min | 10 min | 20 min | 30 min | 60 min | Échéance (jj/mm/aaaa) | Ouvrir la fiche | Faire la recherche | Annuler | Enregistrer | 6:01
+12-04 06:01:24.511  6789  6804 W BANC    : confirmation introuvable
+12-04 06:01:32.511  6789  6804 I BANC    : ETAPE suppression : confirmer : figeage max 1 ms (duree 8004 ms)
+12-04 06:01:37.564  6789  6804 I BANC    : BLOCAGE enregistrement initial : 5053 ms (fini=true)
+12-04 06:01:38.564  6789  6804 I BANC    : ETAPE apres suppression : enregistrement : figeage max 1 ms (duree 6053 ms)
+12-04 06:01:40.068  6789  6804 I BANC    : ETAPE Saisie : menu : figeage max 1 ms (duree 1504 ms)
+12-04 06:01:40.076  6789  6804 I BANC    : SAISIE textes : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | Rechercher l'acte de mariage de LEGRAND Georges | Statut | À faire | En cours | En attente | Priorité | Haute | Normale | Basse | Durée estimée | ? | 5 min | 10 min | 20 min | 30 min | 60 min | Échéance (jj/mm/aaaa) | Ouvrir la fiche | Faire la recherche | Annuler | Enregistrer | 6:01
+12-04 06:01:40.079  6789  6804 W BANC    : M · Mariage introuvable
+12-04 06:01:41.579  6789  6804 I BANC    : ETAPE Saisie : acte de mariage : figeage max 1 ms (duree 1503 ms)
+12-04 06:01:41.590  6789  6804 I BANC    : ACTE textes : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | Rechercher l'acte de mariage de LEGRAND Georges | Statut | À faire | En cours | En attente | Priorité | Haute | Normale | Basse | Durée estimée | ? | 5 min | 10 min | 20 min | 30 min | 60 min | Échéance (jj/mm/aaaa) | Ouvrir la fiche | Faire la recherche | Annuler | Enregistrer | 6:01
+12-04 06:01:42.599  6789  6804 I BANC    : ETAPE acte : defilement : figeage max 1 ms (duree 1009 ms)
+12-04 06:01:45.167  6789  6804 I BANC    : ETAPE retour du formulaire : figeage max 32 ms (duree 2567 ms)
+12-04 06:01:46.767  6789  6804 I BANC    : ETAPE Saisie : retour au menu : figeage max 59 ms (duree 1600 ms)
+12-04 06:01:46.782  6789  6804 W BANC    : Source introuvable
+12-04 06:01:48.282  6789  6804 I BANC    : ETAPE Saisie : Source : figeage max 1 ms (duree 1515 ms)
+12-04 06:01:48.292  6789  6804 I BANC    : SAISIE-SOURCE textes : Image à transcrire |   Personne complète |   Source |   Acte rapide (30 secondes) | Actes | N · Naissance | B · Baptême | M · Mariage | D · Décès | S · Sépulture | E · Événement | Militaire | Recensement | Enfant | Personnes | Journal | Arbre | Outils | Sources | Saisie | Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | 6:01
+12-04 06:01:49.845  6789  6804 I BANC    : ETAPE Saisie : retour au menu 2 : figeage max 9 ms (duree 1553 ms)
+12-04 06:01:49.851  6789  6804 W BANC    : Personne complete introuvable
+12-04 06:01:51.351  6789  6804 I BANC    : ETAPE Saisie : Personne complete : figeage max 1 ms (duree 1506 ms)
+12-04 06:01:51.362  6789  6804 I BANC    : PERSONNE-COMPLETE textes : Image à transcrire |   Personne complète |   Source |   Acte rapide (30 secondes) | Actes | N · Naissance | B · Baptême | M · Mariage | D · Décès | S · Sépulture | E · Événement | Militaire | Recensement | Enfant | Personnes | Journal | Arbre | Outils | Sources | Saisie | Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | 6:01
+12-04 06:01:52.894  6789  6804 I BANC    : ETAPE Sources : menu : figeage max 49 ms (duree 1532 ms)
+12-04 06:01:54.451  6789  6804 I BANC    : ETAPE Sources : Nouvelle : figeage max 69 ms (duree 1557 ms)
+12-04 06:01:54.476  6789  6804 I BANC    : SOURCE textes : Carnet de sources | Retour | Nouvelle source | Titre (référence complète) | Suggérer le titre à partir des champs | Type de document | Acte de naissance | Acte de baptême | Acte de mariage | Acte de décès | Acte de sépulture | Recensement | Acte notarié | Registre militaire | Autre document | Commune | Période (1872, 1860-1872) | Dépôt (Archives départementales du Cher...) | Cote (4 E 1234) | Lien Internet (facultatif, jamais nécessaire) | Transcription | Notes | GénéaPoche | Ma généalogie dans ma poche – v0.176 | Personnes | Journal | Arbre | Outils | Sources | Saisie | Gmail | Chrome | YouTube | Photos | Messages | 6:01
+12-04 06:01:59.558  6789  6804 I BANC    : BLOCAGE enregistrement initial : 5083 ms (fini=true)
+12-04 06:02:00.023  6789  6804 I BANC    : BILAN SAISIES 51 etapes, 0 au-dessus de 4000 ms
+12-04 06:02:00.035  6789  6804 I BANC    : APPAREIL Google sdk_gphone64_x86_64 Android 13 (API 33) 2560x1680 dpi 320
+12-04 06:02:10.740  6789  6804 I BANC    : DONNEES 5000 personnes ecrites
+12-04 06:02:10.741  6789  6804 I BANC    : INVENTAIRE[apres preparation test 2] personnes.bin 8647872o t--1796363695s
+12-04 06:02:21.539  6789  6804 I BANC    : ETAPE demarrage et deverrouillage : figeage max 658 ms (duree 10654 ms)
+12-04 06:02:23.241  6789  6804 I BANC    : BLOCAGE enregistrement initial : 1701 ms (fini=true)
+12-04 06:02:24.241  6789  6804 I BANC    : ETAPE fin du chargement : figeage max 60 ms (duree 2702 ms)
+12-04 06:02:25.245  6789  6804 I BANC    : ETAPE donnees illisibles : restaurer si present : figeage max 1 ms (duree 1003 ms)
+12-04 06:02:25.245  6789  6804 I BANC    : BILAN etape de recuperation exclue : donnees illisibles : restaurer si present = 1 ms
+12-04 06:02:26.806  6789  6804 I BANC    : ETAPE Saisie : onglet : figeage max 61 ms (duree 1561 ms)
+12-04 06:02:26.820  6789  6804 I BANC    : SAISIE-V0176 textes : Image à transcrire |   Personne complète |   Source |   Acte rapide (30 secondes) | Actes | N · Naissance | B · Baptême | M · Mariage | D · Décès | S · Sépulture | E · Événement | Militaire | Recensement | Enfant | Personnes | Journal | Arbre | Outils | Sources | Saisie | Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | 6:02
+12-04 06:02:28.386  6789  6804 I BANC    : ETAPE acte rapide : ouvrir le dialogue : figeage max 168 ms (duree 1566 ms)
+12-04 06:02:30.491  6789  6804 I BANC    : ETAPE acte rapide : recherche de la personne : figeage max 28 ms (duree 2105 ms)
+12-04 06:02:32.067  6789  6804 I BANC    : ETAPE acte rapide : choisir un candidat : figeage max 58 ms (duree 1576 ms)
+12-04 06:02:32.581  6789  6804 I BANC    : ETAPE acte rapide : date : figeage max 1 ms (duree 514 ms)
+12-04 06:02:35.033  6789  6804 I BANC    : ETAPE acte rapide : enregistrer : figeage max 286 ms (duree 2452 ms)
+12-04 06:02:40.161  6789  6804 I BANC    : BLOCAGE enregistrement initial : 5103 ms (fini=true)
+12-04 06:02:40.881  6789  6804 I BANC    : APPAREIL Google sdk_gphone64_x86_64 Android 13 (API 33) 2560x1680 dpi 320
+12-04 06:02:51.190  6789  6804 I BANC    : DONNEES 5000 personnes ecrites
+12-04 06:03:01.896  6789  6804 I BANC    : ETAPE demarrage et deverrouillage : figeage max 546 ms (duree 10584 ms)
+12-04 06:03:06.940  6789  6804 I BANC    : BLOCAGE enregistrement initial : 5044 ms (fini=true)
+12-04 06:03:07.940  6789  6804 I BANC    : ETAPE fin du chargement : figeage max 17 ms (duree 6044 ms)
+12-04 06:03:07.942  6789  6804 W BANC    : onglet introuvable : Personnes
+12-04 06:03:09.442  6789  6804 I BANC    : ETAPE onglet Personnes : figeage max 1 ms (duree 1502 ms)
+12-04 06:03:09.446  6789  6804 W BANC    : onglet introuvable : Journal
+12-04 06:03:10.946  6789  6804 I BANC    : ETAPE onglet Journal : figeage max 1 ms (duree 1504 ms)
+12-04 06:03:10.949  6789  6804 W BANC    : onglet introuvable : Arbre
+12-04 06:03:12.449  6789  6804 I BANC    : ETAPE onglet Arbre : figeage max 1 ms (duree 1503 ms)
+12-04 06:03:12.452  6789  6804 W BANC    : onglet introuvable : Outils
+12-04 06:03:13.952  6789  6804 I BANC    : ETAPE onglet Outils : figeage max 1 ms (duree 1503 ms)
+12-04 06:03:13.955  6789  6804 W BANC    : onglet introuvable : Sources
+12-04 06:03:15.456  6789  6804 I BANC    : ETAPE onglet Sources : figeage max 1 ms (duree 1503 ms)
+12-04 06:03:15.459  6789  6804 W BANC    : onglet introuvable : Saisie
+12-04 06:03:16.959  6789  6804 I BANC    : ETAPE onglet Saisie : figeage max 1 ms (duree 1503 ms)
+12-04 06:03:16.963  6789  6804 W BANC    : onglet introuvable : Personnes
+12-04 06:03:18.463  6789  6804 I BANC    : ETAPE onglet Personnes : figeage max 1 ms (duree 1504 ms)
+12-04 06:03:19.269  6789  6804 W BANC    : liste introuvable
+12-04 06:03:20.269  6789  6804 I BANC    : ETAPE liste des personnes : defilement : figeage max 1 ms (duree 1806 ms)
+12-04 06:03:21.914  6789  6804 I BANC    : ETAPE ouvrir une fiche (toucher le milieu) : figeage max 1 ms (duree 1645 ms)
+12-04 06:03:24.458  6789  6804 I BANC    : ETAPE retour : figeage max 1 ms (duree 2544 ms)
+12-04 06:03:26.265  6789  6804 I BANC    : ETAPE Journal : defilement : figeage max 1 ms (duree 1806 ms)
+12-04 06:03:29.476  6789  6804 I BANC    : ETAPE rotation paysage : figeage max 533 ms (duree 3210 ms)
+12-04 06:03:30.997  6789  6804 I BANC    : ETAPE onglet Personnes en paysage : figeage max 1 ms (duree 1521 ms)
+12-04 06:03:35.493  6789  6804 I BANC    : ETAPE retour portrait : figeage max 546 ms (duree 4495 ms)
+12-04 06:03:36.993  6789  6804 I BANC    : ETAPE verrouillage : figeage max 1 ms (duree 1500 ms)
+12-04 06:04:07.616  6789  6804 W BANC    : ecran PIN introuvable
+12-04 06:04:09.616  6789  6804 I BANC    : ETAPE saisie du code PIN : figeage max 1 ms (duree 32623 ms)
+12-04 06:04:14.688  6789  6804 I BANC    : BLOCAGE enregistrement initial : 5072 ms (fini=true)
+12-04 06:04:15.688  6789  6804 I BANC    : ETAPE apres le PIN : attente : figeage max 2 ms (duree 6072 ms)
+12-04 06:04:20.754  6789  6804 I BANC    : BLOCAGE enregistrement initial : 5066 ms (fini=true)
+12-04 06:04:21.906  6789  6804 I BANC    : BILAN 19 etapes, 0 au-dessus de 4000 ms
 
 == fichiers de resultats de test
 app/build/outputs/androidTest-results/connected/debug/TEST-banc(AVD) - 13.xml
@@ -308,22 +305,22 @@ app/build/outputs/androidTest-results/connected/debug/TEST-banc(AVD) - 13.xml
 == extraits XML
 --- app/build/outputs/androidTest-results/connected/debug/TEST-banc(AVD) - 13.xml
 <?xml version='1.0' encoding='UTF-8' ?>
-<testsuites tests="3" failures="1" errors="0" skipped="0" time="0.000" timestamp="2026-12-03T22:41:37" hostname="localhost">
-  <testsuite name="com.plime.geneapoche.BancGrosFichierTest" tests="3" failures="1" errors="0" skipped="0" time="500.977" timestamp="2026-12-03T22:41:37" hostname="localhost">
+<testsuites tests="3" failures="1" errors="0" skipped="0" time="0.000" timestamp="2026-12-04T06:04:22" hostname="localhost">
+  <testsuite name="com.plime.geneapoche.BancGrosFichierTest" tests="3" failures="1" errors="0" skipped="0" time="324.910" timestamp="2026-12-04T06:04:22" hostname="localhost">
     <properties>
       <property name="device" value="emulator-5554" />
     </properties>
-    <testcase name="saisiesRecherchesEtEnregistrements" classname="com.plime.geneapoche.BancGrosFichierTest" time="182.394" />
-    <testcase name="acteEtSourceDeBoutEnBout" classname="com.plime.geneapoche.BancGrosFichierTest" time="215.630">
-      <failure>java.lang.AssertionError: retour a l'ecran d'accueil apres restauration impossible
+    <testcase name="saisiesRecherchesEtEnregistrements" classname="com.plime.geneapoche.BancGrosFichierTest" time="183.043" />
+    <testcase name="acteEtSourceDeBoutEnBout" classname="com.plime.geneapoche.BancGrosFichierTest" time="40.790">
+      <failure>java.lang.AssertionError: bouton Annuler du Snackbar introuvable
 	at org.junit.Assert.fail(Assert.java:89)
 	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.plime.geneapoche.BancGrosFichierTest.acteEtSourceDeBoutEnBout$lambda$2(BancGrosFichierTest.kt:406)
-	at com.plime.geneapoche.BancGrosFichierTest$$ExternalSyntheticLambda13.invoke(D8$$SyntheticClass:0)
+	at com.plime.geneapoche.BancGrosFichierTest.acteEtSourceDeBoutEnBout$lambda$9(BancGrosFichierTest.kt:464)
+	at com.plime.geneapoche.BancGrosFichierTest$$ExternalSyntheticLambda20.invoke(D8$$SyntheticClass:0)
 	at com.plime.geneapoche.BancGrosFichierTest.etape(BancGrosFichierTest.kt:66)
-	at com.plime.geneapoche.BancGrosFichierTest.acteEtSourceDeBoutEnBout(BancGrosFichierTest.kt:387)
+	at com.plime.geneapoche.BancGrosFichierTest.acteEtSourceDeBoutEnBout(BancGrosFichierTest.kt:463)
 </failure>
     </testcase>
-    <testcase name="parcoursSurCinqMillePersonnes" classname="com.plime.geneapoche.BancGrosFichierTest" time="102.953" />
+    <testcase name="parcoursSurCinqMillePersonnes" classname="com.plime.geneapoche.BancGrosFichierTest" time="101.077" />
   </testsuite>
 </testsuites>
