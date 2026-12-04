@@ -97,7 +97,7 @@ class BancGrosFichierTest {
     // pour identifier QUI reecrit quoi entre la preparation et le demarrage.
     private fun inventaireFichiers(quand: String) {
         val t = SystemClock.uptimeMillis()
-        val l = inst.context.filesDir.listFiles()
+        val l = ctx.filesDir.listFiles()
             ?.filter { it.name.contains(".bin") || it.name.contains(".bak") || it.name.contains(".tmp") }
             ?.joinToString(" | ") { it.name + " " + it.length() + "o t-" + (t - it.lastModified()) / 1000 + "s" }
         Log.i(TAG, "INVENTAIRE[" + quand + "] " + (l ?: "(vide)"))
@@ -377,7 +377,7 @@ class BancGrosFichierTest {
         try {
             val noms = listOf("personnes.bin", "journal.bin", "sources.bin", "notes_libres.bin", "actes.bin")
             val suffixes = listOf("", ".bak", ".tmp", ".old", ".importbak")
-            for (n in noms) for (s in suffixes) java.io.File(inst.context.filesDir, n + s).delete()
+            for (n in noms) for (s in suffixes) java.io.File(ctx.filesDir, n + s).delete()
         } catch (_: Exception) {}
         preparerDonnees()
         inventaireFichiers("apres preparation test 2")
