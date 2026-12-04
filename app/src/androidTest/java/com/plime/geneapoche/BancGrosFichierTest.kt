@@ -483,12 +483,13 @@ class BancGrosFichierTest {
                         vue = device.wait(Until.hasObject(By.textContains(cibleRapide.ifEmpty { "MARTINEZ" })), 10_000)
                     }
                     assertTrue("fiche de la personne choisie introuvable", vue)
-                    // ouvrir la fiche : clic, puis attente de l'ecran fiche ; on
-                    // reclique jusqu'a 3 fois si la liste ne reagit pas
+                    // ouvrir la fiche : un clic sur la ligne la DEPLIE ; le bouton
+                    // « Fiche » de la ligne ouvre la fiche elle-meme
+                    device.findObject(By.textContains(cibleRapide.ifEmpty { "MARTIN" }))?.click()
+                    SystemClock.sleep(1000)
                     var ouverte = false
                     repeat(3) {
-                        device.findObject(By.textContains(cibleRapide.ifEmpty { "MARTIN" }))?.click()
-                        if (device.wait(Until.hasObject(By.textContains("Chronologie")), 8_000)) { ouverte = true; return@repeat }
+                        if (toucher("Fiche") && device.wait(Until.hasObject(By.textContains("Chronologie")), 8_000)) { ouverte = true; return@repeat }
                         Log.w(TAG, "FICHE-OUVERTURE-KO essai " + it + " textes : " + textesVisibles())
                     }
                     assertTrue("la fiche ne s'ouvre pas", ouverte)
