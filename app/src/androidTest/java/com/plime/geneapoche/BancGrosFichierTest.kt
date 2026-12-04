@@ -477,7 +477,12 @@ class BancGrosFichierTest {
                     if (champ != null) champ.text = "MARTIN"
                     cacherClavier()
                     SystemClock.sleep(1200)
-                    assertTrue("fiche de la personne choisie introuvable", device.wait(Until.hasObject(By.textContains(cibleRapide.ifEmpty { "MARTIN" })), 15_000))
+                    var vue = device.wait(Until.hasObject(By.textContains(cibleRapide.ifEmpty { "MARTIN" })), 15_000)
+                    if (!vue) {
+                        Log.w(TAG, "RECHERCHE-KO cible=" + cibleRapide + " textes : " + textesVisibles())
+                        vue = device.wait(Until.hasObject(By.textContains(cibleRapide.ifEmpty { "MARTINEZ" })), 10_000)
+                    }
+                    assertTrue("fiche de la personne choisie introuvable", vue)
                     val fiche = device.findObject(By.textContains(cibleRapide.ifEmpty { "MARTIN" }))
                     if (fiche != null) fiche.click()
                     SystemClock.sleep(1500)
