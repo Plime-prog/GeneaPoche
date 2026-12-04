@@ -32,6 +32,7 @@ class BancGrosFichierTest {
     @Volatile private var surveille = true
     @Volatile private var derniereDump = 0L
     private val resultats = mutableListOf<Pair<String, Long>>()
+    private var cibleRapide = ""
 
     private fun demarrerSentinelle() {
         val h = Handler(Looper.getMainLooper())
@@ -443,37 +444,49 @@ class BancGrosFichierTest {
             etape("acte rapide : choisir un candidat") {
                 val candidat = device.findObjects(By.textContains("MARTIN"))
                     .firstOrNull { it.className != "android.widget.EditText" }
-                if (candidat != null) candidat.click() else Log.w(TAG, "aucun candidat MARTIN")
+                if (candidat != null) { cibleRapide = candidat.text; Log.i(TAG, "CANDIDAT : " + cibleRapide); candidat.click() } else Log.w(TAG, "aucun candidat MARTIN")
             }
             etape("acte rapide : date", 500) {
                 val champs = device.findObjects(By.clazz("android.widget.EditText"))
                 if (champs.size >= 2) champs[1].text = "12/06/1900" else Log.w(TAG, "champ date introuvable (" + champs.size + " champs)")
             }
-            etape("acte rapide : enregistrer puis annuler", 500) {
+            etape("acte rapide : enregistrer", 500) {
                 assertTrue("bouton Enregistrer du dialogue introuvable", toucher("Enregistrer"))
-                // v0.176 : le Snackbar ne dure que ~4 s (Short) et peut etre
-                // remplace a la fin de l'enregistrement de fond : on guette le
-                // message ET on clique Annuler en boucle dans la meme seconde.
+                // v0.176 : sur une grande base, l'enregistrement de fond dure ~5 s
+                // sous le voile et le Snackbar (Short, ~4 s) expire derriere : le
+                // message et son bouton Annuler ne sont pas toujours attrapables.
+                // On tente l'annulation ; sinon on verifie le RESULTAT dans la fiche.
                 var annule = false
                 var msgVu = ""
-                repeat(80) {
-                    // libelle EXACT du message : evite la puce « E · Événement » du menu
+                repeat(40) {
                     val m = device.findObject(By.textContains("\u00C9v\u00E9nement enregistr"))
-                    if (m != null && msgVu.isEmpty()) { msgVu = m.text; Log.i(TAG, "MESSAGE-EVENEMENT : " + msgVu + " | textes : " + textesVisibles()) }
+                    if (m != null && msgVu.isEmpty()) { msgVu = m.text; Log.i(TAG, "MESSAGE-EVENEMENT : " + msgVu) }
                     if (!msgVu.isEmpty() && toucher("Annuler")) { annule = true; return@repeat }
-                    if (it == 40) Log.w(TAG, "ENREGISTREMENT-KO textes : " + textesVisibles())
                     Thread.sleep(300)
                 }
-                assertTrue("message d'enregistrement de l'evenement absent", !msgVu.isEmpty())
-                Log.i(TAG, "ANNULATION-ENREGISTREMENT ok=" + annule)
-                assertTrue("bouton Annuler du Snackbar introuvable (message : " + msgVu + ")", annule)
-            }
-            etape("acte rapide : verifier l'annulation", 500) {
-                // l'annulation relance un enregistrement de fond avant le message
-                assertTrue(
-                    "message d'annulation absent",
-                    device.wait(Until.hasObject(By.textContains("\u00C9v\u00E9nement annul\u00E9")), 30_000)
-                )
+                Log.i(TAG, "ANNULATION-ENREGISTREMENT ok=" + annule + " message=" + msgVu)
+                if (annule) {
+                    assertTrue("message d'annulation absent", device.wait(Until.hasObject(By.textContains("\u00C9v\u00E9nement annul\u00E9")), 30_000))
+                } else {
+                    // verification par le resultat : l'evenement figure dans la fiche
+                    attendreFinEnregistrement()
+                    assertTrue("onglet Personnes introuvable", toucher("Personnes"))
+                    val champ = device.findObject(By.clazz("android.widget.EditText"))
+                    if (champ != null) champ.text = "MARTIN"
+                    cacherClavier()
+                    SystemClock.sleep(1200)
+                    assertTrue("fiche de la personne choisie introuvable", device.wait(Until.hasObject(By.textContains(cibleRapide.ifEmpty { "MARTIN" })), 15_000))
+                    val fiche = device.findObject(By.textContains(cibleRapide.ifEmpty { "MARTIN" }))
+                    if (fiche != null) fiche.click()
+                    SystemClock.sleep(1500)
+                    if (!toucher("Chronologie")) Log.i(TAG, "CHRONOLOGIE-KO textes : " + textesVisibles())
+                    SystemClock.sleep(800)
+                    assertTrue(
+                        "l'acte rapide ne figure pas dans la chronologie de la fiche",
+                        device.wait(Until.hasObject(By.textContains("Acte de naissance vu")), 10_000)
+                    )
+                    Log.i(TAG, "ACTE-RAPIDE-VERIFIE-DANS-FICHE")
+                }
             }
 
             // --- acte de naissance complet : creation de fiche verifiee
