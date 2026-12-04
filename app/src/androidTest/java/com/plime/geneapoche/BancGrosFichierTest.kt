@@ -20,7 +20,7 @@ import org.junit.runner.RunWith
 // et parcourt les ecrans en mesurant le plus long moment ou le fil principal est reste fige (meme idee
 // que le detecteur de gel de l'application). Echoue si un ecran fige plus de SEUIL_MS.
 // ATTENTION : un emulateur de serveur n'est pas votre telephone ; voir docs/BANC-EMULATEUR.md.
-// Execution de verification v0.176 sur la branche banc-v0176.
+// Execution de verification v0.176 sur la branche banc-v0176 (relance apres incident emulateur).
 @RunWith(AndroidJUnit4::class)
 class BancGrosFichierTest {
     private val SEUIL_MS = 4000L
