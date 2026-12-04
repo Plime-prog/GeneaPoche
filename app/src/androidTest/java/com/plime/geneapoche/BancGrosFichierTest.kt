@@ -445,6 +445,8 @@ class BancGrosFichierTest {
                 val candidat = device.findObjects(By.textContains("MARTIN"))
                     .firstOrNull { it.className != "android.widget.EditText" }
                 if (candidat != null) { cibleRapide = candidat.text; Log.i(TAG, "CANDIDAT : " + cibleRapide); candidat.click() } else Log.w(TAG, "aucun candidat MARTIN")
+                // la liste Personnes n'affiche pas les dates du libelle du dialogue
+                cibleRapide = cibleRapide.substringBefore("–").trim()
             }
             etape("acte rapide : date", 500) {
                 val champs = device.findObjects(By.clazz("android.widget.EditText"))
