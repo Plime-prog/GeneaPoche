@@ -506,10 +506,10 @@ class BancGrosFichierTest {
                     // verification par le resultat : l'evenement figure dans la fiche
                     attendreFinEnregistrement()
                     assertTrue("onglet Personnes introuvable", toucher("Personnes"))
-                    val champ = device.findObject(By.clazz("android.widget.EditText"))
-                    if (champ != null) champ.text = "MARTIN"
+                    assertTrue("champ de recherche introuvable", toucher("Rechercher un nom ou un lieu"))
+                    taper("MARTIN")
                     cacherClavier()
-                    SystemClock.sleep(1200)
+                    SystemClock.sleep(1500)
                     var vue = device.wait(Until.hasObject(By.textContains(cibleRapide.ifEmpty { "MARTIN" })), 15_000)
                     if (!vue) {
                         Log.w(TAG, "RECHERCHE-KO cible=" + cibleRapide + " textes : " + textesVisibles())
