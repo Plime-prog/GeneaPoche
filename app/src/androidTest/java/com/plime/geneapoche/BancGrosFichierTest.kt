@@ -506,6 +506,14 @@ class BancGrosFichierTest {
                     // verification par le resultat : l'evenement figure dans la fiche
                     attendreFinEnregistrement()
                     assertTrue("onglet Personnes introuvable", toucher("Personnes"))
+                    SystemClock.sleep(1000)
+                    if (!device.hasObject(By.text("Rechercher un nom ou un lieu"))) {
+                        device.pressBack()
+                        SystemClock.sleep(1000)
+                        assertTrue("onglet Personnes introuvable (2)", toucher("Personnes"))
+                        SystemClock.sleep(1000)
+                    }
+                    if (!device.hasObject(By.text("Rechercher un nom ou un lieu"))) Log.w(TAG, "RECHERCHE-KO textes : " + textesVisibles())
                     assertTrue("champ de recherche introuvable", toucher("Rechercher un nom ou un lieu"))
                     taper("MARTIN")
                     cacherClavier()
