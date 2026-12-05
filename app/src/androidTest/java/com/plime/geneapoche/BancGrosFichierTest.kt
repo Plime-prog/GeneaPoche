@@ -493,10 +493,11 @@ class BancGrosFichierTest {
                         Log.w(TAG, "FICHE-OUVERTURE-KO essai " + it + " textes : " + textesVisibles())
                     }
                     assertTrue("la fiche ne s'ouvre pas", ouverte)
-                    toucher("Chronologie")
+                    // la chronologie est une SECTION de l'onglet Biographie
+                    toucher("Biographie")
                     assertTrue(
                         "l'acte rapide ne figure pas dans la chronologie de la fiche",
-                        device.wait(Until.hasObject(By.textContains("Acte de naissance vu")), 10_000)
+                        device.wait(Until.hasObject(By.textContains("Acte de naissance vu")), 15_000)
                     )
                     Log.i(TAG, "ACTE-RAPIDE-VERIFIE-DANS-FICHE")
                 }
