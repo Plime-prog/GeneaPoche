@@ -489,7 +489,7 @@ class BancGrosFichierTest {
                     SystemClock.sleep(1000)
                     var ouverte = false
                     repeat(3) {
-                        if (toucher("Fiche") && device.wait(Until.hasObject(By.textContains("Chronologie")), 8_000)) { ouverte = true; return@repeat }
+                        if (toucher("Fiche") && device.wait(Until.hasObject(By.text("Biographie")), 8_000)) { ouverte = true; return@repeat }
                         Log.w(TAG, "FICHE-OUVERTURE-KO essai " + it + " textes : " + textesVisibles())
                     }
                     assertTrue("la fiche ne s'ouvre pas", ouverte)
