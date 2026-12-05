@@ -513,6 +513,12 @@ class BancGrosFichierTest {
             }
 
             // --- acte de naissance complet : creation de fiche verifiee
+            etape("retour a la Saisie", 1000) {
+                // on vient peut-etre de la fiche verifiee plus haut
+                device.pressBack()
+                SystemClock.sleep(1000)
+                if (!toucher("Saisie")) { device.pressBack(); SystemClock.sleep(1000); assertTrue("ecran Saisie introuvable", toucher("Saisie")) }
+            }
             etape("acte naissance : ouvrir le formulaire") {
                 assertTrue("puce N \u00B7 Naissance introuvable", toucher("N \u00B7 Naissance"))
             }
