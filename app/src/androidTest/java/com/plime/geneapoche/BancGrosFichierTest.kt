@@ -582,6 +582,7 @@ class BancGrosFichierTest {
                     SystemClock.sleep(1000)
                     assertTrue("onglet Personnes introuvable (2)", toucher("Personnes"))
                 }
+                if (!device.hasObject(By.text("Rechercher un nom ou un lieu"))) Log.w(TAG, "RECHERCHE-KO textes : " + textesVisibles())
                 assertTrue("champ de recherche introuvable", toucher("Rechercher un nom ou un lieu"))
                 taper("BANCTEST")
                 SystemClock.sleep(1200)
