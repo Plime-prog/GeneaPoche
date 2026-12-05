@@ -96,5 +96,5 @@ dependencies {
     // v0.173 : banc d'essai emulateur (uniquement dans l'APK de test, jamais dans l'application).
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:runner:1.6.2")
-    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.4.1")
 }
