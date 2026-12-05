@@ -539,8 +539,16 @@ class BancGrosFichierTest {
             }
             etape("acte naissance : enregistrement en arriere-plan") { attendreFinEnregistrement() }
             etape("verification : la fiche creee est dans Personnes", 1500) {
+                // l'enregistrement peut avoir ouvert la nouvelle fiche : revenir
+                device.pressBack()
+                SystemClock.sleep(1000)
                 assertTrue("onglet Personnes introuvable", toucher("Personnes"))
                 SystemClock.sleep(1000)
+                if (!device.hasObject(By.text("Rechercher un nom ou un lieu"))) {
+                    device.pressBack()
+                    SystemClock.sleep(1000)
+                    assertTrue("onglet Personnes introuvable (2)", toucher("Personnes"))
+                }
                 assertTrue("champ de recherche introuvable", toucher("Rechercher un nom ou un lieu"))
                 taper("BANCTEST")
                 SystemClock.sleep(1200)
