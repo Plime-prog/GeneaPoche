@@ -493,12 +493,21 @@ class BancGrosFichierTest {
                         Log.w(TAG, "FICHE-OUVERTURE-KO essai " + it + " textes : " + textesVisibles())
                     }
                     assertTrue("la fiche ne s'ouvre pas", ouverte)
-                    // la chronologie est une SECTION de l'onglet Biographie
+                    // la chronologie est une SECTION de l'onglet Biographie ;
+                    // liste paresseuse : on defile tant que l'entree n'apparait pas
                     toucher("Biographie")
-                    assertTrue(
-                        "l'acte rapide ne figure pas dans la chronologie de la fiche",
-                        device.wait(Until.hasObject(By.textContains("Acte de naissance vu")), 15_000)
-                    )
+                    var vu = device.wait(Until.hasObject(By.textContains("Acte de naissance vu")), 5_000)
+                    if (!vu) {
+                        val w = device.displayWidth; val h = device.displayHeight
+                        repeat(12) {
+                            if (vu) return@repeat
+                            device.swipe(w / 2, (h * 0.7).toInt(), w / 2, (h * 0.3).toInt(), 24)
+                            SystemClock.sleep(700)
+                            vu = device.hasObject(By.textContains("Acte de naissance vu"))
+                        }
+                        if (!vu) Log.w(TAG, "CHRONOLOGIE-KO textes : " + textesVisibles())
+                    }
+                    assertTrue("l'acte rapide ne figure pas dans la chronologie de la fiche", vu)
                     Log.i(TAG, "ACTE-RAPIDE-VERIFIE-DANS-FICHE")
                 }
             }
