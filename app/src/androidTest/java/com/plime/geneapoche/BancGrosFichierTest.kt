@@ -605,7 +605,16 @@ class BancGrosFichierTest {
 
             // --- carnet de sources : creation verifiee
             etape("Sources : onglet") { toucher("Sources") }
-            etape("Sources : Nouvelle") { assertTrue("bouton Nouvelle introuvable", toucher("Nouvelle")) }
+            etape("Sources : Nouvelle", 800) {
+                var ok = toucher("Nouvelle")
+                if (!ok) {
+                    Log.w(TAG, "NOUVELLE-KO textes : " + textesVisibles())
+                    toucher("Sources")
+                    SystemClock.sleep(1000)
+                    ok = toucher("Nouvelle")
+                }
+                assertTrue("bouton Nouvelle introuvable", ok)
+            }
             etape("source : remplir", 500) {
                 val champs = device.findObjects(By.clazz("android.widget.EditText"))
                 Log.i(TAG, "SOURCE champs de saisie : " + champs.size)
