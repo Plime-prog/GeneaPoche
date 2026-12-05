@@ -1,13 +1,13 @@
 # Rapport banc tablette
-Sat Dec  5 10:30:28 UTC 2026
+Sat Dec  5 12:46:50 UTC 2026
 
 == etat de /tmp
--rw-r----- 1 runner runner    468 Dec  5 10:20 /tmp/adb.1001.log
--rw-r--r-- 1 runner runner   2040 Dec  5 10:30 /tmp/banc-logcat.txt
--rw-r--r-- 1 runner runner  21931 Dec  5 10:30 /tmp/banc.log
--rw-r--r-- 1 runner runner  13568 Dec  5 10:22 /tmp/emulateur.log
--rw-r--r-- 1 runner runner  16549 Dec  5 10:22 /tmp/etape-emulateur.log
--rw-r--r-- 1 runner runner 152797 Dec  5 10:30 /tmp/kotlin-daemon.2026-12-05.10-22-49-092.00.log
+-rw-r----- 1 runner runner    468 Dec  5 12:38 /tmp/adb.1001.log
+-rw-r--r-- 1 runner runner   2040 Dec  5 12:46 /tmp/banc-logcat.txt
+-rw-r--r-- 1 runner runner  21931 Dec  5 12:46 /tmp/banc.log
+-rw-r--r-- 1 runner runner  13679 Dec  5 12:46 /tmp/emulateur.log
+-rw-r--r-- 1 runner runner  16549 Dec  5 12:38 /tmp/etape-emulateur.log
+-rw-r--r-- 1 runner runner 152811 Dec  5 12:46 /tmp/kotlin-daemon.2026-12-05.12-39-11-200.00.log
 
 == 120 dernieres lignes du log gradle
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.execute(DefaultTaskNodeExecutor.java:133)
@@ -128,7 +128,7 @@ Caused by: org.gradle.api.tasks.VerificationException: There were failing tests.
 	... 25 more
 
 
-BUILD FAILED in 8m 3s
+BUILD FAILED in 8m 5s
 68 actionable tasks: 68 executed
 
 == 20 dernieres lignes de etape-emulateur.log
@@ -154,33 +154,33 @@ accel
 == pret
 
 == 10 dernieres lignes de emulateur.log
-INFO         | Successfully initialized netsim WiFi
-INFO         | Activated packet streamer for bluetooth emulation
 INFO         | Setting display: 0 configuration to: 2560x1800, dpi: 320x320 
 INFO         | setDisplayActiveConfig: id:0, 2560x1800
 INFO         | emulatorSetupEnvironment: Environment scene is not required
 USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
 WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
 WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
-INFO         | Boot completed in 97588 ms
+INFO         | Boot completed in 42912 ms
 INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Failed to find ColorBuffer: 325
+ERROR        | Failed to bind to texture: invalid color buffer.
 
 == logcat BANC
 --------- beginning of main
-12-05 10:24:45.313  6987  7002 I BANC    : APPAREIL Google sdk_gphone64_x86_64 Android 13 (API 33) 2560x1680 dpi 320
-12-05 10:24:54.519  6987  7002 I BANC    : DONNEES 5000 personnes ecrites
-12-05 10:26:37.767  6987  7002 I BANC    : BLOCAGE enregistrement initial : 5018 ms (fini=true)
-12-05 10:26:38.295  6987  7002 I BANC    : APPAREIL Google sdk_gphone64_x86_64 Android 13 (API 33) 2560x1680 dpi 320
-12-05 10:26:49.063  6987  7002 I BANC    : DONNEES 5000 personnes ecrites
-12-05 10:26:49.065  6987  7002 I BANC    : INVENTAIRE[apres preparation test 2] personnes.bin 8647872o t--1796466038s
-12-05 10:28:30.071  6987  7002 I BANC    : BLOCAGE enregistrement initial : 5016 ms (fini=true)
-12-05 10:28:30.874  6987  7002 I BANC    : APPAREIL Google sdk_gphone64_x86_64 Android 13 (API 33) 2560x1680 dpi 320
-12-05 10:28:41.520  6987  7002 I BANC    : DONNEES 5000 personnes ecrites
-12-05 10:30:17.888  6987  7002 E BANC    : ECRAN INTROUVABLE (arbre de l'ecran ci-dessous)
-12-05 10:30:17.894  6987  7002 E BANC    : paquet de l'application a l'ecran : android
-12-05 10:30:17.895  6987  7002 E BANC    : textes visibles : com.google.android.apps.nexuslauncher:Apps list | com.google.android.apps.nexuslauncher:Gmail | com.google.android.apps.nexuslauncher:Chrome | com.google.android.apps.nexuslauncher:YouTube | com.google.android.apps.nexuslauncher:Photos | com.google.android.apps.nexuslauncher:Predicted app: Messages | com.google.android.apps.nexuslauncher:Predicted app: GénéaPoche | com.android.systemui:10:30 AM | com.android.systemui:Android System notification: Serial console enabled | com.android.systemui:Wifi signal full. | com.android.systemui:Phone signal full. | com.android.systemui:Battery charging, 100 percent.
-12-05 10:30:17.896  6987  7002 E BANC    : tous les textes : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | 10:30 | Pixel Launcher isn't responding | Close app | Wait
-12-05 10:30:22.912  6987  7002 I BANC    : BLOCAGE enregistrement initial : 5016 ms (fini=true)
+12-05 12:41:05.700  6798  6813 I BANC    : APPAREIL Google sdk_gphone64_x86_64 Android 13 (API 33) 2560x1680 dpi 320
+12-05 12:41:15.139  6798  6813 I BANC    : DONNEES 5000 personnes ecrites
+12-05 12:42:58.604  6798  6813 I BANC    : BLOCAGE enregistrement initial : 5058 ms (fini=true)
+12-05 12:42:59.248  6798  6813 I BANC    : APPAREIL Google sdk_gphone64_x86_64 Android 13 (API 33) 2560x1680 dpi 320
+12-05 12:43:10.573  6798  6813 I BANC    : DONNEES 5000 personnes ecrites
+12-05 12:43:10.573  6798  6813 I BANC    : INVENTAIRE[apres preparation test 2] personnes.bin 8647872o t--1796474273s
+12-05 12:44:52.053  6798  6813 I BANC    : BLOCAGE enregistrement initial : 5037 ms (fini=true)
+12-05 12:44:52.937  6798  6813 I BANC    : APPAREIL Google sdk_gphone64_x86_64 Android 13 (API 33) 2560x1680 dpi 320
+12-05 12:45:04.172  6798  6813 I BANC    : DONNEES 5000 personnes ecrites
+12-05 12:46:39.926  6798  6813 E BANC    : ECRAN INTROUVABLE (arbre de l'ecran ci-dessous)
+12-05 12:46:39.932  6798  6813 E BANC    : paquet de l'application a l'ecran : android
+12-05 12:46:39.933  6798  6813 E BANC    : textes visibles : com.google.android.apps.nexuslauncher:Apps list | com.google.android.apps.nexuslauncher:Gmail | com.google.android.apps.nexuslauncher:Chrome | com.google.android.apps.nexuslauncher:YouTube | com.google.android.apps.nexuslauncher:Photos | com.google.android.apps.nexuslauncher:Predicted app: Messages | com.google.android.apps.nexuslauncher:Predicted app: GénéaPoche | com.android.systemui:12:46 PM | com.android.systemui:Android System notification: Serial console enabled | com.android.systemui:Wifi signal full. | com.android.systemui:Phone signal full. | com.android.systemui:Battery charging, 100 percent.
+12-05 12:46:39.934  6798  6813 E BANC    : tous les textes : Gmail | Chrome | YouTube | Photos | Messages | GénéaPoche | 12:46 | Pixel Launcher isn't responding | Close app | Wait
+12-05 12:46:44.992  6798  6813 I BANC    : BLOCAGE enregistrement initial : 5058 ms (fini=true)
 
 == fichiers de resultats de test
 app/build/outputs/androidTest-results/connected/debug/TEST-banc(AVD) - 13.xml
@@ -188,36 +188,36 @@ app/build/outputs/androidTest-results/connected/debug/TEST-banc(AVD) - 13.xml
 == extraits XML
 --- app/build/outputs/androidTest-results/connected/debug/TEST-banc(AVD) - 13.xml
 <?xml version='1.0' encoding='UTF-8' ?>
-<testsuites tests="3" failures="3" errors="0" skipped="0" time="0.000" timestamp="2026-12-05T10:30:24" hostname="localhost">
-  <testsuite name="com.plime.geneapoche.BancGrosFichierTest" tests="3" failures="3" errors="0" skipped="0" time="338.137" timestamp="2026-12-05T10:30:24" hostname="localhost">
+<testsuites tests="3" failures="3" errors="0" skipped="0" time="0.000" timestamp="2026-12-05T12:46:47" hostname="localhost">
+  <testsuite name="com.plime.geneapoche.BancGrosFichierTest" tests="3" failures="3" errors="0" skipped="0" time="340.701" timestamp="2026-12-05T12:46:47" hostname="localhost">
     <properties>
       <property name="device" value="emulator-5554" />
     </properties>
-    <testcase name="saisiesRecherchesEtEnregistrements" classname="com.plime.geneapoche.BancGrosFichierTest" time="113.020">
+    <testcase name="saisiesRecherchesEtEnregistrements" classname="com.plime.geneapoche.BancGrosFichierTest" time="113.581">
       <failure>java.lang.AssertionError: L'application ne s'est pas affichee
 	at org.junit.Assert.fail(Assert.java:89)
 	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.plime.geneapoche.BancGrosFichierTest.saisiesRecherchesEtEnregistrements$lambda$0(BancGrosFichierTest.kt:264)
+	at com.plime.geneapoche.BancGrosFichierTest.saisiesRecherchesEtEnregistrements$lambda$0(BancGrosFichierTest.kt:286)
 	at com.plime.geneapoche.BancGrosFichierTest$$ExternalSyntheticLambda46.invoke(D8$$SyntheticClass:0)
 	at com.plime.geneapoche.BancGrosFichierTest.etape(BancGrosFichierTest.kt:67)
-	at com.plime.geneapoche.BancGrosFichierTest.saisiesRecherchesEtEnregistrements(BancGrosFichierTest.kt:261)
+	at com.plime.geneapoche.BancGrosFichierTest.saisiesRecherchesEtEnregistrements(BancGrosFichierTest.kt:272)
 </failure>
     </testcase>
-    <testcase name="acteEtSourceDeBoutEnBout" classname="com.plime.geneapoche.BancGrosFichierTest" time="112.605">
+    <testcase name="acteEtSourceDeBoutEnBout" classname="com.plime.geneapoche.BancGrosFichierTest" time="113.665">
       <failure>java.lang.AssertionError: L'application ne s'est pas affichee
 	at org.junit.Assert.fail(Assert.java:89)
 	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.plime.geneapoche.BancGrosFichierTest.acteEtSourceDeBoutEnBout$lambda$0(BancGrosFichierTest.kt:392)
+	at com.plime.geneapoche.BancGrosFichierTest.acteEtSourceDeBoutEnBout$lambda$0(BancGrosFichierTest.kt:425)
 	at com.plime.geneapoche.BancGrosFichierTest$$ExternalSyntheticLambda0.invoke(D8$$SyntheticClass:0)
 	at com.plime.geneapoche.BancGrosFichierTest.etape(BancGrosFichierTest.kt:67)
-	at com.plime.geneapoche.BancGrosFichierTest.acteEtSourceDeBoutEnBout(BancGrosFichierTest.kt:389)
+	at com.plime.geneapoche.BancGrosFichierTest.acteEtSourceDeBoutEnBout(BancGrosFichierTest.kt:411)
 </failure>
     </testcase>
-    <testcase name="parcoursSurCinqMillePersonnes" classname="com.plime.geneapoche.BancGrosFichierTest" time="112.512">
+    <testcase name="parcoursSurCinqMillePersonnes" classname="com.plime.geneapoche.BancGrosFichierTest" time="113.455">
       <failure>java.lang.AssertionError: L'application ne s'est pas affichee en 90 s
 	at org.junit.Assert.fail(Assert.java:89)
 	at org.junit.Assert.assertTrue(Assert.java:42)
-	at com.plime.geneapoche.BancGrosFichierTest.parcoursSurCinqMillePersonnes$lambda$0(BancGrosFichierTest.kt:152)
+	at com.plime.geneapoche.BancGrosFichierTest.parcoursSurCinqMillePersonnes$lambda$0(BancGrosFichierTest.kt:163)
 	at com.plime.geneapoche.BancGrosFichierTest$$ExternalSyntheticLambda28.invoke(D8$$SyntheticClass:0)
 	at com.plime.geneapoche.BancGrosFichierTest.etape(BancGrosFichierTest.kt:67)
 	at com.plime.geneapoche.BancGrosFichierTest.parcoursSurCinqMillePersonnes(BancGrosFichierTest.kt:136)
