@@ -136,6 +136,17 @@ class BancGrosFichierTest {
             etape("demarrage et deverrouillage", 3000) {
                 scenario = ActivityScenario.launch(MainActivity::class.java)
                 saisirPin()
+                // v0.176 : un lancement peut rester sur le lanceur (emulateur
+                // charge) : on relance une fois apres un retour a l'accueil
+                if (!device.wait(Until.hasObject(By.textContains("Entrez votre code PIN")), 5_000) &&
+                    !device.wait(Until.hasObject(By.text("Journal")), 40_000)) {
+                    Log.w(TAG, "ECRAN ABSENT : relance de l'application")
+                    device.pressHome()
+                    SystemClock.sleep(2000)
+                    try { scenario?.close() } catch (_: Exception) {}
+                    scenario = ActivityScenario.launch(MainActivity::class.java)
+                    saisirPin()
+                }
                 val vu = device.wait(Until.hasObject(By.text("Journal")), 90_000)
                 if (!vu) {
                     Log.e(TAG, "ECRAN INTROUVABLE (arbre de l'ecran ci-dessous)")
@@ -261,6 +272,17 @@ class BancGrosFichierTest {
             etape("demarrage et deverrouillage", 3000) {
                 scenario = ActivityScenario.launch(MainActivity::class.java)
                 saisirPin()
+                // v0.176 : un lancement peut rester sur le lanceur (emulateur
+                // charge) : on relance une fois apres un retour a l'accueil
+                if (!device.wait(Until.hasObject(By.textContains("Entrez votre code PIN")), 5_000) &&
+                    !device.wait(Until.hasObject(By.text("Journal")), 40_000)) {
+                    Log.w(TAG, "ECRAN ABSENT : relance de l'application")
+                    device.pressHome()
+                    SystemClock.sleep(2000)
+                    try { scenario?.close() } catch (_: Exception) {}
+                    scenario = ActivityScenario.launch(MainActivity::class.java)
+                    saisirPin()
+                }
                 assertTrue("L'application ne s'est pas affichee", device.wait(Until.hasObject(By.text("Journal")), 90_000))
             }
             etape("fin du chargement", 1000) { attendreFinEnregistrement() }
@@ -389,6 +411,17 @@ class BancGrosFichierTest {
             etape("demarrage et deverrouillage", 3000) {
                 scenario = ActivityScenario.launch(MainActivity::class.java)
                 saisirPin()
+                // v0.176 : un lancement peut rester sur le lanceur (emulateur
+                // charge) : on relance une fois apres un retour a l'accueil
+                if (!device.wait(Until.hasObject(By.textContains("Entrez votre code PIN")), 5_000) &&
+                    !device.wait(Until.hasObject(By.text("Journal")), 40_000)) {
+                    Log.w(TAG, "ECRAN ABSENT : relance de l'application")
+                    device.pressHome()
+                    SystemClock.sleep(2000)
+                    try { scenario?.close() } catch (_: Exception) {}
+                    scenario = ActivityScenario.launch(MainActivity::class.java)
+                    saisirPin()
+                }
                 assertTrue("L'application ne s'est pas affichee", device.wait(Until.hasObject(By.text("Journal")), 90_000))
             }
             etape("fin du chargement", 1000) { attendreFinEnregistrement() }
