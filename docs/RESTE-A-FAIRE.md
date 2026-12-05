@@ -1,4 +1,4 @@
-# Reste à faire — état au 3 décembre 2026 (v0.175)
+# Reste à faire — état au 5 décembre 2026 (v0.175 publiée, v0.176 en cours)
 
 *Récapitulatif honnête : ce qui est fait, ce qui reste, ce qui n'est pas vérifié. Mis à jour à chaque version.*
 
