@@ -630,7 +630,19 @@ class BancGrosFichierTest {
                 champs.forEachIndexed { i, c -> if (i < valeurs.size && valeurs[i].isNotEmpty()) c.text = valeurs[i] }
             }
             etape("source : enregistrer", 500) {
-                assertTrue("bouton Enregistrer la source introuvable", toucher("Enregistrer la source"))
+                var ok = toucher("Enregistrer la source")
+                if (!ok) {
+                    // le bouton peut etre sous le pli du dialogue
+                    val w = device.displayWidth; val h = device.displayHeight
+                    repeat(4) {
+                        if (ok) return@repeat
+                        device.swipe(w / 2, (h * 0.7).toInt(), w / 2, (h * 0.4).toInt(), 20)
+                        SystemClock.sleep(500)
+                        ok = toucher("Enregistrer la source")
+                    }
+                    if (!ok) Log.w(TAG, "ENREG-SOURCE-KO textes : " + textesVisibles())
+                }
+                assertTrue("bouton Enregistrer la source introuvable", ok)
             }
             etape("verification : la source est dans le carnet", 1000) {
                 assertTrue(
