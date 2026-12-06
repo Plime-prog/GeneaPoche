@@ -613,12 +613,16 @@ class BancGrosFichierTest {
             // --- carnet de sources : creation verifiee
             etape("Sources : onglet") { toucher("Sources") }
             etape("Sources : Nouvelle", 800) {
-                var ok = toucher("Nouvelle")
+                // pilote par l'etat : le dialogue peut deja etre ouvert
+                var ok = device.hasObject(By.textContains("r\u00E9f\u00E9rence compl\u00E8te"))
+                if (!ok) {
+                    ok = toucher("Nouvelle") || toucher("Nouvelle source")
+                }
                 if (!ok) {
                     Log.w(TAG, "NOUVELLE-KO textes : " + textesVisibles())
                     toucher("Sources")
                     SystemClock.sleep(1000)
-                    ok = toucher("Nouvelle")
+                    ok = toucher("Nouvelle") || toucher("Nouvelle source")
                 }
                 assertTrue("bouton Nouvelle introuvable", ok)
             }
