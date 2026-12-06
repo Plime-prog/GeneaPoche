@@ -560,8 +560,15 @@ class BancGrosFichierTest {
                 SystemClock.sleep(1000)
                 if (!toucher("Saisie")) { device.pressBack(); SystemClock.sleep(1000); assertTrue("ecran Saisie introuvable", toucher("Saisie")) }
             }
-            etape("acte naissance : ouvrir le formulaire") {
-                assertTrue("puce N \u00B7 Naissance introuvable", toucher("N \u00B7 Naissance"))
+            etape("acte naissance : ouvrir le formulaire", 800) {
+                var ok = toucher("N \u00B7 Naissance")
+                if (!ok) {
+                    Log.w(TAG, "PUCE-N-KO textes : " + textesVisibles())
+                    toucher("Saisie")
+                    SystemClock.sleep(1000)
+                    ok = toucher("N \u00B7 Naissance")
+                }
+                assertTrue("puce N \u00B7 Naissance introuvable", ok)
             }
             etape("acte naissance : remplir le formulaire", 500) {
                 val champs = device.findObjects(By.clazz("android.widget.EditText"))
