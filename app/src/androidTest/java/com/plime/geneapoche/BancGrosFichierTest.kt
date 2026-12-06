@@ -623,8 +623,15 @@ class BancGrosFichierTest {
                 assertTrue("bouton Nouvelle introuvable", ok)
             }
             etape("source : remplir", 500) {
-                val champs = device.findObjects(By.clazz("android.widget.EditText"))
+                // le dialogue peut se composer progressivement : attendre les champs
+                var champs = device.findObjects(By.clazz("android.widget.EditText"))
+                repeat(10) {
+                    if (champs.size >= 5) return@repeat
+                    SystemClock.sleep(500)
+                    champs = device.findObjects(By.clazz("android.widget.EditText"))
+                }
                 Log.i(TAG, "SOURCE champs de saisie : " + champs.size)
+                if (champs.size < 5) Log.w(TAG, "SOURCE-KO textes : " + textesVisibles())
                 // ordre : Titre, Commune, Periode, Depot, Cote, Lien, Transcription, Notes
                 val valeurs = listOf("Source du banc (titre)", "", "", "Archives du banc", "4 E 9999")
                 champs.forEachIndexed { i, c -> if (i < valeurs.size && valeurs[i].isNotEmpty()) c.text = valeurs[i] }
