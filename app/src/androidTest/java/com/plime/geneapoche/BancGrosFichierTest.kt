@@ -74,7 +74,8 @@ class BancGrosFichierTest {
     }
 
     private fun toucher(texte: String): Boolean {
-        val o = device.findObject(By.text(texte)) ?: return false
+        // v0.176 : repli en correspondance partielle (texte ellipse ou espaces)
+        val o = device.findObject(By.text(texte)) ?: device.findObject(By.textContains(texte)) ?: return false
         o.click()
         return true
     }
