@@ -3,6 +3,7 @@ package com.plime.geneapoche
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -33,15 +34,28 @@ fun DialogueActeRapide(
         "N" to "Naissance", "M" to "Mariage", "D" to "Décès",
         "S" to "Sépulture", "B" to "Baptême", "E" to "Autre"
     )
-    val candidats = if (recherche.trim().length < 2) emptyList()
-        else personnes.filter { p ->
-            (p.prenoms + " " + p.nom).contains(recherche.trim(), ignoreCase = true)
-        }.take(3)
+    val candidats = remember(recherche, cible) {
+        if (cible != null) emptyList() else candidatsActeRapide(personnes, recherche)
+    }
+    // Pré-remplissage : la date et le lieu déjà présents dans la fiche (jamais écrasés si vous avez tapé autre chose).
+    var preDate by remember { mutableStateOf("") }
+    var preLieu by remember { mutableStateOf("") }
+    LaunchedEffect(cible, type) {
+        val e = cible?.let { dejaSaisi(it, type) }
+        val nd = e?.first ?: ""
+        val nl = e?.second ?: ""
+        if (date.isBlank() || date == preDate) date = nd
+        if (lieu.isBlank() || lieu == preLieu) lieu = nl
+        preDate = nd
+        preLieu = nl
+    }
+    val diag = cible?.let { diagnosticActeRapide(it, type, date, lieu) }
+    val lieuInvalide = communeAVerifier(lieu)
     AlertDialog(
         onDismissRequest = onFermer,
         title = { Text("Acte rapide", fontWeight = FontWeight.Bold) },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(
                     "Acte vu, à compléter plus tard dans la fiche",
                     fontSize = 12.sp,
@@ -70,28 +84,39 @@ fun DialogueActeRapide(
                             Text(libelleUnique(p), fontSize = 13.sp, maxLines = 1)
                         }
                     }
+                    if (recherche.isNotBlank() && candidats.isEmpty()) {
+                        Text(
+                            "Aucune personne de ce nom : choisissez une fiche existante.",
+                            fontSize = 12.sp, color = MaterialTheme.colorScheme.error
+                        )
+                    }
                 }
                 Spacer(Modifier.height(4.dp))
                 OutlinedTextField(value = date, onValueChange = { date = it }, label = { Text("Date (jj/mm/aaaa)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = lieu, onValueChange = { lieu = it }, label = { Text("Lieu (facultatif)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Champ(
+                    "Lieu (commune, facultatif)", lieu, { lieu = it },
+                    erreur = lieuInvalide,
+                    aide = if (lieuInvalide) "Choisissez une commune dans la liste" else "",
+                    communes = true
+                )
+                if (diag != null) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        diag.message, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                        color = if (diag.bloquant) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         },
         confirmButton = {
             TextButton(
                 onClick = {
                     val p = cible ?: return@TextButton
-                    val lib = when (type) {
-                        "N" -> "Acte de naissance vu (à compléter)"
-                        "M" -> "Acte de mariage vu (à compléter)"
-                        "D" -> "Acte de décès vu (à compléter)"
-                        "S" -> "Acte de sépulture vu (à compléter)"
-                        "B" -> "Acte de baptême vu (à compléter)"
-                        else -> "Acte vu (à compléter)"
-                    }
-                    onEnregistrer(ActeSaisie(type = "E", personneId = p.id, intitule = lib, date = date.trim(), commune = lieu.trim()))
+                    val lib = intituleActeRapide(type)
+                    onEnregistrer(ActeSaisie(type = "E", personneId = p.id, intitule = lib, date = normaliserDate(date.trim()), commune = lieu.trim()))
                     onFermer()
                 },
-                enabled = cible != null
+                enabled = cible != null && !lieuInvalide && diag?.bloquant != true
             ) { Text("Enregistrer") }
         },
         dismissButton = { TextButton(onClick = onFermer) { Text("Annuler") } }

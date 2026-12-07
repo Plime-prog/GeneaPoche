@@ -81,6 +81,8 @@ fun normaliserDept(s: String): String {
 // aux cinq \u00E9v\u00E9nements d'une personne. Appele a TOUTE construction
 // (chargement, import, creation) ET a chaque enregistrement.
 fun normaliserLieux(p: Personne) {
+    // v0.177 : repare les notes deja polluees (synthese GeneaPoche repetee apres plusieurs aller-retours).
+    if (p.notesLibres.isNotEmpty()) p.notesLibres = nettoyerNotes(p.notesLibres, aDonneesSynthese(p))
     // v0.71 : ZERO D'OFFICE sur les dates et heures des cinq evenements
     // et des evenements libres. Appele a toute construction et a chaque
     // enregistrement : les dates incompletes deja presentes dans la base

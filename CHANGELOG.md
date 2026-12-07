@@ -1,5 +1,14 @@
 # Historique des versions
 
+## v0.177 — Retours du 7 décembre
+
+- **Acte rapide** : la recherche de la personne filtre à chaque lettre (nom ou prénom, dans n'importe quel ordre, sans tenir compte des accents) et montre jusqu'à 6 fiches ; « Aucune personne de ce nom » si rien ne correspond, et l'enregistrement reste impossible sans fiche existante. Le lieu est une **commune contrôlée** (liste officielle, comme dans les actes). La date et le lieu **déjà saisis dans la fiche sont pré-remplis**, et un contrôle de cohérence signale ce qui existe déjà : doublon exact **refusé**, date différente **signalée**.
+- **Notes de la fiche** : la note de synthèse « GénéaPoche - … » (destinée à Heredis) n'est plus recopiée dans les notes à l'import : fin des triplons après plusieurs export/import. Les notes déjà polluées sont **réparées au chargement** (les paragraphes que vous avez écrits sont conservés ; la synthèse n'est retirée que si la fiche contient déjà les données).
+- **Observations** : restent un bloc distinct des notes, et une date corrigée dans la fiche source (ex. date de mariage) est reprise dans le texte affiché (fiche et PDF).
+- **Choix d'une personne** (père, mère, conjoint, enfant, mari/mariée, témoin…) : recherche par **nom ou prénom** dans tous les ordres ; au-delà de 40 fiches, le nombre de fiches non affichées est indiqué.
+- Réponses : le bouton **Annuler** apparaît quelques secondes dans la barre en bas de l'écran juste après un enregistrement ou une suppression.
+- À revoir plus tard (demande du 7 décembre) : refonte des tâches, recherches, priorités, échéances et du journal de recherches ; le menu « recherches minutées » disparaîtra ou sera réaménagé.
+
 ## v0.176 — Banc : les saisies de bout en bout sont vérifiées
 
 - Troisième parcours du banc émulateur (`acteEtSourceDeBoutEnBout`, 5 000 personnes) : l'**acte rapide** de la v0.175 est enregistré puis **annulé** (messages « Événement enregistré » et « Événement annulé » vérifiés à l'écran) ; un **acte de naissance complet** est saisi dans le formulaire du menu Saisie, confirmé par « Créer les fiches » du dialogue « Noms inconnus », et **la fiche créée est recherchée dans Personnes** (le test échoue si elle n'apparaît pas) ; une **source** est créée (« Nouvelle » → « Enregistrer la source ») et **retrouvée dans le carnet**. Contrairement aux deux premiers parcours, le résultat est vérifié, pas seulement le geste.

@@ -226,7 +226,7 @@ fun construireGedcom(
     lignes.add("0 HEAD")
     lignes.add("1 SOUR GENEAPOCHE")
     lignes.add("2 NAME GeneaPoche")
-    lignes.add("2 VERS 0.176") // G2-02 : version REELLE de l'application ; un test verifie l'accord avec versionName
+    lignes.add("2 VERS 0.177") // G2-02 : version REELLE de l'application ; un test verifie l'accord avec versionName
     lignes.add("1 CHAR UTF-8")
     lignes.add("1 LANG fr")
     // G\u00E9n\u00E9aPoche 3 : double format d'export. 5.5.1 pour Heredis ;
@@ -954,6 +954,8 @@ fun importerGedcomRapporte(texte: String): ResultatImport {
         pc.decesCalcule = ind.gpDca.replace("@@", "@")
         pc.decesCalculeSource = ind.gpDcs.replace("@@", "@")
         pc.decesCalculeFiche = anciensIds[ind.gpDcf] ?: 0L
+        // v0.177 : la note de synthese (pour Heredis) ne revient pas dans les notes de la fiche.
+        pc.notesLibres = nettoyerNotes(pc.notesLibres, aDonneesSynthese(pc))
         ind.gpTemoins.forEach { (t, v) ->
             val liste = pc.temoinsDe(t)
             liste.clear()

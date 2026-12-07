@@ -872,7 +872,7 @@ fun EcranPersonne(
                                 Text(r, Modifier.fillMaxWidth().padding(vertical = 4.dp), style = MaterialTheme.typography.bodySmall)
                             }
                         }
-                        val observations = observationsDe(p)
+                        val observations = observationsDe(p, personnes)
                         if (observations.isNotEmpty()) CadrePliable("Observations", observations.first().texte, cle = p.id) {
                             observations.forEach { o ->
                                 val cible = if (o.ficheId != 0L && personneParId(personnes, o.ficheId) != null) o.ficheId else 0L

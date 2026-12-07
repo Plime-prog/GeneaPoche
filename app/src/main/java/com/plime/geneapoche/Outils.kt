@@ -472,11 +472,11 @@ fun DialogueChoixPersonne(
     onAutre: () -> Unit = {}
 ) {
     var filtre by remember { mutableStateOf("") }
-    val f = versTexteRecherche(filtre.trim())
-    val liste = personnes
-        .filter { f.isEmpty() || versTexteRecherche(it.titre()).contains(f) }
-        .sortedBy { versTexteRecherche(it.titre()) }
-        .take(40)
+    // v0.177 : nom ou prénom, dans n'importe quel ordre.
+    val toutes = remember(filtre, personnes) {
+        if (filtre.isBlank()) personnes.sortedBy { versTexteRecherche(it.titre()) } else filtrerPersonnes(personnes, filtre)
+    }
+    val liste = toutes.take(40)
     AlertDialog(
         onDismissRequest = onFermer,
         title = { Text(titre) },
@@ -498,6 +498,10 @@ fun DialogueChoixPersonne(
                         )
                     }
                     if (liste.isEmpty()) Text("Aucune fiche.")
+                    if (toutes.size > liste.size) Text(
+                        (toutes.size - liste.size).toString() + " autres fiches : tapez un nom ou un prénom pour préciser.",
+                        fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         },
