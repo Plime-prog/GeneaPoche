@@ -1,6 +1,35 @@
-# Reste à faire — état au 6 décembre 2026 (v0.176)
+# Reste à faire — état au 7 décembre 2026 (v0.176)
 
 *Récapitulatif honnête : ce qui est fait, ce qui reste, ce qui n'est pas vérifié. Mis à jour à chaque version.*
+
+## Point complet du 7 décembre — après les bancs d'essai
+
+**Acquis (vérifié par la CI et le banc émulateur, pas sur le téléphone)** : 429 tests JVM ; trois parcours du banc verts (#69) ; saisies de bout en bout contrôlées (acte rapide puis annulation, acte de naissance complet, source) ; gels de démarrage, de suppression et de déverrouillage corrigés ; relecture du français affiché (v0.175) ; aucune permission INTERNET.
+
+**1. À faire par vous, sur le Samsung (personne d'autre ne peut le faire)**
+- Installer la v0.176 (sauvegarde `.gpbak` d'abord) et signaler tout nouveau gel avec le rapport automatique.
+- Essayer les nouveautés de la v0.175, jamais testées sur téléphone : Acte rapide, bouton Annuler, rappel de dernière sauvegarde.
+- Saisir des actes républicains réels de l'an II à l'an XIII pour confirmer les dates.
+- Dire si le « petit écran figé » après les recherches minutées revient.
+- Lancer la revue des tâches (statut, priorité, échéance, durée).
+
+**2. Banc émulateur — couverture à ajouter (par ordre d'utilité)**
+1. Mariage complet par le formulaire d'acte ; vérification du résultat de l'enfant ajouté (deuxième parcours).
+2. Import de `Test.ged` par le sélecteur de fichiers.
+3. Écrans Personnes, Statistiques et Arbre avec 5 000 personnes.
+4. Petit écran, grande police, Android plus ancien (le banc tourne sur x86, pas sur le processeur du A32).
+5. Indépendance de l'ordre des parcours (le second repart d'un état laissé par le premier).
+
+**3. Performance (décision : ne rien changer pour l'instant)**
+- L'enregistrement incrémental partout est écarté à votre demande ; rester vigilant au-delà de 1 000 personnes.
+- Aucune mesure sur matériel réel : les chiffres viennent de la CI et de l'émulateur.
+
+**4. Qualité du texte**
+- Le garde-fou `TextesFrancaisTest` ne connaît que les fautes déjà corrigées ; tout nouveau texte doit être relu à la main (accents sur les majuscules, œ, conjugaison).
+
+**5. Entretien**
+- Branches `retours-v…` et `banc-*` conservées (règle du projet) ; listes de suppression possibles dans `docs/BRANCHES-A-SUPPRIMER-*.md`.
+- Mettre à jour la documentation à chaque version (README, CHANGELOG, ARCHITECTURE, ce fichier).
 
 ## 0. Banc d'essai émulateur (v0.174, étendu v0.176)
 
