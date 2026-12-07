@@ -1630,6 +1630,30 @@ fun AppEcran(
 
     // Synchronisation avec les fiches existantes, ou proposition de creation.
     fun enregistrerActe(a: ActeSaisie, confirme: Boolean = false) {
+        // v0.178 : saisie rapide d'un acte N/B/M/D/S = le meme enregistrement que l'acte complet
+        // (champs de la fiche, biographie, chronologie, formulaire complet), avec Annuler.
+        if (a.rapide && a.type != "E") {
+            val cibleR = personneParId(personnes, a.personneId)
+            if (cibleR == null) {
+                message = "Acte non enregistr\u00E9 : personne concern\u00E9e non identifi\u00E9e."
+                return
+            }
+            val avant = instantaneActe(cibleR, a.type)
+            enregistrerActe(a.copy(rapide = false), true)
+            val apres = instantaneActe(cibleR, a.type)
+            if (avant != apres) {
+                val typeR = a.type
+                modele.annulationEnregistrement = {
+                    restaurerInstantaneActe(cibleR, typeR, avant)
+                    IndexPersonnes.invalider()
+                    enregistrer(false, setOf(cibleR.id))
+                    message = "\u00C9v\u00E9nement annul\u00E9."
+                }
+                message = "\u00C9v\u00E9nement enregistr\u00E9 : " + intituleActeRapide(a.type).substringBefore(" vu") +
+                    (if (a.date.isNotBlank()) " du " + a.date.trim() else "")
+            }
+            return
+        }
         // G\u00E9n\u00E9aPoche 3 : \u00E9v\u00E9nement \u00E0 intitul\u00E9 LIBRE (menu Saisie ou
         // fiche) : aucun acte cr\u00E9\u00E9, l'\u00E9v\u00E9nement est rang\u00E9 dans la
         // chronologie de la personne (evenementsLibres), tri\u00E9 par date.

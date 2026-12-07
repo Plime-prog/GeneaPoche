@@ -67,7 +67,38 @@ fun diagnosticActeRapide(p: Personne, type: String, date: String, lieu: String):
         return DiagnosticActeRapide("Déjà saisi dans la fiche : $resume. Rien à ajouter.", true)
     }
     if (d.isNotEmpty() && existant.first.isNotEmpty() && d != existant.first) {
-        return DiagnosticActeRapide("Attention : la fiche indique déjà $resume. Votre date diffère.", false)
+        return DiagnosticActeRapide("La fiche indique déjà $resume. Votre date diffère : corrigez-la dans la fiche si l'acte la contredit.", true)
     }
     return DiagnosticActeRapide("Déjà dans la fiche : $resume.", false)
+}
+
+// Département déjà saisi dans la fiche pour ce type d'acte.
+fun deptDejaSaisi(p: Personne, type: String): String = when (type) {
+    "N" -> p.deptNaissance
+    "B" -> p.deptBapteme
+    "M" -> p.deptMariage
+    "D" -> p.deptDeces
+    "S" -> p.deptSepulture
+    else -> ""
+}
+
+// Valeurs de la fiche touchées par une saisie rapide (date, heure, lieu, département), pour l'annulation.
+fun instantaneActe(p: Personne, type: String): List<String> = when (type) {
+    "N" -> listOf(p.dateNaissance, p.heureNaissance, p.lieuNaissance, p.deptNaissance)
+    "B" -> listOf(p.dateBapteme, p.heureBapteme, p.lieuBapteme, p.deptBapteme)
+    "M" -> listOf(p.dateMariage, p.heureMariage, p.lieuMariage, p.deptMariage)
+    "D" -> listOf(p.dateDeces, p.heureDeces, p.lieuDeces, p.deptDeces)
+    "S" -> listOf(p.dateSepulture, p.heureSepulture, p.lieuSepulture, p.deptSepulture)
+    else -> emptyList()
+}
+
+fun restaurerInstantaneActe(p: Personne, type: String, v: List<String>) {
+    if (v.size != 4) return
+    when (type) {
+        "N" -> { p.dateNaissance = v[0]; p.heureNaissance = v[1]; p.lieuNaissance = v[2]; p.deptNaissance = v[3] }
+        "B" -> { p.dateBapteme = v[0]; p.heureBapteme = v[1]; p.lieuBapteme = v[2]; p.deptBapteme = v[3] }
+        "M" -> { p.dateMariage = v[0]; p.heureMariage = v[1]; p.lieuMariage = v[2]; p.deptMariage = v[3] }
+        "D" -> { p.dateDeces = v[0]; p.heureDeces = v[1]; p.lieuDeces = v[2]; p.deptDeces = v[3] }
+        "S" -> { p.dateSepulture = v[0]; p.heureSepulture = v[1]; p.lieuSepulture = v[2]; p.deptSepulture = v[3] }
+    }
 }

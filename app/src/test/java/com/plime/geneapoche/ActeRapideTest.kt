@@ -1,7 +1,6 @@
 package com.plime.geneapoche
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -42,8 +41,18 @@ class ActeRapideTest {
         val identique = diagnosticActeRapide(jean, "N", "12/03/1850", "Bourges, 18033, Cher")
         assertNotNull(identique); assertTrue(identique!!.bloquant)
         val autre = diagnosticActeRapide(jean, "N", "13/03/1850", "")
-        assertNotNull(autre); assertFalse(autre!!.bloquant)
+        assertNotNull(autre); assertTrue(autre!!.bloquant)
         assertNull(diagnosticActeRapide(jean, "D", "01/01/1900", ""))
+    }
+
+    @Test fun instantaneEtRestaurationRendentLaFicheComme() {
+        val p = base()[0]
+        val avant = instantaneActe(p, "N")
+        p.dateNaissance = "01/01/1900"; p.lieuNaissance = "Paris"; p.deptNaissance = "75"
+        restaurerInstantaneActe(p, "N", avant)
+        assertEquals("12/03/1850", p.dateNaissance)
+        assertEquals("Bourges, 18033, Cher", p.lieuNaissance)
+        assertTrue(instantaneActe(p, "E").isEmpty())
     }
 
     @Test fun acteRapideDejaEnregistreEstRefuse() {

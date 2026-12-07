@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 7 décembre 2026 (v0.177). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 7 décembre 2026 (v0.178). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Aucune permission Android, aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (74 fichiers, ~25 700 lignes) ; tests JVM dans `app/src/test/…` (55 fichiers, 437 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Aucune permission Android, aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (74 fichiers, ~25 700 lignes) ; tests JVM dans `app/src/test/…` (55 fichiers, 438 tests).
 
 ## Couches
 
@@ -98,6 +98,10 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 - `decoderImageReduite` : 2048 px par défaut ; `android:largeHeap` ; `resumeMemoire`, `extraireFils` dans `DiagnosticBlocage`.
 - `departementsUtilises` (Geographie.kt) : damier limité aux départements présents.
 - Biographie : enfants via `enfantsChrono`.
+
+## Ajouts v0.178
+
+- Saisie rapide N/B/M/D/S : `ActeSaisie.rapide` ; `enregistrerActe` délègue au même chemin que l'acte complet (champs date, heure, lieu, département de la fiche) puis pose l'annulation (`instantaneActe`, `restaurerInstantaneActe`). Plus d'événement libre « vu (à compléter) » sauf pour « Autre ». Une date différente de celle de la fiche est refusée (correction par la fiche).
 
 ## Ajouts v0.177
 

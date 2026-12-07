@@ -1,5 +1,11 @@
 # Historique des versions
 
+## v0.178 — Saisie rapide = vrai acte
+
+- La **saisie rapide** (naissance, mariage, décès, sépulture, baptême) n'enregistre plus un simple événement « vu (à compléter) » : elle remplit les champs de la fiche exactement comme l'acte complet (date, lieu, département). On retrouve donc l'information dans la fiche complète, la chronologie, la **biographie** (« Sa vie »), les listes, les statistiques, le PDF, le GEDCOM et le **formulaire d'acte complet** (pré-rempli).
+- Le bouton **Annuler** rétablit les valeurs d'avant. Date et/ou lieu obligatoires ; une date différente de celle de la fiche est refusée (corrigez-la dans la fiche) ; le doublon exact reste refusé.
+- « Autre » garde l'événement libre (profession, déménagement…).
+
 ## v0.177 — Retours du 7 décembre
 
 - **Acte rapide** : la recherche de la personne filtre à chaque lettre (nom ou prénom, dans n'importe quel ordre, sans tenir compte des accents) et montre jusqu'à 6 fiches ; « Aucune personne de ce nom » si rien ne correspond, et l'enregistrement reste impossible sans fiche existante. Le lieu est une **commune contrôlée** (liste officielle, comme dans les actes). La date et le lieu **déjà saisis dans la fiche sont pré-remplis**, et un contrôle de cohérence signale ce qui existe déjà : doublon exact **refusé**, date différente **signalée**.
