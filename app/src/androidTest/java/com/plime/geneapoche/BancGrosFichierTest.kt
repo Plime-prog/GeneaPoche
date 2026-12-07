@@ -483,6 +483,9 @@ class BancGrosFichierTest {
             etape("acte naissance : remplir le formulaire", 500) {
                 // v0.178 : le formulaire se compose progressivement (5 000 personnes) : on attend ses champs,
                 // puis on remplit CHAQUE champ par son etiquette (et non par son rang).
+                // le formulaire s'ouvre en mode « Rapide » (commune seulement) : « Compléter » affiche nom, prénoms, date…
+                if (!toucher("Compl\u00E9ter")) Log.w(TAG, "PUCE-COMPLETER-KO textes : " + textesVisibles())
+                SystemClock.sleep(1000)
                 var champs = device.findObjects(By.clazz("android.widget.EditText"))
                 repeat(40) {
                     if (champs.size >= 3) return@repeat
