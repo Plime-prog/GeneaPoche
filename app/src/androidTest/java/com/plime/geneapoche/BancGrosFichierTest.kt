@@ -34,8 +34,7 @@ class BancGrosFichierTest {
     @Volatile private var surveille = true
     @Volatile private var derniereDump = 0L
     private val resultats = mutableListOf<Pair<String, Long>>()
-    private var cibleRapide = ""
-
+    
     private fun demarrerSentinelle() {
         val h = Handler(Looper.getMainLooper())
         Thread {
@@ -467,102 +466,10 @@ class BancGrosFichierTest {
                 Log.i(TAG, "BILAN etape de recuperation exclue : " + r.first + " = " + r.second + " ms")
             }
 
-            // --- acte rapide (v0.175) : enregistre, puis ANNULE
-            etape("Saisie : onglet") { toucher("Saisie") }
-            Log.i(TAG, "SAISIE-V0176 textes : " + textesVisibles())
-            etape("acte rapide : ouvrir le dialogue") {
-                if (!toucherContientDefilant("Acte rapide (30 secondes)")) Log.i(TAG, "ACTE-RAPIDE-KO textes : " + textesVisibles())
-            }
-            etape("acte rapide : recherche de la personne", 1500) {
-                val champ = device.findObject(By.clazz("android.widget.EditText"))
-                if (champ != null) champ.text = "MARTIN" else Log.w(TAG, "champ Personne concernee introuvable")
-            }
-            etape("acte rapide : choisir un candidat") {
-                val candidat = device.findObjects(By.textContains("MARTIN"))
-                    .firstOrNull { it.className != "android.widget.EditText" }
-                if (candidat != null) { cibleRapide = candidat.text; Log.i(TAG, "CANDIDAT : " + cibleRapide); candidat.click() } else Log.w(TAG, "aucun candidat MARTIN")
-                // la liste Personnes n'affiche pas les dates du libelle du dialogue
-                cibleRapide = cibleRapide.substringBefore("–").trim()
-            }
-            etape("acte rapide : date", 500) {
-                val champs = device.findObjects(By.clazz("android.widget.EditText"))
-                if (champs.size >= 2) champs[1].text = "12/06/1900" else Log.w(TAG, "champ date introuvable (" + champs.size + " champs)")
-            }
-            etape("acte rapide : enregistrer", 500) {
-                assertTrue("bouton Enregistrer du dialogue introuvable", toucher("Enregistrer"))
-                // v0.176 : sur une grande base, l'enregistrement de fond dure ~5 s
-                // sous le voile et le Snackbar (Short, ~4 s) expire derriere : le
-                // message et son bouton Annuler ne sont pas toujours attrapables.
-                // On tente l'annulation ; sinon on verifie le RESULTAT dans la fiche.
-                var annule = false
-                var msgVu = ""
-                repeat(40) {
-                    val m = device.findObject(By.textContains("\u00C9v\u00E9nement enregistr"))
-                    if (m != null && msgVu.isEmpty()) { msgVu = m.text; Log.i(TAG, "MESSAGE-EVENEMENT : " + msgVu) }
-                    if (!msgVu.isEmpty() && toucher("Annuler")) { annule = true; return@repeat }
-                    Thread.sleep(300)
-                }
-                Log.i(TAG, "ANNULATION-ENREGISTREMENT ok=" + annule + " message=" + msgVu)
-                if (annule) {
-                    assertTrue("message d'annulation absent", device.wait(Until.hasObject(By.textContains("\u00C9v\u00E9nement annul\u00E9")), 30_000))
-                } else {
-                    // verification par le resultat : l'evenement figure dans la fiche
-                    attendreFinEnregistrement()
-                    assertTrue("onglet Personnes introuvable", toucher("Personnes"))
-                    SystemClock.sleep(1000)
-                    if (!device.hasObject(By.text("Rechercher un nom ou un lieu"))) {
-                        device.pressBack()
-                        SystemClock.sleep(1000)
-                        assertTrue("onglet Personnes introuvable (2)", toucher("Personnes"))
-                        SystemClock.sleep(1000)
-                    }
-                    if (!device.hasObject(By.text("Rechercher un nom ou un lieu"))) Log.w(TAG, "RECHERCHE-KO textes : " + textesVisibles())
-                    assertTrue("champ de recherche introuvable", toucher("Rechercher un nom ou un lieu"))
-                    taper("MARTIN")
-                    cacherClavier()
-                    SystemClock.sleep(1500)
-                    var vue = device.wait(Until.hasObject(By.textContains(cibleRapide.ifEmpty { "MARTIN" })), 15_000)
-                    if (!vue) {
-                        Log.w(TAG, "RECHERCHE-KO cible=" + cibleRapide + " textes : " + textesVisibles())
-                        vue = device.wait(Until.hasObject(By.textContains(cibleRapide.ifEmpty { "MARTINEZ" })), 10_000)
-                    }
-                    assertTrue("fiche de la personne choisie introuvable", vue)
-                    // ouvrir la fiche : un clic sur la ligne la DEPLIE ; le bouton
-                    // « Fiche » de la ligne ouvre la fiche elle-meme
-                    device.findObject(By.textContains(cibleRapide.ifEmpty { "MARTIN" }))?.click()
-                    SystemClock.sleep(1000)
-                    var ouverte = false
-                    repeat(3) {
-                        if (toucher("Fiche") && device.wait(Until.hasObject(By.text("Biographie")), 8_000)) { ouverte = true; return@repeat }
-                        Log.w(TAG, "FICHE-OUVERTURE-KO essai " + it + " textes : " + textesVisibles())
-                    }
-                    assertTrue("la fiche ne s'ouvre pas", ouverte)
-                    // la chronologie est une SECTION de l'onglet Biographie ;
-                    // liste paresseuse : on defile tant que l'entree n'apparait pas
-                    toucher("Biographie")
-                    var vu = device.wait(Until.hasObject(By.textContains("Acte de naissance vu")), 5_000)
-                    if (!vu) {
-                        val w = device.displayWidth; val h = device.displayHeight
-                        repeat(12) {
-                            if (vu) return@repeat
-                            device.swipe(w / 2, (h * 0.7).toInt(), w / 2, (h * 0.3).toInt(), 24)
-                            SystemClock.sleep(700)
-                            vu = device.hasObject(By.textContains("Acte de naissance vu"))
-                        }
-                        if (!vu) Log.w(TAG, "CHRONOLOGIE-KO textes : " + textesVisibles())
-                    }
-                    assertTrue("l'acte rapide ne figure pas dans la chronologie de la fiche", vu)
-                    Log.i(TAG, "ACTE-RAPIDE-VERIFIE-DANS-FICHE")
-                }
-            }
-
-            // --- acte de naissance complet : creation de fiche verifiee
-            etape("retour a la Saisie", 1000) {
-                // on vient peut-etre de la fiche verifiee plus haut
-                device.pressBack()
-                SystemClock.sleep(1000)
+            etape("Saisie : onglet") {
                 if (!toucher("Saisie")) { device.pressBack(); SystemClock.sleep(1000); assertTrue("ecran Saisie introuvable", toucher("Saisie")) }
             }
+            // --- acte de naissance complet : creation de fiche verifiee
             etape("acte naissance : ouvrir le formulaire", 800) {
                 var ok = toucher("N \u00B7 Naissance")
                 if (!ok) {
@@ -611,6 +518,39 @@ class BancGrosFichierTest {
                 )
                 effacer(0)
                 cacherClavier()
+            }
+
+            // --- acte rapide (v0.178) sur la fiche BANCTEST creee ci-dessus :
+            // 1) la naissance est deja saisie : le controle de coherence doit le dire ;
+            // 2) un deces rapide ecrit dans la fiche (biographie) ; 3) une sepulture rapide, puis ANNULER.
+            etape("Saisie : retour a l'onglet") {
+                if (!toucher("Saisie")) { device.pressBack(); SystemClock.sleep(1000); assertTrue("ecran Saisie introuvable (2)", toucher("Saisie")) }
+            }
+            etape("acte rapide : naissance deja saisie = controle de coherence", 1000) {
+                ouvrirActeRapide("BANCTEST")
+                val vu = device.wait(Until.hasObject(By.textContains("Rien \u00E0 ajouter")), 8_000)
+                if (!vu) Log.w(TAG, "COHERENCE-KO textes : " + textesVisibles())
+                assertTrue("le controle de coherence n'a pas signale la naissance deja saisie", vu)
+                Log.i(TAG, "ACTE-RAPIDE-COHERENCE-VERIFIEE")
+                device.pressBack()
+                SystemClock.sleep(800)
+                cacherClavier()
+                if (device.hasObject(By.text("Annuler"))) toucher("Annuler")
+            }
+            etape("acte rapide : deces enregistre dans la fiche", 1000) {
+                actePrecis("BANCTEST", "D\u00E9c\u00E8s", "01/03/1950", annuler = false)
+            }
+            etape("acte rapide : le deces figure dans la fiche (biographie)", 1500) {
+                verifierDansFiche("BANCTEST", "01/03/1950")
+                Log.i(TAG, "ACTE-RAPIDE-VERIFIE-DANS-FICHE")
+            }
+            etape("Saisie : retour a l'onglet (3)") {
+                device.pressBack()
+                SystemClock.sleep(1000)
+                if (!toucher("Saisie")) { device.pressBack(); SystemClock.sleep(1000); assertTrue("ecran Saisie introuvable (3)", toucher("Saisie")) }
+            }
+            etape("acte rapide : sepulture puis Annuler", 1000) {
+                actePrecis("BANCTEST", "S\u00E9pulture", "03/03/1950", annuler = true)
             }
 
             // --- carnet de sources : creation verifiee
@@ -677,6 +617,84 @@ class BancGrosFichierTest {
             "Figeages de plus de " + SEUIL_MS + " ms : " + trop.joinToString { it.first + " = " + it.second + " ms" },
             trop.isEmpty()
         )
+    }
+
+    // v0.178 : ouvre le dialogue « Acte rapide » et choisit la personne dont le nom contient `nom`.
+    private fun ouvrirActeRapide(nom: String) {
+        if (!toucherContientDefilant("Acte rapide (30 secondes)")) Log.w(TAG, "ACTE-RAPIDE-KO textes : " + textesVisibles())
+        SystemClock.sleep(800)
+        val champ = device.findObject(By.clazz("android.widget.EditText"))
+        if (champ != null) champ.text = nom else Log.w(TAG, "champ Personne concernee introuvable")
+        SystemClock.sleep(800)
+        val candidat = device.wait(Until.findObject(By.textContains(nom)), 8_000)
+        val liste = device.findObjects(By.textContains(nom)).firstOrNull { it.className != "android.widget.EditText" } ?: candidat
+        if (liste != null) liste.click() else Log.w(TAG, "aucun candidat " + nom)
+        SystemClock.sleep(800)
+    }
+
+    // Saisit un acte rapide (type par son libelle), l'enregistre ; `annuler` : touche « Annuler » si le message est attrapable.
+    private fun actePrecis(nom: String, typeLibelle: String, date: String, annuler: Boolean) {
+        ouvrirActeRapide(nom)
+        val puces = device.findObjects(By.text(typeLibelle))
+        if (puces.isNotEmpty()) puces.last().click() else Log.w(TAG, "puce " + typeLibelle + " introuvable : " + textesVisibles())
+        SystemClock.sleep(800)
+        val champs = device.findObjects(By.clazz("android.widget.EditText"))
+        if (champs.size >= 2) champs[1].text = date else Log.w(TAG, "champ date introuvable (" + champs.size + " champs)")
+        SystemClock.sleep(500)
+        cacherClavier()
+        assertTrue("bouton Enregistrer du dialogue introuvable", toucher("Enregistrer"))
+        var msgVu = ""
+        var annule = false
+        repeat(40) {
+            val m = device.findObject(By.textContains("\u00C9v\u00E9nement enregistr"))
+            if (m != null && msgVu.isEmpty()) { msgVu = m.text; Log.i(TAG, "MESSAGE-EVENEMENT : " + msgVu) }
+            if (annuler && !msgVu.isEmpty() && toucher("Annuler")) { annule = true; return@repeat }
+            if (!annuler && !msgVu.isEmpty()) return@repeat
+            Thread.sleep(300)
+        }
+        Log.i(TAG, "ACTE-RAPIDE " + typeLibelle + " message=" + msgVu + " annule=" + annule)
+        if (annuler && annule) {
+            assertTrue("message d'annulation absent", device.wait(Until.hasObject(By.textContains("\u00C9v\u00E9nement annul\u00E9")), 30_000))
+        } else if (msgVu.isEmpty()) {
+            Log.w(TAG, "MESSAGE-ABSENT (le Snackbar a pu expirer) textes : " + textesVisibles())
+        }
+        attendreFinEnregistrement()
+    }
+
+    // Ouvre la fiche de la personne (onglet Personnes, recherche) et verifie qu'un texte figure dans l'onglet Biographie.
+    private fun verifierDansFiche(nom: String, texte: String) {
+        assertTrue("onglet Personnes introuvable", toucher("Personnes"))
+        SystemClock.sleep(1000)
+        if (!device.hasObject(By.text("Rechercher un nom ou un lieu"))) {
+            device.pressBack(); SystemClock.sleep(1000)
+            assertTrue("onglet Personnes introuvable (2)", toucher("Personnes")); SystemClock.sleep(1000)
+        }
+        assertTrue("champ de recherche introuvable", toucher("Rechercher un nom ou un lieu"))
+        taper(nom)
+        cacherClavier()
+        SystemClock.sleep(1500)
+        assertTrue("fiche introuvable", device.wait(Until.hasObject(By.textContains(nom)), 15_000))
+        device.findObject(By.textContains(nom))?.click()
+        SystemClock.sleep(1000)
+        var ouverte = false
+        repeat(3) {
+            if (toucher("Fiche") && device.wait(Until.hasObject(By.text("Biographie")), 8_000)) { ouverte = true; return@repeat }
+            Log.w(TAG, "FICHE-OUVERTURE-KO essai " + it + " textes : " + textesVisibles())
+        }
+        assertTrue("la fiche ne s'ouvre pas", ouverte)
+        toucher("Biographie")
+        var vu = device.wait(Until.hasObject(By.textContains(texte)), 5_000)
+        if (!vu) {
+            val w = device.displayWidth; val h = device.displayHeight
+            repeat(12) {
+                if (vu) return@repeat
+                device.swipe(w / 2, (h * 0.7).toInt(), w / 2, (h * 0.3).toInt(), 24)
+                SystemClock.sleep(700)
+                vu = device.hasObject(By.textContains(texte))
+            }
+            if (!vu) Log.w(TAG, "FICHE-TEXTE-KO (" + texte + ") textes : " + textesVisibles())
+        }
+        assertTrue("« " + texte + " » ne figure pas dans la fiche de " + nom, vu)
     }
 
     private fun Build(): String = android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL + " Android " +
