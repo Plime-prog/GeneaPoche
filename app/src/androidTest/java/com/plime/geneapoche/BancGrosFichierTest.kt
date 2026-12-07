@@ -481,11 +481,22 @@ class BancGrosFichierTest {
                 assertTrue("puce N \u00B7 Naissance introuvable", ok)
             }
             etape("acte naissance : remplir le formulaire", 500) {
-                val champs = device.findObjects(By.clazz("android.widget.EditText"))
+                // v0.178 : le formulaire se compose progressivement (5 000 personnes) : on attend ses champs,
+                // puis on remplit CHAQUE champ par son etiquette (et non par son rang).
+                var champs = device.findObjects(By.clazz("android.widget.EditText"))
+                repeat(40) {
+                    if (champs.size >= 3) return@repeat
+                    SystemClock.sleep(500)
+                    champs = device.findObjects(By.clazz("android.widget.EditText"))
+                }
                 Log.i(TAG, "ACTE champs de saisie : " + champs.size)
-                // ordre du formulaire : Commune, Date, Heure, Nom, Prenoms
-                val valeurs = listOf("Bourges", "12/06/1900", "", "BANCTEST", "Banc Un")
-                champs.forEachIndexed { i, c -> if (i < valeurs.size && valeurs[i].isNotEmpty()) c.text = valeurs[i] }
+                if (champs.size < 3) Log.w(TAG, "FORMULAIRE-KO textes : " + textesVisibles())
+                assertTrue("le formulaire d'acte ne s'affiche pas", champs.size >= 3)
+                saisirChamp("Nom", "BANCTEST", exact = true)
+                saisirChamp("Pr\u00E9noms", "Banc Un", exact = true)
+                saisirChamp("Date", "12/06/1900", exact = false)
+                saisirChamp("Commune", "Bourges", exact = true)
+                cacherClavier()
             }
             etape("acte naissance : enregistrer", 500) {
                 assertTrue("bouton Enregistrer introuvable", toucher("Enregistrer"))
@@ -512,10 +523,14 @@ class BancGrosFichierTest {
                 taper("BANCTEST")
                 SystemClock.sleep(1200)
                 cacherClavier()
-                assertTrue(
-                    "la fiche BANCTEST creee n'apparait pas dans la liste",
-                    device.wait(Until.hasObject(By.textContains("BANCTEST")), 15_000)
-                )
+                var creee = false
+                repeat(30) {
+                    if (creee) return@repeat
+                    creee = device.findObjects(By.textContains("BANCTEST")).any { it.className != "android.widget.EditText" }
+                    if (!creee) SystemClock.sleep(500)
+                }
+                if (!creee) Log.w(TAG, "BANCTEST-ABSENT textes : " + textesVisibles())
+                assertTrue("la fiche BANCTEST creee n'apparait pas dans la liste", creee)
                 effacer(0)
                 cacherClavier()
             }
@@ -617,6 +632,20 @@ class BancGrosFichierTest {
             "Figeages de plus de " + SEUIL_MS + " ms : " + trop.joinToString { it.first + " = " + it.second + " ms" },
             trop.isEmpty()
         )
+    }
+
+    // v0.178 : saisit une valeur dans le champ dont l'etiquette est `libelle` (l'etiquette est un noeud a part,
+    // situe a l'interieur du cadre du champ).
+    private fun saisirChamp(libelle: String, valeur: String, exact: Boolean) {
+        val sel = if (exact) By.text(libelle) else By.textContains(libelle)
+        val etiquettes = device.findObjects(sel).filter { it.className != "android.widget.EditText" }
+        val champs = device.findObjects(By.clazz("android.widget.EditText"))
+        for (e in etiquettes) {
+            val c = e.visibleCenter
+            val champ = champs.firstOrNull { it.visibleBounds.contains(c.x, c.y) }
+            if (champ != null) { champ.text = valeur; return }
+        }
+        Log.w(TAG, "CHAMP-KO " + libelle + " textes : " + textesVisibles())
     }
 
     // v0.178 : ouvre le dialogue « Acte rapide » et choisit la personne dont le nom contient `nom`.
