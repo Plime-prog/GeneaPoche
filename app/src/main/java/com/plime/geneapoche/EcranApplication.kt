@@ -1777,7 +1777,11 @@ fun EcranApplication(
     if (pickerRole.isNotEmpty() && ouverte != null) {
         val p = ouverte
         val role = pickerRole
-        val candidats = candidatsPourRole(personnes, p, role)
+        val tousCandidats = candidatsPourRole(personnes, p, role)
+        // v0.177 : recherche par nom ou prénom (liste trop longue avec 5 000 personnes).
+        var filtreRole by remember(role) { mutableStateOf("") }
+        val trouvesRole = remember(filtreRole, tousCandidats) { filtrerPersonnes(tousCandidats, filtreRole) }
+        val candidats = trouvesRole.take(40)
         val titrePicker = when (role) {
             "pere" -> "Choisir le p\u00E8re"
             "mere" -> "Choisir la m\u00E8re"
@@ -1804,7 +1808,18 @@ fun EcranApplication(
                             modifier = Modifier.padding(top = 6.dp)
                         )
                     }
-                    if (candidats.isEmpty()) {
+                    if (tousCandidats.size > 8) {
+                        OutlinedTextField(
+                            value = filtreRole,
+                            onValueChange = { filtreRole = it },
+                            label = { Text("Rechercher (nom ou prénom)") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    if (candidats.isEmpty() && tousCandidats.isNotEmpty()) {
+                        Text("Aucune fiche ne correspond.")
+                    } else if (candidats.isEmpty()) {
                         Text(
                             when (role) {
                                 "pere" -> "Aucun homme disponible (sexe M). Cr\u00E9ez-le avec le bouton + de la liste, ou renseignez le sexe de sa fiche."
@@ -1813,6 +1828,10 @@ fun EcranApplication(
                             }
                         )
                     } else {
+                        if (trouvesRole.size > candidats.size) Text(
+                            (trouvesRole.size - candidats.size).toString() + " autres fiches : précisez la recherche.",
+                            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                         candidats.forEach { c ->
                             // v0.79 : liste tres compacte, alignee a gauche,
                             // identifiant unique (titre + N. + D.).

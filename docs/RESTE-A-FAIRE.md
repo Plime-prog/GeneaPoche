@@ -63,7 +63,9 @@ Toutes les mesures de performance (import de `Test.ged` : 5 000 personnes fictiv
 - Personnes, Statistiques et Arbre peuvent recalculer à chaque affichage : à vérifier écran par écran avec un rapport précis.
 - La base réelle (146 personnes) n'est pas concernée par ces lenteurs.
 
-## 4. À revoir ensemble : les tâches
+## 4. À revoir ensemble : les tâches et le journal de recherches (pas tout de suite)
+
+Demande du 7 décembre : « Tâches, recherches, priorités, échéances à refondre. Cela ne me plaît pas. Tout le principe du journal de recherches n'est pas assez fonctionnel pour l'instant. » Le menu des recherches minutées (« Que faire en 10 minutes ce soir ? ») disparaîtra ou sera réaménagé : le « petit écran figé » associé n'est donc plus suivi. Rien n'est modifié en attendant le cahier des charges.
 
 Annoncé par l'utilisateur : « nous reverrons les tâches » (statut, priorité, échéance, durée, carte « que faire en 10 minutes ce soir ? »). Rien n'est modifié en attendant ses retours. Voir `docs/TACHES-ET-CALENDRIERS.md`.
 

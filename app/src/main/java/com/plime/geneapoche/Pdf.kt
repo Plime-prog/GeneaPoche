@@ -151,7 +151,7 @@ private fun ecrireFiche(e: EcrivainPdf, p: Personne, personnes: List<Personne>, 
             e.texte("Récit", 12f, true, 0xFF1B5E20.toInt())
             recit.forEach { e.texte(it, 10.5f, apres = 5f) }
         }
-        val obs = observationsDe(p)
+        val obs = observationsDe(p, personnes)
         if (obs.isNotEmpty()) {
             e.espace(6f)
             e.texte("Observations", 12f, true, 0xFF1B5E20.toInt())

@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 6 décembre 2026 (v0.176). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 7 décembre 2026 (v0.177). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Aucune permission Android, aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (74 fichiers, ~25 700 lignes) ; tests JVM dans `app/src/test/…` (53 fichiers, 429 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Aucune permission Android, aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (74 fichiers, ~25 700 lignes) ; tests JVM dans `app/src/test/…` (55 fichiers, 437 tests).
 
 ## Couches
 
@@ -98,6 +98,13 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 - `decoderImageReduite` : 2048 px par défaut ; `android:largeHeap` ; `resumeMemoire`, `extraireFils` dans `DiagnosticBlocage`.
 - `departementsUtilises` (Geographie.kt) : damier limité aux départements présents.
 - Biographie : enfants via `enfantsChrono`.
+
+## Ajouts v0.177
+
+- `ActeRapide.kt` : logique pure de l'acte rapide (`candidatsActeRapide`, `filtrerPersonnes` — nom ou prénom, tout ordre, sans accents ; `diagnosticActeRapide` — doublons et incohérences ; `dejaSaisi` — pré-remplissage). `DialogueActeRapide.kt` utilise le champ « commune » contrôlé (`Champ(communes = true)`).
+- `Observations.kt` : `nettoyerNotes`, `aDonneesSynthese` (note de synthèse « GénéaPoche - … » retirée à l'import et au chargement quand les données sont déjà dans la fiche, paragraphes identiques fusionnés) ; `observationsDe(p, personnes)` met à jour les dates citées.
+- Sélecteurs : `DialogueChoixPersonne` et le choix père/mère/conjoint/enfant filtrent avec `filtrerPersonnes`.
+- Tests : `ActeRapideTest` (5), `NotesAllerRetourTest` (3).
 
 ## Ajouts v0.175
 
