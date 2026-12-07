@@ -30,6 +30,7 @@ fun DialogueActeRapide(
     var cible by remember { mutableStateOf<Personne?>(null) }
     var date by remember { mutableStateOf("") }
     var lieu by remember { mutableStateOf("") }
+    var dept by remember { mutableStateOf("") }
     val types = listOf(
         "N" to "Naissance", "M" to "Mariage", "D" to "Décès",
         "S" to "Sépulture", "B" to "Baptême", "E" to "Autre"
@@ -46,6 +47,7 @@ fun DialogueActeRapide(
         val nl = e?.second ?: ""
         if (date.isBlank() || date == preDate) date = nd
         if (lieu.isBlank() || lieu == preLieu) lieu = nl
+        dept = cible?.let { deptDejaSaisi(it, type) } ?: ""
         preDate = nd
         preLieu = nl
     }
@@ -97,7 +99,7 @@ fun DialogueActeRapide(
                     "Lieu (commune, facultatif)", lieu, { lieu = it },
                     erreur = lieuInvalide,
                     aide = if (lieuInvalide) "Choisissez une commune dans la liste" else "",
-                    communes = true
+                    communes = true, onDept = { dept = it }
                 )
                 if (diag != null) {
                     Spacer(Modifier.height(4.dp))
@@ -112,11 +114,16 @@ fun DialogueActeRapide(
             TextButton(
                 onClick = {
                     val p = cible ?: return@TextButton
-                    val lib = intituleActeRapide(type)
-                    onEnregistrer(ActeSaisie(type = "E", personneId = p.id, intitule = lib, date = normaliserDate(date.trim()), commune = lieu.trim()))
+                    val d = normaliserDate(date.trim())
+                    // v0.178 : naissance, mariage, décès, sépulture, baptême = vrai acte (fiche, biographie, chronologie…).
+                    if (type == "E") {
+                        onEnregistrer(ActeSaisie(type = "E", personneId = p.id, intitule = intituleActeRapide(type), date = d, commune = lieu.trim(), dept = dept))
+                    } else {
+                        onEnregistrer(ActeSaisie(type = type, personneId = p.id, date = d, commune = lieu.trim(), dept = dept, rapide = true))
+                    }
                     onFermer()
                 },
-                enabled = cible != null && !lieuInvalide && diag?.bloquant != true
+                enabled = cible != null && (date.isNotBlank() || lieu.isNotBlank()) && !lieuInvalide && diag?.bloquant != true
             ) { Text("Enregistrer") }
         },
         dismissButton = { TextButton(onClick = onFermer) { Text("Annuler") } }

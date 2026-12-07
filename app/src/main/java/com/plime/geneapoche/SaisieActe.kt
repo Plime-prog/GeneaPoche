@@ -81,6 +81,8 @@ data class ActeSaisie(
     // GénéaPoche 10 : ouvert par appui long sur une ligne NBMDS de la
     // fiche = EDITION des champs de la personne (même sans acte stocké).
     val editionFiche: Boolean = false,
+    // v0.178 : saisie rapide = vrai acte (memes champs de la fiche), avec bouton Annuler.
+    val rapide: Boolean = false,
     val type: String = "N",
     val commune: String = "",
     val dept: String = "",
