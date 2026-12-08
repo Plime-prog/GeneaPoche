@@ -1,11 +1,5 @@
 # Historique des versions
 
-## v0.181 — Le bouton Annuler devient visible
-
-- **Défaut trouvé par le banc émulateur** : sur une grande base, l'enregistrement d'un acte affiche la fenêtre « Enregistrement en cours… » pendant plusieurs secondes ; le message « Événement enregistré » et son bouton **Annuler** s'affichaient derrière cette fenêtre et expiraient avant qu'on puisse les voir. C'est sans doute pourquoi le bouton « Annuler » n'était pas vu sur le téléphone (retour du 7 décembre).
-- Désormais les messages **attendent la fin de l'enregistrement**, et celui-ci reste affiché environ 10 secondes (au lieu de 4).
-- Le banc exerce l'annulation d'une sépulture rapide (étape stricte).
-
 ## v0.180 — Conjoint dans la saisie rapide d'un mariage
 
 - Saisie rapide d'un mariage : champ facultatif « Conjoint(e) » (recherche par nom ou prénom, dans tous les ordres, sans accents). Le conjoint déjà lié à la fiche est proposé d'office.
