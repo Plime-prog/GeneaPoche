@@ -408,6 +408,7 @@ fun EcranApplication(
     // v0.181 : le message (et son bouton Annuler) n'est affiche qu'APRES la fenetre « Enregistrement en cours... » :
     // avant, sur une grande base, ses ~4 s s'ecoulaient derriere cette fenetre et Annuler n'etait jamais visible.
     LaunchedEffect(message, blocage) {
+        if (message.isNotEmpty()) android.util.Log.i("BANC", "SNACK-APP message=" + message.take(50) + " blocage=" + blocage + " annulable=" + annulationEnregistrementPossible)
         if (message.isNotEmpty() && !blocage) {
             val apresSuppression = message == "Personne supprim\u00E9e." && annulationPossible
             // v0.175 : Annuler aussi apres un enregistrement (evenement
@@ -420,6 +421,7 @@ fun EcranApplication(
                 // v0.181 : le message « Événement enregistré » reste ~10 s (au lieu de ~4 s) : le temps de toucher Annuler.
                 duration = if (apresEnregistrement) SnackbarDuration.Long else SnackbarDuration.Short
             )
+            android.util.Log.i("BANC", "SNACK-APP fin " + resultat)
             onMessage("")
             if (resultat == SnackbarResult.ActionPerformed) {
                 if (apresSuppression) onAnnulerSuppression() else onAnnulerEnregistrement()
