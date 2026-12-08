@@ -19,6 +19,7 @@ Périmètre : France uniquement, actes N/B/M/D/S.
 - **Fiches par événements** : N/B/M/D/S regroupés dans l'ordre généalogique NBMDS, éditable par appui long via la saisie d'acte pré-remplie depuis la fiche.
 - **Saisie d'acte** : témoins, coche « Signe » derrière chaque personne citée, prêtre, officier d'état civil, transcription, conjoint survivant ou décédé persisté sur les actes D/S, enfant déclarant sur un décès ; actes enrichis (déclaration, légitimité, contrat de mariage, cérémonie, cimetière…).
 - **Numérotation automatique** : Sosa-Stradonitz et d'Aboville, rien ne se saisit.
+- **v0.181** : le message « Événement enregistré » et son bouton **Annuler** restent affichés environ 10 secondes (au lieu de 4).
 - **v0.180** : saisie rapide d'un mariage avec **conjoint(e)** : choix de la fiche (recherche nom ou prénom), marié et mariée déduits des sexes, remariage reconnu, contrôle des doublons, annulation des liens d'union.
 - **v0.179** : la recherche de la liste des personnes porte sur toutes les fiches, quel que soit l'onglet (Aboville, Autres, lettre).
 - **v0.178** : la saisie rapide (naissance, mariage, décès, sépulture, baptême) écrit dans la fiche comme un acte complet : biographie, « Sa vie », chronologie, formulaire d'acte ; bouton Annuler.
@@ -90,7 +91,7 @@ Détails dans [SECURITY.md](SECURITY.md) et [PRIVACY.md](PRIVACY.md) (politique 
 
 ## Installation
 
-**Téléchargement direct de la dernière version (v0.180)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.180-release.apk` (signé) ou `GeneaPoche-v0.180-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
+**Téléchargement direct de la dernière version (v0.181)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.181-release.apk` (signé) ou `GeneaPoche-v0.181-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
 
 Sinon, depuis les sources :
 

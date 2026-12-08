@@ -1,6 +1,6 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 8 décembre 2026 (v0.180). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 8 décembre 2026 (v0.181). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
@@ -98,6 +98,10 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 - `decoderImageReduite` : 2048 px par défaut ; `android:largeHeap` ; `resumeMemoire`, `extraireFils` dans `DiagnosticBlocage`.
 - `departementsUtilises` (Geographie.kt) : damier limité aux départements présents.
 - Biographie : enfants via `enfantsChrono`.
+
+## Ajouts v0.181
+
+- `EcranApplication` : le Snackbar « Événement enregistré » (avec Annuler) utilise `SnackbarDuration.Long` ; les autres messages restent en `Short`. Le banc émulateur peut ainsi toucher Annuler et vérifier l'annulation.
 
 ## Ajouts v0.180
 

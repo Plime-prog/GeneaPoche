@@ -413,7 +413,8 @@ fun EcranApplication(
             val resultat = etatSnackbar.showSnackbar(
                 message,
                 actionLabel = if (apresSuppression || apresEnregistrement) "Annuler" else null,
-                duration = SnackbarDuration.Short
+                // v0.181 : le message « Événement enregistré » reste ~10 s (au lieu de ~4 s) : le temps de toucher Annuler.
+                duration = if (apresEnregistrement) SnackbarDuration.Long else SnackbarDuration.Short
             )
             onMessage("")
             if (resultat == SnackbarResult.ActionPerformed) {

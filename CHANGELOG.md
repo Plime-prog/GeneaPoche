@@ -1,5 +1,9 @@
 # Historique des versions
 
+## v0.181 — Annuler reste plus longtemps
+
+- Après une saisie rapide ou un événement, le message « Événement enregistré » et son bouton **Annuler** restent affichés environ 10 secondes (avant : 4 secondes, parfois moins sur une très grande base pendant l'enregistrement). Le banc émulateur exerce désormais l'annulation d'une sépulture rapide (étape stricte).
+
 ## v0.180 — Conjoint dans la saisie rapide d'un mariage
 
 - Saisie rapide d'un mariage : champ facultatif « Conjoint(e) » (recherche par nom ou prénom, dans tous les ordres, sans accents). Le conjoint déjà lié à la fiche est proposé d'office.

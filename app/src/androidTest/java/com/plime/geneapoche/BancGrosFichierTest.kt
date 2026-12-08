@@ -651,6 +651,7 @@ class BancGrosFichierTest {
             Thread.sleep(300)
         }
         Log.i(TAG, "ACTE-RAPIDE " + typeLibelle + " message=" + msgVu + " annule=" + annule)
+        if (annuler) assertTrue("le message avec Annuler n'a pas pu etre touche (v0.181 : il reste ~10 s)", annule)
         if (annuler && annule) {
             assertTrue("message d'annulation absent", device.wait(Until.hasObject(By.textContains("\u00C9v\u00E9nement annul\u00E9")), 30_000))
         } else if (msgVu.isEmpty()) {
