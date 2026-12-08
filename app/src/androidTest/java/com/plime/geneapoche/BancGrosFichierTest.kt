@@ -482,7 +482,15 @@ class BancGrosFichierTest {
                 assertTrue("puce N \u00B7 Naissance introuvable", ok)
             }
             etape("acte complet : remplir", 500) {
-                if (!toucher("Compl\u00E9ter")) Log.w(TAG, "PUCE-COMPLETER-KO textes : " + textesVisibles())
+                // la puce « Compléter » doit être réellement basculée : on clique par les coordonnées et on vérifie
+                // que le champ « Nom » apparaît (sinon on recommence)
+                device.wait(Until.hasObject(By.text("Compl\u00E9ter")), 10_000)
+                repeat(4) {
+                    if (device.hasObject(By.text("Nom"))) return@repeat
+                    val puce = device.findObject(By.text("Compl\u00E9ter"))
+                    if (puce != null) { val c = puce.visibleCenter; device.click(c.x, c.y) } else Log.w(TAG, "PUCE-COMPLETER-KO textes : " + textesVisibles())
+                    SystemClock.sleep(1500)
+                }
                 var champs = device.findObjects(By.clazz("android.widget.EditText"))
                 repeat(40) {
                     if (champs.size >= 3) return@repeat
