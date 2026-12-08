@@ -674,6 +674,14 @@ class BancGrosFichierTest {
         taper(nom)
         cacherClavier()
         SystemClock.sleep(1500)
+        // tablette : la liste peut rester sur « Aboville » ; on rebascule en A–Z tant que « Aucun résultat » s'affiche
+        repeat(3) {
+            if (device.hasObject(By.textContains("Aucun r\u00E9sultat"))) {
+                Log.w(TAG, "AUCUN-RESULTAT : bascule A-Z (essai " + it + ")")
+                toucherContient("A\u2013Z (")
+                SystemClock.sleep(2000)
+            }
+        }
         assertTrue("fiche introuvable", device.wait(Until.hasObject(By.textContains(nom)), 15_000))
         // attention : le champ de recherche contient lui aussi le nom : on clique la LIGNE de la liste
         var ouverte = false
