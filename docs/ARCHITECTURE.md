@@ -1,6 +1,6 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 7 décembre 2026 (v0.178). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 7 décembre 2026 (v0.179). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
@@ -98,6 +98,10 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 - `decoderImageReduite` : 2048 px par défaut ; `android:largeHeap` ; `resumeMemoire`, `extraireFils` dans `DiagnosticBlocage`.
 - `departementsUtilises` (Geographie.kt) : damier limité aux départements présents.
 - Biographie : enfants via `enfantsChrono`.
+
+## Ajouts v0.179
+
+- Liste des personnes : `recherche` non vide ⇒ toutes les fiches (plus de « Aucun résultat » dans l'onglet Aboville pour une fiche sans numéro), constaté par le banc.
 
 ## Ajouts v0.178
 

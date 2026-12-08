@@ -648,7 +648,10 @@ fun EcranApplication(
                     // Branches : tout, ou les personnes liees au grand-parent
                     // choisi (par les liens, quel que soit leur nom).
                     // v0.156 : les conjoints (numero + lettre) n'apparaissent ni dans d'Aboville ni dans Branches.
-                    val entrees: List<Any> = if (triPersonnes == 0) {
+                    // v0.179 : une recherche porte sur TOUTES les fiches, quel que soit l'onglet (Aboville, Autres, lettre).
+    val entrees: List<Any> = if (recherche.isNotBlank()) {
+                        triees.toList()
+                    } else if (triPersonnes == 0) {
                         if (lettreChoisie == null) {
                             triees.toList()
                         } else {
