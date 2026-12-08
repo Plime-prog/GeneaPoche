@@ -36,6 +36,16 @@ Pire figeage mesuré (téléphone virtuel) : démarrage 2,0 s, suppression 1,6 s
 
 `acteEtSourceDeBoutEnBout` : ouvre « Acte rapide (30 secondes) », choisit une personne (recherche « MARTIN »), enregistre et **vérifie le message** « Événement enregistré », touche **Annuler** puis vérifie « Événement annulé » (la saisie rapide et l'annulation de la v0.175 sont donc testées par le banc) ; saisit ensuite un **acte de naissance complet** du menu Saisie (Bourges, 12/06/1900, nom BANCTEST), confirme « Créer les fiches » dans le dialogue « Noms inconnus », puis **recherche la fiche BANCTEST dans Personnes** (le test échoue si elle n'apparaît pas) ; crée enfin une **source** (« Nouvelle » → titre, dépôt, cote → « Enregistrer la source ») et vérifie qu'elle figure dans le carnet. Chaque étape reste soumise au seuil de gel de 4 s.
 
+## Troisième parcours, mis à jour pour la v0.178 (8 décembre)
+
+Sur la fiche **BANCTEST** (posée dans les données de départ : née le 12/06/1900 à Bourges), le banc vérifie, sur téléphone et tablette virtuels :
+1. **contrôle de cohérence** : « Acte rapide » + naissance → le message « Rien à ajouter » (déjà saisi) s'affiche ;
+2. **décès rapide** (01/03/1950) → la date apparaît dans la **liste** (« N. 12/06/1900 – D. 01/03/1950 ») et dans l'onglet **Biographie** de la fiche ;
+3. **sépulture rapide** (03/03/1950) ; le banc touche « Annuler » si le message est encore à l'écran ;
+4. création d'une **source** et présence dans le carnet.
+
+Limites constatées par ce banc : le message « Événement enregistré » et son bouton **Annuler** disparaissent avant que le banc puisse les toucher (l'enregistrement de fond dure ~5 s sur 5 000 personnes) : l'annulation n'est donc **pas** exercée ici, seulement testée en JVM (`ActeRapideTest`). Le formulaire d'acte complet (naissance avec création de fiche) n'est **pas** piloté : il s'ouvre en mode « Rapide » et demande de choisir une personne ; l'ancienne vérification passait sans rien créer (elle prenait le texte du champ de recherche pour la fiche). Le banc a aussi montré que la liste des personnes peut rester sur l'onglet « Aboville » (fiches numérotées seulement) : la recherche d'une fiche sans numéro y donne « Aucun résultat » tant qu'on n'a pas touché « A–Z ».
+
 ## Ce que ça ne prouve PAS
 
 - **Ce n'est pas votre Samsung SM-A325F.** Le processeur du serveur est différent (souvent plus rapide qu'un téléphone d'entrée de gamme) : un temps de 1,6 s ici peut valoir bien plus sur le téléphone. Le banc sert à **repérer les écrans qui deviennent lents**, pas à garantir un temps. Comparer toujours avec vos rapports de gel.

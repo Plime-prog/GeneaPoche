@@ -1,5 +1,10 @@
 # Historique des versions
 
+## Banc émulateur — 8 décembre (sans nouvelle version de l'application)
+
+- Le troisième parcours vérifie la **saisie rapide de la v0.178** sur téléphone et tablette virtuels : contrôle de cohérence, décès rapide visible dans la liste et la biographie, sépulture rapide, création d'une source. Exécutions vertes (branche `banc-v0178`).
+- Constat : l'ancienne vérification de la « naissance complète » ne créait rien (faux positif) ; elle est remplacée par une fiche de test posée dans les données de départ. Détails et limites : `docs/BANC-EMULATEUR.md`.
+
 ## v0.178 — Saisie rapide = vrai acte
 
 - La **saisie rapide** (naissance, mariage, décès, sépulture, baptême) n'enregistre plus un simple événement « vu (à compléter) » : elle remplit les champs de la fiche exactement comme l'acte complet (date, lieu, département). On retrouve donc l'information dans la fiche complète, la chronologie, la **biographie** (« Sa vie »), les listes, les statistiques, le PDF, le GEDCOM et le **formulaire d'acte complet** (pré-rempli).
