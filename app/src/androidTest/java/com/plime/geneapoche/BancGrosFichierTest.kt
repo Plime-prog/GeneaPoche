@@ -505,10 +505,19 @@ class BancGrosFichierTest {
                 SystemClock.sleep(1000)
                 Log.i(TAG, "APRES-CLAVIER textes : " + textesVisibles())
                 val w = device.displayWidth; val h = device.displayHeight
+                // la zone du formulaire est PETITE (double ecran) : on defile entre le titre « Saisie d'un acte »
+                // et le bas du formulaire, d'apres les positions reelles des noeuds
+                fun defiler(sens: Int) {
+                    val haut = device.findObject(By.text("Saisie d'un acte"))?.visibleBounds?.centerY() ?: (h / 2)
+                    val bas = device.findObjects(By.text("Enregistrer")).firstOrNull()?.visibleBounds?.top ?: (h * 0.8).toInt()
+                    val y1 = haut + 120; val y2 = bas - 60
+                    Log.i(TAG, "DEFILEMENT zone y=" + y1 + ".." + y2)
+                    if (sens > 0) device.swipe(w / 2, y2, w / 2, y1, 25) else device.swipe(w / 2, y1, w / 2, y2, 25)
+                    SystemClock.sleep(900)
+                }
                 repeat(8) {
                     if (device.hasObject(By.text("Nom"))) return@repeat
-                    device.swipe(w / 2, (h * 0.80).toInt(), w / 2, (h * 0.55).toInt(), 20)
-                    SystemClock.sleep(900)
+                    defiler(1)
                     if (it == 1) Log.i(TAG, "APRES-DEFIL textes : " + textesVisibles())
                 }
                 var champs = device.findObjects(By.clazz("android.widget.EditText"))
@@ -521,8 +530,7 @@ class BancGrosFichierTest {
                 for ((lib, val_) in listOf("Date" to "20/08/1905", "Commune" to "Bourges")) {
                     repeat(10) {
                         if (device.findObjects(By.textContains(lib)).any { o -> o.className != "android.widget.EditText" && o.text.startsWith(lib) }) return@repeat
-                        device.swipe(w / 2, (h * 0.62).toInt(), w / 2, (h * 0.85).toInt(), 20)
-                        SystemClock.sleep(700)
+                        defiler(-1)
                     }
                     saisirChamp(lib, val_, exact = false)
                 }
