@@ -499,19 +499,29 @@ class BancGrosFichierTest {
                     SystemClock.sleep(3000)
                 }
                 etat("apres clic parent")
-                // second essai : appui long court (certains appareils ignorent un tap trop bref)
-                if (!device.hasObject(By.text("Nom"))) {
-                    device.findObject(By.text("Compl\u00E9ter"))?.let { val c = it.visibleCenter; device.swipe(c.x, c.y, c.x, c.y, 8) }
-                    SystemClock.sleep(3000)
-                    etat("apres appui long")
+                // le formulaire occupe le bas de l'ecran (double ecran) : les champs sont HORS de la zone visible,
+                // il faut defiler DANS le formulaire jusqu'a voir « Nom »
+                val w = device.displayWidth; val h = device.displayHeight
+                repeat(8) {
+                    if (device.hasObject(By.text("Nom"))) return@repeat
+                    device.swipe(w / 2, (h * 0.85).toInt(), w / 2, (h * 0.62).toInt(), 20)
+                    SystemClock.sleep(900)
                 }
                 var champs = device.findObjects(By.clazz("android.widget.EditText"))
                 Log.i(TAG, "CHAMPS apres bascule : " + champs.size + " textes : " + textesVisibles())
                 assertTrue("le formulaire d'acte complet ne s'affiche pas (champs=" + champs.size + ")", champs.size >= 3)
                 saisirChamp("Nom", "BANCDEUX", exact = true)
                 saisirChamp("Pr\u00E9noms", "Banc Deux", exact = true)
-                saisirChamp("Date", "20/08/1905", exact = false)
-                saisirChamp("Commune", "Bourges", exact = true)
+                cacherClavier()
+                // Date et Commune : defiler jusqu'a les voir
+                for ((lib, val_) in listOf("Date" to "20/08/1905", "Commune" to "Bourges")) {
+                    repeat(10) {
+                        if (device.findObjects(By.textContains(lib)).any { o -> o.className != "android.widget.EditText" && o.text.startsWith(lib) }) return@repeat
+                        device.swipe(w / 2, (h * 0.62).toInt(), w / 2, (h * 0.85).toInt(), 20)
+                        SystemClock.sleep(700)
+                    }
+                    saisirChamp(lib, val_, exact = false)
+                }
                 cacherClavier()
             }
             etape("acte complet : enregistrer", 500) {
