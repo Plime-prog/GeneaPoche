@@ -19,6 +19,7 @@ Périmètre : France uniquement, actes N/B/M/D/S.
 - **Fiches par événements** : N/B/M/D/S regroupés dans l'ordre généalogique NBMDS, éditable par appui long via la saisie d'acte pré-remplie depuis la fiche.
 - **Saisie d'acte** : témoins, coche « Signe » derrière chaque personne citée, prêtre, officier d'état civil, transcription, conjoint survivant ou décédé persisté sur les actes D/S, enfant déclarant sur un décès ; actes enrichis (déclaration, légitimité, contrat de mariage, cérémonie, cimetière…).
 - **Numérotation automatique** : Sosa-Stradonitz et d'Aboville, rien ne se saisit.
+- **v0.179** : la recherche de la liste des personnes porte sur toutes les fiches, quel que soit l'onglet (Aboville, Autres, lettre).
 - **v0.178** : la saisie rapide (naissance, mariage, décès, sépulture, baptême) écrit dans la fiche comme un acte complet : biographie, « Sa vie », chronologie, formulaire d'acte ; bouton Annuler.
 - **v0.177** : acte rapide (recherche sur nom ou prénom, personne existante obligatoire, commune contrôlée, contrôle des doublons, champs pré-remplis) ; notes de fiche sans triplons après export/import ; Observations à jour ; recherche dans les choix de père, mère, enfant.
 - **v0.176** : le banc émulateur vérifie de bout en bout l'acte rapide (puis son annulation), un acte de naissance complet et la création d'une source ; application inchangée.
@@ -88,7 +89,7 @@ Détails dans [SECURITY.md](SECURITY.md) et [PRIVACY.md](PRIVACY.md) (politique 
 
 ## Installation
 
-**Téléchargement direct de la dernière version (v0.178)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.175-release.apk` (signé) ou `GeneaPoche-v0.175-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
+**Téléchargement direct de la dernière version (v0.179)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.175-release.apk` (signé) ou `GeneaPoche-v0.175-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
 
 Sinon, depuis les sources :
 

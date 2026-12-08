@@ -1,5 +1,9 @@
 # Historique des versions
 
+## v0.179 — Recherche dans toutes les fiches
+
+- Dans **Personnes**, la recherche porte désormais sur **toutes** les fiches, même si l'onglet « Aboville », « Autres » ou une lettre est sélectionné (avant : « Aucun résultat » pour une fiche sans numéro). Découvert par le banc émulateur.
+
 ## Banc émulateur — 8 décembre (sans nouvelle version de l'application)
 
 - Le troisième parcours vérifie la **saisie rapide de la v0.178** sur téléphone et tablette virtuels : contrôle de cohérence, décès rapide visible dans la liste et la biographie, sépulture rapide, création d'une source. Exécutions vertes (branche `banc-v0178`).
