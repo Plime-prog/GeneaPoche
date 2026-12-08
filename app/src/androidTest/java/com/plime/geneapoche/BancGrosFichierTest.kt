@@ -643,7 +643,8 @@ class BancGrosFichierTest {
         assertTrue("bouton Enregistrer du dialogue introuvable", toucher("Enregistrer"))
         var msgVu = ""
         var annule = false
-        repeat(40) {
+        repeat(40) { i ->
+            if (i == 1 || i == 5 || i == 12) Log.i(TAG, "SNACK-SONDE " + i + " : " + textesVisibles().take(400))
             val m = device.findObject(By.textContains("\u00C9v\u00E9nement enregistr"))
             if (m != null && msgVu.isEmpty()) { msgVu = m.text; Log.i(TAG, "MESSAGE-EVENEMENT : " + msgVu) }
             if (annuler && !msgVu.isEmpty() && toucher("Annuler")) { annule = true; return@repeat }
