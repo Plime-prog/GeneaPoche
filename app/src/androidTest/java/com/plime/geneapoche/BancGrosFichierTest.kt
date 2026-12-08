@@ -491,14 +491,17 @@ class BancGrosFichierTest {
                 val w = device.displayWidth; val h = device.displayHeight
                 // la zone du formulaire est PETITE (double ecran) : on defile entre le titre et le bouton Enregistrer
                 fun defiler(sens: Int) {
-                    val haut = device.findObject(By.text("Saisie d'un acte"))?.visibleBounds?.centerY() ?: (h / 2)
-                    val bas = device.findObjects(By.text("Enregistrer")).firstOrNull()?.visibleBounds?.top ?: (h * 0.8).toInt()
+                    var haut = h / 2; var bas = (h * 0.8).toInt()
+                    try {
+                        haut = device.findObject(By.text("Saisie d'un acte"))?.visibleBounds?.centerY() ?: haut
+                        bas = device.findObjects(By.text("Enregistrer")).firstOrNull()?.visibleBounds?.top ?: bas
+                    } catch (_: androidx.test.uiautomator.StaleObjectException) {}
                     val y1 = haut + 120; val y2 = bas - 60
                     if (sens > 0) device.swipe(w / 2, y2, w / 2, y1, 25) else device.swipe(w / 2, y1, w / 2, y2, 25)
                     SystemClock.sleep(900)
                 }
                 // saisit dans le champ d'etiquette `lib` situe LE PLUS PRES sous le titre `titre` (ou le plus haut si titre vide)
-                fun remplir(titre: String, lib: String, valeur: String, exact: Boolean): Boolean {
+                fun remplirUnEssai(titre: String, lib: String, valeur: String, exact: Boolean): Boolean {
                     val bornesTitre = if (titre.isEmpty()) null else device.findObjects(By.textContains(titre)).firstOrNull { it.className != "android.widget.EditText" }?.visibleBounds
                     if (titre.isNotEmpty() && bornesTitre == null) return false
                     val sel = if (exact) By.text(lib) else By.textContains(lib)
@@ -513,6 +516,12 @@ class BancGrosFichierTest {
                         return true
                     }
                     return false
+                }
+                fun remplir(titre: String, lib: String, valeur: String, exact: Boolean): Boolean {
+                  repeat(3) {
+                    try { return remplirUnEssai(titre, lib, valeur, exact) } catch (_: androidx.test.uiautomator.StaleObjectException) { SystemClock.sleep(400) }
+                  }
+                  return false
                 }
                 fun jusquAuHaut() { repeat(10) { if (device.hasObject(By.text("Type d'acte"))) return@repeat; defiler(-1) } }
                 fun avecDefilement(titre: String, lib: String, valeur: String, exact: Boolean) {
