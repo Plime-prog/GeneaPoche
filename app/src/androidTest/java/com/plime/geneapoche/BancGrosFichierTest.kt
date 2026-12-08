@@ -667,6 +667,9 @@ class BancGrosFichierTest {
             device.pressBack(); SystemClock.sleep(1000)
             assertTrue("onglet Personnes introuvable (2)", toucher("Personnes")); SystemClock.sleep(1000)
         }
+        // la liste peut s'ouvrir sur « Aboville » (personnes numérotées seulement) : on passe en A–Z (toutes les fiches)
+        toucherContient("A\u2013Z (")
+        SystemClock.sleep(800)
         assertTrue("champ de recherche introuvable", toucher("Rechercher un nom ou un lieu"))
         taper(nom)
         cacherClavier()
