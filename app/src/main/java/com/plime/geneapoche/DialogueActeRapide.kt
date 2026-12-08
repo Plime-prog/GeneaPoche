@@ -31,6 +31,9 @@ fun DialogueActeRapide(
     var date by remember { mutableStateOf("") }
     var lieu by remember { mutableStateOf("") }
     var dept by remember { mutableStateOf("") }
+    // v0.180 : mariage : conjoint(e) (fiche existante) ; marié et mariée sont déduits des sexes.
+    var rechercheC by remember { mutableStateOf("") }
+    var conjoint by remember { mutableStateOf<Personne?>(null) }
     val types = listOf(
         "N" to "Naissance", "M" to "Mariage", "D" to "Décès",
         "S" to "Sépulture", "B" to "Baptême", "E" to "Autre"
@@ -41,17 +44,38 @@ fun DialogueActeRapide(
     // Pré-remplissage : la date et le lieu déjà présents dans la fiche (jamais écrasés si vous avez tapé autre chose).
     var preDate by remember { mutableStateOf("") }
     var preLieu by remember { mutableStateOf("") }
+    // Conjoint déjà lié à la fiche proposé d'office (modifiable).
     LaunchedEffect(cible, type) {
-        val e = cible?.let { dejaSaisi(it, type) }
-        val nd = e?.first ?: ""
-        val nl = e?.second ?: ""
+        conjoint = if (type == "M") cible?.let { conjointPourMariage(it, personnes) } else null
+        rechercheC = conjoint?.let { (it.prenoms + " " + it.nom).trim() } ?: ""
+    }
+    val roles = if (type == "M") { val c0 = cible; val j0 = conjoint; if (c0 != null && j0 != null) rolesMariage(c0, j0) else null } else null
+    LaunchedEffect(cible, type, conjoint) {
+        val c0 = cible
+        val j0 = conjoint
+        val r0 = if (type == "M" && c0 != null && j0 != null) rolesMariage(c0, j0) else null
+        val triple: Triple<String, String, String>? = when {
+            type == "M" && c0 != null && j0 != null ->
+                if (r0 != null && couplesLies(r0.marie, r0.mariee)) donneesMariage(r0.marie, r0.mariee) else Triple("", "", "")
+            else -> c0?.let { x -> dejaSaisi(x, type)?.let { Triple(it.first, it.second, deptDejaSaisi(x, type)) } }
+        }
+        val nd = triple?.first ?: ""
+        val nl = triple?.second ?: ""
         if (date.isBlank() || date == preDate) date = nd
         if (lieu.isBlank() || lieu == preLieu) lieu = nl
-        dept = cible?.let { deptDejaSaisi(it, type) } ?: ""
+        dept = triple?.third ?: ""
         preDate = nd
         preLieu = nl
     }
-    val diag = cible?.let { diagnosticActeRapide(it, type, date, lieu) }
+    val sexesIncompatibles = type == "M" && cible != null && conjoint != null && roles == null
+    val diag = if (type == "M" && roles != null) diagnosticMariageRapide(roles.marie, roles.mariee, date, lieu)
+        else if (type == "M" && conjoint != null) null
+        else cible?.let { diagnosticActeRapide(it, type, date, lieu) }
+    val conjointNonChoisi = type == "M" && rechercheC.isNotBlank() && conjoint == null
+    val candidatsC = remember(rechercheC, conjoint, cible) {
+        if (type != "M" || conjoint != null || rechercheC.isBlank()) emptyList()
+        else filtrerPersonnes(personnes.filter { it.id != cible?.id }, rechercheC).take(6)
+    }
     val lieuInvalide = communeAVerifier(lieu)
     AlertDialog(
         onDismissRequest = onFermer,
@@ -93,6 +117,38 @@ fun DialogueActeRapide(
                         )
                     }
                 }
+                if (type == "M" && cible != null) {
+                    Spacer(Modifier.height(4.dp))
+                    OutlinedTextField(
+                        value = rechercheC,
+                        onValueChange = { rechercheC = it; conjoint = null },
+                        label = { Text("Conjoint(e), facultatif") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    val j = conjoint
+                    if (j != null) {
+                        Text("Choisi(e) : " + libelleUnique(j), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    } else {
+                        candidatsC.forEach { q ->
+                            TextButton(onClick = { conjoint = q; rechercheC = (q.prenoms + " " + q.nom).trim() }) {
+                                Text(libelleUnique(q), fontSize = 13.sp, maxLines = 1)
+                            }
+                        }
+                        if (conjointNonChoisi && candidatsC.isEmpty()) {
+                            Text(
+                                "Aucune personne de ce nom : choisissez une fiche existante ou videz ce champ.",
+                                fontSize = 12.sp, color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    }
+                    if (sexesIncompatibles) {
+                        Text(
+                            "Les deux fiches sont du même sexe : un acte de mariage associe un homme et une femme.",
+                            fontSize = 12.sp, color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
                 Spacer(Modifier.height(4.dp))
                 OutlinedTextField(value = date, onValueChange = { date = it }, label = { Text("Date (jj/mm/aaaa)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Champ(
@@ -118,12 +174,19 @@ fun DialogueActeRapide(
                     // v0.178 : naissance, mariage, décès, sépulture, baptême = vrai acte (fiche, biographie, chronologie…).
                     if (type == "E") {
                         onEnregistrer(ActeSaisie(type = "E", personneId = p.id, intitule = intituleActeRapide(type), date = d, commune = lieu.trim(), dept = dept))
+                    } else if (type == "M" && roles != null) {
+                        onEnregistrer(
+                            ActeSaisie(
+                                type = "M", personneId = roles.marie.id, date = d, commune = lieu.trim(), dept = dept, rapide = true,
+                                marieeId = roles.mariee.id, marieeNom = roles.mariee.nom, marieePrenoms = roles.mariee.prenoms
+                            )
+                        )
                     } else {
                         onEnregistrer(ActeSaisie(type = type, personneId = p.id, date = d, commune = lieu.trim(), dept = dept, rapide = true))
                     }
                     onFermer()
                 },
-                enabled = cible != null && (date.isNotBlank() || lieu.isNotBlank()) && !lieuInvalide && diag?.bloquant != true
+                enabled = cible != null && (date.isNotBlank() || lieu.isNotBlank()) && !lieuInvalide && diag?.bloquant != true && !sexesIncompatibles && !conjointNonChoisi
             ) { Text("Enregistrer") }
         },
         dismissButton = { TextButton(onClick = onFermer) { Text("Annuler") } }

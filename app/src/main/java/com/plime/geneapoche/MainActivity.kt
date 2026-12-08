@@ -1638,15 +1638,21 @@ fun AppEcran(
                 message = "Acte non enregistr\u00E9 : personne concern\u00E9e non identifi\u00E9e."
                 return
             }
-            val avant = instantaneActe(cibleR, a.type)
+            // v0.180 : mariage rapide : la fiche du conjoint (mariee) est aussi concernee (liens d'union, date, lieu).
+            val conjR = if (a.type == "M") personneParId(personnes, a.marieeId) else null
+            val concernesR = listOfNotNull(cibleR, conjR)
+            val avant = concernesR.map { instantaneActe(it, a.type) to etatUnion(it) }
             enregistrerActe(a.copy(rapide = false), true)
-            val apres = instantaneActe(cibleR, a.type)
+            val apres = concernesR.map { instantaneActe(it, a.type) to etatUnion(it) }
             if (avant != apres) {
                 val typeR = a.type
                 modele.annulationEnregistrement = {
-                    restaurerInstantaneActe(cibleR, typeR, avant)
+                    concernesR.forEachIndexed { i, q ->
+                        restaurerInstantaneActe(q, typeR, avant[i].first)
+                        restaurerEtatUnion(q, avant[i].second)
+                    }
                     IndexPersonnes.invalider()
-                    enregistrer(false, setOf(cibleR.id))
+                    enregistrer(false, concernesR.map { it.id }.toSet())
                     message = "\u00C9v\u00E9nement annul\u00E9."
                 }
                 message = "\u00C9v\u00E9nement enregistr\u00E9 : " + intituleActeRapide(a.type).substringBefore(" vu") +

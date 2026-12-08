@@ -102,3 +102,62 @@ fun restaurerInstantaneActe(p: Personne, type: String, v: List<String>) {
         "S" -> { p.dateSepulture = v[0]; p.heureSepulture = v[1]; p.lieuSepulture = v[2]; p.deptSepulture = v[3] }
     }
 }
+
+// ---------------------------------------------------------------- Mariage : conjoint (v0.180)
+
+// Marié (homme) et mariée (femme) d'un acte de mariage, déduits des sexes des deux fiches.
+class RolesMariage(val marie: Personne, val mariee: Personne)
+
+// null si les deux fiches sont du même sexe connu (l'acte ne peut pas être enregistré).
+fun rolesMariage(p: Personne, c: Personne): RolesMariage? {
+    val sp = p.sexe.trim()
+    val sc = c.sexe.trim()
+    if (sp.isNotEmpty() && sp == sc) return null
+    return if (sp == "F" || sc == "M") RolesMariage(c, p) else RolesMariage(p, c)
+}
+
+fun couplesLies(a: Personne, b: Personne): Boolean =
+    b.id in a.tousConjoints() || a.id in b.tousConjoints()
+
+// Date, lieu et département du mariage de ce couple, tels qu'ils figurent dans la fiche du marié.
+fun donneesMariage(marie: Personne, mariee: Personne): Triple<String, String, String> {
+    if (marie.conjoint == mariee.id) return Triple(marie.dateMariage.trim(), marie.lieuMariage.trim(), marie.deptMariage)
+    val u = marie.unions.firstOrNull { it.conjointId == mariee.id }
+    return if (u != null) Triple(u.date.trim(), u.lieu.trim(), u.dept) else Triple("", "", "")
+}
+
+// Contrôle de cohérence d'un mariage rapide entre deux fiches choisies.
+fun diagnosticMariageRapide(marie: Personne, mariee: Personne, date: String, lieu: String): DiagnosticActeRapide? {
+    val d = normaliserDate(date).trim()
+    if (couplesLies(marie, mariee)) {
+        val (dEx, lEx, _) = donneesMariage(marie, mariee)
+        if (dEx.isEmpty() && lEx.isEmpty()) return null
+        val resume = (dEx.ifEmpty { "date inconnue" }) + (if (lEx.isNotEmpty()) " à " + communeLisible(lEx) else "")
+        if (d.isNotEmpty() && d == dEx && memeLieu(lEx, lieu)) {
+            return DiagnosticActeRapide("Déjà saisi dans les fiches : $resume. Rien à ajouter.", true)
+        }
+        if (d.isNotEmpty() && dEx.isNotEmpty() && d != dEx) {
+            return DiagnosticActeRapide("Les fiches indiquent déjà $resume pour ce couple. Votre date diffère : corrigez-la dans la fiche si l'acte la contredit.", true)
+        }
+        return DiagnosticActeRapide("Déjà dans les fiches : $resume.", false)
+    }
+    val autre = if (marie.tousConjoints().isNotEmpty()) marie else if (mariee.tousConjoints().isNotEmpty()) mariee else null
+    if (autre != null) {
+        return DiagnosticActeRapide(
+            (autre.prenoms + " " + autre.nom).trim() + " a déjà une union : ce mariage sera ajouté comme remariage.", false
+        )
+    }
+    return null
+}
+
+// Liens d'union et sexe d'une fiche, pour annuler une saisie rapide de mariage.
+data class EtatUnion(val conjoint: Long, val supp: List<Long>, val unions: List<InfoUnion>, val sexe: String)
+
+fun etatUnion(p: Personne) = EtatUnion(p.conjoint, p.conjointsSupp.toList(), p.unions.map { it.copy() }, p.sexe)
+
+fun restaurerEtatUnion(p: Personne, e: EtatUnion) {
+    p.conjoint = e.conjoint
+    p.conjointsSupp = e.supp.toMutableList()
+    p.unions = e.unions.map { it.copy() }.toMutableList()
+    p.sexe = e.sexe
+}
