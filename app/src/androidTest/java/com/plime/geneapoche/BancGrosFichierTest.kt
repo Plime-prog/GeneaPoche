@@ -644,7 +644,7 @@ class BancGrosFichierTest {
         var msgVu = ""
         var annule = false
         repeat(40) { i ->
-            if (i == 1 || i == 5 || i == 12) Log.i(TAG, "SNACK-SONDE " + i + " : " + textesVisibles().take(400))
+            if (i == 1 || i == 8 || i == 14 || i == 20 || i == 26 || i == 33) Log.i(TAG, "SNACK-SONDE " + i + " : " + textesVisibles().take(700))
             val m = device.findObject(By.textContains("\u00C9v\u00E9nement enregistr"))
             if (m != null && msgVu.isEmpty()) { msgVu = m.text; Log.i(TAG, "MESSAGE-EVENEMENT : " + msgVu) }
             if (annuler && !msgVu.isEmpty() && toucher("Annuler")) { annule = true; return@repeat }
