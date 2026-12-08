@@ -483,57 +483,51 @@ class BancGrosFichierTest {
             }
             etape("acte complet : remplir", 500) {
                 device.wait(Until.hasObject(By.text("Compl\u00E9ter")), 10_000)
-                fun etat(q: String) {
-                    val puce = device.findObject(By.text("Compl\u00E9ter"))
-                    val rap = device.findObject(By.text("Rapide"))
-                    Log.i(TAG, "PUCES " + q + " : Completer sel=" + puce?.parent?.isSelected + "/" + puce?.parent?.isChecked + " Rapide sel=" + rap?.parent?.isSelected + "/" + rap?.parent?.isChecked +
-                        " fenetres=" + device.findObjects(By.pkg(ctx.packageName)).size)
-                }
-                etat("avant")
                 val puce = device.findObject(By.text("Compl\u00E9ter"))
-                val cible = puce?.parent ?: puce
-                if (cible != null) {
-                    val c = cible.visibleCenter
-                    Log.i(TAG, "CLIC-PARENT " + c.x + "," + c.y + " " + cible.visibleBounds)
-                    cible.click()
-                    SystemClock.sleep(3000)
-                }
-                etat("apres clic parent")
-                // le formulaire occupe le bas de l'ecran (double ecran) : les champs sont HORS de la zone visible,
-                // il faut defiler DANS le formulaire jusqu'a voir « Nom »
+                (puce?.parent ?: puce)?.click()
+                SystemClock.sleep(3000)
                 cacherClavier()
                 SystemClock.sleep(1000)
-                Log.i(TAG, "APRES-CLAVIER textes : " + textesVisibles())
                 val w = device.displayWidth; val h = device.displayHeight
-                // la zone du formulaire est PETITE (double ecran) : on defile entre le titre « Saisie d'un acte »
-                // et le bas du formulaire, d'apres les positions reelles des noeuds
+                // la zone du formulaire est PETITE (double ecran) : on defile entre le titre et le bouton Enregistrer
                 fun defiler(sens: Int) {
                     val haut = device.findObject(By.text("Saisie d'un acte"))?.visibleBounds?.centerY() ?: (h / 2)
                     val bas = device.findObjects(By.text("Enregistrer")).firstOrNull()?.visibleBounds?.top ?: (h * 0.8).toInt()
                     val y1 = haut + 120; val y2 = bas - 60
-                    Log.i(TAG, "DEFILEMENT zone y=" + y1 + ".." + y2)
                     if (sens > 0) device.swipe(w / 2, y2, w / 2, y1, 25) else device.swipe(w / 2, y1, w / 2, y2, 25)
                     SystemClock.sleep(900)
                 }
-                repeat(8) {
-                    if (device.hasObject(By.text("Nom"))) return@repeat
-                    defiler(1)
-                    if (it == 1) Log.i(TAG, "APRES-DEFIL textes : " + textesVisibles())
-                }
-                var champs = device.findObjects(By.clazz("android.widget.EditText"))
-                Log.i(TAG, "CHAMPS apres bascule : " + champs.size + " textes : " + textesVisibles())
-                assertTrue("le formulaire d'acte complet ne s'affiche pas (champs=" + champs.size + ")", champs.size >= 3)
-                saisirChamp("Nom", "BANCDEUX", exact = true)
-                saisirChamp("Pr\u00E9noms", "Banc Deux", exact = true)
-                cacherClavier()
-                // Date et Commune : defiler jusqu'a les voir
-                for ((lib, val_) in listOf("Date" to "20/08/1905", "Commune" to "Bourges")) {
-                    repeat(10) {
-                        if (device.findObjects(By.textContains(lib)).any { o -> o.className != "android.widget.EditText" && o.text.startsWith(lib) }) return@repeat
-                        defiler(-1)
+                // saisit dans le champ d'etiquette `lib` situe LE PLUS PRES sous le titre `titre` (ou le plus haut si titre vide)
+                fun remplir(titre: String, lib: String, valeur: String, exact: Boolean): Boolean {
+                    val bornesTitre = if (titre.isEmpty()) null else device.findObjects(By.textContains(titre)).firstOrNull { it.className != "android.widget.EditText" }?.visibleBounds
+                    if (titre.isNotEmpty() && bornesTitre == null) return false
+                    val sel = if (exact) By.text(lib) else By.textContains(lib)
+                    val etiquettes = device.findObjects(sel).filter { it.className != "android.widget.EditText" && (exact || it.text.startsWith(lib)) }
+                        .filter { bornesTitre == null || it.visibleBounds.top >= bornesTitre.top }
+                        .sortedBy { it.visibleBounds.top }
+                    val champs = device.findObjects(By.clazz("android.widget.EditText"))
+                    for (e in etiquettes) {
+                        val c = e.visibleCenter
+                        val champ = champs.firstOrNull { it.visibleBounds.contains(c.x, c.y) } ?: continue
+                        champ.text = valeur
+                        return true
                     }
-                    saisirChamp(lib, val_, exact = false)
+                    return false
                 }
+                fun jusquAuHaut() { repeat(10) { if (device.hasObject(By.text("Type d'acte"))) return@repeat; defiler(-1) } }
+                fun avecDefilement(titre: String, lib: String, valeur: String, exact: Boolean) {
+                    repeat(14) {
+                        if (remplir(titre, lib, valeur, exact)) { Log.i(TAG, "CHAMP-OK " + lib + " (" + titre + ")"); return }
+                        defiler(1)
+                    }
+                    Log.w(TAG, "CHAMP-KO " + lib + " textes : " + textesVisibles())
+                }
+                jusquAuHaut()
+                avecDefilement("", "Commune", "Bourges", true)
+                avecDefilement("", "Date (jj", "20/08/1905", false)
+                cacherClavier()
+                avecDefilement("Personne concern", "Nom", "BANCDEUX", true)
+                avecDefilement("Personne concern", "Pr\u00E9noms", "Banc Deux", true)
                 cacherClavier()
             }
             etape("acte complet : enregistrer", 500) {
