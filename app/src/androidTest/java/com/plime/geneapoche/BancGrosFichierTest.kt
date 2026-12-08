@@ -641,15 +641,15 @@ class BancGrosFichierTest {
         SystemClock.sleep(500)
         cacherClavier()
         assertTrue("bouton Enregistrer du dialogue introuvable", toucher("Enregistrer"))
+        // v0.181 : le message attend la fin de l'enregistrement (fenetre « Enregistrement en cours... », ~5 s par
+        // sauvegarde sur 5 000 personnes, plusieurs sauvegardes de suite) : on l'attend jusqu'a 90 s.
         var msgVu = ""
         var annule = false
-        repeat(40) { i ->
-            if (i == 1 || i == 8 || i == 14 || i == 20 || i == 26 || i == 33) Log.i(TAG, "SNACK-SONDE " + i + " : " + textesVisibles().take(700))
-            val m = device.findObject(By.textContains("\u00C9v\u00E9nement enregistr"))
-            if (m != null && msgVu.isEmpty()) { msgVu = m.text; Log.i(TAG, "MESSAGE-EVENEMENT : " + msgVu) }
-            if (annuler && !msgVu.isEmpty() && toucher("Annuler")) { annule = true; return@repeat }
-            if (!annuler && !msgVu.isEmpty()) return@repeat
-            Thread.sleep(300)
+        val m = device.wait(Until.findObject(By.textContains("\u00C9v\u00E9nement enregistr")), 90_000)
+        if (m != null) {
+            msgVu = m.text
+            Log.i(TAG, "MESSAGE-EVENEMENT : " + msgVu)
+            if (annuler) annule = toucher("Annuler")
         }
         Log.i(TAG, "ACTE-RAPIDE " + typeLibelle + " message=" + msgVu + " annule=" + annule)
         if (annuler) assertTrue("le message avec Annuler n'a pas pu etre touche (v0.181 : il reste ~10 s)", annule)
