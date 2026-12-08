@@ -488,8 +488,13 @@ class BancGrosFichierTest {
                 repeat(4) {
                     if (device.hasObject(By.text("Nom"))) return@repeat
                     val puce = device.findObject(By.text("Compl\u00E9ter"))
-                    if (puce != null) { val c = puce.visibleCenter; device.click(c.x, c.y) } else Log.w(TAG, "PUCE-COMPLETER-KO textes : " + textesVisibles())
+                    if (puce != null) {
+                        val c = puce.visibleCenter
+                        Log.i(TAG, "PUCE-COMPLETER essai " + it + " centre=" + c.x + "," + c.y + " bounds=" + puce.visibleBounds + " cliquable=" + puce.isClickable + " parent=" + (puce.parent?.className ?: "-") + "/" + (puce.parent?.isClickable))
+                        if (it % 2 == 0) puce.click() else device.click(c.x, c.y)
+                    } else Log.w(TAG, "PUCE-COMPLETER-KO textes : " + textesVisibles())
                     SystemClock.sleep(1500)
+                    Log.i(TAG, "APRES-PUCE essai " + it + " textes : " + textesVisibles())
                 }
                 var champs = device.findObjects(By.clazz("android.widget.EditText"))
                 repeat(40) {
