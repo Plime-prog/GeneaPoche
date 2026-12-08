@@ -2417,6 +2417,7 @@ fun AppEcran(
                 annulationPossible = modele.annulation != null,
                 // v0.175 : un enregistrement peut etre annule.
                 annulationEnregistrementPossible = modele.annulationEnregistrement != null,
+                blocage = modele.blocage,
                 // v0.175 : date de la derniere sauvegarde (rappel).
                 derniereSauvegarde = modele.derniereSauvegarde,
                 // v0.78 : paires de doublons "gardees les deux".

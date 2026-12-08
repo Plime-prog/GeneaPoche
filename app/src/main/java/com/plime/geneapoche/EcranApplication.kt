@@ -176,6 +176,8 @@ class EtatApplication(
     val annulationPossible: Boolean = false,
     // v0.175 : un enregistrement (evenement, saisie rapide) peut etre annule.
     val annulationEnregistrementPossible: Boolean = false,
+    // v0.181 : un travail long bloque l'ecran (fenetre « Enregistrement en cours... ») : les messages attendent la fin.
+    val blocage: Boolean = false,
     // v0.175 : date (ms) de la derniere sauvegarde .gpbak (rappel).
     val derniereSauvegarde: Long = 0L,
     // v0.78 : paires de doublons "gard\u00E9es les deux" (diagnostic).
@@ -403,8 +405,10 @@ fun EcranApplication(
     // G3-19 : retours utilisateur en Snackbar (plus de dialogue "Information"),
     // avec "Annuler" apres une suppression de personne.
     val etatSnackbar = remember { SnackbarHostState() }
-    LaunchedEffect(message) {
-        if (message.isNotEmpty()) {
+    // v0.181 : le message (et son bouton Annuler) n'est affiche qu'APRES la fenetre « Enregistrement en cours... » :
+    // avant, sur une grande base, ses ~4 s s'ecoulaient derriere cette fenetre et Annuler n'etait jamais visible.
+    LaunchedEffect(message, blocage) {
+        if (message.isNotEmpty() && !blocage) {
             val apresSuppression = message == "Personne supprim\u00E9e." && annulationPossible
             // v0.175 : Annuler aussi apres un enregistrement (evenement
             // libre, saisie rapide) tant que l'annulation est en attente.

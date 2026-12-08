@@ -19,7 +19,7 @@ Périmètre : France uniquement, actes N/B/M/D/S.
 - **Fiches par événements** : N/B/M/D/S regroupés dans l'ordre généalogique NBMDS, éditable par appui long via la saisie d'acte pré-remplie depuis la fiche.
 - **Saisie d'acte** : témoins, coche « Signe » derrière chaque personne citée, prêtre, officier d'état civil, transcription, conjoint survivant ou décédé persisté sur les actes D/S, enfant déclarant sur un décès ; actes enrichis (déclaration, légitimité, contrat de mariage, cérémonie, cimetière…).
 - **Numérotation automatique** : Sosa-Stradonitz et d'Aboville, rien ne se saisit.
-- **v0.181** : le message « Événement enregistré » et son bouton **Annuler** restent affichés environ 10 secondes (au lieu de 4).
+- **v0.181** : le message « Événement enregistré » et son bouton **Annuler** s'affichent après la fenêtre « Enregistrement en cours… » (avant, ils expiraient derrière) et restent environ 10 secondes.
 - **v0.180** : saisie rapide d'un mariage avec **conjoint(e)** : choix de la fiche (recherche nom ou prénom), marié et mariée déduits des sexes, remariage reconnu, contrôle des doublons, annulation des liens d'union.
 - **v0.179** : la recherche de la liste des personnes porte sur toutes les fiches, quel que soit l'onglet (Aboville, Autres, lettre).
 - **v0.178** : la saisie rapide (naissance, mariage, décès, sépulture, baptême) écrit dans la fiche comme un acte complet : biographie, « Sa vie », chronologie, formulaire d'acte ; bouton Annuler.

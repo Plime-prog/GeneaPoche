@@ -101,7 +101,7 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 
 ## Ajouts v0.181
 
-- `EcranApplication` : le Snackbar « Événement enregistré » (avec Annuler) utilise `SnackbarDuration.Long` ; les autres messages restent en `Short`. Le banc émulateur peut ainsi toucher Annuler et vérifier l'annulation.
+- `EcranApplication` : `EtatApplication.blocage` (= `modele.blocage`) ; le `LaunchedEffect` du Snackbar attend la fin du blocage avant d'afficher un message (sinon le message expirait derrière la fenêtre « Enregistrement en cours… »). Le Snackbar « Événement enregistré » (avec Annuler) utilise `SnackbarDuration.Long`, les autres restent en `Short`.
 
 ## Ajouts v0.180
 
