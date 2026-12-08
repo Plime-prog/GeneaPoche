@@ -475,6 +475,63 @@ class BancGrosFichierTest {
             etape("Saisie : onglet") {
                 if (!toucher("Saisie")) { device.pressBack(); SystemClock.sleep(1000); assertTrue("ecran Saisie introuvable", toucher("Saisie")) }
             }
+            // --- v0.180 : formulaire d'acte COMPLET (mode « Compléter ») : naissance d'une personne nouvelle
+            etape("acte complet : ouvrir la naissance", 800) {
+                var ok = toucher("N \u00B7 Naissance")
+                if (!ok) { toucher("Saisie"); SystemClock.sleep(1000); ok = toucher("N \u00B7 Naissance") }
+                assertTrue("puce N \u00B7 Naissance introuvable", ok)
+            }
+            etape("acte complet : remplir", 500) {
+                if (!toucher("Compl\u00E9ter")) Log.w(TAG, "PUCE-COMPLETER-KO textes : " + textesVisibles())
+                var champs = device.findObjects(By.clazz("android.widget.EditText"))
+                repeat(40) {
+                    if (champs.size >= 3) return@repeat
+                    SystemClock.sleep(500)
+                    champs = device.findObjects(By.clazz("android.widget.EditText"))
+                }
+                if (champs.size < 3) Log.w(TAG, "FORMULAIRE-KO textes : " + textesVisibles())
+                assertTrue("le formulaire d'acte complet ne s'affiche pas", champs.size >= 3)
+                saisirChamp("Nom", "BANCDEUX", exact = true)
+                saisirChamp("Pr\u00E9noms", "Banc Deux", exact = true)
+                saisirChamp("Date", "20/08/1905", exact = false)
+                saisirChamp("Commune", "Bourges", exact = true)
+                cacherClavier()
+            }
+            etape("acte complet : enregistrer", 500) {
+                assertTrue("bouton Enregistrer introuvable", toucher("Enregistrer"))
+                if (device.wait(Until.hasObject(By.text("Noms inconnus")), 10_000)) {
+                    assertTrue("bouton Creer les fiches introuvable", toucher("Cr\u00E9er les fiches"))
+                }
+                device.findObject(By.text("Enregistrer quand m\u00EAme"))?.click()
+            }
+            etape("acte complet : enregistrement en arriere-plan") { attendreFinEnregistrement() }
+            etape("acte complet : la fiche BANCDEUX figure dans la liste avec sa date", 1500) {
+                var liste = device.hasObject(By.text("Rechercher un nom ou un lieu"))
+                repeat(4) {
+                    if (liste) return@repeat
+                    if (!toucher("Personnes")) device.pressBack()
+                    SystemClock.sleep(1000)
+                    liste = device.hasObject(By.text("Rechercher un nom ou un lieu"))
+                }
+                assertTrue("champ de recherche introuvable", liste)
+                assertTrue("champ de recherche introuvable", toucher("Rechercher un nom ou un lieu"))
+                taper("BANCDEUX")
+                cacherClavier()
+                var vu = false
+                repeat(30) {
+                    if (vu) return@repeat
+                    vu = device.findObjects(By.textContains("BANCDEUX")).any { it.className != "android.widget.EditText" && it.text.contains("20/08/1905") }
+                    if (!vu) SystemClock.sleep(500)
+                }
+                if (!vu) Log.w(TAG, "BANCDEUX-ABSENT textes : " + textesVisibles())
+                assertTrue("la fiche BANCDEUX (n\u00E9e le 20/08/1905) n'est pas dans la liste", vu)
+                Log.i(TAG, "ACTE-COMPLET-VERIFIE : fiche creee avec sa date")
+                effacer(0)
+                cacherClavier()
+            }
+            etape("Saisie : retour", 1000) {
+                if (!toucher("Saisie")) { device.pressBack(); SystemClock.sleep(1000); toucher("Saisie") }
+            }
             // --- acte de naissance complet : creation de fiche verifiee
             etape("verification : la fiche BANCTEST est dans Personnes", 1500) {
                 // l'enregistrement peut avoir ouvert la nouvelle fiche : revenir
