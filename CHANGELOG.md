@@ -1,5 +1,14 @@
 # Historique des versions
 
+## v0.180 — Conjoint dans la saisie rapide d'un mariage
+
+- Saisie rapide d'un mariage : champ facultatif « Conjoint(e) » (recherche par nom ou prénom, dans tous les ordres, sans accents). Le conjoint déjà lié à la fiche est proposé d'office.
+- Le **marié** et la **mariée** se déduisent des sexes des deux fiches ; deux fiches du même sexe sont refusées avec un message clair.
+- Les époux sont rattachés l'un à l'autre, avec date et lieu du mariage dans les deux fiches ; un mariage avec un nouveau conjoint est enregistré comme **remariage** (le premier mariage reste intact).
+- Contrôle de cohérence : couple déjà lié avec la même date = refus (rien à ajouter) ; date différente = refus (corriger dans la fiche) ; remariage = simple avertissement.
+- Le bouton **Annuler** rétablit aussi les liens d'union et la date des deux fiches.
+- Vérifié par 5 tests JVM (`MariageRapideTest`) ; non essayé sur le téléphone.
+
 ## v0.179 — Recherche dans toutes les fiches
 
 - Dans **Personnes**, la recherche porte désormais sur **toutes** les fiches, même si l'onglet « Aboville », « Autres » ou une lettre est sélectionné (avant : « Aucun résultat » pour une fiche sans numéro). Découvert par le banc émulateur.

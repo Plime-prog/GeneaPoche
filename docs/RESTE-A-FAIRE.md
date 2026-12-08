@@ -31,6 +31,8 @@
 - Branches `retours-v…` et `banc-*` conservées (règle du projet) ; listes de suppression possibles dans `docs/BRANCHES-A-SUPPRIMER-*.md`.
 - Mettre à jour la documentation à chaque version (README, CHANGELOG, ARCHITECTURE, ce fichier).
 
+**Fait le 8 décembre (v0.180)** : conjoint dans la saisie rapide d'un mariage (voir CHANGELOG). Non essayé sur le téléphone ; le banc émulateur ne l'exerce pas.
+
 ## 0. Banc d'essai émulateur (v0.174, étendu v0.176)
 
 **État au 6 décembre** : v0.176 publiée. Le banc émulateur (#69) réussit ses trois parcours : acte rapide vérifié dans la chronologie puis annulé, acte de naissance complet (fiche créée), source créée et visible dans le carnet. L'application est inchangée par rapport à la v0.175 ; le banc a été rendu plus robuste (navigation, défilement, recherche au clavier, relance si le lancement échoue). Rien n'est mesuré sur le téléphone.

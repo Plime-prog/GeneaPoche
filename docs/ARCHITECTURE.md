@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 7 décembre 2026 (v0.179). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 8 décembre 2026 (v0.180). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Aucune permission Android, aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (74 fichiers, ~25 700 lignes) ; tests JVM dans `app/src/test/…` (55 fichiers, 438 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Aucune permission Android, aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (74 fichiers, ~25 700 lignes) ; tests JVM dans `app/src/test/…` (56 fichiers, 443 tests).
 
 ## Couches
 
@@ -98,6 +98,10 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 - `decoderImageReduite` : 2048 px par défaut ; `android:largeHeap` ; `resumeMemoire`, `extraireFils` dans `DiagnosticBlocage`.
 - `departementsUtilises` (Geographie.kt) : damier limité aux départements présents.
 - Biographie : enfants via `enfantsChrono`.
+
+## Ajouts v0.180
+
+- Mariage rapide avec conjoint : `rolesMariage` (marié/mariée selon les sexes, refus si même sexe), `diagnosticMariageRapide` (couple déjà lié : doublon ou date différente bloquants ; remariage signalé), `donneesMariage` (pré-remplissage), `EtatUnion` / `restaurerEtatUnion` (annulation des liens d'union et du sexe). `ActeSaisie.marieeId` est renseigné par `DialogueActeRapide` ; `enregistrerActe` (branche rapide) mémorise et restaure les deux fiches. Aucun changement de MainActivity au-delà de cette branche.
 
 ## Ajouts v0.179
 
