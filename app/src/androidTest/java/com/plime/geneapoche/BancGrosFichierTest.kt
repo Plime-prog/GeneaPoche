@@ -501,11 +501,15 @@ class BancGrosFichierTest {
                 etat("apres clic parent")
                 // le formulaire occupe le bas de l'ecran (double ecran) : les champs sont HORS de la zone visible,
                 // il faut defiler DANS le formulaire jusqu'a voir « Nom »
+                cacherClavier()
+                SystemClock.sleep(1000)
+                Log.i(TAG, "APRES-CLAVIER textes : " + textesVisibles())
                 val w = device.displayWidth; val h = device.displayHeight
                 repeat(8) {
                     if (device.hasObject(By.text("Nom"))) return@repeat
-                    device.swipe(w / 2, (h * 0.85).toInt(), w / 2, (h * 0.62).toInt(), 20)
+                    device.swipe(w / 2, (h * 0.80).toInt(), w / 2, (h * 0.55).toInt(), 20)
                     SystemClock.sleep(900)
+                    if (it == 1) Log.i(TAG, "APRES-DEFIL textes : " + textesVisibles())
                 }
                 var champs = device.findObjects(By.clazz("android.widget.EditText"))
                 Log.i(TAG, "CHAMPS apres bascule : " + champs.size + " textes : " + textesVisibles())
