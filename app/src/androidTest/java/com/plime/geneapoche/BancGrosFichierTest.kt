@@ -675,10 +675,14 @@ class BancGrosFichierTest {
         cacherClavier()
         SystemClock.sleep(1500)
         assertTrue("fiche introuvable", device.wait(Until.hasObject(By.textContains(nom)), 15_000))
-        device.findObject(By.textContains(nom))?.click()
-        SystemClock.sleep(1000)
+        // attention : le champ de recherche contient lui aussi le nom : on clique la LIGNE de la liste
         var ouverte = false
         repeat(3) {
+            if (ouverte) return@repeat
+            val ligne = device.findObjects(By.textContains(nom)).firstOrNull { it.className != "android.widget.EditText" }
+            ligne?.click()
+            SystemClock.sleep(1000)
+            if (device.wait(Until.hasObject(By.text("Biographie")), 8_000)) { ouverte = true; return@repeat }
             if (toucher("Fiche") && device.wait(Until.hasObject(By.text("Biographie")), 8_000)) { ouverte = true; return@repeat }
             Log.w(TAG, "FICHE-OUVERTURE-KO essai " + it + " textes : " + textesVisibles())
         }
