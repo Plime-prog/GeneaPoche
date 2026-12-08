@@ -46,6 +46,10 @@ Sur la fiche **BANCTEST** (posée dans les données de départ : née le 12/06/1
 
 Limites constatées par ce banc : le message « Événement enregistré » et son bouton **Annuler** disparaissent avant que le banc puisse les toucher (l'enregistrement de fond dure ~5 s sur 5 000 personnes) : l'annulation n'est donc **pas** exercée ici, seulement testée en JVM (`ActeRapideTest`). Le formulaire d'acte complet (naissance avec création de fiche) n'est **pas** piloté : il s'ouvre en mode « Rapide » et demande de choisir une personne ; l'ancienne vérification passait sans rien créer (elle prenait le texte du champ de recherche pour la fiche). Le banc a aussi montré que la liste des personnes peut rester sur l'onglet « Aboville » (fiches numérotées seulement) : la recherche d'une fiche sans numéro y donne « Aucun résultat » tant qu'on n'a pas touché « A–Z ».
 
+## Essai du formulaire d'acte complet (8 décembre) : non abouti
+
+Quatre exécutions successives (branche `banc-v0180`) ont tenté de piloter le formulaire « N · Naissance » en mode **Compléter** pour créer la personne « BANCDEUX ». Le banc ouvre bien le formulaire et touche la puce « Compléter » (clic réel sur sa zone cliquable, vérifié par les coordonnées), mais **l'écran reste en mode « Rapide »** : les champs Nom, Prénoms et Date n'apparaissent jamais. Cause non établie : soit la puce ne réagit pas au geste de l'outil de test, soit un défaut réel d'affichage (à vérifier sur le téléphone : ouvrir Saisie → Naissance → « Compléter »). Aucune modification de l'application ; l'étape n'est pas conservée dans le banc.
+
 ## Ce que ça ne prouve PAS
 
 - **Ce n'est pas votre Samsung SM-A325F.** Le processeur du serveur est différent (souvent plus rapide qu'un téléphone d'entrée de gamme) : un temps de 1,6 s ici peut valoir bien plus sur le téléphone. Le banc sert à **repérer les écrans qui deviennent lents**, pas à garantir un temps. Comparer toujours avec vos rapports de gel.

@@ -14,7 +14,7 @@
 - Lancer la revue des tâches (statut, priorité, échéance, durée).
 
 **2. Banc émulateur — couverture à ajouter (par ordre d'utilité)**
-1. Formulaire d'acte **complet** (mode « Compléter ») : naissance avec création de fiche, mariage, enfant ajouté. Le banc ne le pilote pas encore (voir `docs/BANC-EMULATEUR.md`). Aussi : rendre attrapable le message « Événement enregistré » pour exercer le bouton Annuler.
+1. Formulaire d'acte **complet** (essai du 8 décembre non abouti : la puce « Compléter » ne bascule pas sous le banc ; à confirmer sur le téléphone) (mode « Compléter ») : naissance avec création de fiche, mariage, enfant ajouté. Le banc ne le pilote pas encore (voir `docs/BANC-EMULATEUR.md`). Aussi : rendre attrapable le message « Événement enregistré » pour exercer le bouton Annuler.
 2. Import de `Test.ged` par le sélecteur de fichiers.
 3. Écrans Personnes, Statistiques et Arbre avec 5 000 personnes.
 4. Petit écran, grande police, Android plus ancien (le banc tourne sur x86, pas sur le processeur du A32).
