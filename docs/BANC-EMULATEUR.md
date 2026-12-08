@@ -61,3 +61,12 @@ Plusieurs exécutions successives (branches `banc-v0180` et `banc-v0180b`) ont t
 
 Ajouter des étapes dans `BancGrosFichierTest.etape(...)`, ou une entrée dans la matrice du workflow (`appareil` = profil `avdmanager list device`, `api` = niveau Android).
 
+## Essai du bouton Annuler (8 décembre) : non abouti, piste ouverte
+
+Plusieurs exécutions (branche `banc-annuler`, avec traces temporaires dans l'application, retirées ensuite) ont cherché à toucher « Annuler » après une sépulture rapide. Constats **établis par les traces** :
+
+- le message « Événement enregistré : Acte de sépulture du 03/03/1950 » **est bien produit** et l'annulation est bien disponible (`annulable=true`) ;
+- il est produit **pendant** la fenêtre « Enregistrement en cours… » (`blocage=true`) ;
+- sur la tablette comme sur le téléphone virtuel, le banc ne l'a **jamais vu** à l'écran, même en le guettant 90 secondes ; le seul message affiché ensuite est « Diagnostic de l'arbre : 7898 point(s) à examiner », en fin de parcours.
+
+Un correctif d'essai (afficher les messages seulement après la fin de l'enregistrement, et 10 s au lieu de 4 s) n'a **pas** permis de le voir non plus ; il n'a donc pas été conservé, faute de preuve qu'il améliore quoi que ce soit. Cause non établie. **À vérifier sur le téléphone** : enregistrer un acte rapide et regarder si « Annuler » apparaît (le retour du 7 décembre disait : « Pas vu »). Si non, c'est un défaut réel de l'application, à corriger en s'appuyant sur ces traces.
