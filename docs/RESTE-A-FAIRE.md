@@ -65,11 +65,11 @@ Toutes les mesures de performance (import de `Test.ged` : 5 000 personnes fictiv
 - Personnes, Statistiques et Arbre peuvent recalculer à chaque affichage : à vérifier écran par écran avec un rapport précis.
 - La base réelle (146 personnes) n'est pas concernée par ces lenteurs.
 
-## 4. À revoir ensemble : les tâches et le journal de recherches (pas tout de suite)
+## 4. Tâches et journal de recherches : harmonisation faite en v0.181 (9 décembre)
 
-Demande du 7 décembre : « Tâches, recherches, priorités, échéances à refondre. Cela ne me plaît pas. Tout le principe du journal de recherches n'est pas assez fonctionnel pour l'instant. » Le menu des recherches minutées (« Que faire en 10 minutes ce soir ? ») disparaîtra ou sera réaménagé : le « petit écran figé » associé n'est donc plus suivi. Rien n'est modifié en attendant le cahier des charges.
+Fait : une recherche est une tâche (même ligne, même menu), regroupement par génération, 5 du jour par défaut, suppression de « Que faire en dix minutes ce soir ? », de la durée et de l'échéance, filtre de priorité, notes, acte non enregistré = recherche, priorité haute par défaut (actes non enregistrés, Sosas), commune contrôlée dans la recherche avancée. Voir CHANGELOG et `docs/TACHES-ET-CALENDRIERS.md`.
 
-Annoncé par l'utilisateur : « nous reverrons les tâches » (statut, priorité, échéance, durée, carte « que faire en 10 minutes ce soir ? »). Rien n'est modifié en attendant ses retours. Voir `docs/TACHES-ET-CALENDRIERS.md`.
+À confirmer sur le téléphone : l'aspect (couleurs, pastilles), la lecture de « ascendants » pour les 5 du jour (retenue : les recherches « Rechercher son père / sa mère », pas les Sosas), le volume de recherches créées par « acte non enregistré » sur une grande base (le banc émulateur mesure le gel éventuel). Le « petit écran figé » après les recherches minutées est sans objet : ce menu a disparu.
 
 ## 5. Calendriers et historique
 

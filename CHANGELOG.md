@@ -1,5 +1,18 @@
 # Historique des versions
 
+## v0.181 — Harmonisation du Journal : recherches et tâches
+
+Demande du 9 décembre : recherches et tâches n'ont pas été créées en même temps, d'où une impression de doublon.
+
+- **Une recherche est une tâche** : mêmes ligne (barre et pastilles colorées : statut, priorité, note) et même menu (statut, priorité, note, ouvrir la fiche, faire la recherche, supprimer) dans **Toutes**, **5 du jour** et **Tâches**.
+- **Regroupement par génération** (G0 de cujus, G1 parents… puis Latéraux et Sans numéro), comme dans Manques, sur les trois menus.
+- **5 du jour** (ex-Priorités) devient le menu par défaut dès qu'on touche Journal ; il ne propose plus de recherche d'ascendants (« Rechercher son père / sa mère ») ni de personne sans numéro.
+- **Tâches** : « Que faire en dix minutes ce soir ? », la durée estimée et l'échéance sont supprimés ; nouveau filtre de priorité (haute, normale, basse) ; statut : à faire, en cours, en attente ; zone de notes comme une recherche.
+- **Un acte non enregistré est une recherche** (« Retrouver l'acte de … ») ; **priorité haute par défaut** pour tout acte non enregistré et pour toutes les recherches concernant un Sosa. Les recherches déjà existantes sont mises à niveau une seule fois (celles dont vous avez changé la priorité, le statut ou la note ne sont pas touchées).
+- **Recherche avancée** : la commune est contrôlée (choix dans la liste des communes).
+- **Manques** : inchangé.
+- Vérifié par 6 nouveaux tests JVM (JournalHarmonisationTest, ActeNonEnregistreTest) et 3 tests des tâches adaptés ; non essayé sur le téléphone.
+
 ## v0.180 — Conjoint dans la saisie rapide d'un mariage
 
 - Saisie rapide d'un mariage : champ facultatif « Conjoint(e) » (recherche par nom ou prénom, dans tous les ordres, sans accents). Le conjoint déjà lié à la fiche est proposé d'office.

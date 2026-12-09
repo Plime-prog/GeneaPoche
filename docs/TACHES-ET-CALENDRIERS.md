@@ -8,18 +8,16 @@ Une **tâche** est une piste de recherche (`Piste`) à laquelle on ajoute :
 |---|---|---|
 | statut | à faire, en cours, en attente | « en attente » = bloquée, jamais proposée le soir |
 | priorité | haute, normale, basse | |
-| échéance | jj/mm/aaaa (facultative) | « en retard » si dépassée |
-| durée estimée | 5, 10, 20, 30, 60 min, ou « ? » | choisie par vous : rien n'est deviné |
 
-Où : **Journal › Recherches › Tâches** (après **Priorités**, ex-« 5 du jour »).
+Où : **Journal › Recherches › Tâches** (v0.181 : l'échéance, la durée estimée et « Que faire en N minutes ce soir ? » ont disparu).
 
-**Ordre de travail** : en retard d'abord, puis priorité (haute avant basse), puis échéance la plus proche (sans échéance en dernier), puis numéro (Sosa, d'Aboville).
+**Ordre de travail** : priorité (haute avant basse), puis numéro (Sosa, d'Aboville), regroupé par génération comme l'onglet Manques.
 
-**« Que faire en N minutes ce soir ? »** : parmi les tâches ouvertes, non « en attente » et **dotées d'une durée ≤ N**, on prend dans l'ordre de travail celles qui tiennent encore dans le temps restant ; une tâche trop longue est sautée, la suivante peut passer. Sans durée estimée, une tâche n'est jamais proposée (la carte l'explique).
+**Filtres** : statut (tous, à faire, en cours, en attente) et priorité (toutes, haute, normale, basse). **Notes** : zone libre comme une recherche.
 
 **Terminer** : une tâche libre (« + Nouvelle tâche ») se termine ou se supprime. Une recherche issue du Journal (lacune de la fiche) ne se « termine » pas à la main : elle disparaît quand l'information est renseignée (sinon la même suggestion serait recréée).
 
-Sauvegardes : les nouveaux champs sont facultatifs dans le JSON ; une base ancienne se lit avec statut « à faire », priorité normale, sans échéance ni durée.
+Sauvegardes : les nouveaux champs sont facultatifs dans le JSON ; une base ancienne se lit avec statut « à faire », priorité normale, (les anciens champs échéance et durée sont ignorés).
 
 ## Calendriers républicain et julien — audit des actes de l'an II à l'an XIII
 

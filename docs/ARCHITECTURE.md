@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 8 décembre 2026 (v0.180). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 9 décembre 2026 (v0.181). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Aucune permission Android, aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (74 fichiers, ~25 700 lignes) ; tests JVM dans `app/src/test/…` (56 fichiers, 443 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Aucune permission Android, aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (74 fichiers, ~25 700 lignes) ; tests JVM dans `app/src/test/…` (57 fichiers, 447 tests).
 
 ## Couches
 
@@ -98,6 +98,13 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 - `decoderImageReduite` : 2048 px par défaut ; `android:largeHeap` ; `resumeMemoire`, `extraireFils` dans `DiagnosticBlocage`.
 - `departementsUtilises` (Geographie.kt) : damier limité aux départements présents.
 - Biographie : enfants via `enfantsChrono`.
+
+## Ajouts v0.181
+
+- `Taches.kt` (réécrit) : `ordonnerTaches` (priorité puis numéro), `filtrerTaches` (statut et priorité), `prioriteParDefaut` / `appliquerPrioritesParDefaut` (actes non enregistrés et Sosas en priorité haute ; mise à niveau unique, drapeau `Stockage.prioritesMigrees`), `generationDe` / `regrouperParGeneration` / `titreGeneration` (G0 de cujus, G1 parents… puis « Latéraux » et « Sans numéro », comme Manques), `eligibleCinqDuJour`. Supprimés : `etatEcheance`, `libelleEcheance`, `tachesPourDuree`, `DureesTache` (les champs `echeance` et `minutes` de `Piste` restent dans le JSON pour lire les anciens fichiers, mais ne sont plus utilisés).
+- `TachesUi.kt` (réécrit) : `LigneTache` (barre et pastilles colorées par priorité et statut), `DialogueTache` (statut, priorité, note, fiche, recherche de l'acte), `EnteteGeneration`, `OngletTaches` (filtres statut et priorité, regroupement par génération). `Journal.kt` : « Toutes » et « 5 du jour » utilisent la même ligne et le même menu ; `LigneRechercheCompacte` / `CarteRecherche` ne sont plus appelées.
+- `suggestionsPour` : clé `*_enreg` (« Retrouver l'acte de … ») pour tout acte ouvert non enregistré ; priorité haute à la création (`MainActivity.completerJournal`).
+- `EcranApplication` : menu par défaut du Journal = 5 du jour (vue 3), à l'ouverture et à chaque appui sur Journal. `RechercheAvancee` : champ Commune contrôlé (`Champ(communes = true)`, `communeAVerifier`).
 
 ## Ajouts v0.180
 
