@@ -14,7 +14,7 @@
 - Lancer la revue des tâches (statut, priorité, échéance, durée).
 
 **2. Banc émulateur — couverture à ajouter (par ordre d'utilité)**
-1. Formulaire d'acte **complet** (essai du 8 décembre non abouti : la puce « Compléter » fonctionne, y compris sur le téléphone, mais les champs restent hors de la petite fenêtre du formulaire et le banc ne les atteint pas ; piste : `testTag` sur les champs) (mode « Compléter ») : naissance avec création de fiche, mariage, enfant ajouté. Le banc ne le pilote pas encore (voir `docs/BANC-EMULATEUR.md`). Aussi : exercer le bouton Annuler (essai du 8 décembre non abouti : le message est produit mais jamais vu à l'écran, même après la fin de l'enregistrement ; **à vérifier sur le téléphone**, possible défaut réel — voir `docs/BANC-EMULATEUR.md`).
+1. Formulaire d'acte **complet** (essai du 8 décembre non abouti : la puce « Compléter » fonctionne, y compris sur le téléphone, mais les champs restent hors de la petite fenêtre du formulaire et le banc ne les atteint pas ; piste : `testTag` sur les champs) (mode « Compléter ») : naissance avec création de fiche, mariage, enfant ajouté. Le banc ne le pilote pas encore (voir `docs/BANC-EMULATEUR.md`). Aussi : exercer le bouton Annuler (essai du 8 décembre non abouti : le message est produit mais jamais vu à l'écran, même après la fin de l'enregistrement ; vérifié sur le téléphone le 9 décembre : Annuler fonctionne ; limite du banc seulement — voir `docs/BANC-EMULATEUR.md`).
 2. Import de `Test.ged` par le sélecteur de fichiers.
 3. Écrans Personnes, Statistiques et Arbre avec 5 000 personnes.
 4. Petit écran, grande police, Android plus ancien (le banc tourne sur x86, pas sur le processeur du A32).
