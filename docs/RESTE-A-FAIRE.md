@@ -1,4 +1,4 @@
-# Reste à faire — état au 7 décembre 2026 (v0.176)
+# Reste à faire — état au 10 décembre 2026 (v0.182)
 
 *Récapitulatif honnête : ce qui est fait, ce qui reste, ce qui n'est pas vérifié. Mis à jour à chaque version.*
 
@@ -65,11 +65,15 @@ Toutes les mesures de performance (import de `Test.ged` : 5 000 personnes fictiv
 - Personnes, Statistiques et Arbre peuvent recalculer à chaque affichage : à vérifier écran par écran avec un rapport précis.
 - La base réelle (146 personnes) n'est pas concernée par ces lenteurs.
 
-## 4. Tâches et journal de recherches : harmonisation faite en v0.181 (9 décembre)
+## 4. Tâches et journal de recherches : harmonisation faite en v0.181 — confirmée, version stabilisée
 
-Fait : une recherche est une tâche (même ligne, même menu), regroupement par génération, 5 du jour par défaut, suppression de « Que faire en dix minutes ce soir ? », de la durée et de l'échéance, filtre de priorité, notes, acte non enregistré = recherche, priorité haute par défaut (actes non enregistrés, Sosas), commune contrôlée dans la recherche avancée. Voir CHANGELOG et `docs/TACHES-ET-CALENDRIERS.md`.
+Fait : une recherche est une tâche (même ligne, même menu), regroupement par génération, 5 du jour par défaut, suppression de « Que faire en dix minutes ce soir ? », de la durée et de l'échéance, filtre de priorité, notes, acte non enregistré = recherche (une seule recherche par personne s'il y a plusieurs actes, depuis la mise au point finale), priorité haute par défaut (actes non enregistrés, Sosas), commune contrôlée dans la recherche avancée. Voir CHANGELOG et `docs/TACHES-ET-CALENDRIERS.md`.
 
-À confirmer sur le téléphone : l'aspect (couleurs, pastilles), la lecture de « ascendants » pour les 5 du jour (retenue : les recherches « Rechercher son père / sa mère », pas les Sosas), le volume de recherches créées par « acte non enregistré » sur une grande base (le banc émulateur mesure le gel éventuel). Le « petit écran figé » après les recherches minutées est sans objet : ce menu a disparu.
+**Confirmé sur le téléphone par l'utilisateur (10 décembre 2026)** : « Recherches harmonisées, OK » ; **v0.181 stabilisée, à conserver** (version de repli de référence). Le « petit écran figé » après les recherches minutées est sans objet : ce menu a disparu.
+
+**À revoir dans quelque temps, après usage** (retouches annoncées par l'utilisateur, sans détail pour l'instant) : aspect (couleurs, pastilles), lecture de « ascendants » pour les 5 du jour (retenue : les recherches « Rechercher son père / sa mère », pas les Sosas), volume de recherches sur une grande base.
+
+**Changement du code PIN (v0.182) — confirmé sur le téléphone le 10 décembre 2026** : « La correction du code PIN fonctionne » (plus de blocage de l'écran).
 
 ## 5. Calendriers et historique
 
