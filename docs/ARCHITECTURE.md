@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 10 décembre 2026 (v0.182). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 10 décembre 2026 (v0.182, révision complète). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Aucune permission Android, aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (74 fichiers, ~25 700 lignes) ; tests JVM dans `app/src/test/…` (57 fichiers, 448 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Aucune permission Android, aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (75 fichiers, ~26 400 lignes) ; tests JVM dans `app/src/test/…` (57 fichiers, 448 tests).
 
 ## Couches
 
@@ -56,52 +56,9 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
 
-## Ajouts v0.141
-- `Navigation.kt` : pile d'écrans (codes d'onglet/fiche), `ajouterEcran`/`depilerEcran` ; `EcranApplication` unifie `retourArriere()` (flèche + BackHandler) ; dernier écran mémorisé via `Stockage.lireEcran/sauverEcran`.
-- `RecherchesDuJour.kt` : `actionPourCategorie` (recherche → action sur la fiche, transmise par `actionInitiale` à `EcranPersonne`), `selectionDuJour` (sélection figée, mémorisée par `Stockage.lireAutresRecherches`).
-- `ListesPersonnes.kt` : `pourSexe` ; `Fiches.kt` : `prefillActe` d'un mariage pour une femme = mariée + son conjoint marié.
-- `EcranGeographie.kt` : communes du département touché, bloc des personnes replié ; `onOuvrirBio` ouvre la biographie.
-
-## Ajouts v0.142
-- `Eventail.kt` : demi-éventail dessiné en Canvas (anneaux de 2, 4, 8 secteurs = mêmes 3 générations d'ascendants que l'arbre) ; fonctions pures `ancetresEventail`, `secteurEventail` (détection du secteur touché), `anneesCourtes` ; toucher = centrer, appui long = fiche. Menu Arbre : Arbre / Ligne de vie / Éventail.
-- `prefillActe` : le mariage ouvert depuis une femme place toujours la femme en mariée (même en modification) ; `autresRecherches` : nouveau tirage de 5 recherches.
-
-## Ajouts v0.143
-- Pile de retour : le code d'un écran contient maintenant le **sous-écran** ((onglet*100+sous)*10^10+fiche) ; sous-écrans hissés dans `EcranApplication` (`vueJournal`, `vueStat`, `outilOuvert`, `vueArbre`). `MemoireEcrans.kt` (`rememberMemo`) conserve département/commune/bloc déployé (Géographie) et la source ouverte (Sources) quand l'écran quitte la composition.
-- `conjointPourMariage` (Fiches.kt) : conjoint tolérant (liens à sens unique, date de mariage commune) ; une personne sans sexe dont le conjoint est un homme est traitée comme mariée.
-- `Eventail.kt` : conjoint et enfants (cartes `CarteMiniArbre`) sous l'éventail.
-
-## Ajouts v0.144
-- `SaisieActe.kt` : le choix du type « Mariage » dans le formulaire (ouvert via « Ajouter un événement », donc préempli en naissance) re-préremplit le formulaire avec `prefillActe(..., "M")` quand la personne est une femme (échange marié/mariée).
-
-## Ajouts v0.145
-- `VuesArbre.kt` : `EcranSablier` (3 générations d'ancêtres via `ancetresEventail`, conjoints, enfants et petits-enfants via `enfantsDe`/`descendantsSablier`) et `EcranParenteVue` (chemin entre la personne centrale et une personne choisie : `calculerParente` + `cheminParente`).
-- `Frise.kt` : `EcranFrise(histoire = true)` = « Frise historique » (bandeau des régimes `PeriodesHistoriques`, repères `reperesHistoriques`). Menu Arbre : Arbre / Ligne de vie / Éventail / Sablier / Parenté / Frise historique (sous-écrans 0 à 5 dans la pile de retour).
-
-## Ajouts v0.146
-- `VuesArbre2.kt` : `EcranDescendance` (`lignesDescendance`, `tousDescendants`, branches dépliées mémorisées par `rememberMemo`) et `EcranCompletude` (`completudeAscendance`, `ancetresManquants`). Menu Arbre : sous-écrans 6 et 7.
-
-## Ajouts v0.147
-
-- `OrdreChrono.kt` : `conjointsChrono`, `enfantsChrono`, `dateMariageEntre` (fonctions pures testées) ; `enfantsDe` s'appuie dessus.
-- Principe maintenu : application **uniquement locale**, manifeste sans permission INTERNET ; aucun code réseau (pas de WebView). Toute demande d'affichage de site a été refusée pour protéger les données.
-
-## Ajouts v0.148
-
-- `Declaration.kt` : `relationDeclarant`, `candidatsDeclarant`, `peutDeclarer`, `ageDeclarantAuto`, phrases de biographie (fonctions pures testées). `Personne` gagne `declarantId`, `declarantAge`, `declarantRelation` (JSON ; GEDCOM `_GPDNA`/`_GPDNL`).
-- `ImageReduite.kt` : `DiagnosticBlocage` (lecture de `ApplicationExitInfo` ANR + sentinelle du fil principal, écriture locale dans `dernier_incident.txt`), `extraireFilPrincipal`.
-- `Edition.kt` : `DialogueEdition(enLigne = true)` ; `EcranApplication` affiche Personne complète et Carnet de sources dans la demi-zone basse de la Saisie.
-- Principe maintenu : application strictement locale, aucune permission.
-
-## Ajouts v0.149
-
-- `decoderImageReduite` : 2048 px par défaut ; `android:largeHeap` ; `resumeMemoire`, `extraireFils` dans `DiagnosticBlocage`.
-- `departementsUtilises` (Geographie.kt) : damier limité aux départements présents.
-- Biographie : enfants via `enfantsChrono`.
-
 ## Ajouts v0.182
 
-*Confirmé sur téléphone le 10 décembre 2026 ; la v0.181 (Journal harmonisé) est la version stabilisée de référence.*
+*Confirmé sur téléphone le 10 décembre 2026 ; les v0.181 (Journal harmonisé) et v0.182 sont les versions stabilisées de référence.*
 
 - `DialogueChangerPin` : `Stockage.changerPin` (3 PBKDF2) appelé dans `withContext(Dispatchers.Default)`, bouton désactivé pendant le calcul.
 
@@ -196,7 +153,7 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 
 ## Ajouts v0.159
 
-- `Taches.kt` (logique pure) : statuts, priorités, `etatEcheance`, `ordonnerTaches`, `tachesPourDuree` (« que faire en N minutes »), `filtrerTaches`, `terminerTache`. `Piste` gagne `statut`, `priorite`, `echeance`, `minutes` (JSON facultatif, défauts « A », 2, vide, 0). `TachesUi.kt` : `OngletTaches`. `Journal.kt` : vue 5 = Tâches, vue 3 renommée Priorités.
+- *(Remplacé en v0.181 : l'échéance, la durée et « que faire en N minutes » n'existent plus ; voir « Ajouts v0.181 ».)* `Taches.kt` (logique pure) : statuts, priorités, `etatEcheance`, `ordonnerTaches`, `tachesPourDuree` (« que faire en N minutes »), `filtrerTaches`, `terminerTache`. `Piste` gagne `statut`, `priorite`, `echeance`, `minutes` (JSON facultatif, défauts « A », 2, vide, 0). `TachesUi.kt` : `OngletTaches`. `Journal.kt` : vue 5 = Tâches, vue 3 renommée Priorités.
 - `Calendriers.kt` : `lireRepubli`, `moisRepubliSur`, `lireJulien`, `julienVersGregorien`, `dateGedcomCalendrier`, `dateGedcomCalendrierVersInterne`. `repubAGregorien` (Modeles.kt) lit le républicain puis le julien ; tout le code qui convertissait déjà (tri, âge, année, affichage) gère donc le julien. `dateGedcom` / `dateFrancaise` (Export.kt) écrivent et relisent les échappements `@#DFRENCH R@` / `@#DJULIAN@`.
 - `GrosFichierTest` + `app/src/test/resources/Test.ged` (généré par `outils/generer_test_ged.py`).
 - Détail : `docs/TACHES-ET-CALENDRIERS.md`.
@@ -262,3 +219,46 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 - `Temoignage.kt` : `temoignagesDe`, `phraseTemoin`, `libelleTemoin` (récit de la biographie et chronologie).
 - `VersionApp.kt` : `reprendreEcran` (Journal au premier lancement après installation, mise à jour ou changement de jour) ; `Stockage.lireEcran/sauverEcran` mémorisent jour et version.
 - Principe maintenu : application strictement locale, aucune permission.
+
+## Ajouts v0.149
+
+- `decoderImageReduite` : 2048 px par défaut ; `android:largeHeap` ; `resumeMemoire`, `extraireFils` dans `DiagnosticBlocage`.
+- `departementsUtilises` (Geographie.kt) : damier limité aux départements présents.
+- Biographie : enfants via `enfantsChrono`.
+
+## Ajouts v0.148
+
+- `Declaration.kt` : `relationDeclarant`, `candidatsDeclarant`, `peutDeclarer`, `ageDeclarantAuto`, phrases de biographie (fonctions pures testées). `Personne` gagne `declarantId`, `declarantAge`, `declarantRelation` (JSON ; GEDCOM `_GPDNA`/`_GPDNL`).
+- `ImageReduite.kt` : `DiagnosticBlocage` (lecture de `ApplicationExitInfo` ANR + sentinelle du fil principal, écriture locale dans `dernier_incident.txt`), `extraireFilPrincipal`.
+- `Edition.kt` : `DialogueEdition(enLigne = true)` ; `EcranApplication` affiche Personne complète et Carnet de sources dans la demi-zone basse de la Saisie.
+- Principe maintenu : application strictement locale, aucune permission.
+
+## Ajouts v0.147
+
+- `OrdreChrono.kt` : `conjointsChrono`, `enfantsChrono`, `dateMariageEntre` (fonctions pures testées) ; `enfantsDe` s'appuie dessus.
+- Principe maintenu : application **uniquement locale**, manifeste sans permission INTERNET ; aucun code réseau (pas de WebView). Toute demande d'affichage de site a été refusée pour protéger les données.
+
+## Ajouts v0.146
+- `VuesArbre2.kt` : `EcranDescendance` (`lignesDescendance`, `tousDescendants`, branches dépliées mémorisées par `rememberMemo`) et `EcranCompletude` (`completudeAscendance`, `ancetresManquants`). Menu Arbre : sous-écrans 6 et 7.
+
+## Ajouts v0.145
+- `VuesArbre.kt` : `EcranSablier` (3 générations d'ancêtres via `ancetresEventail`, conjoints, enfants et petits-enfants via `enfantsDe`/`descendantsSablier`) et `EcranParenteVue` (chemin entre la personne centrale et une personne choisie : `calculerParente` + `cheminParente`).
+- `Frise.kt` : `EcranFrise(histoire = true)` = « Frise historique » (bandeau des régimes `PeriodesHistoriques`, repères `reperesHistoriques`). Menu Arbre : Arbre / Ligne de vie / Éventail / Sablier / Parenté / Frise historique (sous-écrans 0 à 5 dans la pile de retour).
+
+## Ajouts v0.144
+- `SaisieActe.kt` : le choix du type « Mariage » dans le formulaire (ouvert via « Ajouter un événement », donc préempli en naissance) re-préremplit le formulaire avec `prefillActe(..., "M")` quand la personne est une femme (échange marié/mariée).
+
+## Ajouts v0.143
+- Pile de retour : le code d'un écran contient maintenant le **sous-écran** ((onglet*100+sous)*10^10+fiche) ; sous-écrans hissés dans `EcranApplication` (`vueJournal`, `vueStat`, `outilOuvert`, `vueArbre`). `MemoireEcrans.kt` (`rememberMemo`) conserve département/commune/bloc déployé (Géographie) et la source ouverte (Sources) quand l'écran quitte la composition.
+- `conjointPourMariage` (Fiches.kt) : conjoint tolérant (liens à sens unique, date de mariage commune) ; une personne sans sexe dont le conjoint est un homme est traitée comme mariée.
+- `Eventail.kt` : conjoint et enfants (cartes `CarteMiniArbre`) sous l'éventail.
+
+## Ajouts v0.142
+- `Eventail.kt` : demi-éventail dessiné en Canvas (anneaux de 2, 4, 8 secteurs = mêmes 3 générations d'ascendants que l'arbre) ; fonctions pures `ancetresEventail`, `secteurEventail` (détection du secteur touché), `anneesCourtes` ; toucher = centrer, appui long = fiche. Menu Arbre : Arbre / Ligne de vie / Éventail.
+- `prefillActe` : le mariage ouvert depuis une femme place toujours la femme en mariée (même en modification) ; `autresRecherches` : nouveau tirage de 5 recherches.
+
+## Ajouts v0.141
+- `Navigation.kt` : pile d'écrans (codes d'onglet/fiche), `ajouterEcran`/`depilerEcran` ; `EcranApplication` unifie `retourArriere()` (flèche + BackHandler) ; dernier écran mémorisé via `Stockage.lireEcran/sauverEcran`.
+- `RecherchesDuJour.kt` : `actionPourCategorie` (recherche → action sur la fiche, transmise par `actionInitiale` à `EcranPersonne`), `selectionDuJour` (sélection figée, mémorisée par `Stockage.lireAutresRecherches`).
+- `ListesPersonnes.kt` : `pourSexe` ; `Fiches.kt` : `prefillActe` d'un mariage pour une femme = mariée + son conjoint marié.
+- `EcranGeographie.kt` : communes du département touché, bloc des personnes replié ; `onOuvrirBio` ouvre la biographie.

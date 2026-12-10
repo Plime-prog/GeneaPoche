@@ -1,5 +1,13 @@
 # Historique des versions
 
+## Révision complète de la documentation — 10 décembre 2026 (sans changement de version)
+
+Point complet sur la v0.182, version stabilisée : code, CHANGELOG, documents et dépôt comparés un à un.
+
+- `docs/RESTE-A-FAIRE.md` réécrit : un seul état (confirmations sur téléphone datées, à faire par le propriétaire, 10 chantiers suspendus ou ouverts, couverture du banc, gels, règles, dépôt), doublons et passages périmés supprimés.
+- **Oublis trouvés et notés** : import GEDCOM en fusion sans les sources (limite toujours vraie dans le code) ; tickets GitHub #75 et #76 obsolètes ; 6 PR Dependabot ouvertes ; cinq branches de l'audit du 15 novembre portant des commits non fusionnés, supprimées le 10 décembre (tags `v0.32`, `v0.33`, `v0.81`, `v0.95` présents ; `refonte-fiche-v33` non vérifiée).
+- README : présentation du Journal mise à jour, mention d'un acte non enregistré corrigée (v0.181), confirmations sur téléphone, version de référence. `docs/ARCHITECTURE.md` : 75 fichiers, ~26 400 lignes, sections « Ajouts » remises dans l'ordre. `docs/BANC-EMULATEUR.md`, `docs/TACHES-ET-CALENDRIERS.md` : tâches minutées retirées. Références aux listes de branches supprimées corrigées.
+
 ## v0.182 — Changement de PIN sans figer l'écran
 
 Signalement du 10 décembre (Samsung SM-A325F, Android 13, v0.180) : écran principal bloqué plus de 4 s après un changement de code PIN.
@@ -53,7 +61,7 @@ Demande du 9 décembre : recherches et tâches n'ont pas été créées en même
 - **Observations** : restent un bloc distinct des notes, et une date corrigée dans la fiche source (ex. date de mariage) est reprise dans le texte affiché (fiche et PDF).
 - **Choix d'une personne** (père, mère, conjoint, enfant, mari/mariée, témoin…) : recherche par **nom ou prénom** dans tous les ordres ; au-delà de 40 fiches, le nombre de fiches non affichées est indiqué.
 - Réponses : le bouton **Annuler** apparaît quelques secondes dans la barre en bas de l'écran juste après un enregistrement ou une suppression.
-- À revoir plus tard (demande du 7 décembre) : refonte des tâches, recherches, priorités, échéances et du journal de recherches ; le menu « recherches minutées » disparaîtra ou sera réaménagé.
+- À revoir plus tard (demande du 7 décembre) : refonte des tâches, recherches, priorités, échéances et du journal de recherches ; le menu « recherches minutées » disparaîtra ou sera réaménagé. **Fait en v0.181.**
 
 ## v0.176 — Banc : les saisies de bout en bout sont vérifiées
 
@@ -488,7 +496,7 @@ Suite de la v0.123 : revue de toutes les comparaisons de noms du code.
 
 - **Aucun changement visible** : les deux dialogues « de cujus » (choix de la personne de référence, édition de son n° Sosa avec aperçu) quittent `MainActivity.kt` pour `DialoguesApp.kt`. Même principe que la v0.111 : état et actions passés en paramètres, textes et ordre des actions conservés ; l'action exécutée à l'ouverture (présélection) est transmise telle quelle.
 - `MainActivity.kt` : 2 696 → 2 607 lignes (2 879 avant la v0.111).
-- **Dépôt** : 186 branches sans travail perdu sont identifiées comme supprimables (déjà dans `main`, PR fusionnée, ou documentation seule) ; liste, raisons et restauration par SHA dans `docs/BRANCHES-A-SUPPRIMER-2026-11-15.md`. Suppression à exécuter par le propriétaire (non permise depuis l'environnement de l'assistant).
+- **Dépôt** : 186 branches sans travail perdu sont identifiées comme supprimables (déjà dans `main`, PR fusionnée, ou documentation seule) ; liste, raisons et restauration par SHA dans `docs/BRANCHES-A-SUPPRIMER-2026-11-15.md` (fichier supprimé du dépôt le 10 décembre 2026 ; consultable dans l'historique git). Suppression à exécuter par le propriétaire (non permise depuis l'environnement de l'assistant).
 - 190 tests inchangés ; version 0.112.
 
 ## v0.111 — Découpage de `MainActivity.kt` (1re étape)

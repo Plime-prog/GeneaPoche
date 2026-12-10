@@ -6,7 +6,7 @@ Application Android de généalogie de poche : recherches généalogiques en Fra
 
 Un outil léger, complet et **autonome** pour :
 - **saisir vite** : au fil de l'eau (père, mère, époux/épouse, **tous** les enfants) ou par acte d'état civil, en mode **saisie rapide** puis « Compléter » pour les détails ;
-- **savoir quoi chercher ensuite** : journal de recherches intelligent, en deux vues claires (À faire / À vérifier) ;
+- **savoir quoi chercher ensuite** : journal de recherches intelligent (5 du jour, Toutes, Manques, Tâches, Statistiques), où chaque recherche est une tâche avec statut, priorité et note ;
 - **conserver les preuves** : captures d'écran et photos d'actes dans chaque bloc d'événement (chiffrées sur l'appareil), carnet de sources citées acte par acte ;
 - **suivre ce qui est sûr** : pastilles vertes (vérifié) ou rouge doux (à vérifier) ;
 - **échanger** : export/import **GEDCOM 5.5.1 compatible Heredis**, sans perte des champs propres à GénéaPoche.
@@ -19,11 +19,12 @@ Périmètre : France uniquement, actes N/B/M/D/S.
 - **Fiches par événements** : N/B/M/D/S regroupés dans l'ordre généalogique NBMDS, éditable par appui long via la saisie d'acte pré-remplie depuis la fiche.
 - **Saisie d'acte** : témoins, coche « Signe » derrière chaque personne citée, prêtre, officier d'état civil, transcription, conjoint survivant ou décédé persisté sur les actes D/S, enfant déclarant sur un décès ; actes enrichis (déclaration, légitimité, contrat de mariage, cérémonie, cimetière…).
 - **Numérotation automatique** : Sosa-Stradonitz et d'Aboville, rien ne se saisit.
+- **Version de référence : v0.182**, stabilisée avec la v0.181 et confirmée sur le téléphone le 10 décembre 2026.
 - **v0.182** : **changement du code PIN sans figer l'écran (confirmé sur téléphone)** : le calcul de la clé (trois fois 600 000 itérations) se fait en arrière-plan, le bouton affiche « Calcul en cours… ».
-- **v0.181** (version stabilisée, confirmée sur téléphone) : **harmonisation du Journal** : « Priorités » devient **5 du jour** (menu par défaut du Journal, sans recherche d'ascendants ni personne sans numéro) ; recherches et tâches partagent la même ligne colorée et le même menu (statut, priorité, note) dans Toutes, 5 du jour et Tâches, regroupés par génération comme Manques ; « Que faire en dix minutes ce soir ? », durée estimée et échéance supprimées ; filtre de priorité ; un acte non enregistré est une recherche ; priorité haute par défaut pour les actes non enregistrés et les Sosas ; commune contrôlée dans la recherche avancée.
-- **v0.180** : saisie rapide d'un mariage avec **conjoint(e)** : choix de la fiche (recherche nom ou prénom), marié et mariée déduits des sexes, remariage reconnu, contrôle des doublons, annulation des liens d'union.
+- **v0.181** (version stabilisée, confirmée sur téléphone) : **harmonisation du Journal** : « Priorités » devient **5 du jour** (menu par défaut du Journal, sans les recherches « Rechercher son père / sa mère » ni personne sans numéro) ; recherches et tâches partagent la même ligne colorée et le même menu (statut, priorité, note) dans Toutes, 5 du jour et Tâches, regroupés par génération comme Manques ; « Que faire en dix minutes ce soir ? », durée estimée et échéance supprimées ; filtre de priorité ; un acte non enregistré est une recherche ; priorité haute par défaut pour les actes non enregistrés et les Sosas ; commune contrôlée dans la recherche avancée.
+- **v0.180** (confirmé sur téléphone) : saisie rapide d'un mariage avec **conjoint(e)** : choix de la fiche (recherche nom ou prénom), marié et mariée déduits des sexes, remariage reconnu, contrôle des doublons, annulation des liens d'union.
 - **v0.179** : la recherche de la liste des personnes porte sur toutes les fiches, quel que soit l'onglet (Aboville, Autres, lettre).
-- **v0.178** : la saisie rapide (naissance, mariage, décès, sépulture, baptême) écrit dans la fiche comme un acte complet : biographie, « Sa vie », chronologie, formulaire d'acte ; bouton Annuler.
+- **v0.178** (confirmé sur téléphone) : la saisie rapide (naissance, mariage, décès, sépulture, baptême) écrit dans la fiche comme un acte complet : biographie, « Sa vie », chronologie, formulaire d'acte ; bouton Annuler.
 - **v0.177** : acte rapide (recherche sur nom ou prénom, personne existante obligatoire, commune contrôlée, contrôle des doublons, champs pré-remplis) ; notes de fiche sans triplons après export/import ; Observations à jour ; recherche dans les choix de père, mère, enfant.
 - **v0.176** : le banc émulateur vérifie de bout en bout l'acte rapide (puis son annulation), un acte de naissance complet et la création d'une source ; application inchangée.
 - **v0.175** : révision complète du français affiché (accents, orthographe) ; garde-fou orthographique en test ; acte rapide, bouton Annuler, rappel de sauvegarde.
@@ -42,7 +43,7 @@ Périmètre : France uniquement, actes N/B/M/D/S.
 - **v0.162** : correctif du gel à l'import d'un gros fichier (expressions régulières compilées une seule fois).
 - **v0.161** : correctif du gel (mémorisation de l'analyse des dates et des accents).
 - **v0.160** : correctif du gel de l'écran principal (lecture des dates).
-- **v0.159** : Journal › Recherches › Priorités et Tâches (statut, priorité, échéance, « que faire en 10 minutes ce soir ? »), dates républicaines et juliennes conservées à l'export GEDCOM (`@#DFRENCH R@`, `@#DJULIAN@`), test sur un faux arbre de 5 000 personnes (`Test.ged`).
+- **v0.159** : Journal › Recherches › Priorités et Tâches (statut, priorité, échéance, « que faire en 10 minutes ce soir ? » : échéance, durée et ce menu supprimés en v0.181), dates républicaines et juliennes conservées à l'export GEDCOM (`@#DFRENCH R@`, `@#DJULIAN@`), test sur un faux arbre de 5 000 personnes (`Test.ged`).
 - **v0.158** : Personnes › Aboville (arbre qui se déplie sur place), unions multiples (remariages, divorces) et veuvage revus, sortie PDF hors réseau (fiche, arbre, petit livre).
 - **v0.157** : menu Personnes revu (Sosa avec navigation latéraux/descendants, A–Z, Autres ; Aboville et Branches supprimés), Recherches › Toutes en trois menus (Sosa, latéraux, autres).
 - **v0.156** : Recherches regroupe « 5 du jour » et « Manques », numérotation recalculée à l'ouverture, conjoints hors d'Aboville et Branches, repères et durées vérifiés sur sources, pastilles de fiabilité (acte vu / déduit / à vérifier).
@@ -62,7 +63,7 @@ Périmètre : France uniquement, actes N/B/M/D/S.
 - **v0.142** : **Éventail** (menu Arbre) des ascendants sur 3 générations, comme l'arbre ; acte de mariage depuis une femme corrigé ; bouton « Autres recherches ».
 - **v0.141** : retour arrière (flèche) partout, rouverture à l'écran quitté, recherches qui ouvrent directement la bonne saisie, « Autres recherches » du jour, acte de mariage corrigé pour une femme, onglet « Stat. » (voir CHANGELOG).
 - **Fiche** (v0.140) : blocs distincts **Conjoint(s)** et **Enfant(s)**, chacun avec une croix pour retirer le lien (confirmation, la fiche n'est jamais supprimée) ; père et mère existants choisis parmi les hommes / les femmes seulement ; chronologie unique où les actes sans date prennent leur place naturelle N, B, M, D, S.
-- **Onglet Recherches** (v0.138) : bloc **Notes** libre (chiffré), recherche avancée compacte, **toutes** les recherches en liste repliée, et onglet **5 du jour** (cinq recherches variées qui changent chaque jour). Un acte non « enregistré » n'est plus une recherche.
+- **Onglet Recherches** (v0.138) : bloc **Notes** libre (chiffré), recherche avancée compacte, **toutes** les recherches en liste repliée, et onglet **5 du jour** (cinq recherches variées qui changent chaque jour). *(Depuis la v0.181, c'est l'inverse : un acte non enregistré devient une recherche, de priorité haute.)*
 - **Journal de recherches** : recherches à mener, anomalies à vérifier (enfant né après le décès de son père, mère trop jeune, fratrie trop rapprochée…), doublons avec fusion guidée « Garder A / Garder B » sans aucune perte.
 - **Cohérence partout** : un enfant né avant son parent est refusé sur toutes les voies d'ajout (saisie, choix de fiche, nouveau parent, acte, import fusionné) ; homonymes proposés avec leurs dates.
 - **Boîte à outils** (100 % locale) : calendrier républicain ↔ grégorien (julien, fêtes, décades), calculateur de dates (âges, écarts, durées), calculateur de parenté (« Marie est la cousine germaine de Pierre »). Depuis la v0.101 : **repères historiques** (rapprochement avec les dates des ancêtres), **arbre du chemin de parenté**, **« Que s'est-il passé cette année ? »** et **chronologie d'une famille** (plusieurs personnes juxtaposées, incohérences en rouge). La **Saisie** est le 6e onglet (Personnes / Journal / Arbre / Outils / Sources / Saisie) ; le menu **Autres** liste les personnes sans numéro.
@@ -70,7 +71,7 @@ Périmètre : France uniquement, actes N/B/M/D/S.
 - **GEDCOM sans perte** : les champs propres à GénéaPoche (balises `_GP*`) survivent à l'export puis au réimport, plus une NOTE de synthèse lisible dans Heredis.
 - **Arbre 4 générations** avec les enfants du couple central, zoom tactile ; **recherche** par nom et lieu ; **statistiques et géographie** (répartition par département, voyage chronologique) ; mode sombre ; mise en page adaptative tablette/paysage.
 
-Historique détaillé version par version : [CHANGELOG.md](CHANGELOG.md). Architecture et bilan technique : [docs/](docs/) (dernier bilan : [docs/BILAN-2026-11-17.md](docs/BILAN-2026-11-17.md)).
+Historique détaillé version par version : [CHANGELOG.md](CHANGELOG.md). Architecture et bilan technique : [docs/](docs/) (bilans datés : [docs/BILAN-2026-11-17.md](docs/BILAN-2026-11-17.md), [docs/AUDIT-2026-11-15.md](docs/AUDIT-2026-11-15.md) ; état actuel : [docs/RESTE-A-FAIRE.md](docs/RESTE-A-FAIRE.md)).
 
 ## Modèle de sécurité — exact, avec ses limites
 
