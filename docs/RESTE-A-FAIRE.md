@@ -4,14 +4,13 @@
 
 ## Point complet du 7 décembre — après les bancs d'essai
 
-**Acquis (vérifié par la CI et le banc émulateur, pas sur le téléphone)** : 429 tests JVM ; trois parcours du banc verts (#69) ; saisies de bout en bout contrôlées (acte rapide puis annulation, acte de naissance complet, source) ; gels de démarrage, de suppression et de déverrouillage corrigés ; relecture du français affiché (v0.175) ; aucune permission INTERNET.
+**Acquis (vérifié par la CI et le banc émulateur, pas sur le téléphone)** : 448 tests JVM ; trois parcours du banc verts (#69) ; saisies de bout en bout contrôlées (acte rapide puis annulation, acte de naissance complet, source) ; gels de démarrage, de suppression et de déverrouillage corrigés ; relecture du français affiché (v0.175) ; aucune permission INTERNET.
 
 **1. À faire par vous, sur le Samsung (personne d'autre ne peut le faire)**
-- Installer la v0.176 (sauvegarde `.gpbak` d'abord) et signaler tout nouveau gel avec le rapport automatique.
-- Essayer les nouveautés de la v0.175, jamais testées sur téléphone : Acte rapide, bouton Annuler, rappel de dernière sauvegarde.
+- Installer la v0.182 (sauvegarde `.gpbak` d'abord) et signaler tout nouveau gel avec le rapport automatique.
+- Essayer sur le téléphone : la saisie rapide comme vrai acte (v0.178) et le mariage rapide avec conjoint (v0.180, non essayé).
 - Saisir des actes républicains réels de l'an II à l'an XIII pour confirmer les dates.
-- Dire si le « petit écran figé » après les recherches minutées revient.
-- Lancer la revue des tâches (statut, priorité, échéance, durée).
+- Utiliser le journal harmonisé (v0.181) quelques semaines, puis lister les retouches souhaitées (aspect, 5 du jour, volume sur grande base).
 
 **2. Banc émulateur — couverture à ajouter (par ordre d'utilité)**
 1. Formulaire d'acte **complet** (essai du 8 décembre non abouti : la puce « Compléter » fonctionne, y compris sur le téléphone, mais les champs restent hors de la petite fenêtre du formulaire et le banc ne les atteint pas ; piste : `testTag` sur les champs) (mode « Compléter ») : naissance avec création de fiche, mariage, enfant ajouté. Le banc ne le pilote pas encore (voir `docs/BANC-EMULATEUR.md`). Aussi : exercer le bouton Annuler (essai du 8 décembre non abouti : le message est produit mais jamais vu à l'écran, même après la fin de l'enregistrement ; vérifié sur le téléphone le 9 décembre : Annuler fonctionne ; limite du banc seulement — voir `docs/BANC-EMULATEUR.md`).
