@@ -6,7 +6,7 @@ Signalement du 10 décembre (Samsung SM-A325F, Android 13, v0.180) : écran prin
 
 - Cause : `Stockage.changerPin` enchaîne trois calculs PBKDF2 de 600 000 itérations (vérification de l'ancien code, hachage du nouveau, enveloppe de la clé maître), exécutés sur le fil principal quand on touchait « Changer ».
 - Correction : le calcul se fait maintenant hors du fil principal ; le bouton affiche « Calcul en cours… » et le dialogue ne peut pas être fermé pendant ce temps. Le chiffrement et les données ne changent pas.
-- Non essayé sur le téléphone ; aucun test ajouté (448 tests).
+- **Confirmé sur le téléphone par l'utilisateur (10 décembre 2026)** : « La correction du code PIN fonctionne ». Aucun test ajouté (448 tests).
 
 ## v0.181 — Harmonisation du Journal : recherches et tâches
 
@@ -19,7 +19,7 @@ Demande du 9 décembre : recherches et tâches n'ont pas été créées en même
 - **Un acte non enregistré est une recherche** (« Retrouver l'acte de … ») ; **priorité haute par défaut** pour tout acte non enregistré et pour toutes les recherches concernant un Sosa. Les recherches déjà existantes sont mises à niveau une seule fois (celles dont vous avez changé la priorité, le statut ou la note ne sont pas touchées).
 - **Recherche avancée** : la commune est contrôlée (choix dans la liste des communes).
 - **Manques** : inchangé.
-- Vérifié par 7 nouveaux tests JVM (JournalHarmonisationTest, ActeNonEnregistreTest) et 3 tests des tâches adaptés ; non essayé sur le téléphone.
+- Vérifié par 7 nouveaux tests JVM (JournalHarmonisationTest, ActeNonEnregistreTest) et 3 tests des tâches adaptés. **Confirmé sur le téléphone par l'utilisateur (10 décembre 2026)** : « Recherches harmonisées, OK » ; **version stabilisée, à conserver** ; quelques retouches à revoir après usage.
 - Plusieurs actes non enregistrés pour une même personne donnent UNE seule recherche (« Retrouver les actes non enregistrés de … »), pour ne pas tripler le nombre de recherches sur une grande base.
 
 ## v0.180 — Conjoint dans la saisie rapide d'un mariage

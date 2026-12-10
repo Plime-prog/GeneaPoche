@@ -101,6 +101,8 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 
 ## Ajouts v0.182
 
+*Confirmé sur téléphone le 10 décembre 2026 ; la v0.181 (Journal harmonisé) est la version stabilisée de référence.*
+
 - `DialogueChangerPin` : `Stockage.changerPin` (3 PBKDF2) appelé dans `withContext(Dispatchers.Default)`, bouton désactivé pendant le calcul.
 
 ## Ajouts v0.181
