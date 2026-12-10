@@ -1,6 +1,6 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 9 décembre 2026 (v0.181). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 10 décembre 2026 (v0.182). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
@@ -98,6 +98,10 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 - `decoderImageReduite` : 2048 px par défaut ; `android:largeHeap` ; `resumeMemoire`, `extraireFils` dans `DiagnosticBlocage`.
 - `departementsUtilises` (Geographie.kt) : damier limité aux départements présents.
 - Biographie : enfants via `enfantsChrono`.
+
+## Ajouts v0.182
+
+- `DialogueChangerPin` : `Stockage.changerPin` (3 PBKDF2) appelé dans `withContext(Dispatchers.Default)`, bouton désactivé pendant le calcul.
 
 ## Ajouts v0.181
 
