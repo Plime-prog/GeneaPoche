@@ -2,6 +2,8 @@
 
 Demande du 10 décembre 2026 : supprimer toutes les branches jusqu'à la v0.170. La session de travail n'a pas le droit de supprimer des branches (le proxy refuse l'écriture : HTTP 403) ; la suppression est donc à faire depuis le dépôt (page Branches de GitHub, ou la commande ci-dessous sur un ordinateur).
 
+**Statut : FAIT le 10 décembre 2026** (313 branches supprimées par le propriétaire ; il reste 50 branches). Liste conservée pour mémoire.
+
 **Conservées** : `main`, les branches sans numéro de version, les branches `dependabot/…` et toutes les branches de la v0.171 à la v0.182. Les **tags** et les **releases** (APK) ne sont pas touchés par la suppression d'une branche.
 
 ## Commande (un ordinateur avec git et les droits d'écriture)

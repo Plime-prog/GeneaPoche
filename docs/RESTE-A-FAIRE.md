@@ -27,7 +27,7 @@
 - Le garde-fou `TextesFrancaisTest` ne connaît que les fautes déjà corrigées ; tout nouveau texte doit être relu à la main (accents sur les majuscules, œ, conjugaison).
 
 **5. Entretien**
-- Branches `retours-v…` et `banc-*` conservées (règle du projet) ; listes de suppression possibles dans `docs/BRANCHES-A-SUPPRIMER-*.md`.
+- Branches jusqu'à la v0.170 supprimées le 10 décembre 2026 ; à partir de la v0.171, les branches `retours-v…` et `banc-*` restent conservées (règle du projet).
 - Mettre à jour la documentation à chaque version (README, CHANGELOG, ARCHITECTURE, ce fichier).
 
 **Fait le 8 décembre (v0.180)** : conjoint dans la saisie rapide d'un mariage (voir CHANGELOG). **Confirmé sur le téléphone le 10 décembre 2026** ; le banc émulateur ne l'exerce pas.
@@ -94,7 +94,7 @@ Version stabilisée de référence : **v0.181** (tout nouveau chantier part d'el
 5. **PR Dependabot ouvertes (6)** : compose-compiler 2.5.0, uiautomator 2.4.1, gradle-wrapper 9.9.3, compose-bom 2026.11.01, AGP 9.5.3, setup-java 6.3.0 — une session dédiée (une PR à la fois, recette fragile).
 6. **Grosses bases (5 000)** : enregistrement incrémental écarté (décision) ; Personnes/Statistiques/Arbre peuvent encore recalculer à chaque affichage — à vérifier écran par écran si une base de cette taille revient.
 7. **Calendriers** : républicain confirmé avec Heredis (10/12) ; **julien jamais essayé sur un cas réel**.
-8. **Nettoyage des branches : demandé le 10 décembre 2026 (jusqu'à la v0.170) — à exécuter depuis le dépôt** : la session n'a pas le droit de supprimer des branches (HTTP 403). Liste et commande prêtes dans `docs/BRANCHES-A-SUPPRIMER-2026-12-10.md` (313 branches ; `main`, branches sans numéro, `dependabot/*` et v0.171 et suivantes conservées).
+8. **Nettoyage des branches : FAIT le 10 décembre 2026** — les 313 branches numérotées jusqu'à la v0.170 ont été supprimées par le propriétaire (la session n'a pas le droit de supprimer des branches). Il reste 50 branches : `main`, v0.171 à v0.182, `dependabot/*` et quelques branches sans numéro. Tags et releases intacts. Liste historique : `docs/BRANCHES-A-SUPPRIMER-2026-12-10.md`.
 
 ## 8. Entretien du dépôt
 - Branches `retours-v…` conservées volontairement (règle du projet) ; les listes de suppression possibles sont dans `docs/BRANCHES-A-SUPPRIMER-*.md`.
