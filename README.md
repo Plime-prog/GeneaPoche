@@ -27,7 +27,6 @@ Périmètre : France uniquement, actes N/B/M/D/S.
 - **v0.177** : acte rapide (recherche sur nom ou prénom, personne existante obligatoire, commune contrôlée, contrôle des doublons, champs pré-remplis) ; notes de fiche sans triplons après export/import ; Observations à jour ; recherche dans les choix de père, mère, enfant.
 - **v0.176** : le banc émulateur vérifie de bout en bout l'acte rapide (puis son annulation), un acte de naissance complet et la création d'une source ; application inchangée.
 - **v0.175** : révision complète du français affiché (accents, orthographe) ; garde-fou orthographique en test ; acte rapide, bouton Annuler, rappel de sauvegarde.
-- **v0.176** : banc : saisies vérifiées de bout en bout (acte rapide avec annulation, acte de naissance créant la fiche, source).
 - **v0.174** : banc étendu (recherches, suppression, tâches minutées) ; démarrage après le PIN allégé.
 - **v0.173** : banc d'essai sur émulateur (téléphone et tablette, 5 000 personnes).
 - **v0.172** : enregistrement hors du fil principal pour les grandes bases (plus de 1 000 personnes).
