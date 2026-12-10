@@ -1,6 +1,5 @@
 package com.plime.geneapoche
 
-import java.time.LocalDate
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -79,61 +78,33 @@ class V159Test {
         assertEquals("27/10/1890", dateFrancaise("27 OCT 1890"))
     }
 
-    // ------------------------------------------------------------ taches
-    private fun t(id: Long, minutes: Int = 0, priorite: Int = 2, echeance: String = "", statut: String = "A", faite: Boolean = false) =
-        Piste(id = id, texte = "t" + id, minutes = minutes, priorite = priorite, echeance = echeance, statut = statut, faite = faite)
-
-    private val auj = LocalDate.of(2026, 11, 29)
+    // ------------------------------------------------------------ taches (v0.181 : sans echeance ni duree)
+    private fun t(id: Long, priorite: Int = 2, statut: String = "A", faite: Boolean = false) =
+        Piste(id = id, texte = "t" + id, priorite = priorite, statut = statut, faite = faite)
 
     @Test fun tacheJsonAllerRetourEtAncienFormat() {
-        val p = t(7, 20, 1, "01/12/2026", "E")
+        val p = t(7, 1, "E")
         val q = Piste.depuisJson(JSONObject(p.versJson().toString()))
-        assertEquals("E", q.statut); assertEquals(1, q.priorite); assertEquals(20, q.minutes); assertEquals("01/12/2026", q.echeance)
+        assertEquals("E", q.statut); assertEquals(1, q.priorite)
         val ancien = Piste.depuisJson(JSONObject("{\"id\":3,\"texte\":\"x\"}"))
-        assertEquals("A", ancien.statut); assertEquals(2, ancien.priorite); assertEquals(0, ancien.minutes); assertEquals("", ancien.echeance)
-    }
-
-    @Test fun echeances() {
-        assertEquals(EtatEcheance.SANS, etatEcheance(t(1), auj))
-        assertEquals(EtatEcheance.EN_RETARD, etatEcheance(t(1, echeance = "28/11/2026"), auj))
-        assertEquals(EtatEcheance.AUJOURDHUI, etatEcheance(t(1, echeance = "29/11/2026"), auj))
-        assertEquals(EtatEcheance.CETTE_SEMAINE, etatEcheance(t(1, echeance = "06/12/2026"), auj))
-        assertEquals(EtatEcheance.PLUS_TARD, etatEcheance(t(1, echeance = "07/12/2026"), auj))
-        assertEquals("en retard de 1 jour (28/11/2026)", libelleEcheance(t(1, echeance = "28/11/2026"), auj))
-        assertEquals("demain", libelleEcheance(t(1, echeance = "30/11/2026"), auj))
-        assertTrue(echeanceSaisieValide("") && echeanceSaisieValide("5/12/2026"))
-        assertEquals("05/12/2026", normaliserEcheance("5.12.2026"))
-        assertFalse(echeanceSaisieValide("31/02/2026")); assertFalse(echeanceSaisieValide("demain"))
+        assertEquals("A", ancien.statut); assertEquals(2, ancien.priorite)
+        // un ancien fichier qui contient echeance et duree se lit toujours
+        val vieux = Piste.depuisJson(JSONObject("{\"id\":4,\"texte\":\"y\",\"echeance\":\"01/12/2026\",\"minutes\":20}"))
+        assertEquals(4L, vieux.id)
     }
 
     @Test fun ordreDeTravail() {
-        val l = listOf(
-            t(1, priorite = 3), t(2, priorite = 1), t(3, priorite = 2, echeance = "20/11/2026"),
-            t(4, priorite = 2, echeance = "05/12/2026"), t(5, priorite = 2, echeance = "01/12/2026")
-        )
-        assertEquals(listOf(3L, 2L, 5L, 4L, 1L), ordonnerTaches(l, emptyList(), auj).map { it.id })
-    }
-
-    @Test fun quFaireEnDixMinutes() {
-        val l = listOf(
-            t(1, 8, 2), t(2, 5, 1), t(3, 5, 2), t(4, 10, 3), t(5, 0, 1),
-            t(6, 5, 1, statut = "B"), t(7, 5, 1, faite = true), t(8, 30, 1)
-        )
-        val (sel, total) = tachesPourDuree(l, emptyList(), auj, 10)
-        // ordre : 2 (haute, 5) puis 1 (normale, 8 : ne tient plus), 3 (5) tient, 4 (10) trop long
-        assertEquals(listOf(2L, 3L), sel.map { it.id })
-        assertEquals(10, total)
-        val (grand, tg) = tachesPourDuree(l, emptyList(), auj, 60)
-        assertTrue(grand.none { it.id == 5L || it.id == 6L || it.id == 7L })
-        assertTrue(tg <= 60)
+        val l = listOf(t(1, 3), t(2, 1), t(3, 2), t(4, 1))
+        assertEquals(listOf(2L, 4L, 3L, 1L), ordonnerTaches(l, emptyList()).map { it.id })
     }
 
     @Test fun filtres() {
-        val l = listOf(t(1), t(2, statut = "E"), t(3, statut = "B"), t(4, echeance = "01/01/2026"), t(5, faite = true))
-        assertEquals(4, filtrerTaches(l, 0, auj).size)
-        assertEquals(listOf(1L, 4L), filtrerTaches(l, 1, auj).map { it.id })
-        assertEquals(listOf(2L), filtrerTaches(l, 2, auj).map { it.id })
-        assertEquals(listOf(3L), filtrerTaches(l, 3, auj).map { it.id })
-        assertEquals(listOf(4L), filtrerTaches(l, 4, auj).map { it.id })
+        val l = listOf(t(1), t(2, statut = "E"), t(3, statut = "B"), t(4, 1), t(5, faite = true))
+        assertEquals(4, filtrerTaches(l, 0).size)
+        assertEquals(listOf(1L, 4L), filtrerTaches(l, 1).map { it.id })
+        assertEquals(listOf(2L), filtrerTaches(l, 2).map { it.id })
+        assertEquals(listOf(3L), filtrerTaches(l, 3).map { it.id })
+        assertEquals(listOf(4L), filtrerTaches(l, 0, 1).map { it.id })
+        assertEquals(listOf(1L), filtrerTaches(l, 1, 2).map { it.id })
     }
 }

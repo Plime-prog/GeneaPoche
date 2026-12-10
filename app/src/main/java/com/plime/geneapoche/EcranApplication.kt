@@ -329,7 +329,8 @@ fun EcranApplication(
     // v0.95 (12) : menu interne de l'onglet Arbre (0 = arbre, 1 = ligne de vie).
     var vueArbre by remember { mutableStateOf(0) }
     // v0.143 : sous-ecrans hisses ici pour faire partie de la pile de retour.
-    var vueJournal by remember { mutableStateOf(0) }
+    // v0.181 : le menu par defaut du Journal est « 5 du jour » (vue 3), a l'ouverture comme a chaque appui sur Journal.
+    var vueJournal by remember { mutableStateOf(3) }
     var vueStat by remember { mutableStateOf(0) }
     var outilOuvert by remember { mutableStateOf(0) }
     val sousCourant = when (onglet) {
@@ -1767,7 +1768,7 @@ fun EcranApplication(
             // Menus de l'application TOUJOURS visibles en bas, meme fiche ouverte.
             // Choisir un onglet ferme la fiche et affiche l'onglet demande.
             SnackbarHost(etatSnackbar)
-            BarreOnglets(onglet) { o -> if (saisieOuverte || o == 5) { saisieType = null; saisieParentEnfant = 0L; if (o != 5) { imageSaisiePresente = false; sourceSaisieOuverte = false; acteRapideOuvert = false; if (saisieOuverte) onEditionOuverte(false) } }; if (o == 0 && ficheHorsListe && idOuvert != 0L) { ficheHorsListe = false; onOnglet(0) } else { onOnglet(o); onIdOuvert(0L) } }
+            BarreOnglets(onglet) { o -> if (o == 1) vueJournal = 3; if (saisieOuverte || o == 5) { saisieType = null; saisieParentEnfant = 0L; if (o != 5) { imageSaisiePresente = false; sourceSaisieOuverte = false; acteRapideOuvert = false; if (saisieOuverte) onEditionOuverte(false) } }; if (o == 0 && ficheHorsListe && idOuvert != 0L) { ficheHorsListe = false; onOnglet(0) } else { onOnglet(o); onIdOuvert(0L) } }
         }
     }
 

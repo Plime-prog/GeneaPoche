@@ -62,6 +62,13 @@ object Stockage {
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
+    // v0.181 : la mise a niveau des priorites par defaut n'est faite qu'une fois.
+    fun prioritesMigrees(ctx: Context): Boolean = prefs(ctx).getBoolean("priorites_v181", false)
+
+    fun marquerPrioritesMigrees(ctx: Context) {
+        prefs(ctx).edit().putBoolean("priorites_v181", true).apply()
+    }
+
     // v0.141 : selection "Autres recherches" du jour (identifiants seulement).
     fun lireAutresRecherches(ctx: Context): Pair<Long, List<Long>> {
         val p = prefs(ctx)

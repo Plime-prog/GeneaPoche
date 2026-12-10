@@ -340,12 +340,19 @@ fun AppEcran(
                     creation = maintenant,
                     type = "A",
                     categorie = s.cle,
+                    priorite = prioriteParDefaut(personneParId(personnes, personneId), s.cle),
                     lieu = s.lieu,
                     dept = s.dept,
                     debut = s.debut,
                     fin = s.fin
                 )
             )
+        }
+        // v0.181 : mise a niveau UNIQUE des priorites des recherches deja creees (actes non enregistres et
+        // Sosas en priorite haute) ; les priorites choisies par l'utilisateur ne sont jamais touchees.
+        if (personnesTouchees == null && !Stockage.prioritesMigrees(ctx)) {
+            appliquerPrioritesParDefaut(pistes, personnes)
+            Stockage.marquerPrioritesMigrees(ctx)
         }
     }
 

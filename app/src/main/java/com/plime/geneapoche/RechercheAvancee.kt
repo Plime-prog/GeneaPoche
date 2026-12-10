@@ -57,7 +57,7 @@ fun RechercheAvancee(personnes: List<Personne>, onOuvrirPersonne: (Long) -> Unit
     var depliees by remember { mutableStateOf(setOf<Long>()) }
 
     val filtres = FiltresRecherche(
-        texte = texte, lieu = lieu,
+        texte = texte, lieu = if (communeAVerifier(lieu)) "" else lieu,
         anneeDe = de.trim().toIntOrNull(), anneeA = a.trim().toIntOrNull(),
         statut = statut, manquants = manquants
     )
@@ -90,11 +90,14 @@ fun RechercheAvancee(personnes: List<Personne>, onOuvrirPersonne: (Long) -> Unit
                         textStyle = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.weight(1f)
                     )
-                    OutlinedTextField(
-                        value = lieu, onValueChange = { lieu = it },
-                        label = { Text("Commune") }, singleLine = true,
-                        textStyle = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.weight(1f)
+                    // v0.181 : commune CONTROLEE (liste des communes) ; un texte non choisi dans la liste
+                    // n'est pas appliqué comme filtre.
+                    Champ(
+                        "Commune (choisir dans la liste)", lieu, { lieu = it },
+                        erreur = communeAVerifier(lieu),
+                        aide = if (communeAVerifier(lieu)) "Choisissez une commune dans la liste" else "",
+                        modifier = Modifier.weight(1f).padding(vertical = 1.dp),
+                        communes = true
                     )
                 }
                 Spacer(Modifier.height(4.dp))

@@ -1,12 +1,15 @@
 package com.plime.geneapoche
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -16,9 +19,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -35,48 +37,161 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import java.time.LocalDate
 
-// v0.159 : sous-vue « Taches » du Journal > Recherches (apres « Priorites »).
+// v0.159 / v0.181 : TACHES. Meme ligne, meme menu (statut, priorite, note) pour « Toutes »,
+// « 5 du jour » et « Tâches » du Journal : une recherche est une tâche.
 
-private fun resumeTache(t: Piste, aujourdhui: LocalDate): String {
-    val l = mutableListOf<String>()
-    l.add(libelleStatut(t.statut))
-    l.add("priorité " + libellePriorite(t.priorite).lowercase())
-    val e = libelleEcheance(t, aujourdhui)
-    if (e.isNotEmpty()) l.add("échéance : " + e)
-    if (t.minutes > 0) l.add(t.minutes.toString() + " min")
-    return l.joinToString(" · ")
+fun couleurPriorite(p: Int): Color = when (p) {
+    1 -> Color(0xFFB3261E)
+    3 -> Color(0xFF6B7A8F)
+    else -> Color(0xFFB7791F)
+}
+
+fun couleurStatut(s: String): Color = when (s) {
+    "E" -> Color(0xFF1B6E3C)
+    "B" -> Color(0xFF6B4EA0)
+    else -> Color(0xFF2F6DA8)
 }
 
 @Composable
-private fun LigneTache(
-    t: Piste, personnes: List<Personne>, aujourdhui: LocalDate, onToucher: (Piste) -> Unit
-) {
+fun PastilleTache(texte: String, couleur: Color) {
+    Surface(shape = RoundedCornerShape(50), color = couleur.copy(alpha = 0.14f)) {
+        Text(
+            texte, Modifier.padding(horizontal = 7.dp, vertical = 1.dp),
+            fontSize = 10.sp, fontWeight = FontWeight.Bold, color = couleur, maxLines = 1
+        )
+    }
+}
+
+// En-tete de generation (comme l'onglet Manques).
+@Composable
+fun EnteteGeneration(titre: String, nombre: Int) {
+    Text(
+        titre + " : " + nombre.toString(),
+        Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
+        fontWeight = FontWeight.Bold, fontSize = 13.sp, color = CouleurVertFonce
+    )
+}
+
+@Composable
+fun LigneTache(t: Piste, personnes: List<Personne>, onToucher: (Piste) -> Unit) {
     val pers = personneParId(personnes, t.personneId)
     val numero = pers?.numeroAffiche()?.ifEmpty { "?" } ?: "?"
-    val retard = etatEcheance(t, aujourdhui) == EtatEcheance.EN_RETARD
     Surface(
         Modifier.fillMaxWidth().padding(top = 3.dp),
         shape = RoundedCornerShape(8.dp),
         color = Color(0xFFF7F5F1)
     ) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onToucher(t) }.padding(horizontal = 8.dp, vertical = 4.dp),
+            Modifier.fillMaxWidth().height(IntrinsicSize.Min).heightIn(min = 48.dp).clickable { onToucher(t) },
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(numero, Modifier.width(44.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = CouleurVertFonce)
-            Column(Modifier.weight(1f)) {
+            Box(Modifier.width(5.dp).fillMaxHeight().background(couleurPriorite(t.priorite)))
+            Text(
+                numero, Modifier.width(44.dp).padding(start = 6.dp),
+                fontSize = 12.sp, fontWeight = FontWeight.Bold, color = CouleurVertFonce
+            )
+            Column(Modifier.weight(1f).padding(vertical = 4.dp, horizontal = 4.dp)) {
                 Text(textePisteActuel(t, personnes), fontSize = 13.sp, maxLines = 2)
-                Text(
-                    (pers?.titre() ?: "") + (if (pers != null) " · " else "") + resumeTache(t, aujourdhui),
-                    fontSize = 11.sp,
-                    color = if (retard) Color(0xFFB3261E) else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2
-                )
+                Row(
+                    Modifier.padding(top = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    PastilleTache(libelleStatut(t.statut), couleurStatut(t.statut))
+                    PastilleTache(libellePriorite(t.priorite), couleurPriorite(t.priorite))
+                    if (t.enCours.isNotBlank()) PastilleTache("note", Color(0xFF555555))
+                    Text(
+                        pers?.titre() ?: "", fontSize = 11.sp, maxLines = 1,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }
+}
+
+// Menu d'une tache / d'une recherche : statut, priorite, note, fiche, recherche de l'acte.
+@Composable
+fun DialogueTache(
+    t: Piste,
+    personnes: List<Personne>,
+    onFermer: () -> Unit,
+    onModifie: () -> Unit,
+    onOuvrirPersonne: (Long) -> Unit,
+    onOuvrirRecherche: (Piste) -> Unit,
+    onSauver: () -> Unit,
+    onSupprimer: (Piste) -> Unit
+) {
+    var statut by remember(t.id) { mutableStateOf(t.statut) }
+    var priorite by remember(t.id) { mutableStateOf(t.priorite) }
+    var note by remember(t.id) { mutableStateOf(t.enCours) }
+    AlertDialog(
+        onDismissRequest = onFermer,
+        title = { Text(textePisteActuel(t, personnes), fontSize = 15.sp, maxLines = 3) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text("Statut", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    StatutsTache.forEach { (code, nom) ->
+                        FilterChip(
+                            selected = statut == code, onClick = { statut = code }, label = { Text(nom) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = couleurStatut(code).copy(alpha = 0.22f)
+                            )
+                        )
+                    }
+                }
+                Text("Priorité", fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    PrioritesTache.forEach { (p, nom) ->
+                        FilterChip(
+                            selected = priorite == p, onClick = { priorite = p }, label = { Text(nom) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = couleurPriorite(p).copy(alpha = 0.22f)
+                            )
+                        )
+                    }
+                }
+                OutlinedTextField(
+                    value = note, onValueChange = { note = it },
+                    label = { Text("Notes : pages, cotes, pistes...") },
+                    minLines = 2,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                )
+                if (t.enCoursDate > 0L) Text(
+                    "Enregistrée le " + formaterDateHeure(t.enCoursDate),
+                    fontSize = 11.sp, color = Color.Gray
+                )
+                Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 4.dp)) {
+                    TextButton(onClick = { val p = t.personneId; onFermer(); onOuvrirPersonne(p) }) { Text("Ouvrir la fiche") }
+                    if (t.type == "A") {
+                        TextButton(onClick = { onFermer(); onOuvrirRecherche(t) }) { Text("Faire la recherche") }
+                    } else {
+                        TextButton(onClick = { terminerTache(t, System.currentTimeMillis()); onFermer(); onModifie(); onSauver() }) { Text("Terminer") }
+                    }
+                    TextButton(onClick = { onFermer(); onSupprimer(t); onModifie() }) { Text("Supprimer") }
+                }
+                if (t.type == "A") {
+                    Text(
+                        "Une recherche issue du Journal se termine quand l'information est renseignée dans la fiche.",
+                        fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                t.statut = statut
+                t.priorite = priorite
+                if (note != t.enCours) { t.enCours = note; t.enCoursDate = System.currentTimeMillis() }
+                onFermer()
+                onModifie()
+                onSauver()
+            }) { Text("Enregistrer") }
+        },
+        dismissButton = { TextButton(onClick = onFermer) { Text("Annuler") } }
+    )
 }
 
 @Composable
@@ -89,70 +204,49 @@ fun OngletTaches(
     onSupprimer: (Piste) -> Unit,
     onAjouter: (Piste) -> Unit
 ) {
-    val aujourdhui = LocalDate.now()
     var tick by remember { mutableStateOf(0) }
-    var budget by remember { mutableStateOf(10) }
-    var filtre by remember { mutableStateOf(0) }
-    var limite by remember(filtre) { mutableStateOf(30) }
+    var filtreStatut by remember { mutableStateOf(0) }
+    var filtrePriorite by remember { mutableStateOf(0) }
+    var limite by remember(filtreStatut, filtrePriorite) { mutableStateOf(30) }
     var edition by remember { mutableStateOf<Piste?>(null) }
     var nouvelle by remember { mutableStateOf(false) }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     // `tick` force le recalcul apres une modification d'une tache (champs mutables).
     val ouvertes = remember(pistes.size, tick) { pistes.filter { tacheOuverte(it) } }
-    val (selection, total) = remember(pistes.size, tick, budget) {
-        tachesPourDuree(ouvertes, personnes, aujourdhui, budget)
+    val liste = remember(pistes.size, tick, filtreStatut, filtrePriorite) {
+        ordonnerTaches(filtrerTaches(ouvertes, filtreStatut, filtrePriorite), personnes)
     }
-    val liste = remember(pistes.size, tick, filtre) {
-        ordonnerTaches(filtrerTaches(ouvertes, filtre, aujourdhui), personnes, aujourdhui)
-    }
-    val nbEstimees = ouvertes.count { it.minutes > 0 }
 
     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).verticalScroll(rememberScrollState())) {
-        Card(
-            Modifier.fillMaxWidth().padding(vertical = 6.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
-            border = BorderStroke(1.dp, Color(0xFF9CBF9A))
-        ) {
-            Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                Text("Que faire en " + budget.toString() + " minutes ce soir ?", fontWeight = FontWeight.Bold, color = CouleurVertFonce)
-                Row(
-                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    listOf(5, 10, 20, 30, 60).forEach { m ->
-                        FilterChip(selected = budget == m, onClick = { budget = m }, label = { Text(m.toString() + " min") })
-                    }
-                }
-                if (selection.isEmpty()) {
-                    Text(
-                        if (nbEstimees == 0) "Aucune tâche n'a de durée estimée : touchez une tâche et choisissez sa durée."
-                        else "Aucune tâche à faire ne tient en " + budget.toString() + " minutes.",
-                        Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodySmall
-                    )
-                } else {
-                    Text(
-                        selection.size.toString() + " tâche(s), " + total.toString() + " min au total",
-                        Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    selection.forEach { t -> LigneTache(t, personnes, aujourdhui) { edition = it } }
-                }
-            }
-        }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 "Toutes les tâches : " + ouvertes.size.toString(),
                 Modifier.weight(1f), fontWeight = FontWeight.Bold, color = CouleurVertFonce
             )
             TextButton(onClick = { nouvelle = true }) { Text("+ Nouvelle tâche") }
         }
+        Text("Statut", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            listOf("Toutes", "À faire", "En cours", "En attente", "En retard").forEachIndexed { i, nom ->
-                val n = filtrerTaches(ouvertes, i, aujourdhui).size
-                FilterChip(selected = filtre == i, onClick = { filtre = i }, label = { Text(nom + " (" + n + ")") })
+            listOf("Tous", "À faire", "En cours", "En attente").forEachIndexed { i, nom ->
+                val n = filtrerTaches(ouvertes, i, filtrePriorite).size
+                FilterChip(selected = filtreStatut == i, onClick = { filtreStatut = i }, label = { Text(nom + " (" + n + ")") })
+            }
+        }
+        Text("Priorité", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            listOf("Toutes", "Haute", "Normale", "Basse").forEachIndexed { i, nom ->
+                val n = filtrerTaches(ouvertes, filtreStatut, i).size
+                FilterChip(
+                    selected = filtrePriorite == i, onClick = { filtrePriorite = i }, label = { Text(nom + " (" + n + ")") },
+                    colors = if (i == 0) FilterChipDefaults.filterChipColors()
+                    else FilterChipDefaults.filterChipColors(selectedContainerColor = couleurPriorite(i).copy(alpha = 0.22f))
+                )
             }
         }
         if (liste.isEmpty()) {
@@ -160,7 +254,10 @@ fun OngletTaches(
         }
         // v0.165 : la liste est dans une colonne defilante NON paresseuse : on n'affiche que les
         // premieres lignes (avec 5 000 personnes, plus de 5 000 pistes figeaient l'ecran).
-        liste.take(limite).forEach { t -> LigneTache(t, personnes, aujourdhui) { edition = it } }
+        regrouperParGeneration(liste.take(limite), personnes).forEach { g ->
+            EnteteGeneration(g.titre, g.taches.size)
+            g.taches.forEach { t -> LigneTache(t, personnes) { edition = it } }
+        }
         if (liste.size > limite) {
             TextButton(onClick = { limite += 30 }) {
                 Text("Afficher 30 de plus (reste " + (liste.size - limite).toString() + ")")
@@ -170,70 +267,14 @@ fun OngletTaches(
     }
 
     edition?.let { t ->
-        var statut by remember(t.id) { mutableStateOf(t.statut) }
-        var priorite by remember(t.id) { mutableStateOf(t.priorite) }
-        var minutes by remember(t.id) { mutableStateOf(t.minutes) }
-        var echeance by remember(t.id) { mutableStateOf(t.echeance) }
-        val valide = echeanceSaisieValide(echeance)
-        AlertDialog(
-            onDismissRequest = { edition = null },
-            title = { Text(textePisteActuel(t, personnes), fontSize = 15.sp, maxLines = 3) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    Text("Statut", fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        StatutsTache.forEach { (code, nom) ->
-                            FilterChip(selected = statut == code, onClick = { statut = code }, label = { Text(nom) })
-                        }
-                    }
-                    Text("Priorité", fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        PrioritesTache.forEach { (p, nom) ->
-                            FilterChip(selected = priorite == p, onClick = { priorite = p }, label = { Text(nom) })
-                        }
-                    }
-                    Text("Durée estimée", fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FilterChip(selected = minutes == 0, onClick = { minutes = 0 }, label = { Text("?") })
-                        DureesTache.forEach { m ->
-                            FilterChip(selected = minutes == m, onClick = { minutes = m }, label = { Text(m.toString() + " min") })
-                        }
-                    }
-                    OutlinedTextField(
-                        value = echeance, onValueChange = { echeance = it },
-                        label = { Text("Échéance (jj/mm/aaaa)") },
-                        isError = !valide, singleLine = true,
-                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-                    )
-                    Row(Modifier.horizontalScroll(rememberScrollState())) {
-                        TextButton(onClick = { val p = t.personneId; edition = null; onOuvrirPersonne(p) }) { Text("Ouvrir la fiche") }
-                        if (t.type == "A") {
-                            TextButton(onClick = { edition = null; onOuvrirRecherche(t) }) { Text("Faire la recherche") }
-                        } else {
-                            TextButton(onClick = { terminerTache(t, System.currentTimeMillis()); edition = null; tick++; onSauver() }) { Text("Terminer") }
-                            TextButton(onClick = { edition = null; onSupprimer(t); tick++ }) { Text("Supprimer") }
-                        }
-                    }
-                    if (t.type == "A") {
-                        Text(
-                            "Une recherche issue du Journal se termine quand l'information est renseignée dans la fiche.",
-                            fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(enabled = valide, onClick = {
-                    t.statut = statut
-                    t.priorite = priorite
-                    t.minutes = minutes
-                    t.echeance = normaliserEcheance(echeance)
-                    edition = null
-                    tick++
-                    onSauver()
-                }) { Text("Enregistrer") }
-            },
-            dismissButton = { TextButton(onClick = { edition = null }) { Text("Annuler") } }
+        DialogueTache(
+            t = t, personnes = personnes,
+            onFermer = { edition = null },
+            onModifie = { tick++ },
+            onOuvrirPersonne = onOuvrirPersonne,
+            onOuvrirRecherche = onOuvrirRecherche,
+            onSauver = onSauver,
+            onSupprimer = onSupprimer
         )
     }
 
@@ -242,9 +283,7 @@ fun OngletTaches(
         var choisie by remember { mutableStateOf<Personne?>(null) }
         var texte by remember { mutableStateOf("") }
         val propositions = remember(recherche) {
-            val q = sansAccents(recherche).lowercase().trim()
-            if (q.length < 2) emptyList()
-            else personnes.filter { sansAccents(it.titre()).lowercase().contains(q) }.take(6)
+            if (recherche.isBlank()) emptyList() else filtrerPersonnes(personnes, recherche).take(6)
         }
         AlertDialog(
             onDismissRequest = { nouvelle = false },
@@ -254,7 +293,7 @@ fun OngletTaches(
                     OutlinedTextField(
                         value = if (choisie != null) choisie!!.titre() else recherche,
                         onValueChange = { choisie = null; recherche = it },
-                        label = { Text("Personne (nom)") }, singleLine = true,
+                        label = { Text("Fiche (nom ou prénom)") }, singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (choisie == null) propositions.forEach { p ->
@@ -276,7 +315,8 @@ fun OngletTaches(
                         onAjouter(
                             Piste(
                                 id = Stockage.prochainId(ctx), texte = texte.trim(), personneId = p.id,
-                                creation = System.currentTimeMillis(), type = "P"
+                                creation = System.currentTimeMillis(), type = "P",
+                                priorite = prioriteParDefaut(p, "")
                             )
                         )
                         tick++

@@ -306,6 +306,21 @@ val LibellesMariage = LibellesEv("l'acte de mariage", "l'heure du mariage", "le 
 val LibellesDeces = LibellesEv("l'acte de d\u00E9c\u00E8s", "l'heure du d\u00E9c\u00E8s", "le lieu du d\u00E9c\u00E8s", "le d\u00E9partement du d\u00E9c\u00E8s")
 val LibellesSepulture = LibellesEv("l'acte de s\u00E9pulture", "l'heure de s\u00E9pulture", "le lieu de s\u00E9pulture", "le d\u00E9partement de s\u00E9pulture")
 
+// v0.181 : acte ouvert dont la coche « Enregistre » n'est pas posee (voir suggestionsPour).
+private data class ActePendant(
+    val cleBase: String, val type: String, val lib: LibellesEv,
+    val lieu: String, val dept: String, val debut: String, val fin: String
+)
+
+private fun nomActe(type: String): String = when (type) {
+    "N" -> "naissance"
+    "B" -> "bapt\u00EAme"
+    "M" -> "mariage"
+    "D" -> "d\u00E9c\u00E8s"
+    "S" -> "s\u00E9pulture"
+    else -> type
+}
+
 // TOUTES les informations manquantes d'une personne. Naissance, mariage et
 // deces pour tous ; baptismes et sepultures seulement si le bloc est ouvert.
 fun suggestionsPour(p: Personne, personnes: List<Personne>): List<Suggestion> {
@@ -322,6 +337,8 @@ fun suggestionsPour(p: Personne, personnes: List<Personne>): List<Suggestion> {
     fun ajouter(cle: String, titre: String, type: String, lieu: String = "", dept: String = "", debut: String = "", fin: String = "") {
         res.add(Suggestion(cle, titre, type, lieu, dept, debut, fin))
     }
+
+    val pendants = mutableListOf<ActePendant>()
 
     // --- Un evenement : date, heure, lieu, departement, copie de l'acte.
     // debut/fin : plage d'annees visee (regle des 75 ans et tri du journal).
@@ -340,6 +357,12 @@ fun suggestionsPour(p: Personne, personnes: List<Personne>): List<Suggestion> {
         // apres) est une date a rechercher.
         if (!dateComplete(ch.date)) {
             ajouter(cleBase + "_date", "Pr\u00E9ciser la date exacte de " + lib.acte + " de " + titreCourt(p), type, ch.lieu.trim(), ch.dept.trim(), debut, fin)
+        }
+        // v0.181 : un acte NON ENREGISTRE (coche « Enregistre » absente) est une recherche : retrouver
+        // l'acte lui-meme. Priorite haute par defaut (voir prioriteParDefaut). Les actes en attente sont
+        // regroupes apres les evenements (UNE recherche par personne s'il y en a plusieurs).
+        if (!p.enregistreDe(type)) {
+            pendants.add(ActePendant(cleBase, type, lib, ch.lieu.trim(), ch.dept.trim(), debut, fin))
         }
         // Acte localise : chaque champ manquant est une recherche a part entiere.
         // (L'HEURE manquante ne cree PAS de recherche : information annexe.)
@@ -371,6 +394,18 @@ fun suggestionsPour(p: Personne, personnes: List<Personne>): List<Suggestion> {
     // Deces et sepulture : uniquement si la personne peut avoir plus de 100 ans.
     evenement("deces", "D", LibellesDeces, champsEvenement(p, "D"), decesPossible, dDebut, dFin)
     evenement("sepulture", "S", LibellesSepulture, champsEvenement(p, "S"), decesPossible && (p.blocsOuverts.contains("sepulture") || p.dateSepulture.isNotBlank() || p.heureSepulture.isNotBlank() || p.lieuSepulture.isNotBlank()), dDebut, dFin)
+
+    // v0.181 : actes non enregistres. Un seul : « Retrouver l'acte de ... » ; plusieurs : une seule
+    // recherche pour la personne (sur une grande base, une recherche par acte triplait le nombre de
+    // recherches et figeait un telephone modeste).
+    if (pendants.size == 1) {
+        val a = pendants[0]
+        ajouter(a.cleBase + "_enreg", "Retrouver " + a.lib.acte + " de " + titreCourt(p), a.type, a.lieu, a.dept, a.debut, a.fin)
+    } else if (pendants.size > 1) {
+        val noms = pendants.joinToString(", ") { nomActe(it.type) }
+        val a = pendants[0]
+        ajouter("actes_enreg", "Retrouver les actes non enregistr\u00E9s de " + titreCourt(p) + " (" + noms + ")", a.type, a.lieu, a.dept, a.debut, a.fin)
+    }
 
     // --- Identite (plus de recherche sur la profession : demande utilisateur)
     if (p.sexe.isBlank()) {
@@ -586,19 +621,23 @@ fun EcranJournal(
     // l'ecran. Ils sont maintenant MEMORISES (recalcules si une fiche, une piste, le bouton Actualiser
     // ou les anomalies ignorees changent) et ne sont calcules que dans la vue qui les affiche.
     val empreinte = personnes.fold(personnes.size) { h, p -> h * 31 + p.hashCode() }
-    val empreintePistes = pistes.fold(pistes.size) { h, ps -> h * 31 + (if (ps.faite) 1 else 0) + ps.id.toInt() }
+    // v0.181 : `tickPistes` force le recalcul apres une modification (statut, priorite, note) depuis le menu commun.
+    var tickPistes by remember { mutableStateOf(0) }
+    var tacheEditee by remember { mutableStateOf<Piste?>(null) }
+    val empreintePistes = pistes.fold(pistes.size) { h, ps -> h * 31 + (if (ps.faite) 1 else 0) + ps.id.toInt() } + tickPistes * 7919
     val ouvertes = remember(empreintePistes) { pistes.filter { !it.faite } }
     val vueSynthese = vueJournal == 0
     val vueRecherches = vueJournal == 1 || vueJournal == 3
-    // Tri : numero (Sosa puis d'Aboville) ; groupes Sosa / lateraux / autres.
-    var groupeRech by remember { mutableStateOf(0) }
-    val groupesRech: Map<Int, List<Piste>> = if (vueRecherches) remember(empreinte, empreintePistes) {
-        ouvertes
-            .sortedWith { a, b -> comparerNumeros(numeroDePiste(a, personnes), numeroDePiste(b, personnes)) }
-            .groupBy { groupeRecherche(personneParId(personnes, it.personneId)) }
-    } else emptyMap()
-    val prioritaires: List<Piste> = if (vueRecherches) groupesRech.values.flatten() else emptyList()
-    val prioritairesGroupe = groupesRech[groupeRech] ?: emptyList()
+    // v0.181 : « Toutes » = toutes les recherches ouvertes, par priorite puis numero, regroupees par
+    // generation (comme l'onglet Manques) ; meme ligne et meme menu que « Tâches » et « 5 du jour ».
+    val groupesToutes: List<GroupeGeneration> = if (vueJournal == 1) remember(empreinte, empreintePistes) {
+        regrouperParGeneration(ordonnerTaches(ouvertes, personnes), personnes)
+    } else emptyList()
+    val nbToutes = groupesToutes.sumOf { it.taches.size }
+    // v0.181 : les « 5 du jour » ne retiennent ni recherche d'ascendants ni personne sans numero.
+    val ouvertesCinq = if (vueJournal == 3) remember(empreinte, empreintePistes) {
+        ouvertes.filter { eligibleCinqDuJour(it, personnes) }
+    } else emptyList()
     // v0.167 : meme memorise, mais calcule HORS du fil principal (premier calcul de plusieurs
     // secondes sur un telephone avec 5 000 personnes) ; la synthese affiche « Calcul en cours »
     // jusqu'au resultat. Une erreur de concurrence (fiche modifiee pendant le calcul) donne un
@@ -657,19 +696,9 @@ fun EcranJournal(
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             FilterChip(selected = vueJournal == 1, onClick = { onVueJournal(1) }, label = { Text("Toutes") })
-            FilterChip(selected = vueJournal == 3, onClick = { onVueJournal(3) }, label = { Text("Priorit\u00E9s") })
+            FilterChip(selected = vueJournal == 3, onClick = { onVueJournal(3) }, label = { Text("5 du jour") })
             FilterChip(selected = vueJournal == 5, onClick = { onVueJournal(5) }, label = { Text("T\u00E2ches") })
             FilterChip(selected = vueJournal == 4, onClick = { onVueJournal(4) }, label = { Text("Manques") })
-        }
-    }
-    if (vueJournal == 1) {
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            listOf("Sosa", "Lat\u00E9raux", "Autres").forEachIndexed { i, nom ->
-                FilterChip(selected = groupeRech == i, onClick = { groupeRech = i }, label = { Text(nom + " (" + (groupesRech[i]?.size ?: 0) + ")") })
-            }
         }
     }
     if (vueJournal == 5) {
@@ -705,12 +734,12 @@ fun EcranJournal(
     val ctxJour = LocalContext.current
     var tirageAutres by remember { mutableStateOf(0) }
     val selection: List<Long> = if (vueJournal == 3) {
-        remember(jourLocal(), ouvertes.isNotEmpty(), tirageAutres) {
+        remember(jourLocal(), ouvertesCinq.isNotEmpty(), tirageAutres) {
             val j = jourLocal()
             val (jm, im) = Stockage.lireAutresRecherches(ctxJour)
-            if (ouvertes.isEmpty()) im.takeIf { jm == j } ?: emptyList()
+            if (ouvertesCinq.isEmpty()) im.takeIf { jm == j } ?: emptyList()
             else {
-                val s = selectionDuJour(jm, im, ouvertes, j)
+                val s = selectionDuJour(jm, im, ouvertesCinq, j)
                 if (s.first != jm) Stockage.sauverAutresRecherches(ctxJour, s.first, s.second)
                 s.second
             }
@@ -725,7 +754,7 @@ fun EcranJournal(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = {
                     val j = jourLocal()
-                    val n = autresRecherches(ouvertes, j, selection)
+                    val n = autresRecherches(ouvertesCinq, j, selection)
                     Stockage.sauverAutresRecherches(ctxJour, j, n)
                     tirageAutres++
                 }, Modifier.size(30.dp)) {
@@ -1046,7 +1075,7 @@ fun EcranJournal(
         item { BlocNotesLibres(notesLibres, onNotesLibres) }
         // v0.100 (12.7) : recherche avancee (periode, lieu, statut, acte manquant).
         item { RechercheAvancee(personnes = personnes, onOuvrirPersonne = onOuvrirPersonne) }
-        if (prioritairesGroupe.isEmpty()) {
+        if (nbToutes == 0) {
             item {
                 Card(
                     Modifier.fillMaxWidth().padding(vertical = 4.dp),
@@ -1054,34 +1083,37 @@ fun EcranJournal(
                     border = BorderStroke(1.dp, Color(0xFF9CBF9A))
                 ) {
                     Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                        Text(if (prioritaires.isEmpty()) "Tout est renseign\u00E9 !" else "Rien dans ce menu", fontWeight = FontWeight.Bold)
-                        Text(if (prioritaires.isEmpty()) "Aucune recherche \u00E0 faire pour le moment." else "Aucune recherche de ce groupe ; voyez les autres menus.", style = MaterialTheme.typography.bodySmall)
+                        Text("Tout est renseign\u00E9 !", fontWeight = FontWeight.Bold)
+                        Text("Aucune recherche \u00E0 faire pour le moment.", style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
         } else {
             item {
                 Text(
-                    "Toutes les recherches : " + prioritairesGroupe.size.toString(),
+                    "Toutes les recherches : " + nbToutes.toString(),
                     Modifier.padding(top = 6.dp, bottom = 2.dp),
                     fontWeight = FontWeight.Bold, color = CouleurVertFonce
                 )
             }
         }
-        prioritairesGroupe.forEach { ps ->
-            item(key = "ouverte" + ps.id.toString()) {
-                LigneRechercheCompacte(ps, personnes, onSupprimer, onOuvrirPersonne, onSauver, onOuvrirRecherche)
+        groupesToutes.forEach { g ->
+            item(key = "gen" + g.titre) { EnteteGeneration(g.titre, g.taches.size) }
+            g.taches.forEach { ps ->
+                item(key = "ouverte" + ps.id.toString()) {
+                    LigneTache(ps, personnes) { tacheEditee = it }
+                }
             }
         }
         } // fin vue "Recherches"
         if (vueJournal == 3) {
             val jour = jourLocal()
-            val cinq = ouvertes.filter { it.id in selection }
+            val cinq = ouvertesCinq.filter { it.id in selection }
             item {
                 Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                    Text("Vos 5 priorit\u00E9s du jour", fontWeight = FontWeight.Bold, color = CouleurVertFonce)
+                    Text("Vos 5 du jour", fontWeight = FontWeight.Bold, color = CouleurVertFonce)
                     Text(
-                        "Renouvel\u00E9es chaque jour \u00E0 minuit, ou avec le bouton \u00AB Autres recherches \u00BB ; une recherche termin\u00E9e dispara\u00EEt.",
+                        "Renouvel\u00E9es chaque jour \u00E0 minuit, ou avec le bouton \u00AB Autres recherches \u00BB ; une recherche termin\u00E9e dispara\u00EEt. Ni recherche d'ascendants, ni personne sans num\u00E9ro.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1098,7 +1130,7 @@ fun EcranJournal(
                             Modifier.padding(top = 6.dp),
                             fontSize = 12.sp, color = CouleurVertFonce, fontWeight = FontWeight.Bold
                         )
-                        LigneRechercheCompacte(ps, personnes, onSupprimer, onOuvrirPersonne, onSauver, onOuvrirRecherche)
+                        LigneTache(ps, personnes) { tacheEditee = it }
                     }
                 }
             }
@@ -1109,6 +1141,19 @@ fun EcranJournal(
         item { Spacer(Modifier.height(24.dp)) }
     }
     }
+    }
+
+    // v0.181 : menu commun (statut, priorite, note) des recherches et taches.
+    tacheEditee?.let { t ->
+        DialogueTache(
+            t = t, personnes = personnes,
+            onFermer = { tacheEditee = null },
+            onModifie = { tickPistes++ },
+            onOuvrirPersonne = onOuvrirPersonne,
+            onOuvrirRecherche = onOuvrirRecherche,
+            onSauver = onSauver,
+            onSupprimer = onSupprimer
+        )
     }
 
     // G\u00E9n\u00E9aPoche 11 (11.2) : confirmation de la fusion guid\u00E9e.

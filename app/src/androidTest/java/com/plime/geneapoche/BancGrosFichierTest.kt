@@ -315,12 +315,13 @@ class BancGrosFichierTest {
             etape("Journal : Recherches") {
                 if (!toucher("Recherches")) Log.w(TAG, "puce Recherches introuvable : " + textesVisibles())
             }
-            for (chip in listOf("Priorit\u00E9s", "Manques", "Toutes")) {
+            for (chip in listOf("5 du jour", "Manques", "Toutes")) {
                 etape("Journal : " + chip) { if (!toucher(chip)) Log.w(TAG, "puce introuvable : " + chip) }
             }
             etape("Journal : puce Taches") { toucher("T\u00E2ches") }
-            for (m in listOf("5 min", "10 min", "20 min", "30 min", "60 min", "10 min")) {
-                etape("taches minutees : " + m) { if (!toucher(m)) Log.w(TAG, "duree introuvable : " + m + " : " + textesVisibles()) }
+            // v0.181 : filtres de statut et de priorite des taches (puces avec compteur : « En cours (12) »)
+            for (chip in listOf("En cours (", "Haute (", "Normale (", "Toutes (", "Tous (")) {
+                etape("taches : filtre " + chip) { if (!toucherContient(chip)) Log.w(TAG, "filtre introuvable : " + chip + " : " + textesVisibles()) }
             }
             etape("taches : defilement", 1000) {
                 device.findObject(By.scrollable(true))?.let { repeat(3) { _ -> it.fling(Direction.DOWN) } }
