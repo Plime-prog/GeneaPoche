@@ -24,7 +24,7 @@ Tout le reste (performances, gels de la v0.160 à la v0.174) reste **vérifié p
 - Installer chaque nouvelle version après une sauvegarde `.gpbak` et signaler tout gel avec le rapport automatique (« Dernier incident »).
 - **Utiliser le Journal harmonisé quelques semaines**, puis lister les retouches souhaitées (annoncées, sans détail pour l'instant) : aspect (couleurs, pastilles), lecture de « ascendants » pour les 5 du jour (retenue : les recherches « Rechercher son père / sa mère » sont retirées, **les Sosas restent**), volume de recherches sur une grande base.
 - Poursuivre les actes républicains au fil des saisies (an II à an XIII) et **essayer un cas julien réel** (jamais essayé).
-- Décider du sort des **6 PR Dependabot** et fermer les **2 tickets obsolètes** (voir 3).
+- Décider du sort des **4 PR Dependabot** restantes (voir 3, point 7).
 
 ## 3. Chantiers suspendus ou ouverts — point complet
 
@@ -34,8 +34,8 @@ Tout le reste (performances, gels de la v0.160 à la v0.174) reste **vérifié p
 4. **Accessibilité** : environ 30 icônes décoratives ont un `contentDescription` nul (liste établie en v0.99) ; à compléter si des lecteurs d'écran doivent servir.
 5. **« Dernier incident »** : la cause du gel d'origine (v0.147–0.148) n'a jamais été confirmée sur le téléphone ; regarder ce bloc à chaque mise à jour.
 6. **Grosses bases (5 000 personnes)** : enregistrement incrémental écarté (décision du propriétaire) ; Personnes, Statistiques et Arbre peuvent encore recalculer à chaque affichage, à vérifier écran par écran si une base de cette taille revient. La base réelle (146 personnes) n'est pas concernée.
-7. **Dépendances — 6 PR Dependabot ouvertes** : compose-compiler 2.5.0 (#210), uiautomator 2.4.1 (#209), gradle-wrapper 9.9.3 (#208), compose-bom 2026.11.01 (#185), AGP 9.5.3 (#184), setup-java 6.3.0 (#174). À traiter dans une session dédiée, **une PR à la fois** (la recette AGP 9 + Kotlin 2.4.21 est fragile).
-8. **Tickets GitHub #75 et #76** (« échec CI sur release-0.81 », ouverts automatiquement par la CI) : branche supprimée depuis le 10 décembre, tickets sans objet, à **fermer** (la session ne peut pas).
+7. **Dépendances — 4 PR Dependabot encore ouvertes, volontairement laissées** (elles changent l'APK de l'application stabilisée) : compose-compiler 2.5.0 (#210), gradle-wrapper 9.9.3 (#208, Gradle est aussi fixé dans `apk.yml` : changer les deux ensemble), compose-bom 2026.11.01 (#185, **sa CI échoue**), AGP 9.5.3 (#184). À traiter plus tard, **une à la fois**, dans une version dédiée, avec banc et essai sur le téléphone (la recette AGP 9 + Kotlin 2.4.21 est fragile). **Fusionnées le 10 décembre** (sans effet sur l'APK) : `uiautomator` 2.4.1 (#209, banc) et `setup-java` 6.3.0 (#174, CI) ; CI et banc verts après fusion.
+8. **Tickets GitHub #75 et #76** : fermés le 10 décembre 2026 (branche `release-0.81` supprimée).
 9. **Cinq branches de l'audit du 15 novembre portaient des commits jamais fusionnés** (`refonte-fiche-v33`, `release-0.32`, `release-0.33`, `release-0.81`, `release-0.95`) ; elles ont été supprimées avec les autres le 10 décembre. Les tags `v0.32`, `v0.33`, `v0.81` et `v0.95` existent et conservent très probablement ces commits ; pour `refonte-fiche-v33`, **non vérifié**. Versions très anciennes, sans conséquence pour la v0.182.
 10. **Décomposition de `MainActivity.kt`** (voir `docs/ARCHITECTURE.md`) : en pause ; reste `remplacerBase`, la restauration depuis `.bak` et l'enregistrement d'acte. Règle : ne pas y toucher au-delà du nécessaire.
 
