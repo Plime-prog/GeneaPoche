@@ -42,7 +42,7 @@ fun filtrerTaches(taches: List<Piste>, statut: Int, priorite: Int = 0): List<Pis
 // ---------------------------------------------------------------- priorites par defaut (v0.181)
 
 // Cles de recherche qui portent sur un ACTE non enregistre.
-fun cleActeNonEnregistre(cle: String): Boolean = cle.endsWith("_acte") || cle.endsWith("_enreg")
+fun cleActeNonEnregistre(cle: String): Boolean = cle.endsWith("_acte") || cle.endsWith("_enreg") || cle == "actes_enreg"
 
 // Priorite attribuee a la CREATION d'une recherche : HAUTE (1) pour tout acte non enregistre
 // et pour toute recherche concernant un Sosa, quelle que soit l'information cherchee ;

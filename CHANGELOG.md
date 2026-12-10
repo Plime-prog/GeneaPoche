@@ -11,7 +11,8 @@ Demande du 9 décembre : recherches et tâches n'ont pas été créées en même
 - **Un acte non enregistré est une recherche** (« Retrouver l'acte de … ») ; **priorité haute par défaut** pour tout acte non enregistré et pour toutes les recherches concernant un Sosa. Les recherches déjà existantes sont mises à niveau une seule fois (celles dont vous avez changé la priorité, le statut ou la note ne sont pas touchées).
 - **Recherche avancée** : la commune est contrôlée (choix dans la liste des communes).
 - **Manques** : inchangé.
-- Vérifié par 6 nouveaux tests JVM (JournalHarmonisationTest, ActeNonEnregistreTest) et 3 tests des tâches adaptés ; non essayé sur le téléphone.
+- Vérifié par 7 nouveaux tests JVM (JournalHarmonisationTest, ActeNonEnregistreTest) et 3 tests des tâches adaptés ; non essayé sur le téléphone.
+- Plusieurs actes non enregistrés pour une même personne donnent UNE seule recherche (« Retrouver les actes non enregistrés de … »), pour ne pas tripler le nombre de recherches sur une grande base.
 
 ## v0.180 — Conjoint dans la saisie rapide d'un mariage
 

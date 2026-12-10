@@ -306,6 +306,21 @@ val LibellesMariage = LibellesEv("l'acte de mariage", "l'heure du mariage", "le 
 val LibellesDeces = LibellesEv("l'acte de d\u00E9c\u00E8s", "l'heure du d\u00E9c\u00E8s", "le lieu du d\u00E9c\u00E8s", "le d\u00E9partement du d\u00E9c\u00E8s")
 val LibellesSepulture = LibellesEv("l'acte de s\u00E9pulture", "l'heure de s\u00E9pulture", "le lieu de s\u00E9pulture", "le d\u00E9partement de s\u00E9pulture")
 
+// v0.181 : acte ouvert dont la coche « Enregistre » n'est pas posee (voir suggestionsPour).
+private data class ActePendant(
+    val cleBase: String, val type: String, val lib: LibellesEv,
+    val lieu: String, val dept: String, val debut: String, val fin: String
+)
+
+private fun nomActe(type: String): String = when (type) {
+    "N" -> "naissance"
+    "B" -> "bapt\u00EAme"
+    "M" -> "mariage"
+    "D" -> "d\u00E9c\u00E8s"
+    "S" -> "s\u00E9pulture"
+    else -> type
+}
+
 // TOUTES les informations manquantes d'une personne. Naissance, mariage et
 // deces pour tous ; baptismes et sepultures seulement si le bloc est ouvert.
 fun suggestionsPour(p: Personne, personnes: List<Personne>): List<Suggestion> {
@@ -322,6 +337,8 @@ fun suggestionsPour(p: Personne, personnes: List<Personne>): List<Suggestion> {
     fun ajouter(cle: String, titre: String, type: String, lieu: String = "", dept: String = "", debut: String = "", fin: String = "") {
         res.add(Suggestion(cle, titre, type, lieu, dept, debut, fin))
     }
+
+    val pendants = mutableListOf<ActePendant>()
 
     // --- Un evenement : date, heure, lieu, departement, copie de l'acte.
     // debut/fin : plage d'annees visee (regle des 75 ans et tri du journal).
@@ -342,9 +359,10 @@ fun suggestionsPour(p: Personne, personnes: List<Personne>): List<Suggestion> {
             ajouter(cleBase + "_date", "Pr\u00E9ciser la date exacte de " + lib.acte + " de " + titreCourt(p), type, ch.lieu.trim(), ch.dept.trim(), debut, fin)
         }
         // v0.181 : un acte NON ENREGISTRE (coche « Enregistre » absente) est une recherche : retrouver
-        // l'acte lui-meme. Priorite haute par defaut (voir prioriteParDefaut).
+        // l'acte lui-meme. Priorite haute par defaut (voir prioriteParDefaut). Les actes en attente sont
+        // regroupes apres les evenements (UNE recherche par personne s'il y en a plusieurs).
         if (!p.enregistreDe(type)) {
-            ajouter(cleBase + "_enreg", "Retrouver " + lib.acte + " de " + titreCourt(p), type, ch.lieu.trim(), ch.dept.trim(), debut, fin)
+            pendants.add(ActePendant(cleBase, type, lib, ch.lieu.trim(), ch.dept.trim(), debut, fin))
         }
         // Acte localise : chaque champ manquant est une recherche a part entiere.
         // (L'HEURE manquante ne cree PAS de recherche : information annexe.)
@@ -376,6 +394,18 @@ fun suggestionsPour(p: Personne, personnes: List<Personne>): List<Suggestion> {
     // Deces et sepulture : uniquement si la personne peut avoir plus de 100 ans.
     evenement("deces", "D", LibellesDeces, champsEvenement(p, "D"), decesPossible, dDebut, dFin)
     evenement("sepulture", "S", LibellesSepulture, champsEvenement(p, "S"), decesPossible && (p.blocsOuverts.contains("sepulture") || p.dateSepulture.isNotBlank() || p.heureSepulture.isNotBlank() || p.lieuSepulture.isNotBlank()), dDebut, dFin)
+
+    // v0.181 : actes non enregistres. Un seul : « Retrouver l'acte de ... » ; plusieurs : une seule
+    // recherche pour la personne (sur une grande base, une recherche par acte triplait le nombre de
+    // recherches et figeait un telephone modeste).
+    if (pendants.size == 1) {
+        val a = pendants[0]
+        ajouter(a.cleBase + "_enreg", "Retrouver " + a.lib.acte + " de " + titreCourt(p), a.type, a.lieu, a.dept, a.debut, a.fin)
+    } else if (pendants.size > 1) {
+        val noms = pendants.joinToString(", ") { nomActe(it.type) }
+        val a = pendants[0]
+        ajouter("actes_enreg", "Retrouver les actes non enregistr\u00E9s de " + titreCourt(p) + " (" + noms + ")", a.type, a.lieu, a.dept, a.debut, a.fin)
+    }
 
     // --- Identite (plus de recherche sur la profession : demande utilisateur)
     if (p.sexe.isBlank()) {
