@@ -28,9 +28,9 @@ Toutes les autres étapes sont sous 1 s. Aucun dépassement des 4 s.
 
 ## Deuxième parcours (v0.174) : gestes réels
 
-`saisiesRecherchesEtEnregistrements` : recherche dans Personnes (nom puis lieu), Journal (Recherches, 5 du jour, Tâches, Manques, Stat., Synthèse), **tâches minutées** (5, 10, 20, 30, 60 min), ouverture d'une fiche, ajout d'enfant et d'événement, **suppression d'une personne** (appui long sur l'identité → Supprimer → confirmer), menu Saisie. Pendant un figeage de plus de 1,5 s, le banc journalise la **pile du fil principal** (lignes `PILE`) : c'est ainsi qu'a été trouvé le calcul du Journal qui bloquait après le PIN.
+`saisiesRecherchesEtEnregistrements` : recherche dans Personnes (nom puis lieu), Journal (Recherches, 5 du jour, Tâches, Manques, Stat., Synthèse), **filtres de statut et de priorité des Tâches** (depuis la v0.181 ; les tâches minutées ont disparu), ouverture d'une fiche, ajout d'enfant et d'événement, **suppression d'une personne** (appui long sur l'identité → Supprimer → confirmer), menu Saisie. Pendant un figeage de plus de 1,5 s, le banc journalise la **pile du fil principal** (lignes `PILE`) : c'est ainsi qu'a été trouvé le calcul du Journal qui bloquait après le PIN.
 
-Pire figeage mesuré (téléphone virtuel) : démarrage 2,0 s, suppression 1,6 s, le reste < 0,8 s ; tâches minutées < 0,4 s.
+Pire figeage mesuré (téléphone virtuel) : démarrage 2,0 s, suppression 1,6 s, le reste < 0,8 s ; filtres des Tâches : figeage < 0,5 s.
 
 ## Troisième parcours (v0.176) : saisies vérifiées de bout en bout
 

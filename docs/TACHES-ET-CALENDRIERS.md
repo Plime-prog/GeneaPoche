@@ -6,7 +6,7 @@ Une **tâche** est une piste de recherche (`Piste`) à laquelle on ajoute :
 
 | Champ | Valeurs | Remarque |
 |---|---|---|
-| statut | à faire, en cours, en attente | « en attente » = bloquée, jamais proposée le soir |
+| statut | à faire, en cours, en attente | « en attente » = bloquée |
 | priorité | haute, normale, basse | |
 
 Où : **Journal › Recherches › Tâches** (v0.181 : l'échéance, la durée estimée et « Que faire en N minutes ce soir ? » ont disparu).
