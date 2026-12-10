@@ -9,7 +9,7 @@
 **1. À faire par vous, sur le Samsung (personne d'autre ne peut le faire)**
 - Installer la v0.182 (sauvegarde `.gpbak` d'abord) et signaler tout nouveau gel avec le rapport automatique.
 - ~~Essayer la saisie rapide (v0.178) et le mariage rapide avec conjoint (v0.180)~~ **confirmé sur le téléphone le 10 décembre 2026**.
-- Saisir des actes républicains réels de l'an II à l'an XIII pour confirmer les dates.
+- ~~Saisir des actes républicains réels de l'an II à l'an XIII pour confirmer les dates~~ **premier aller-retour républicain avec Heredis confirmé le 10 décembre 2026** ; à poursuivre au fil des actes (julien pas encore essayé).
 - Utiliser le journal harmonisé (v0.181) quelques semaines, puis lister les retouches souhaitées (aspect, 5 du jour, volume sur grande base).
 
 **2. Banc émulateur — couverture à ajouter (par ordre d'utilité)**
@@ -76,7 +76,7 @@ Fait : une recherche est une tâche (même ligne, même menu), regroupement par 
 
 ## 5. Calendriers et historique
 
-- Calendriers républicain (an I–XIV) et julien : audités et testés (voir `docs/TACHES-ET-CALENDRIERS.md`) ; les cas réels du téléphone restent à confirmer par la saisie d'actes de l'an II à l'an XIII.
+- Calendriers républicain (an I–XIV) et julien : audités et testés (voir `docs/TACHES-ET-CALENDRIERS.md`) ; **aller-retour républicain avec Heredis confirmé sur le téléphone le 10 décembre 2026** ; le julien reste à essayer sur un cas réel.
 - Règle : aucune donnée historique sans source vérifiée.
 
 ## 6. Remariage (v0.168–0.169) — confirmé
