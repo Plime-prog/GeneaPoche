@@ -8,7 +8,7 @@
 
 **1. À faire par vous, sur le Samsung (personne d'autre ne peut le faire)**
 - Installer la v0.182 (sauvegarde `.gpbak` d'abord) et signaler tout nouveau gel avec le rapport automatique.
-- Essayer sur le téléphone : la saisie rapide comme vrai acte (v0.178) et le mariage rapide avec conjoint (v0.180, non essayé).
+- ~~Essayer la saisie rapide (v0.178) et le mariage rapide avec conjoint (v0.180)~~ **confirmé sur le téléphone le 10 décembre 2026**.
 - Saisir des actes républicains réels de l'an II à l'an XIII pour confirmer les dates.
 - Utiliser le journal harmonisé (v0.181) quelques semaines, puis lister les retouches souhaitées (aspect, 5 du jour, volume sur grande base).
 
@@ -30,7 +30,7 @@
 - Branches `retours-v…` et `banc-*` conservées (règle du projet) ; listes de suppression possibles dans `docs/BRANCHES-A-SUPPRIMER-*.md`.
 - Mettre à jour la documentation à chaque version (README, CHANGELOG, ARCHITECTURE, ce fichier).
 
-**Fait le 8 décembre (v0.180)** : conjoint dans la saisie rapide d'un mariage (voir CHANGELOG). Non essayé sur le téléphone ; le banc émulateur ne l'exerce pas.
+**Fait le 8 décembre (v0.180)** : conjoint dans la saisie rapide d'un mariage (voir CHANGELOG). **Confirmé sur le téléphone le 10 décembre 2026** ; le banc émulateur ne l'exerce pas.
 
 ## 0. Banc d'essai émulateur (v0.174, étendu v0.176)
 
