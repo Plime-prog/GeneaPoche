@@ -5,6 +5,7 @@
 Point complet sur la v0.182, version stabilisée : code, CHANGELOG, documents et dépôt comparés un à un.
 
 - `docs/RESTE-A-FAIRE.md` réécrit : un seul état (confirmations sur téléphone datées, à faire par le propriétaire, 10 chantiers suspendus ou ouverts, couverture du banc, gels, règles, dépôt), doublons et passages périmés supprimés.
+- Suites le même jour : tickets #75 et #76 fermés ; PR Dependabot `uiautomator` (#209) et `setup-java` (#174) fusionnées (CI et banc verts) ; quatre PR laissées ouvertes.
 - **Oublis trouvés et notés** : import GEDCOM en fusion sans les sources (limite toujours vraie dans le code) ; tickets GitHub #75 et #76 obsolètes ; 6 PR Dependabot ouvertes ; cinq branches de l'audit du 15 novembre portant des commits non fusionnés, supprimées le 10 décembre (tags `v0.32`, `v0.33`, `v0.81`, `v0.95` présents ; `refonte-fiche-v33` non vérifiée).
 - README : présentation du Journal mise à jour, mention d'un acte non enregistré corrigée (v0.181), confirmations sur téléphone, version de référence. `docs/ARCHITECTURE.md` : 75 fichiers, ~26 400 lignes, sections « Ajouts » remises dans l'ordre. `docs/BANC-EMULATEUR.md`, `docs/TACHES-ET-CALENDRIERS.md` : tâches minutées retirées. Références aux listes de branches supprimées corrigées.
 
