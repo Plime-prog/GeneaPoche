@@ -98,3 +98,15 @@ dependencies {
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.uiautomator:uiautomator:2.4.1")
 }
+
+// DIAGNOSTIC TEMPORAIRE (a retirer) : affiche la cause d'un echec de tache dans le journal de la CI.
+gradle.taskGraph.afterTask {
+    val echec = state.failure
+    if (echec != null) {
+        var t: Throwable? = echec
+        while (t != null) {
+            println("e: DIAG " + (t.message ?: "").replace("\n", " | "))
+            t = t.cause
+        }
+    }
+}
