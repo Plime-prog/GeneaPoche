@@ -1,5 +1,15 @@
 # Historique des versions
 
+## v0.183 — Mise à jour des dépendances
+
+Aucune fonction nouvelle ; reprise des PR Dependabot, une à la fois, chacune validée par la CI (compilation, lint, 448 tests) puis le banc émulateur.
+
+- **AGP 9.5.1 → 9.5.3**, **BOM Compose 2026.09.00 → 2026.11.01**, **Kotlin et compilateur Compose 2.4.21 → 2.5.0**.
+- Le BOM 2026.11.01 faisait échouer le build (`checkDebugAarMetadata`) : Compose 1.13 exige la plate-forme Android **37.1** ; `compileSdk` passe donc de 37 à 37.1. L'échec avait été diagnostiqué avec un message temporaire, retiré ensuite.
+- **Gradle 9.9.3 non pris** : Gradle est fixé dans `.github/workflows/` (CI et banc), que la session n'a pas pu modifier (contrôle de sécurité) ; reste à faire par le propriétaire ou dans une session autorisée (PR #208).
+- **Non essayé sur le téléphone.** La v0.182 reste la version de référence ; en cas de souci, réinstaller la v0.182 après sauvegarde `.gpbak`.
+- PR Dependabot #210, #185 et #184 remplacées par cette version (à fermer).
+
 ## Révision complète de la documentation — 10 décembre 2026 (sans changement de version)
 
 Point complet sur la v0.182, version stabilisée : code, CHANGELOG, documents et dépôt comparés un à un.
