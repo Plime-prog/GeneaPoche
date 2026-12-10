@@ -83,12 +83,24 @@ Fait : une recherche est une tâche (même ligne, même menu), regroupement par 
 
 Le formulaire « Ajouter un événement → Mariage » ouvre un mariage vierge pour une personne déjà mariée ; les remariages figurent dans la chronologie. Un mariage sans conjoint est refusé. **Confirmé sur le téléphone par l'utilisateur (2 décembre 2026)** : « cela fonctionne ».
 
-## 7. Entretien du dépôt
+## 7. Chantiers suspendus — point complet au 10 décembre 2026 (v0.182)
 
+Version stabilisée de référence : **v0.181** (tout nouveau chantier part d'elle, repli possible).
+
+1. **Anciens noms et fusions de communes** (annoncé v0.88, jamais commencé) : reconnaître les anciens noms et les fusions dans la saisie assistée ; la base assets/communes est le COG actuel seul.
+2. **Refonte de la saisie par personne** (repoussée depuis la v0.15) : décider si l'écran scindé de la v0.95 la remplace.
+3. **Accessibilité** : environ 30 icônes décoratives ont un « contentDescription » nul (liste établie en v0.99) ; à ajouter si des lecteurs d'écran doivent servir.
+4. **« Dernier incident »** : la cause du gel d'origine (v0.147-0.148) n'a jamais été confirmée sur le téléphone ; regarder ce bloc à chaque mise à jour.
+5. **PR Dependabot ouvertes (6)** : compose-compiler 2.5.0, uiautomator 2.4.1, gradle-wrapper 9.9.3, compose-bom 2026.11.01, AGP 9.5.3, setup-java 6.3.0 — une session dédiée (une PR à la fois, recette fragile).
+6. **Grosses bases (5 000)** : enregistrement incrémental écarté (décision) ; Personnes/Statistiques/Arbre peuvent encore recalculer à chaque affichage — à vérifier écran par écran si une base de cette taille revient.
+7. **Calendriers** : républicain confirmé avec Heredis (10/12) ; **julien jamais essayé sur un cas réel**.
+8. **Nettoyage des branches : PRÉVU par le propriétaire (décembre)** — plus de 180 branches ; ré-actualiser docs/BRANCHES-A-SUPPRIMER-2026-11-20.md AVANT toute suppression (exclure main, release-0.181, les branches d'équipe actives et dependabot/*).
+
+## 8. Entretien du dépôt
 - Branches `retours-v…` conservées volontairement (règle du projet) ; les listes de suppression possibles sont dans `docs/BRANCHES-A-SUPPRIMER-*.md`.
 - Nombre de tests : annoncé dans le README et `docs/ARCHITECTURE.md`, **vérifié par un test** (`DocumentationTestsTest`) : la CI devient rouge si le chiffre est faux.
 - Vie privée : aucune permission INTERNET, aucun code réseau (test `AucuneConnexionTest`).
 
-## 8. Avant d'installer une nouvelle version
+## 9. Avant d'installer une nouvelle version
 
 Faire une sauvegarde `.gpbak` (avec phrase secrète) puis installer l'APK release.
