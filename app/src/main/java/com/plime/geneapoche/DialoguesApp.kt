@@ -3,6 +3,10 @@ package com.plime.geneapoche
 import android.content.Context
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.heightIn
@@ -44,8 +48,11 @@ fun DialogueChangerPin(
     var ancienPin by remember { mutableStateOf("") }
     var nouveauPin1 by remember { mutableStateOf("") }
     var nouveauPin2 by remember { mutableStateOf("") }
+    // v0.182 : le calcul PBKDF2 (3 x 600 000 iterations) tourne HORS du thread principal.
+    var travail by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     AlertDialog(
-            onDismissRequest = { onFermer() },
+            onDismissRequest = { if (!travail) onFermer() },
             title = { Text("Changer le code PIN") },
             text = {
                 Column {
@@ -86,18 +93,27 @@ fun DialogueChangerPin(
                             onMessage("Le nouveau code doit contenir au moins 4 chiffres.")
                         } else if (nouveauPin1 != nouveauPin2) {
                             onMessage("Les deux nouveaux codes ne correspondent pas.")
-                        } else if (Stockage.changerPin(ctx, ancienPin, nouveauPin1)) {
-                            onMessage("Code PIN chang\u00E9 : utilisez le nouveau code au prochain d\u00E9verrouillage.")
-                            onFermer()
                         } else {
-                            onMessage("Ancien code incorrect.")
+                            travail = true
+                            val ancien = ancienPin
+                            val nouveau = nouveauPin1
+                            scope.launch {
+                                val ok = withContext(Dispatchers.Default) { Stockage.changerPin(ctx, ancien, nouveau) }
+                                travail = false
+                                if (ok) {
+                                    onMessage("Code PIN chang\u00E9 : utilisez le nouveau code au prochain d\u00E9verrouillage.")
+                                    onFermer()
+                                } else {
+                                    onMessage("Ancien code incorrect.")
+                                }
+                            }
                         }
                     },
-                    enabled = ancienPin.isNotEmpty() && nouveauPin1.isNotEmpty() && nouveauPin2.isNotEmpty()
-                ) { Text("Changer") }
+                    enabled = !travail && ancienPin.isNotEmpty() && nouveauPin1.isNotEmpty() && nouveauPin2.isNotEmpty()
+                ) { Text(if (travail) "Calcul en cours\u2026" else "Changer") }
             },
             dismissButton = {
-                TextButton(onClick = { onFermer() }) { Text("Annuler") }
+                TextButton(onClick = { onFermer() }, enabled = !travail) { Text("Annuler") }
             }
         )
 }

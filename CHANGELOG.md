@@ -1,5 +1,13 @@
 # Historique des versions
 
+## v0.182 — Changement de PIN sans figer l'écran
+
+Signalement du 10 décembre (Samsung SM-A325F, Android 13, v0.180) : écran principal bloqué plus de 4 s après un changement de code PIN.
+
+- Cause : `Stockage.changerPin` enchaîne trois calculs PBKDF2 de 600 000 itérations (vérification de l'ancien code, hachage du nouveau, enveloppe de la clé maître), exécutés sur le fil principal quand on touchait « Changer ».
+- Correction : le calcul se fait maintenant hors du fil principal ; le bouton affiche « Calcul en cours… » et le dialogue ne peut pas être fermé pendant ce temps. Le chiffrement et les données ne changent pas.
+- Non essayé sur le téléphone ; aucun test ajouté (448 tests).
+
 ## v0.181 — Harmonisation du Journal : recherches et tâches
 
 Demande du 9 décembre : recherches et tâches n'ont pas été créées en même temps, d'où une impression de doublon.
