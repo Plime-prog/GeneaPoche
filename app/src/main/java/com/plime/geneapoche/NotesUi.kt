@@ -428,7 +428,7 @@ private fun PastilleLien(texte: String, onToucher: () -> Unit) {
 }
 
 @Composable
-private fun EditeurCarnet(
+private fun androidx.compose.foundation.layout.ColumnScope.EditeurCarnet(
     note: Note,
     modele: ModeleNotes,
     personnes: List<Personne>,
