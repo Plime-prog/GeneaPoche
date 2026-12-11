@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 11 décembre 2026 (v0.184). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 11 décembre 2026 (v0.185). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Aucune permission Android, aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (76 fichiers, ~26 600 lignes) ; tests JVM dans `app/src/test/…` (58 fichiers, 451 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Aucune permission Android, aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (79 fichiers, ~27 500 lignes) ; tests JVM dans `app/src/test/…` (59 fichiers, 456 tests).
 
 ## Couches
 
@@ -55,6 +55,13 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.185
+
+- `Carnets.kt` (pur, testé) : `Note` (titre, texte, carnet, étiquettes, liens `LienNote` fiche/recherche/acte/source, dates, épinglée), sérialisation JSON tolérante, recherche sans accents, filtres, fusion sans perte (la plus récente l'emporte), `notesLiees`.
+- `ModeleNotes.kt` : état Compose partagé (`carnets`, `notes`, `demande`), enregistré à chaque changement dans `carnets.bin` (chiffré, copie `.bak`) ; fourni à toute l'application par `LocalModeleNotes` / `LocalOuvrirNote`.
+- `NotesUi.kt` : `EcranNotes` (Journal > Notes, vue 6), éditeur, sélecteur de lien, `BlocNotesLiees` (fiche, recherche). Les notes de fiche (`Personne.notesLibres`), de recherche (`Piste.enCours`) et les notes libres du Journal ne sont **pas copiées** : elles sont affichées et modifiées sur place (une seule source).
+- Sauvegarde `.gpbak` : clé `carnets` (absente des anciennes sauvegardes) ; restauration par fusion.
 
 ## Ajouts v0.184
 

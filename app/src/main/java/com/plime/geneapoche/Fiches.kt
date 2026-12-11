@@ -901,6 +901,8 @@ fun EcranPersonne(
                                 delaiMs = 1200L
                             )
                         }
+                        // v0.185 : notes de carnet reliees a cette fiche (ses actes comptent aussi).
+                        BlocNotesLiees(LIEN_FICHE, p.id)
                     }
 
             }

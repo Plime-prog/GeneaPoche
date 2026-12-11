@@ -33,6 +33,7 @@ fun ChampNoteAuto(
     libelle: String? = null,
     indice: String? = null,
     minLignes: Int = 3,
+    uneLigne: Boolean = false,
     style: TextStyle = LocalTextStyle.current,
     delaiMs: Long = 800L
 ) {
@@ -57,6 +58,6 @@ fun ChampNoteAuto(
         textStyle = style,
         label = if (libelle != null) { { Text(libelle) } } else null,
         placeholder = if (indice != null) { { Text(indice, style = style) } } else null,
-        lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = minLignes)
+        lineLimits = if (uneLigne) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(minHeightInLines = minLignes)
     )
 }

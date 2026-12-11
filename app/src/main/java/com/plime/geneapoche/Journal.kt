@@ -602,7 +602,10 @@ fun EcranJournal(
     vueStat: Int = 0,
     onVueStat: (Int) -> Unit = {},
     // v0.159 : creation d'une tache libre (sous-vue Taches).
-    onAjouterTache: (Piste) -> Unit = {}
+    onAjouterTache: (Piste) -> Unit = {},
+    // v0.185 : menu Notes (sources pour les liens ; ouverture de l'onglet Sources).
+    sources: List<Source> = emptyList(),
+    onOuvrirSources: () -> Unit = {}
 ) {
     // GeneaPoche 12 : bouton d'actualisation du diagnostic A LA DEMANDE.
     // key(rafraichir) force le recalcul complet des listes du diagnostic
@@ -696,6 +699,7 @@ fun EcranJournal(
     ) {
         FilterChip(selected = vueJournal == 0, onClick = { onVueJournal(0) }, label = { Text("Synth\u00E8se") })
         FilterChip(selected = vueJournal == 1 || vueJournal == 3 || vueJournal == 4 || vueJournal == 5, onClick = { onVueJournal(1) }, label = { Text("Recherches") })
+        FilterChip(selected = vueJournal == 6, onClick = { onVueJournal(6) }, label = { Text("Notes") })
         FilterChip(selected = vueJournal == 2, onClick = { onVueJournal(2) }, label = { Text("Stat.") })
     }
     // v0.156 : "5 du jour" et "Manques" sont des sous-vues de Recherches.
@@ -710,6 +714,17 @@ fun EcranJournal(
             FilterChip(selected = vueJournal == 4, onClick = { onVueJournal(4) }, label = { Text("Manques") })
         }
     }
+    if (vueJournal == 6) {
+        val modeleNotes = LocalModeleNotes.current
+        Column(Modifier.weight(1f)) {
+            if (modeleNotes != null) EcranNotes(
+                modele = modeleNotes, personnes = personnes, pistes = pistes, sources = sources,
+                notesLibres = notesLibres, onNotesLibres = onNotesLibres, onSauver = onSauver,
+                onOuvrirPersonne = onOuvrirPersonne, onOuvrirRecherche = onOuvrirRecherche,
+                onOuvrirSources = onOuvrirSources
+            )
+        }
+    } else
     if (vueJournal == 5) {
         Column(Modifier.weight(1f)) {
             OngletTaches(

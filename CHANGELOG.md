@@ -1,5 +1,17 @@
 # Historique des versions
 
+## v0.185 — Menu Notes
+
+Demande du 11 décembre 2026 : un compagnon de poche pour savoir où l'on en est et garder trace de ce qui a été trouvé.
+
+- **Journal > Notes** (entre « Recherches » et « Stat. ») : carnets (« Général » par défaut ; créer, renommer, supprimer — les notes d'un carnet supprimé passent dans « Général »), **étiquettes** (réutilisables d'un toucher), recherche dans les titres, textes et étiquettes (sans accents), notes **épinglées**, aperçu, date relative.
+- **Liens** d'une note vers des **fiches, recherches/tâches, actes (naissance, baptême, mariage, décès, sépulture) et sources** ; toucher un lien ouvre la cible (une source ouvre l'onglet Sources).
+- **« Notes liées »** sur chaque fiche (les actes comptent) et dans le menu d'une recherche, avec « + Note liée » (note déjà reliée, ouverte aussitôt).
+- **Tout au même endroit** : la note d'une fiche, la note d'une recherche et les notes libres du Journal apparaissent dans les carnets (« Fiches », « Recherches », « Journal ») et se modifient sur place ; c'est la même note partout, jamais une copie.
+- **Enregistrement automatique** de tout texte (titre, corps, étiquettes, liens), à chaque changement.
+- Les carnets sont chiffrés comme le reste, inclus dans la sauvegarde `.gpbak` (restauration par fusion, rien n'est perdu), et lisibles par les anciennes versions de la sauvegarde sans effet.
+- 5 nouveaux tests (`CarnetsTest`) : 456 tests. **Non essayé sur le téléphone ; l'aspect n'a pas été vu (seulement compilé et testé).** Faire une sauvegarde `.gpbak` avant l'installation.
+
 ## v0.184 — Notes et recherches
 
 Demande du 11 décembre 2026 (v0.183 stabilisée). Premier volet ; le menu **Notes** (carnets, étiquettes, liens) suit en v0.185.
