@@ -25,7 +25,7 @@ Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3).
 ## Construction et CI
 
 - **Signature** : clé stable versionnée `app/geneapoche-signature.jks` (v0.140) pour debug et release ; secrets `KEYSTORE_*` prioritaires s'ils existent ; contrôle `apksigner` en CI ; détails et limites dans `docs/SIGNATURE.md`.
-- AGP 9.5.3, Kotlin 2.5.0, compileSdk 37.1, targetSdk 36, minSdk 26, JDK 17, Gradle 9.8.2, BOM Compose 2026.11.01.
+- AGP 9.5.3, Kotlin 2.5.0, compileSdk 37.1, targetSdk 36, minSdk 26, JDK 17, Gradle 9.9.3, BOM Compose 2026.11.01.
 - Workflow `.github/workflows/apk.yml` : `lintDebug testDebugUnitTest assembleDebug assembleRelease`, artefacts debug et release ; actions épinglées par SHA.
 - Le `gradle-wrapper.jar` n'est pas versionné : la CI le régénère (`gradle wrapper`). En local, lancer d'abord la même commande.
 - **Release** : pousser une branche `release-X.Y` (ou un tag `vX.Y`) déclenche le job `release`, qui publie `GeneaPoche-vX.Y-release.apk` et `-debug.apk`. L'APK release est signé avec les secrets `KEYSTORE_*` s'ils existent, sinon avec la clé debug.
@@ -58,7 +58,7 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 
 ## Ajouts v0.183
 
-- Dépendances : AGP 9.5.1 → 9.5.3 ; BOM Compose 2026.09.00 → 2026.11.01 (Compose 1.13 exige la plate-forme **Android 37.1** : `compileSdk { version = release(37) { minorApiLevel = 1 } }`) ; Kotlin (`kotlin-gradle-plugin`) et `compose-compiler-gradle-plugin` 2.4.21 → 2.5.0, à garder **identiques**. Gradle reste en 9.8.2 (fixé dans `apk.yml`, `banc-emulateur.yml` et le wrapper).
+- Dépendances : AGP 9.5.1 → 9.5.3 ; BOM Compose 2026.09.00 → 2026.11.01 (Compose 1.13 exige la plate-forme **Android 37.1** : `compileSdk { version = release(37) { minorApiLevel = 1 } }`) ; Kotlin (`kotlin-gradle-plugin`) et `compose-compiler-gradle-plugin` 2.4.21 → 2.5.0, à garder **identiques**. **Gradle 9.8.2 → 9.9.3** appliqué le 11 décembre 2026, sans nouvelle version : fixé dans `apk.yml`, `banc-emulateur.yml` et le wrapper, à changer ensemble.yml`, `banc-emulateur.yml` et le wrapper).
 - Aucun changement de code de l'application.
 
 ## Ajouts v0.182

@@ -6,7 +6,7 @@ Aucune fonction nouvelle ; reprise des PR Dependabot, une à la fois, chacune va
 
 - **AGP 9.5.1 → 9.5.3**, **BOM Compose 2026.09.00 → 2026.11.01**, **Kotlin et compilateur Compose 2.4.21 → 2.5.0**.
 - Le BOM 2026.11.01 faisait échouer le build (`checkDebugAarMetadata`) : Compose 1.13 exige la plate-forme Android **37.1** ; `compileSdk` passe donc de 37 à 37.1. L'échec avait été diagnostiqué avec un message temporaire, retiré ensuite.
-- **Gradle 9.9.3 non pris** : Gradle est fixé dans `.github/workflows/` (CI et banc), que la session n'a pas pu modifier (contrôle de sécurité) ; reste à faire par le propriétaire ou dans une session autorisée (PR #208).
+- **Gradle 9.8.2 → 9.9.3** : appliqué le 11 décembre 2026 par le propriétaire (workflows `apk.yml` et `banc-emulateur.yml`) puis PR Dependabot n° 208 (wrapper), sans nouvelle version : la session n'avait pas pu modifier ces fichiers (contrôle de sécurité de Claude Code). CI verte sur `main` (un premier essai avait échoué sur une erreur réseau 429 de Maven Central, relancé).
 - **Non essayé sur le téléphone.** La v0.182 reste la version de référence ; en cas de souci, réinstaller la v0.182 après sauvegarde `.gpbak`.
 - PR Dependabot #210, #185 et #184 remplacées par cette version (à fermer).
 
