@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 10 décembre 2026 (v0.183). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 11 décembre 2026 (v0.184). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Aucune permission Android, aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (75 fichiers, ~26 400 lignes) ; tests JVM dans `app/src/test/…` (57 fichiers, 448 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Aucune permission Android, aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (76 fichiers, ~26 600 lignes) ; tests JVM dans `app/src/test/…` (58 fichiers, 451 tests).
 
 ## Couches
 
@@ -55,6 +55,13 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.184
+
+- `ChampNoteAuto.kt` : champ de notes à **enregistrement automatique** (`TextFieldState`, enregistre après 800 ms sans frappe et à la fermeture) ; utilisé par la note d'une fiche (1,2 s) et la note d'une recherche/tâche. Le champ à état garde la composition du clavier (mot recopié après « Entrée »).
+- `Taches.kt` : `categorieRecherche` (Sosa / Aboville hors Sosa = numéro « 1.x » / Latéraux = autre numéro d'Aboville / Autres), `sousGroupes` (générations de Sosa, D1 Enfants…, « Branches de G… »).
+- `TachesUi.kt` : `LigneTache(version)` (la ligne se redessine quand statut/priorité changent), `EnteteGroupeDeployable`, `DialogueTache` sans bouton Enregistrer (statut et priorité immédiats, note automatique, bouton Fermer).
+- `Journal.kt` : « Toutes » en quatre sous-menus, groupes repliés par défaut ; bloc de notes libres retiré de « Toutes » ; « Actualiser le diagnostic » réservé à la Synthèse.
 
 ## Ajouts v0.183
 
