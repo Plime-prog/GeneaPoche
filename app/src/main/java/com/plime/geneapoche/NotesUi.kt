@@ -1,0 +1,641 @@
+package com.plime.geneapoche
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+// v0.185 : menu Notes (Journal > Notes) : carnets, etiquettes, liens vers fiches, recherches, actes
+// et sources, enregistrement automatique. Les notes de fiche, de recherche et les notes libres du
+// Journal y sont AUSSI affichees et modifiees sur place (une seule note, partout a jour).
+
+private val PaletteCarnets = listOf(
+    Color(0xFF2E7D32), Color(0xFF1565C0), Color(0xFFEF6C00), Color(0xFF6A1B9A),
+    Color(0xFF00838F), Color(0xFFAD1457), Color(0xFF5D4037)
+)
+
+private const val FILTRE_FICHES = "@F"
+private const val FILTRE_RECHERCHES = "@R"
+private const val FILTRE_JOURNAL = "@J"
+
+private fun couleurCarnet(nom: String): Color = when (nom) {
+    CARNET_DEFAUT -> PaletteCarnets[0]
+    "Fiches" -> Color(0xFF455A64)
+    "Recherches" -> Color(0xFFB26A00)
+    "Journal" -> Color(0xFF6D4C41)
+    else -> PaletteCarnets[(nom.hashCode() and 0x7fffffff) % PaletteCarnets.size]
+}
+
+// Ligne de la liste : note de carnet ou note existante d'une fiche / d'une recherche / du Journal.
+private class Entree(
+    val cle: String,
+    val titre: String,
+    val apercu: String,
+    val carnet: String,
+    val tags: List<String>,
+    val nbLiens: Int,
+    val date: Long,
+    val epinglee: Boolean
+)
+
+private fun nomActeLien(sous: String): String = when (sous) {
+    "N" -> "Naissance"
+    "B" -> "Baptême"
+    "M" -> "Mariage"
+    "D" -> "Décès"
+    "S" -> "Sépulture"
+    else -> "Acte"
+}
+
+private fun libelleLien(l: LienNote, personnes: List<Personne>, pistes: List<Piste>, sources: List<Source>): String = when (l.type) {
+    LIEN_FICHE -> "Fiche · " + (personneParId(personnes, l.id)?.titre() ?: "supprimée")
+    LIEN_ACTE -> nomActeLien(l.sous) + " · " + (personneParId(personnes, l.id)?.titre() ?: "supprimée")
+    LIEN_RECHERCHE -> "Recherche · " + (pistes.firstOrNull { it.id == l.id }?.let { textePisteActuel(it, personnes) } ?: "supprimée")
+    LIEN_SOURCE -> "Source · " + (sources.firstOrNull { it.id == l.id }?.titre?.ifBlank { "sans titre" } ?: "supprimée")
+    else -> "Lien"
+}
+
+private fun dateRelative(ts: Long): String {
+    if (ts <= 0L) return ""
+    val jours = ((System.currentTimeMillis() - ts) / 86_400_000L).toInt()
+    return when {
+        jours <= 0 -> "aujourd'hui"
+        jours == 1 -> "hier"
+        jours < 7 -> "il y a " + jours.toString() + " j"
+        else -> formaterDateHeure(ts).substringBefore(' ')
+    }
+}
+
+@Composable
+fun EcranNotes(
+    modele: ModeleNotes,
+    personnes: List<Personne>,
+    pistes: List<Piste>,
+    sources: List<Source>,
+    notesLibres: String,
+    onNotesLibres: (String) -> Unit,
+    onSauver: () -> Unit,
+    onOuvrirPersonne: (Long) -> Unit,
+    onOuvrirRecherche: (Piste) -> Unit,
+    onOuvrirSources: () -> Unit
+) {
+    var ouverte by rememberSaveable { mutableStateOf<String?>(null) }
+    var requete by rememberSaveable { mutableStateOf("") }
+    var carnetSel by rememberSaveable { mutableStateOf<String?>(null) }
+    var tagSel by rememberSaveable { mutableStateOf<String?>(null) }
+    var nouveauCarnet by remember { mutableStateOf(false) }
+    var carnetGere by remember { mutableStateOf<String?>(null) }
+
+    // Une note demandee depuis une fiche ou une recherche s'ouvre ici.
+    val demande = modele.demande
+    LaunchedEffect(demande) {
+        if (demande != null) { ouverte = demande; modele.demande = null }
+    }
+
+    val cle = ouverte
+    if (cle != null) {
+        BackHandler(enabled = true) { ouverte = null }
+        EditeurNote(
+            cle = cle, modele = modele, personnes = personnes, pistes = pistes, sources = sources,
+            notesLibres = notesLibres, onNotesLibres = onNotesLibres, onSauver = onSauver,
+            onRetour = { ouverte = null },
+            onOuvrirPersonne = onOuvrirPersonne, onOuvrirRecherche = onOuvrirRecherche, onOuvrirSources = onOuvrirSources
+        )
+        return
+    }
+
+    val carnetReel = carnetSel?.takeIf { !it.startsWith("@") }
+    val notesFiltrees = Carnets.filtrer(modele.notes, requete, carnetReel, tagSel)
+    val inclureVirtuelles = tagSel == null && (carnetSel == null || carnetSel!!.startsWith("@"))
+    val entrees = ArrayList<Entree>()
+    notesFiltrees.forEach { n ->
+        entrees.add(Entree("N:" + n.id, titreAffiche(n), apercuNote(n), n.carnet, n.tags, n.liens.size, n.modification, n.epinglee))
+    }
+    val mots = Carnets.motsDeRecherche(requete)
+    val fiches = if (inclureVirtuelles && (carnetSel == null || carnetSel == FILTRE_FICHES))
+        personnes.filter { it.notesLibres.isNotBlank() && Carnets.contientTous(it.titre() + " " + it.notesLibres, mots) } else emptyList()
+    val recherches = if (inclureVirtuelles && (carnetSel == null || carnetSel == FILTRE_RECHERCHES))
+        pistes.filter { it.enCours.isNotBlank() && Carnets.contientTous(textePisteActuel(it, personnes) + " " + it.enCours, mots) } else emptyList()
+    val journal = inclureVirtuelles && (carnetSel == null || carnetSel == FILTRE_JOURNAL) &&
+        notesLibres.isNotBlank() && Carnets.contientTous("Notes libres du Journal " + notesLibres, mots)
+    fiches.forEach { p ->
+        entrees.add(Entree("F:" + p.id, p.titre(), p.notesLibres.trim().replace('\n', ' '), "Fiches", emptyList(), 1, 0L, false))
+    }
+    recherches.forEach { t ->
+        entrees.add(Entree("R:" + t.id, textePisteActuel(t, personnes), t.enCours.trim().replace('\n', ' '), "Recherches", emptyList(), 1, t.enCoursDate, false))
+    }
+    if (journal) entrees.add(Entree("J", "Notes libres du Journal", notesLibres.trim().replace('\n', ' '), "Journal", emptyList(), 0, 0L, false))
+
+    val nbFiches = personnes.count { it.notesLibres.isNotBlank() }
+    val nbRecherches = pistes.count { it.enCours.isNotBlank() }
+    val tags = Carnets.tagsPopulaires(modele.notes)
+
+    Column(Modifier.fillMaxSize()) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            OutlinedTextField(
+                value = requete, onValueChange = { requete = it },
+                modifier = Modifier.weight(1f),
+                singleLine = true,
+                placeholder = { Text("Rechercher une note, une étiquette…") },
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                trailingIcon = { if (requete.isNotEmpty()) TextButton(onClick = { requete = "" }) { Text("✕") } }
+            )
+            Button(onClick = {
+                val n = modele.creer(carnet = carnetReel ?: CARNET_DEFAUT)
+                ouverte = "N:" + n.id
+            }) { Text("+ Note") }
+        }
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            FilterChip(selected = carnetSel == null, onClick = { carnetSel = null; tagSel = null }, label = { Text("Toutes") })
+            modele.carnets.forEach { c ->
+                val n = modele.notes.count { it.carnet == c }
+                FilterChip(
+                    selected = carnetSel == c, onClick = { carnetSel = c },
+                    label = { Text(c + " (" + n + ")") },
+                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = couleurCarnet(c).copy(alpha = 0.22f))
+                )
+            }
+            if (nbFiches > 0) FilterChip(
+                selected = carnetSel == FILTRE_FICHES, onClick = { carnetSel = FILTRE_FICHES; tagSel = null },
+                label = { Text("Fiches (" + nbFiches + ")") },
+                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = couleurCarnet("Fiches").copy(alpha = 0.22f))
+            )
+            if (nbRecherches > 0) FilterChip(
+                selected = carnetSel == FILTRE_RECHERCHES, onClick = { carnetSel = FILTRE_RECHERCHES; tagSel = null },
+                label = { Text("Recherches (" + nbRecherches + ")") },
+                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = couleurCarnet("Recherches").copy(alpha = 0.22f))
+            )
+            if (notesLibres.isNotBlank()) FilterChip(
+                selected = carnetSel == FILTRE_JOURNAL, onClick = { carnetSel = FILTRE_JOURNAL; tagSel = null },
+                label = { Text("Journal (1)") },
+                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = couleurCarnet("Journal").copy(alpha = 0.22f))
+            )
+            TextButton(onClick = { nouveauCarnet = true }) { Text("+ Carnet") }
+            if (carnetReel != null) TextButton(onClick = { carnetGere = carnetReel }) { Text("Gérer « " + carnetReel + " »") }
+        }
+        if (tags.isNotEmpty()) {
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                tags.take(30).forEach { (t, n) ->
+                    FilterChip(
+                        selected = tagSel == t, onClick = { tagSel = if (tagSel == t) null else t },
+                        label = { Text("#" + t + " (" + n + ")", fontSize = 12.sp) }
+                    )
+                }
+            }
+        }
+        if (entrees.isEmpty()) {
+            Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    if (requete.isNotBlank() || tagSel != null) "Aucune note ne correspond." else "Votre carnet est vide.",
+                    fontWeight = FontWeight.Bold, color = CouleurVertFonce
+                )
+                Text(
+                    "Touchez « + Note » : titre, texte, étiquettes et liens vers une fiche, une recherche, un acte ou une source. Tout est enregistré automatiquement.",
+                    Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        LazyColumn(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            items(entrees, key = { it.cle }) { e -> CarteNote(e) { ouverte = e.cle } }
+            item { Spacer(Modifier.height(24.dp)) }
+        }
+    }
+
+    if (nouveauCarnet) {
+        DialogueNomCarnet(
+            titre = "Nouveau carnet", initial = "", onFermer = { nouveauCarnet = false },
+            onValider = { nom -> if (modele.ajouterCarnet(nom)) { carnetSel = nom.trim() }; nouveauCarnet = false }
+        )
+    }
+    carnetGere?.let { c ->
+        var renommer by remember(c) { mutableStateOf(false) }
+        var supprimer by remember(c) { mutableStateOf(false) }
+        if (renommer) {
+            DialogueNomCarnet(
+                titre = "Renommer le carnet", initial = c, onFermer = { renommer = false; carnetGere = null },
+                onValider = { nom -> if (modele.renommerCarnet(c, nom)) carnetSel = nom.trim(); renommer = false; carnetGere = null }
+            )
+        } else if (supprimer) {
+            AlertDialog(
+                onDismissRequest = { supprimer = false; carnetGere = null },
+                title = { Text("Supprimer le carnet « " + c + " » ?") },
+                text = { Text("Ses notes ne sont pas supprimées : elles passent dans « " + CARNET_DEFAUT + " ».") },
+                confirmButton = { TextButton(onClick = { modele.supprimerCarnet(c); carnetSel = null; supprimer = false; carnetGere = null }) { Text("Supprimer") } },
+                dismissButton = { TextButton(onClick = { supprimer = false; carnetGere = null }) { Text("Annuler") } }
+            )
+        } else {
+            AlertDialog(
+                onDismissRequest = { carnetGere = null },
+                title = { Text("Carnet « " + c + " »") },
+                text = {
+                    Column {
+                        if (c == CARNET_DEFAUT) Text("Le carnet « " + CARNET_DEFAUT + " » ne peut ni être renommé ni supprimé.")
+                        else {
+                            TextButton(onClick = { renommer = true }) { Text("Renommer") }
+                            TextButton(onClick = { supprimer = true }) { Text("Supprimer") }
+                        }
+                    }
+                },
+                confirmButton = { TextButton(onClick = { carnetGere = null }) { Text("Fermer") } }
+            )
+        }
+    }
+}
+
+@Composable
+private fun CarteNote(e: Entree, onToucher: () -> Unit) {
+    val couleur = couleurCarnet(e.carnet)
+    Surface(
+        Modifier.fillMaxWidth().padding(top = 6.dp),
+        shape = RoundedCornerShape(10.dp), color = Color.White,
+        border = BorderStroke(1.dp, CouleurGrisBord), shadowElevation = 1.dp
+    ) {
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).heightIn(min = 64.dp).clickable { onToucher() }) {
+            Box(Modifier.width(6.dp).fillMaxHeight().background(couleur))
+            Column(Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 8.dp)) {
+                Text(
+                    (if (e.epinglee) "★ " else "") + e.titre,
+                    fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1
+                )
+                if (e.apercu.isNotBlank()) Text(
+                    e.apercu, fontSize = 13.sp, maxLines = 2,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp)
+                )
+                Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(e.carnet, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = couleur)
+                    e.tags.take(3).forEach { Text("#" + it, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    if (e.nbLiens > 0) Text(e.nbLiens.toString() + (if (e.nbLiens > 1) " liens" else " lien"), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.weight(1f))
+                    Text(dateRelative(e.date), fontSize = 11.sp, color = Color.Gray)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DialogueNomCarnet(titre: String, initial: String, onFermer: () -> Unit, onValider: (String) -> Unit) {
+    var nom by remember { mutableStateOf(initial) }
+    AlertDialog(
+        onDismissRequest = onFermer,
+        title = { Text(titre) },
+        text = {
+            OutlinedTextField(
+                value = nom, onValueChange = { nom = it }, singleLine = true,
+                label = { Text("Nom du carnet") }, modifier = Modifier.fillMaxWidth()
+            )
+        },
+        confirmButton = { TextButton(onClick = { onValider(nom) }, enabled = nom.isNotBlank()) { Text("Valider") } },
+        dismissButton = { TextButton(onClick = onFermer) { Text("Annuler") } }
+    )
+}
+
+// ---------------------------------------------------------------------------------- editeur
+
+@Composable
+private fun EditeurNote(
+    cle: String,
+    modele: ModeleNotes,
+    personnes: List<Personne>,
+    pistes: List<Piste>,
+    sources: List<Source>,
+    notesLibres: String,
+    onNotesLibres: (String) -> Unit,
+    onSauver: () -> Unit,
+    onRetour: () -> Unit,
+    onOuvrirPersonne: (Long) -> Unit,
+    onOuvrirRecherche: (Piste) -> Unit,
+    onOuvrirSources: () -> Unit
+) {
+    val genre = cle.substringBefore(':')
+    val id = cle.substringAfter(':', "").toLongOrNull() ?: 0L
+    Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
+        when (genre) {
+            "N" -> {
+                val note = modele.notes.firstOrNull { it.id == id }
+                if (note == null) { LaunchedEffect(Unit) { onRetour() }; return@Column }
+                EditeurCarnet(note, modele, personnes, pistes, sources, onRetour, onOuvrirPersonne, onOuvrirRecherche, onOuvrirSources)
+            }
+            "F" -> {
+                val p = personneParId(personnes, id)
+                if (p == null) { LaunchedEffect(Unit) { onRetour() }; return@Column }
+                EnteteEditeur("Note de la fiche", onRetour)
+                PastilleLien("Fiche · " + p.titre()) { onOuvrirPersonne(p.id) }
+                Text("Cette note est celle de la fiche : la modifier ici ou sur la fiche change la même note.", Modifier.padding(vertical = 6.dp), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                ChampNoteAuto(
+                    texte = p.notesLibres, cle = cle, onChange = { p.notesLibres = it.trim(); onSauver() },
+                    modifier = Modifier.fillMaxWidth(), minLignes = 12
+                )
+            }
+            "R" -> {
+                val t = pistes.firstOrNull { it.id == id }
+                if (t == null) { LaunchedEffect(Unit) { onRetour() }; return@Column }
+                EnteteEditeur("Note de la recherche", onRetour)
+                Text(textePisteActuel(t, personnes), fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(vertical = 4.dp))
+                PastilleLien("Ouvrir la recherche") { onOuvrirRecherche(t) }
+                Text("Cette note est celle de la recherche : la modifier ici ou dans son menu change la même note.", Modifier.padding(vertical = 6.dp), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                ChampNoteAuto(
+                    texte = t.enCours, cle = cle,
+                    onChange = { t.enCours = it; t.enCoursDate = System.currentTimeMillis(); onSauver() },
+                    modifier = Modifier.fillMaxWidth(), minLignes = 12
+                )
+            }
+            else -> {
+                EnteteEditeur("Notes libres du Journal", onRetour)
+                Text("Texte libre, enregistré automatiquement.", Modifier.padding(vertical = 6.dp), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                ChampNoteAuto(
+                    texte = notesLibres, cle = "J", onChange = { onNotesLibres(it) },
+                    modifier = Modifier.fillMaxWidth(), minLignes = 12
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun EnteteEditeur(titre: String, onRetour: () -> Unit, actions: @Composable () -> Unit = {}) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        TextButton(onClick = onRetour) { Text("‹ Notes", fontWeight = FontWeight.Bold) }
+        Text(titre, Modifier.weight(1f), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        actions()
+    }
+}
+
+@Composable
+private fun PastilleLien(texte: String, onToucher: () -> Unit) {
+    Surface(
+        Modifier.padding(vertical = 2.dp).clickable { onToucher() },
+        shape = RoundedCornerShape(16.dp), color = Color(0xFFE8F0E6),
+        border = BorderStroke(1.dp, Color(0xFF9CBF9A))
+    ) {
+        Text(texte, Modifier.padding(horizontal = 12.dp, vertical = 6.dp), fontSize = 13.sp, color = CouleurVertFonce, maxLines = 1)
+    }
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.ColumnScope.EditeurCarnet(
+    note: Note,
+    modele: ModeleNotes,
+    personnes: List<Personne>,
+    pistes: List<Piste>,
+    sources: List<Source>,
+    onRetour: () -> Unit,
+    onOuvrirPersonne: (Long) -> Unit,
+    onOuvrirRecherche: (Piste) -> Unit,
+    onOuvrirSources: () -> Unit
+) {
+    var confirmer by remember(note.id) { mutableStateOf(false) }
+    var ajoutLien by remember(note.id) { mutableStateOf(false) }
+    var nouvelleEtiquette by remember(note.id) { mutableStateOf("") }
+    EnteteEditeur("Note", onRetour) {
+        TextButton(onClick = { modele.modifier(note.id) { it.copy(epinglee = !it.epinglee) } }) {
+            Text(if (note.epinglee) "★ Épinglée" else "☆ Épingler")
+        }
+        TextButton(onClick = { confirmer = true }) { Text("Supprimer") }
+    }
+    Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+        ChampNoteAuto(
+            texte = note.titre, cle = "t" + note.id,
+            onChange = { t -> modele.modifier(note.id) { it.copy(titre = t) } },
+            modifier = Modifier.fillMaxWidth(), libelle = "Titre", uneLigne = true, delaiMs = 500L
+        )
+        Text("Carnet", Modifier.padding(top = 8.dp), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            modele.carnets.forEach { c ->
+                FilterChip(
+                    selected = note.carnet == c, onClick = { modele.modifier(note.id) { it.copy(carnet = c) } },
+                    label = { Text(c) },
+                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = couleurCarnet(c).copy(alpha = 0.22f))
+                )
+            }
+        }
+        Text("Étiquettes", Modifier.padding(top = 8.dp), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            note.tags.forEach { t ->
+                FilterChip(
+                    selected = true,
+                    onClick = { modele.modifier(note.id) { n -> n.copy(tags = n.tags - t) } },
+                    label = { Text("#" + t + "  ✕", fontSize = 12.sp) }
+                )
+            }
+            if (note.tags.isEmpty()) Text("aucune", fontSize = 12.sp, color = Color.Gray)
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = nouvelleEtiquette, onValueChange = { nouvelleEtiquette = it }, singleLine = true,
+                placeholder = { Text("Nouvelle étiquette") }, modifier = Modifier.weight(1f)
+            )
+            TextButton(
+                onClick = {
+                    val t = normaliserTag(nouvelleEtiquette)
+                    if (t.isNotEmpty()) modele.modifier(note.id) { n -> if (t in n.tags) n else n.copy(tags = n.tags + t) }
+                    nouvelleEtiquette = ""
+                },
+                enabled = normaliserTag(nouvelleEtiquette).isNotEmpty()
+            ) { Text("Ajouter") }
+        }
+        // Etiquettes deja utilisees ailleurs : un toucher pour reutiliser.
+        val suggestions = Carnets.tagsPopulaires(modele.notes).map { it.first }.filter { it !in note.tags }.take(8)
+        if (suggestions.isNotEmpty()) {
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                suggestions.forEach { t ->
+                    FilterChip(selected = false, onClick = { modele.modifier(note.id) { n -> n.copy(tags = n.tags + t) } }, label = { Text("+ #" + t, fontSize = 12.sp) })
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Liens", Modifier.weight(1f), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton(onClick = { ajoutLien = true }) { Text("+ Lien") }
+        }
+        if (note.liens.isEmpty()) Text("Aucun lien : reliez cette note à une fiche, une recherche, un acte ou une source.", fontSize = 12.sp, color = Color.Gray)
+        note.liens.forEach { l ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) {
+                    PastilleLien(libelleLien(l, personnes, pistes, sources)) {
+                        when (l.type) {
+                            LIEN_FICHE, LIEN_ACTE -> onOuvrirPersonne(l.id)
+                            LIEN_RECHERCHE -> pistes.firstOrNull { it.id == l.id }?.let { onOuvrirRecherche(it) }
+                            LIEN_SOURCE -> onOuvrirSources()
+                        }
+                    }
+                }
+                TextButton(onClick = { modele.modifier(note.id) { n -> n.copy(liens = n.liens - l) } }) { Text("✕") }
+            }
+        }
+        ChampNoteAuto(
+            texte = note.texte, cle = "x" + note.id,
+            onChange = { t -> modele.modifier(note.id) { it.copy(texte = t) } },
+            modifier = Modifier.fillMaxWidth().padding(top = 10.dp), libelle = "Note", minLignes = 10
+        )
+        Text(
+            "Enregistrée automatiquement · modifiée " + dateRelative(note.modification) + " · créée le " + formaterDateHeure(note.creation).substringBefore(' '),
+            Modifier.padding(top = 6.dp, bottom = 24.dp), fontSize = 11.sp, color = Color.Gray
+        )
+    }
+    if (confirmer) {
+        AlertDialog(
+            onDismissRequest = { confirmer = false },
+            title = { Text("Supprimer cette note ?") },
+            text = { Text("« " + titreAffiche(note) + " » sera supprimée définitivement.") },
+            confirmButton = { TextButton(onClick = { confirmer = false; modele.supprimer(note.id); onRetour() }) { Text("Supprimer") } },
+            dismissButton = { TextButton(onClick = { confirmer = false }) { Text("Annuler") } }
+        )
+    }
+    if (ajoutLien) {
+        DialogueAjoutLien(
+            personnes = personnes, pistes = pistes, sources = sources,
+            onChoisi = { l -> modele.modifier(note.id) { n -> if (l in n.liens) n else n.copy(liens = n.liens + l) }; ajoutLien = false },
+            onFermer = { ajoutLien = false }
+        )
+    }
+}
+
+@Composable
+private fun DialogueAjoutLien(
+    personnes: List<Personne>,
+    pistes: List<Piste>,
+    sources: List<Source>,
+    onChoisi: (LienNote) -> Unit,
+    onFermer: () -> Unit
+) {
+    var type by remember { mutableStateOf(LIEN_FICHE) }
+    var saisie by remember { mutableStateOf("") }
+    var personneActe by remember { mutableStateOf<Personne?>(null) }
+    AlertDialog(
+        onDismissRequest = onFermer,
+        title = { Text("Ajouter un lien") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(LIEN_FICHE to "Fiche", LIEN_RECHERCHE to "Recherche", LIEN_ACTE to "Acte", LIEN_SOURCE to "Source").forEach { (t, nom) ->
+                        FilterChip(selected = type == t, onClick = { type = t; saisie = ""; personneActe = null }, label = { Text(nom) })
+                    }
+                }
+                val pa = personneActe
+                if (type == LIEN_ACTE && pa != null) {
+                    Text("Acte de " + pa.titre(), Modifier.padding(top = 8.dp), fontWeight = FontWeight.Bold)
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf("N", "B", "M", "D", "S").forEach { s ->
+                            FilterChip(selected = false, onClick = { onChoisi(LienNote(LIEN_ACTE, pa.id, s)) }, label = { Text(nomActeLien(s)) })
+                        }
+                    }
+                    TextButton(onClick = { personneActe = null }) { Text("Choisir une autre personne") }
+                } else {
+                    OutlinedTextField(
+                        value = saisie, onValueChange = { saisie = it }, singleLine = true,
+                        placeholder = { Text(if (type == LIEN_RECHERCHE) "Mot de la recherche" else if (type == LIEN_SOURCE) "Titre de la source" else "Nom ou prénom") },
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                    )
+                    val resultats: List<Pair<String, LienNote?>> = when (type) {
+                        LIEN_RECHERCHE -> pistes.filter { !it.faite && Carnets.texteCorrespond(saisie, textePisteActuel(it, personnes)) }.take(25)
+                            .map { textePisteActuel(it, personnes) to LienNote(LIEN_RECHERCHE, it.id) }
+                        LIEN_SOURCE -> sources.filter { Carnets.texteCorrespond(saisie, it.titre + " " + it.cote) }.take(25)
+                            .map { it.titre.ifBlank { "Source sans titre" } to LienNote(LIEN_SOURCE, it.id) }
+                        else -> filtrerPersonnes(personnes, saisie).take(25)
+                            .map { it.titre() to (if (type == LIEN_FICHE) LienNote(LIEN_FICHE, it.id) else null) }
+                    }
+                    if (saisie.isBlank() && type != LIEN_SOURCE) Text("Tapez quelques lettres pour chercher.", fontSize = 12.sp, color = Color.Gray, modifier = Modifier.padding(top = 6.dp))
+                    resultats.forEachIndexed { i, (texte, lien) ->
+                        Text(
+                            texte, fontSize = 14.sp, maxLines = 2,
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                if (lien != null) onChoisi(lien)
+                                else filtrerPersonnes(personnes, saisie).getOrNull(i)?.let { personneActe = it }
+                            }.padding(vertical = 10.dp)
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onFermer) { Text("Fermer") } }
+    )
+}
+
+// ------------------------------------------------------------- notes liees (fiche, recherche)
+
+// Bloc « Notes liees » d'une fiche (ses actes comptent), d'une recherche ou d'une source :
+// les notes de carnet qui pointent vers elle, et « + Note liee » qui en cree une deja reliee.
+@Composable
+fun BlocNotesLiees(type: String, id: Long, modifier: Modifier = Modifier, avantOuverture: () -> Unit = {}) {
+    val modele = LocalModeleNotes.current ?: return
+    val ouvrir = LocalOuvrirNote.current
+    val liees = Carnets.notesLiees(modele.notes, type, id)
+    Column(modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "Notes liées" + (if (liees.isEmpty()) "" else " (" + liees.size + ")"),
+                Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 13.sp, color = CouleurVertFonce
+            )
+            TextButton(onClick = {
+                val n = modele.creer(liens = listOf(LienNote(type, id)))
+                avantOuverture()
+                ouvrir("N:" + n.id)
+            }) { Text("+ Note liée") }
+        }
+        liees.take(6).forEach { n ->
+            Row(
+                Modifier.fillMaxWidth().clickable { avantOuverture(); ouvrir("N:" + n.id) }.padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(titreAffiche(n), Modifier.weight(1f), fontSize = 14.sp, maxLines = 1)
+                Text(n.carnet, fontSize = 11.sp, color = couleurCarnet(n.carnet), fontWeight = FontWeight.Bold)
+            }
+        }
+        if (liees.size > 6) Text("… et " + (liees.size - 6) + " autres dans Journal > Notes", fontSize = 11.sp, color = Color.Gray)
+    }
+}

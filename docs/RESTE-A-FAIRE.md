@@ -1,10 +1,10 @@
-# Reste à faire — état au 11 décembre 2026 (v0.184)
+# Reste à faire — état au 11 décembre 2026 (v0.185)
 
 *Récapitulatif honnête : ce qui est fait, ce qui reste, ce qui n'est pas vérifié. Mis à jour à chaque version. Révision complète du 10 décembre 2026 (code, CHANGELOG, documents, dépôt comparés un à un).*
 
 ## État en une phrase
 
-**Versions stabilisées : v0.181 (Journal harmonisé), v0.182 (changement de PIN sans gel) et v0.183 (dépendances à jour), confirmées sur le téléphone (10 et 11 décembre 2026). La v0.184 (notes et recherches) est à essayer.** Tout nouveau chantier part de la v0.182 ; la v0.181 est la version de repli. 451 tests JVM (58 fichiers), CI verte, aucune permission INTERNET.
+**Versions stabilisées : v0.181 (Journal harmonisé), v0.182 (changement de PIN sans gel) et v0.183 (dépendances à jour), confirmées sur le téléphone (10 et 11 décembre 2026). Les v0.184 (notes et recherches) et v0.185 (menu Notes) sont à essayer.** Tout nouveau chantier part de la v0.182 ; la v0.181 est la version de repli. 456 tests JVM (59 fichiers), CI verte, aucune permission INTERNET.
 
 ## 1. Confirmé sur le téléphone (Samsung SM-A325F)
 
@@ -25,7 +25,7 @@ Tout le reste (performances, gels de la v0.160 à la v0.174) reste **vérifié p
 - Installer chaque nouvelle version après une sauvegarde `.gpbak` et signaler tout gel avec le rapport automatique (« Dernier incident »).
 - **Utiliser le Journal harmonisé quelques semaines**, puis lister les retouches souhaitées (annoncées, sans détail pour l'instant) : aspect (couleurs, pastilles), lecture de « ascendants » pour les 5 du jour (retenue : les recherches « Rechercher son père / sa mère » sont retirées, **les Sosas restent**), volume de recherches sur une grande base.
 - Poursuivre les actes républicains au fil des saisies (an II à an XIII) et **essayer un cas julien réel** (jamais essayé).
-- **Essayer la v0.184** après une sauvegarde `.gpbak` : notes de fiche (Entrée, enregistrement automatique), Journal > Toutes (quatre sous-menus), 5 du jour (statut et priorité immédiats). Si le mot recopié après « Entrée » persiste, le clavier Samsung en est la cause (désactiver le texte prédictif) et il faudra un contournement.
+- **Essayer la v0.185** : Journal > Notes (carnets, étiquettes, liens, « Notes liées » sur une fiche et une recherche, notes de fiche/recherche/Journal au même endroit) ; **l'aspect n'a pas été vu**, retouches probables. Puis la v0.184 : après une sauvegarde `.gpbak` : notes de fiche (Entrée, enregistrement automatique), Journal > Toutes (quatre sous-menus), 5 du jour (statut et priorité immédiats). Si le mot recopié après « Entrée » persiste, le clavier Samsung en est la cause (désactiver le texte prédictif) et il faudra un contournement.
 
 ## 3. Chantiers suspendus ou ouverts — point complet
 

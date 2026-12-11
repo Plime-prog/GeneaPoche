@@ -33,6 +33,7 @@ object Stockage {
     // v0.90 : carnet de sources (sources reutilisables + citations).
     private const val FICHIER_SOURCES = "sources.bin"
     private const val FICHIER_NOTES = "notes_libres.bin"
+    private const val FICHIER_CARNETS = "carnets.bin"
     private const val FICHIER_ACTES = "actes.bin"
     private const val DOSSIER_IMAGES = "actes_img"
     private const val ANCIEN_FICHIER_CLAIR = "personnes.json"
@@ -475,6 +476,17 @@ object Stockage {
     }
 
     fun lireDateNotesLibres(ctx: Context): Long = prefs(ctx).getLong("notes_libres_date", 0L)
+
+    // v0.185 : carnets de notes (un seul texte JSON chiffre, voir Carnets.kt), meme lecture
+    // tout-ou-rien avec copie .bak que les notes libres.
+    fun lireCarnets(ctx: Context): String =
+        try {
+            lireChiffreToutOuRien(ctx, FICHIER_CARNETS) { texte -> mutableListOf(texte) }.liste.firstOrNull() ?: ""
+        } catch (e: Exception) {
+            ""
+        }
+
+    fun sauverCarnets(ctx: Context, texte: String): Boolean = ecrireFichierChiffre(ctx, FICHIER_CARNETS, texte)
 
     private fun ecrireFichierChiffre(ctx: Context, nom: String, texte: String): Boolean {
         return try {

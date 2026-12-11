@@ -332,6 +332,17 @@ fun EcranApplication(
     // v0.181 : le menu par defaut du Journal est « 5 du jour » (vue 3), a l'ouverture comme a chaque appui sur Journal.
     var vueJournal by remember { mutableStateOf(3) }
     var vueStat by remember { mutableStateOf(0) }
+    // v0.185 : une note demandee depuis une fiche ou une recherche ouvre Journal > Notes.
+    val modeleNotesApp = LocalModeleNotes.current
+    val noteDemandee = modeleNotesApp?.demande
+    LaunchedEffect(noteDemandee) {
+        if (noteDemandee != null) {
+            vueJournal = 6
+            ficheHorsListe = false
+            onIdOuvert(0L)
+            choisirOnglet(1)
+        }
+    }
     var outilOuvert by remember { mutableStateOf(0) }
     val sousCourant = when (onglet) {
         1 -> vueJournal * 10 + vueStat
@@ -991,7 +1002,9 @@ fun EcranApplication(
                     onVueJournal = { vueJournal = it },
                     vueStat = vueStat,
                     onVueStat = { vueStat = it },
-                    onAjouterTache = { ps -> (pistes as? MutableList<Piste>)?.add(ps); enregistrer() }
+                    onAjouterTache = { ps -> (pistes as? MutableList<Piste>)?.add(ps); enregistrer() },
+                    sources = sources,
+                    onOuvrirSources = { choisirOnglet(4) }
                 )
                 }
             }

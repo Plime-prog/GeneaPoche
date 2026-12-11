@@ -45,6 +45,7 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -202,6 +203,8 @@ fun AppEcran(
     var anomaliesIgnorees by remember { mutableStateOf(Stockage.lireAnomaliesIgnorees(ctx)) }
     // v0.138 : bloc Notes libre (onglet Recherches).
     var notesLibres by remember { mutableStateOf(Stockage.lireNotesLibres(ctx)) }
+    // v0.185 : carnets de notes (menu Journal > Notes), partages par toute l'application.
+    val modeleNotes = remember { ModeleNotes(ctx) }
     // G\u00E9n\u00E9aPoche 12 (12.1) : sauvegarde automatique .gpbak dans un
     // dossier choisi apr\u00E8s N modifications + cl\u00E9 de r\u00E9cup\u00E9ration.
     var dossierSauvegarde by remember { mutableStateOf(Stockage.lireDossierSauvegarde(ctx)) }
@@ -382,6 +385,7 @@ fun AppEcran(
         val srcC = sources.toList()
         val citC = citations.toList()
         val notesC = notesLibres
+        val carnetsC = modeleNotes.versJson()
         occupation = "Sauvegarde automatique..."
         scopeTravail.launch(Dispatchers.IO) {
             try {
@@ -394,7 +398,7 @@ fun AppEcran(
                 )
                 var ok = false
                 if (uri != null) {
-                    ok = Sauvegarde.exporter(ctx, uri, phrase, persC, pisC, srcC, citC, notesC)
+                    ok = Sauvegarde.exporter(ctx, uri, phrase, persC, pisC, srcC, citC, notesC, carnetsC)
                 }
                 withContext(Dispatchers.Main) {
                     Stockage.razCompteurSauvegarde(ctx)
@@ -1444,9 +1448,10 @@ fun AppEcran(
         // G2-06 : chiffrement PBKDF2 HORS du thread principal.
         occupation = "Sauvegarde .gpbak en cours..."
         val notesC = notesLibres
+        val carnetsC = modeleNotes.versJson()
         scopeTravail.launch(Dispatchers.IO) {
             try {
-                if (Sauvegarde.exporter(ctx, uri, phrase, personnes, pistes, sources.toList(), citations.toList(), notesC)) {
+                if (Sauvegarde.exporter(ctx, uri, phrase, personnes, pistes, sources.toList(), citations.toList(), notesC, carnetsC)) {
                     // 12.2 : rappel de suppression du fichier partag\u00E9.
                     Stockage.noterFichierPartage(ctx, uri.lastPathSegment?.substringAfterLast('/') ?: "sauvegarde .gpbak")
                     withContext(Dispatchers.Main) {
@@ -1502,6 +1507,8 @@ fun AppEcran(
                     if (notesFusionnees != notesLibres && Stockage.sauverNotesLibres(ctx, notesFusionnees)) {
                         notesLibres = notesFusionnees
                     }
+                    // v0.185 : carnets de notes de la sauvegarde, fusionnes sans rien perdre.
+                    modeleNotes.fusionnerDepuis(contenu.carnets)
                     // Chantier 12.0 : les anciennes sauvegardes contenaient des
                     // actes stockes ; leurs coches "Enregistre" sont posees sur
                     // les fiches correspondantes (une par type d'acte).
@@ -2404,6 +2411,10 @@ fun AppEcran(
         )
     } else {
         Box {
+        CompositionLocalProvider(
+            LocalModeleNotes provides modeleNotes,
+            LocalOuvrirNote provides { cle: String -> modeleNotes.demande = cle }
+        ) {
         EcranApplication(
             etat = EtatApplication(
                 personnes = personnes,
@@ -2558,6 +2569,7 @@ fun AppEcran(
                 onPurgerAnnulation = { modele.annulation = null }
             )
         )
+        }
         // v0.163 : fenetre modale (touches et retour bloques) pendant un travail long en arriere-plan.
         if (modele.blocage) {
             androidx.compose.ui.window.Dialog(

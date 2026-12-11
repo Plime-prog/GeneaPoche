@@ -177,6 +177,8 @@ fun DialogueTache(
                     minLignes = 3,
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
                 )
+                // v0.185 : notes de carnet reliees a cette recherche.
+                BlocNotesLiees(LIEN_RECHERCHE, t.id, avantOuverture = onFermer)
                 if (t.enCoursDate > 0L) Text(
                     "Enregistrée le " + formaterDateHeure(t.enCoursDate),
                     fontSize = 11.sp, color = Color.Gray
