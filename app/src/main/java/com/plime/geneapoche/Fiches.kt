@@ -890,17 +890,16 @@ fun EcranPersonne(
                     }
                     if (ongletFiche == 0) {
                         CadrePliable("Notes", p.notesLibres.trim().lineSequence().firstOrNull().orEmpty(), cle = p.id) {
-                            var libre by remember(p.id) { mutableStateOf(p.notesLibres) }
-                            OutlinedTextField(
-                                value = libre,
-                                onValueChange = { libre = it },
+                            // v0.184 : enregistrement automatique (plus de bouton « Enregistrer »).
+                            ChampNoteAuto(
+                                texte = p.notesLibres, cle = p.id,
+                                onChange = { n -> p.notesLibres = n.trim(); enregistrer() },
                                 modifier = Modifier.fillMaxWidth(),
-                                placeholder = { Text("Notes", style = MaterialTheme.typography.bodySmall) },
-                                textStyle = MaterialTheme.typography.bodySmall
+                                indice = "Notes",
+                                style = MaterialTheme.typography.bodySmall,
+                                minLignes = 3,
+                                delaiMs = 1200L
                             )
-                            TextButton(onClick = { p.notesLibres = libre.trim(); enregistrer() }) {
-                                Text("Enregistrer", fontSize = 12.sp)
-                            }
                         }
                     }
 

@@ -19,8 +19,9 @@ Périmètre : France uniquement, actes N/B/M/D/S.
 - **Fiches par événements** : N/B/M/D/S regroupés dans l'ordre généalogique NBMDS, éditable par appui long via la saisie d'acte pré-remplie depuis la fiche.
 - **Saisie d'acte** : témoins, coche « Signe » derrière chaque personne citée, prêtre, officier d'état civil, transcription, conjoint survivant ou décédé persisté sur les actes D/S, enfant déclarant sur un décès ; actes enrichis (déclaration, légitimité, contrat de mariage, cérémonie, cimetière…).
 - **Numérotation automatique** : Sosa-Stradonitz et d'Aboville, rien ne se saisit.
-- **v0.183** : **mise à jour des dépendances** (AGP 9.5.3, Kotlin et compilateur Compose 2.5.0, BOM Compose 2026.11.01, compileSdk 37.1) ; aucune fonction nouvelle ; **non essayée sur le téléphone**.
-- **Version de référence : v0.182**, stabilisée avec la v0.181 et confirmée sur le téléphone le 10 décembre 2026.
+- **v0.184** : **notes et recherches** : la note d'une fiche et la note d'une recherche s'**enregistrent toutes seules** (plus de bouton), avec un champ de saisie plus robuste (mot recopié après « Entrée »), « Toutes » en quatre sous-menus (Sosa, Aboville hors Sosa, Latéraux, Autres) à générations repliées, statut et priorité mis à jour immédiatement dans « 5 du jour » ; bloc de notes et « Actualiser » retirés de « Toutes ». **Non essayée sur le téléphone.**
+- **v0.183** (stabilisée, confirmée sur téléphone) : **mise à jour des dépendances** (AGP 9.5.3, Kotlin et compilateur Compose 2.5.0, BOM Compose 2026.11.01, compileSdk 37.1) ; aucune fonction nouvelle ; **non essayée sur le téléphone**.
+- **Version de référence : v0.183**, stabilisée (comme les v0.181 et v0.182) et confirmée sur le téléphone le 11 décembre 2026.
 - **v0.182** : **changement du code PIN sans figer l'écran (confirmé sur téléphone)** : le calcul de la clé (trois fois 600 000 itérations) se fait en arrière-plan, le bouton affiche « Calcul en cours… ».
 - **v0.181** (version stabilisée, confirmée sur téléphone) : **harmonisation du Journal** : « Priorités » devient **5 du jour** (menu par défaut du Journal, sans les recherches « Rechercher son père / sa mère » ni personne sans numéro) ; recherches et tâches partagent la même ligne colorée et le même menu (statut, priorité, note) dans Toutes, 5 du jour et Tâches, regroupés par génération comme Manques ; « Que faire en dix minutes ce soir ? », durée estimée et échéance supprimées ; filtre de priorité ; un acte non enregistré est une recherche ; priorité haute par défaut pour les actes non enregistrés et les Sosas ; commune contrôlée dans la recherche avancée.
 - **v0.180** (confirmé sur téléphone) : saisie rapide d'un mariage avec **conjoint(e)** : choix de la fiche (recherche nom ou prénom), marié et mariée déduits des sexes, remariage reconnu, contrôle des doublons, annulation des liens d'union.
@@ -93,7 +94,7 @@ Détails dans [SECURITY.md](SECURITY.md) et [PRIVACY.md](PRIVACY.md) (politique 
 
 ## Installation
 
-**Téléchargement direct de la dernière version (v0.183)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.183-release.apk` (signé) ou `GeneaPoche-v0.183-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
+**Téléchargement direct de la dernière version (v0.184)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.184-release.apk` (signé) ou `GeneaPoche-v0.183-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
 
 Sinon, depuis les sources :
 
@@ -108,7 +109,7 @@ Sinon, depuis les sources :
 
 - Android Kotlin + Jetpack Compose, Material 3 (thème clair/sombre, palette verte).
 - AGP 9.5.3, Kotlin 2.5.0, compileSdk 37.1, targetSdk 36, JDK 17, BOM Compose 2026.11.01.
-- CI GitHub Actions : lint, tests unitaires JVM (448), APK debug et release signé à chaque push.
+- CI GitHub Actions : lint, tests unitaires JVM (451), APK debug et release signé à chaque push.
 - Banc d'essai émulateur : [docs/BANC-EMULATEUR.md](docs/BANC-EMULATEUR.md).
 - Reste à faire et limites connues : [docs/RESTE-A-FAIRE.md](docs/RESTE-A-FAIRE.md).
 - Contribuer : voir [CONTRIBUTING.md](CONTRIBUTING.md). Historique détaillé des versions : [CHANGELOG.md](CHANGELOG.md).

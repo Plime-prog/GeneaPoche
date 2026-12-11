@@ -63,6 +63,16 @@ fun PastilleTache(texte: String, couleur: Color) {
     }
 }
 
+// En-tete de groupe DEPLOYABLE (v0.184) : toucher pour deplier ou replier.
+@Composable
+fun EnteteGroupeDeployable(titre: String, nombre: Int, ouvert: Boolean, onBasculer: () -> Unit) {
+    Text(
+        (if (ouvert) "\u25BE " else "\u25B8 ") + titre + " : " + nombre.toString(),
+        Modifier.fillMaxWidth().clickable { onBasculer() }.padding(top = 10.dp, bottom = 6.dp),
+        fontWeight = FontWeight.Bold, fontSize = 13.sp, color = CouleurVertFonce
+    )
+}
+
 // En-tete de generation (comme l'onglet Manques).
 @Composable
 fun EnteteGeneration(titre: String, nombre: Int) {
@@ -73,8 +83,11 @@ fun EnteteGeneration(titre: String, nombre: Int) {
     )
 }
 
+// v0.184 : `version` change a chaque modification (statut, priorite, note) : sans lui, Compose ne
+// redessinait pas la ligne (meme objet Piste, champs modifies en place) et le statut ou la
+// priorite n'etaient mis a jour qu'apres un changement d'ecran.
 @Composable
-fun LigneTache(t: Piste, personnes: List<Personne>, onToucher: (Piste) -> Unit) {
+fun LigneTache(t: Piste, personnes: List<Personne>, version: Int = 0, onToucher: (Piste) -> Unit) {
     val pers = personneParId(personnes, t.personneId)
     val numero = pers?.numeroAffiche()?.ifEmpty { "?" } ?: "?"
     Surface(
@@ -125,7 +138,6 @@ fun DialogueTache(
 ) {
     var statut by remember(t.id) { mutableStateOf(t.statut) }
     var priorite by remember(t.id) { mutableStateOf(t.priorite) }
-    var note by remember(t.id) { mutableStateOf(t.enCours) }
     AlertDialog(
         onDismissRequest = onFermer,
         title = { Text(textePisteActuel(t, personnes), fontSize = 15.sp, maxLines = 3) },
@@ -135,7 +147,9 @@ fun DialogueTache(
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     StatutsTache.forEach { (code, nom) ->
                         FilterChip(
-                            selected = statut == code, onClick = { statut = code }, label = { Text(nom) },
+                            selected = statut == code,
+                            onClick = { statut = code; t.statut = code; onModifie(); onSauver() },
+                            label = { Text(nom) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = couleurStatut(code).copy(alpha = 0.22f)
                             )
@@ -146,17 +160,21 @@ fun DialogueTache(
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     PrioritesTache.forEach { (p, nom) ->
                         FilterChip(
-                            selected = priorite == p, onClick = { priorite = p }, label = { Text(nom) },
+                            selected = priorite == p,
+                            onClick = { priorite = p; t.priorite = p; onModifie(); onSauver() },
+                            label = { Text(nom) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = couleurPriorite(p).copy(alpha = 0.22f)
                             )
                         )
                     }
                 }
-                OutlinedTextField(
-                    value = note, onValueChange = { note = it },
-                    label = { Text("Notes : pages, cotes, pistes...") },
-                    minLines = 2,
+                // v0.184 : statut et priorite s'appliquent tout de suite ; la note s'enregistre seule.
+                ChampNoteAuto(
+                    texte = t.enCours, cle = t.id,
+                    onChange = { n -> t.enCours = n; t.enCoursDate = System.currentTimeMillis(); onModifie(); onSauver() },
+                    libelle = "Notes : pages, cotes, pistes...",
+                    minLignes = 3,
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
                 )
                 if (t.enCoursDate > 0L) Text(
@@ -180,17 +198,7 @@ fun DialogueTache(
                 }
             }
         },
-        confirmButton = {
-            TextButton(onClick = {
-                t.statut = statut
-                t.priorite = priorite
-                if (note != t.enCours) { t.enCours = note; t.enCoursDate = System.currentTimeMillis() }
-                onFermer()
-                onModifie()
-                onSauver()
-            }) { Text("Enregistrer") }
-        },
-        dismissButton = { TextButton(onClick = onFermer) { Text("Annuler") } }
+        confirmButton = { TextButton(onClick = onFermer) { Text("Fermer") } }
     )
 }
 
@@ -256,7 +264,7 @@ fun OngletTaches(
         // premieres lignes (avec 5 000 personnes, plus de 5 000 pistes figeaient l'ecran).
         regrouperParGeneration(liste.take(limite), personnes).forEach { g ->
             EnteteGeneration(g.titre, g.taches.size)
-            g.taches.forEach { t -> LigneTache(t, personnes) { edition = it } }
+            g.taches.forEach { t -> LigneTache(t, personnes, tick) { edition = it } }
         }
         if (liste.size > limite) {
             TextButton(onClick = { limite += 30 }) {

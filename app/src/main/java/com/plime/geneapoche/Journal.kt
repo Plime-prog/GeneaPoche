@@ -38,6 +38,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
@@ -630,10 +631,18 @@ fun EcranJournal(
     val vueRecherches = vueJournal == 1 || vueJournal == 3
     // v0.181 : « Toutes » = toutes les recherches ouvertes, par priorite puis numero, regroupees par
     // generation (comme l'onglet Manques) ; meme ligne et meme menu que « Tâches » et « 5 du jour ».
-    val groupesToutes: List<GroupeGeneration> = if (vueJournal == 1) remember(empreinte, empreintePistes) {
-        regrouperParGeneration(ordonnerTaches(ouvertes, personnes), personnes)
+    // v0.184 : quatre sous-menus (Sosa, Aboville hors Sosa, Latéraux, Autres) ; generations repliees
+    // au premier affichage de chaque sous-menu, a deplier.
+    var sousToutes by remember { mutableStateOf(CAT_SOSA) }
+    val groupesOuverts = remember { mutableStateMapOf<String, Boolean>() }
+    val parCategorie: Map<Int, List<Piste>> = if (vueJournal == 1) remember(empreinte, empreintePistes) {
+        val parId = personnes.associateBy { it.id }
+        ordonnerTaches(ouvertes, personnes).groupBy { categorieRecherche(parId[it.personneId]) }
+    } else emptyMap()
+    val groupesToutes: List<GroupeGeneration> = if (vueJournal == 1) remember(empreinte, empreintePistes, sousToutes) {
+        sousGroupes(sousToutes, parCategorie[sousToutes].orEmpty(), personnes)
     } else emptyList()
-    val nbToutes = groupesToutes.sumOf { it.taches.size }
+    val nbToutes = parCategorie.values.sumOf { it.size }
     // v0.181 : les « 5 du jour » ne retiennent ni recherche d'ascendants ni personne sans numero.
     val ouvertesCinq = if (vueJournal == 3) remember(empreinte, empreintePistes) {
         ouvertes.filter { eligibleCinqDuJour(it, personnes) }
@@ -767,7 +776,8 @@ fun EcranJournal(
                 )
             }
         }
-        if (vueJournal != 3) item {
+        // v0.184 : l'actualisation du diagnostic ne reste que dans la Synthese.
+        if (vueJournal == 0) item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { rafraichir++ }, Modifier.size(30.dp)) {
                     Icon(Icons.Filled.Refresh, contentDescription = "Actualiser le diagnostic", Modifier.size(16.dp))
@@ -1071,8 +1081,7 @@ fun EcranJournal(
 
         } // fin vue "Synthese"
         if (vueJournal == 1) {
-        // v0.138 : premier bloc = notes completement libres.
-        item { BlocNotesLibres(notesLibres, onNotesLibres) }
+        // v0.184 : le bloc de notes libres est retire d'ici (les notes seront dans le menu Notes).
         // v0.100 (12.7) : recherche avancee (periode, lieu, statut, acte manquant).
         item { RechercheAvancee(personnes = personnes, onOuvrirPersonne = onOuvrirPersonne) }
         if (nbToutes == 0) {
@@ -1097,11 +1106,29 @@ fun EcranJournal(
                 )
             }
         }
+        if (nbToutes > 0) item(key = "sousmenus") {
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                SousMenusRecherches.forEach { (cat, nom) ->
+                    FilterChip(
+                        selected = sousToutes == cat, onClick = { sousToutes = cat },
+                        label = { Text(nom + " (" + (parCategorie[cat]?.size ?: 0).toString() + ")") }
+                    )
+                }
+            }
+        }
         groupesToutes.forEach { g ->
-            item(key = "gen" + g.titre) { EnteteGeneration(g.titre, g.taches.size) }
-            g.taches.forEach { ps ->
+            val cleG = sousToutes.toString() + "|" + g.titre
+            // « Autres » n'a qu'un groupe sans titre utile : il reste deploye.
+            val ouvert = sousToutes == CAT_AUTRES || groupesOuverts[cleG] == true
+            if (sousToutes != CAT_AUTRES) item(key = "gen" + cleG) {
+                EnteteGroupeDeployable(g.titre, g.taches.size, ouvert) { groupesOuverts[cleG] = !ouvert }
+            }
+            if (ouvert) g.taches.forEach { ps ->
                 item(key = "ouverte" + ps.id.toString()) {
-                    LigneTache(ps, personnes) { tacheEditee = it }
+                    LigneTache(ps, personnes, tickPistes) { tacheEditee = it }
                 }
             }
         }
@@ -1130,7 +1157,7 @@ fun EcranJournal(
                             Modifier.padding(top = 6.dp),
                             fontSize = 12.sp, color = CouleurVertFonce, fontWeight = FontWeight.Bold
                         )
-                        LigneTache(ps, personnes) { tacheEditee = it }
+                        LigneTache(ps, personnes, tickPistes) { tacheEditee = it }
                     }
                 }
             }

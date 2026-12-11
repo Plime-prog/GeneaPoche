@@ -1,5 +1,15 @@
 # Historique des versions
 
+## v0.184 — Notes et recherches
+
+Demande du 11 décembre 2026 (v0.183 stabilisée). Premier volet ; le menu **Notes** (carnets, étiquettes, liens) suit en v0.185.
+
+- **Note d'une fiche** : le dernier mot saisi était recopié au début de la nouvelle ligne après « Entrée ». Je n'ai pas pu le vérifier sur un téléphone ; le champ de saisie est remplacé par le champ **à état** de Compose, qui conserve le mot en cours de composition du clavier au lieu de réécrire tout le texte à chaque lettre. **À confirmer sur le téléphone** : si le défaut persiste, c'est le clavier (texte prédictif de Samsung), pas l'application.
+- **Enregistrement automatique** des notes (fiche et recherche/tâche) : plus de bouton « Enregistrer » ; le texte est enregistré après une courte pause dans la frappe et à la fermeture.
+- **Journal > Toutes** : icône et texte « Actualiser le diagnostic » retirés (conservés dans la Synthèse) ; bloc des notes libres retiré (ce texte reste enregistré ; il sera dans le menu Notes) ; recherches en **quatre sous-menus** : Sosa, Aboville (descendants du de cujus, numéro « 1.x », hors Sosa), Latéraux (autres numéros d'Aboville), Autres (sans numéro) ; **générations repliées** à l'ouverture de chaque sous-menu, à déplier d'un toucher (Sosa : par génération ; Aboville : enfants, petits-enfants… ; Latéraux : par génération de l'ancêtre d'origine).
+- **5 du jour** : le statut et la priorité ne se mettaient pas à jour tout de suite (la ligne n'était pas redessinée). Corrigé ; le menu d'une recherche applique maintenant statut et priorité immédiatement (bouton « Fermer »).
+- 3 nouveaux tests (`SousMenusRecherchesTest`) : 451 tests. **Non essayé sur le téléphone.**
+
 ## v0.183 — Mise à jour des dépendances
 
 Aucune fonction nouvelle ; reprise des PR Dependabot, une à la fois, chacune validée par la CI (compilation, lint, 448 tests) puis le banc émulateur.
@@ -8,7 +18,7 @@ Aucune fonction nouvelle ; reprise des PR Dependabot, une à la fois, chacune va
 - Le BOM 2026.11.01 faisait échouer le build (`checkDebugAarMetadata`) : Compose 1.13 exige la plate-forme Android **37.1** ; `compileSdk` passe donc de 37 à 37.1. L'échec avait été diagnostiqué avec un message temporaire, retiré ensuite.
 - **Gradle 9.8.2 → 9.9.3** : appliqué le 11 décembre 2026 par le propriétaire (workflows `apk.yml` et `banc-emulateur.yml`) puis PR Dependabot n° 208 (wrapper), sans nouvelle version : la session n'avait pas pu modifier ces fichiers (contrôle de sécurité de Claude Code). CI verte sur `main` (un premier essai avait échoué sur une erreur réseau 429 de Maven Central, relancé).
 - **Non essayé sur le téléphone.** La v0.182 reste la version de référence ; en cas de souci, réinstaller la v0.182 après sauvegarde `.gpbak`.
-- PR Dependabot #210, #185 et #184 remplacées par cette version (à fermer).
+- PR Dependabot #210, #185 et #184 remplacées par cette version (fermées). **Stabilisée par l'utilisateur le 11 décembre 2026.**
 
 ## Révision complète de la documentation — 10 décembre 2026 (sans changement de version)
 
