@@ -376,7 +376,10 @@ object Stockage {
             .putInt(CLE_ITERATIONS, ITERATIONS_PIN)
             .commit()
         if (!ok) return false
-        return envelopperCleMaitre(ctx, nouveau, m)
+        val fait = envelopperCleMaitre(ctx, nouveau, m)
+        // v0.186 : le PIN memorise pour la biometrie n'est plus valable ; elle sera reproposee.
+        if (fait) Biometrie.desactiver(ctx)
+        return fait
     }
 
     private fun hacherPin(pin: String, sel: ByteArray, iterations: Int = ITERATIONS_PIN): ByteArray =

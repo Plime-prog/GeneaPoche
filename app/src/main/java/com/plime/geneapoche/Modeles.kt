@@ -326,6 +326,8 @@ data class Personne(
     // G\u00E9n\u00E9aPoche 3 : \u00E9v\u00E9nements \u00E0 intitul\u00E9 libre (profession,
     // d\u00E9m\u00E9nagement, etc.) rang\u00E9s dans la chronologie de la fiche.
     var evenementsLibres: MutableList<EvenementLibre> = mutableListOf(),
+    // v0.186 : entrees recopiees a la main depuis Geneanet (auteur, lien en texte, informations).
+    var geneanet: MutableList<LienGeneanet> = mutableListOf(),
     // Temoins de chaque acte (ids de fiches). Aucun par defaut.
     var temoinsN: MutableList<Long> = mutableListOf(),
     var temoinsB: MutableList<Long> = mutableListOf(),
@@ -548,6 +550,7 @@ data class Personne(
         val evLibres = JSONArray()
         evenementsLibres.forEach { evLibres.put(it.versJson()) }
         o.put("evenementsLibres", evLibres)
+        if (geneanet.isNotEmpty()) o.put("geneanet", LienGeneanet.listeVersJson(geneanet))
         fun ecrire(nom: String, liste: List<Long>) {
             val t = JSONArray()
             liste.forEach { t.put(it) }
@@ -699,6 +702,7 @@ data class Personne(
                         }
                     }
                 },
+                geneanet = LienGeneanet.listeDepuisJson(o.optJSONArray("geneanet")),
                 temoinsN = lireLongs(o, "temoinsN"),
                 temoinsB = lireLongs(o, "temoinsB"),
                 temoinsM = lireLongs(o, "temoinsM"),

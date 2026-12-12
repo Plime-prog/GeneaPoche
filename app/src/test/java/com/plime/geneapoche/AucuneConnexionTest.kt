@@ -1,6 +1,7 @@
 package com.plime.geneapoche
 
 import java.io.File
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
 
@@ -17,7 +18,9 @@ class AucuneConnexionTest {
     @Test fun manifesteSansPermission() {
         val m = File(racine(), "src/main/AndroidManifest.xml").readText()
         assertFalse("permission Internet interdite", m.contains("android.permission.INTERNET"))
-        assertFalse("aucune permission", Regex("<uses-permission(?!-)").containsMatchIn(m.replace(Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL), "")))
+        // v0.186 : seule permission admise, sans lien avec le reseau : empreinte / visage.
+        val permissions = Regex("<uses-permission\\s+android:name=\"([^\"]+)\"").findAll(m.replace(Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL), "")).map { it.groupValues[1] }.toList()
+        assertEquals(listOf("android.permission.USE_BIOMETRIC"), permissions)
     }
 
     @Test fun aucunCodeReseau() {

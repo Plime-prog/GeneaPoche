@@ -175,8 +175,10 @@ fun EcranSources(
                             onEnregistrer = { s ->
                                 // v0.148 : enregistrer FERME la fiche et revient a la liste.
                                 if (s.id == 0L) onCreerSource(s) else onEnregistrerSource(s)
+                                effacerBrouillonSource()
                                 ouverte = 0L
                             },
+                            onAuto = onEnregistrerSource,
                             onSupprimer = { id -> onSupprimerSource(id); ouverte = 0L },
                             onEnregistrerCitation = onEnregistrerCitation,
                             onSupprimerCitation = onSupprimerCitation,
@@ -196,6 +198,7 @@ private fun FicheSource(
     citations: List<Citation>,
     sources: List<Source>,
     onEnregistrer: (Source) -> Unit,
+    onAuto: (Source) -> Unit,
     onSupprimer: (Long) -> Unit,
     onEnregistrerCitation: (Citation) -> Unit,
     onSupprimerCitation: (Long) -> Unit,
@@ -203,20 +206,22 @@ private fun FicheSource(
     onOuvrirPersonne: (Long) -> Unit
 ) {
     val id = source?.id ?: 0L
-    var titre by remember(id) { mutableStateOf(source?.titre ?: "") }
-    var type by remember(id) { mutableStateOf(source?.type ?: "") }
-    var commune by remember(id) { mutableStateOf(source?.commune ?: "") }
-    var periode by remember(id) { mutableStateOf(source?.periode ?: "") }
-    var depot by remember(id) { mutableStateOf(source?.depot ?: "") }
-    var cote by remember(id) { mutableStateOf(source?.cote ?: "") }
-    var url by remember(id) { mutableStateOf(source?.url ?: "") }
-    var transcription by remember(id) { mutableStateOf(source?.transcription ?: "") }
-    var notes by remember(id) { mutableStateOf(source?.notes ?: "") }
-    var fiabilite by remember(id) { mutableStateOf(source?.fiabilite ?: -1) }
+    var titre by champSource(id, "titre", source?.titre ?: "")
+    var type by champSource(id, "type", source?.type ?: "")
+    var commune by champSource(id, "commune", source?.commune ?: "")
+    var periode by champSource(id, "periode", source?.periode ?: "")
+    var depot by champSource(id, "depot", source?.depot ?: "")
+    var cote by champSource(id, "cote", source?.cote ?: "")
+    var url by champSource(id, "url", source?.url ?: "")
+    var transcription by champSource(id, "transcription", source?.transcription ?: "")
+    var notes by champSource(id, "notes", source?.notes ?: "")
+    var fiabilite by champSource(id, "fiabilite", source?.fiabilite ?: -1)
     var confirmeSuppression by remember { mutableStateOf(false) }
     var choixPersonne by remember { mutableStateOf(false) }
     var personneChoisie by remember { mutableStateOf<Personne?>(null) }
     var citationEnEdition by remember { mutableStateOf<Citation?>(null) }
+
+    val supprimee = remember(id) { mutableStateOf(false) }
 
     fun construire(): Source {
         val s = Source(
@@ -226,6 +231,26 @@ private fun FicheSource(
             transcription = transcription.trim(), notes = notes.trim(), fiabilite = fiabilite
         )
         return s
+    }
+
+    // v0.186 : enregistrement AUTOMATIQUE d'une source existante (la transcription saisie n'etait pas
+    // conservee en quittant l'ecran) ; une nouvelle source garde son brouillon en memoire.
+    val derniere = androidx.compose.runtime.rememberUpdatedState(construire())
+    val auto = androidx.compose.runtime.rememberUpdatedState(onAuto)
+    androidx.compose.runtime.LaunchedEffect(titre, type, commune, periode, depot, cote, url, transcription, notes, fiabilite) {
+        if (source != null) {
+            kotlinx.coroutines.delay(800)
+            val c = derniere.value
+            if (!c.memesChamps(source)) auto.value(c)
+        }
+    }
+    androidx.compose.runtime.DisposableEffect(id) {
+        onDispose {
+            if (source != null && !supprimee.value) {
+                val c = derniere.value
+                if (!c.memesChamps(source)) auto.value(c)
+            }
+        }
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -389,7 +414,7 @@ private fun FicheSource(
                 )
             },
             confirmButton = {
-                TextButton(onClick = { confirmeSuppression = false; onSupprimer(source.id) }) { Text("Supprimer") }
+                TextButton(onClick = { confirmeSuppression = false; supprimee.value = true; onSupprimer(source.id) }) { Text("Supprimer") }
             },
             dismissButton = { TextButton(onClick = { confirmeSuppression = false }) { Text("Annuler") } }
         )
@@ -752,4 +777,15 @@ fun ChampsSourceActe(
             onFermer = { choix = false }
         )
     }
+}
+
+// v0.186 : champ de la fiche source. Source existante : etat local (enregistre automatiquement) ;
+// nouvelle source : brouillon garde en memoire quand on change d'onglet.
+@Composable
+private fun <T> champSource(id: Long, nom: String, initiale: T): androidx.compose.runtime.MutableState<T> =
+    if (id == 0L) rememberMemo("src_nv_" + nom, initiale)
+    else remember(id) { androidx.compose.runtime.mutableStateOf(initiale) }
+
+fun effacerBrouillonSource() {
+    MemoireEcrans.valeurs.keys.removeAll { it.startsWith("src_nv_") }
 }
