@@ -281,7 +281,8 @@ class V155Test {
         assertEquals("1a", c1.lateral)
         assertEquals("1b", c2.lateral)
         assertTrue(estConjointNumerote(c1))
-        assertTrue(suggestionsPour(c1, l).isEmpty())
+        // v0.187 : les conjoints ont maintenant leurs recherches (sous-menu Conjoints).
+        assertTrue(suggestionsPour(c1, l).isNotEmpty())
         // tri : 1, 1a, 1b, 1.1
         val tri = trierParAboville(l).map { it.numeroBrut() }
         assertEquals(listOf("1", "1a", "1b", "1.1"), tri)
