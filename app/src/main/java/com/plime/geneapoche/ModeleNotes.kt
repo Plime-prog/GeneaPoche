@@ -18,19 +18,37 @@ class ModeleNotes(private val ctx: Context?) {
     // « N:<id> » (note de carnet), « F:<id> » (note de fiche), « R:<id> » (note de recherche), « J » (notes libres).
     var demande by mutableStateOf<String?>(null)
 
+    // v0.187 : les carnets sont chiffres avec la cle maitre, qui n'existe qu'APRES la saisie du PIN.
+    // Ils sont donc charges au deverrouillage (charger) et vides au verrouillage (vider) ; tant qu'ils
+    // ne sont pas charges, rien n'est enregistre (sinon un carnet vide ecraserait le fichier).
+    private var pret = false
+
     init {
-        if (ctx != null) {
-            val b = Carnets.depuisJson(Stockage.lireCarnets(ctx))
-            carnets.addAll(b.carnets)
-            notes.addAll(b.notes)
-        }
         if (CARNET_DEFAUT !in carnets) carnets.add(0, CARNET_DEFAUT)
+    }
+
+    // Lecture du fichier chiffre (a faire HORS du fil principal) puis application.
+    fun lireFichier(): String = if (ctx != null) Stockage.lireCarnets(ctx) else ""
+
+    fun appliquer(json: String) {
+        val b = Carnets.depuisJson(json)
+        carnets.clear(); carnets.addAll(b.carnets)
+        notes.clear(); notes.addAll(b.notes)
+        if (CARNET_DEFAUT !in carnets) carnets.add(0, CARNET_DEFAUT)
+        pret = true
+    }
+
+    fun vider() {
+        pret = false
+        carnets.clear(); notes.clear()
+        carnets.add(CARNET_DEFAUT)
+        demande = null
     }
 
     fun versJson(): String = Carnets.versJson(carnets.toList(), notes.toList())
 
     private fun sauver() {
-        if (ctx != null) Stockage.sauverCarnets(ctx, versJson())
+        if (ctx != null && pret) Stockage.sauverCarnets(ctx, versJson())
     }
 
     fun creer(carnet: String = CARNET_DEFAUT, liens: List<LienNote> = emptyList()): Note {

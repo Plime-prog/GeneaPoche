@@ -326,8 +326,8 @@ private fun nomActe(type: String): String = when (type) {
 // deces pour tous ; baptismes et sepultures seulement si le bloc est ouvert.
 fun suggestionsPour(p: Personne, personnes: List<Personne>): List<Suggestion> {
     val res = mutableListOf<Suggestion>()
-    // v0.155 : aucune recherche pour un conjoint (numero a lettre : ni ascendant ni descendant).
-    if (estConjointNumerote(p)) return res
+    // v0.187 : les conjoints (numero a lettre, ex. 14.1.2a) ont maintenant leurs recherches
+    // (sous-menu « Conjoints » de « Toutes ») ; les « 5 du jour » les laissent de cote.
 
     fun suffixe(lieu: String, dept: String): String {
         var s = ""
@@ -638,11 +638,14 @@ fun EcranJournal(
     // au premier affichage de chaque sous-menu, a deplier.
     var sousToutes by remember { mutableStateOf(CAT_SOSA) }
     val groupesOuverts = remember { mutableStateMapOf<String, Boolean>() }
-    val parCategorie: Map<Int, List<Piste>> = if (vueJournal == 1) remember(empreinte, empreintePistes) {
+    // v0.187 : la recherche avancee filtre AUSSI la liste ci-dessous (memes personnes).
+    var filtreIds by remember { mutableStateOf<Set<Long>?>(null) }
+    val parCategorie: Map<Int, List<Piste>> = if (vueJournal == 1) remember(empreinte, empreintePistes, filtreIds) {
         val parId = personnes.associateBy { it.id }
-        ordonnerTaches(ouvertes, personnes).groupBy { categorieRecherche(parId[it.personneId]) }
+        val f = filtreIds
+        ordonnerTaches(if (f == null) ouvertes else ouvertes.filter { it.personneId in f }, personnes).groupBy { categorieRecherche(parId[it.personneId]) }
     } else emptyMap()
-    val groupesToutes: List<GroupeGeneration> = if (vueJournal == 1) remember(empreinte, empreintePistes, sousToutes) {
+    val groupesToutes: List<GroupeGeneration> = if (vueJournal == 1) remember(empreinte, empreintePistes, sousToutes, filtreIds) {
         sousGroupes(sousToutes, parCategorie[sousToutes].orEmpty(), personnes)
     } else emptyList()
     val nbToutes = parCategorie.values.sumOf { it.size }
@@ -1098,7 +1101,7 @@ fun EcranJournal(
         if (vueJournal == 1) {
         // v0.184 : le bloc de notes libres est retire d'ici (les notes seront dans le menu Notes).
         // v0.100 (12.7) : recherche avancee (periode, lieu, statut, acte manquant).
-        item { RechercheAvancee(personnes = personnes, onOuvrirPersonne = onOuvrirPersonne) }
+        item { RechercheAvancee(personnes = personnes, onOuvrirPersonne = onOuvrirPersonne, onFiltre = { filtreIds = it }) }
         if (nbToutes == 0) {
             item {
                 Card(

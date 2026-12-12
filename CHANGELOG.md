@@ -1,5 +1,15 @@
 # Historique des versions
 
+## v0.187 — Retours sur la v0.186
+
+- **Notes : correctif important.** Les carnets (et les notes libres du Journal) étaient lus avant la saisie du PIN, donc vides à chaque lancement ; le premier enregistrement écrasait alors le fichier : **c'est la cause de la disparition de votre carnet**. Ils sont maintenant lus après le déverrouillage. Pour retrouver un carnet perdu : restaurer la sauvegarde `.gpbak` qui le contenait (la restauration **fusionne**, sans rien effacer). Les carnets ne figurent pas dans un fichier `.ged` (GEDCOM ne les prévoit pas et ce fichier n'est pas chiffré).
+- **Notes** : plus de bouton « Gérer » pour le carnet « Général ».
+- **Biométrie** : empreinte du doigt uniquement (plus de mention du visage) ; si elle n'est pas proposée, le réglage du délai de verrouillage en donne la cause.
+- **Geneanet** : le titre de l'entrée est le nom de l'auteur ; champ « Lien » d'une seule ligne ; recopie **horodatée** (« Recopié le … ») ; le texte saisi est conservé quand on replie puis déplie le bloc.
+- **Arbre descendant** : zoom et déplacement bornés (l'arbre ne laisse plus de zone blanche), ajusté à la largeur au départ.
+- **Recherches** : la recherche avancée filtre aussi la liste des recherches en dessous (mêmes personnes) et garde ses filtres quand on fait défiler ; les **conjoints** (ex. 14.1.2a) ont maintenant leurs recherches (sous-menu Conjoints), hors « 5 du jour ».
+- 2 nouveaux tests : 464 tests.
+
 ## v0.186 — Biométrie, Geneanet, arbre descendant
 
 Demande du 12 décembre 2026 (« Mot recopié après Entrée : corrigé » confirmé ; bases de plus de 1 000 personnes : « très bien »).

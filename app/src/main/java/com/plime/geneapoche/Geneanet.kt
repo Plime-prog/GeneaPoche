@@ -31,16 +31,18 @@ data class LienGeneanet(
     val id: Long,
     val auteur: String = "",
     val lien: String = "",
-    val texte: String = ""
+    val texte: String = "",
+    // v0.187 : horodatage de la derniere modification de la recopie (0 = jamais saisie).
+    val date: Long = 0L
 ) {
     fun vide(): Boolean = auteur.isBlank() && lien.isBlank() && texte.isBlank()
 
-    fun versJson(): JSONObject = JSONObject().put("id", id).put("auteur", auteur).put("lien", lien).put("texte", texte)
+    fun versJson(): JSONObject = JSONObject().put("id", id).put("auteur", auteur).put("lien", lien).put("texte", texte).put("date", date)
 
     companion object {
         fun depuisJson(o: JSONObject) = LienGeneanet(
             id = o.optLong("id", 0L), auteur = o.optString("auteur", ""),
-            lien = o.optString("lien", ""), texte = o.optString("texte", "")
+            lien = o.optString("lien", ""), texte = o.optString("texte", ""), date = o.optLong("date", 0L)
         )
 
         fun listeVersJson(l: List<LienGeneanet>): JSONArray = JSONArray().also { a -> l.forEach { a.put(it.versJson()) } }
@@ -73,7 +75,9 @@ fun resumeGeneanet(l: List<LienGeneanet>): String =
 @Composable
 fun BlocGeneanet(p: Personne, onSauver: () -> Unit) {
     var version by remember(p.id) { mutableStateOf(0) }
-    val liste = remember(p.id, version) { p.geneanet.toList() }
+    // v0.187 : lu a CHAQUE composition (et non memorise) : un bloc replie puis redeplie
+    // reprend le texte deja saisi.
+    val liste = version.let { p.geneanet.toList() }
     fun ajouter() {
         p.geneanet.add(LienGeneanet(LienGeneanet.nouvelId(p.geneanet, System.currentTimeMillis())))
         version++
@@ -88,6 +92,10 @@ fun BlocGeneanet(p: Personne, onSauver: () -> Unit) {
         return
     }
     CadrePliable("Geneanet", resumeGeneanet(liste), cle = "gn" + p.id) {
+        Text(
+            "Recopiez ici à la main ce que vous trouvez sur Geneanet. Les liens sont du simple texte : l'application ne les ouvre jamais.",
+            Modifier.padding(bottom = 4.dp), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         liste.forEachIndexed { i, l ->
             Surface(
                 Modifier.fillMaxWidth().padding(vertical = 4.dp),
@@ -96,7 +104,7 @@ fun BlocGeneanet(p: Personne, onSauver: () -> Unit) {
             ) {
                 Column(Modifier.padding(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Geneanet n° " + (i + 1), Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 13.sp, color = CouleurVertFonce)
+                        Text(l.auteur.ifBlank { "Geneanet n° " + (i + 1) }, Modifier.weight(1f), maxLines = 1, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = CouleurVertFonce)
                         TextButton(onClick = {
                             p.geneanet.removeAll { it.id == l.id }
                             version++
@@ -109,13 +117,21 @@ fun BlocGeneanet(p: Personne, onSauver: () -> Unit) {
                     )
                     ChampNoteAuto(
                         texte = l.lien, cle = "gl" + l.id, onChange = { t -> remplacer((p.geneanet.firstOrNull { it.id == l.id } ?: l).copy(lien = t.trim())) },
-                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp), libelle = "Lien (collez l'adresse : elle n'est jamais ouverte)",
+                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp), libelle = "Lien",
                         uneLigne = true, delaiMs = 800L
                     )
                     ChampNoteAuto(
-                        texte = l.texte, cle = "gt" + l.id, onChange = { t -> remplacer((p.geneanet.firstOrNull { it.id == l.id } ?: l).copy(texte = t.trim())) },
+                        texte = l.texte, cle = "gt" + l.id, onChange = { t ->
+                            val cur = p.geneanet.firstOrNull { it.id == l.id } ?: l
+                            val nouveau = t.trim()
+                            if (nouveau != cur.texte) remplacer(cur.copy(texte = nouveau, date = System.currentTimeMillis()))
+                        },
                         modifier = Modifier.fillMaxWidth().padding(top = 6.dp), libelle = "Informations recopiées de Geneanet",
                         style = MaterialTheme.typography.bodySmall, minLignes = 4, delaiMs = 1200L
+                    )
+                    if (l.date > 0L) Text(
+                        "Recopié le " + formaterDateHeure(l.date), Modifier.padding(top = 2.dp),
+                        fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

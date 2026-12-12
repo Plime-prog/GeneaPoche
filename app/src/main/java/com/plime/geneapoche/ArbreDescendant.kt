@@ -1,6 +1,13 @@
 package com.plime.geneapoche
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.horizontalScroll
@@ -84,11 +91,27 @@ fun EcranArbreDescendant(
     }
     var profondeur by rememberMemo("arbdesc_prof", 3)
     val racine = remember(centre, personnes, profondeur) { construireDescendance(centre, personnes, profondeur) }
-    var echelle by remember(idCentre) { mutableStateOf(1f) }
-    var decalage by remember(idCentre) { mutableStateOf(Offset.Zero) }
-    val etatZoom = rememberTransformableState { zoom, pan, _ ->
-        echelle = (echelle * zoom).coerceIn(0.25f, 3f)
-        decalage += pan
+    // v0.187 : zoom (pincement) et deplacement (glissement) BORNES : l'arbre ne peut pas etre
+    // tire hors de l'ecran, plus de grande zone blanche. Au depart (et a chaque nouveau centre) il
+    // est ajuste a la largeur de l'ecran.
+    var echelle by remember(idCentre, profondeur) { mutableStateOf(1f) }
+    var decalage by remember(idCentre, profondeur) { mutableStateOf(Offset.Zero) }
+    var zone by remember { mutableStateOf(IntSize.Zero) }
+    var contenu by remember(idCentre, profondeur) { mutableStateOf(IntSize.Zero) }
+
+    fun borner(e: Float, d: Offset): Offset {
+        val lw = contenu.width * e
+        val lh = contenu.height * e
+        val x = if (lw <= zone.width) (zone.width - lw) / 2f else d.x.coerceIn(zone.width - lw, 0f)
+        val y = if (lh <= zone.height) 0f else d.y.coerceIn(zone.height - lh, 0f)
+        return Offset(x, y)
+    }
+    androidx.compose.runtime.LaunchedEffect(contenu, zone) {
+        if (contenu.width > 0 && zone.width > 0) {
+            val e = minOf(1f, zone.width.toFloat() / contenu.width).coerceAtLeast(0.25f)
+            echelle = e
+            decalage = borner(e, Offset.Zero)
+        }
     }
     Column(Modifier.fillMaxSize()) {
         Row(
@@ -101,28 +124,41 @@ fun EcranArbreDescendant(
                 FilterChip(selected = profondeur == n, onClick = { profondeur = n }, label = { Text(n.toString()) })
             }
         }
-        Box(Modifier.weight(1f).fillMaxWidth().transformable(etatZoom)) {
-            Column(
+        val n = compterNoeuds(racine)
+        Text(
+            (if (racine.enfants.isEmpty() && racine.caches == 0) "Aucun enfant connu. " else n.toString() + " personne" + (if (n > 1) "s" else "") + ". ") +
+                "Toucher : centrer. Appui long : fiche. Pincer : zoom. « +n » : enfants non affichés.",
+            Modifier.padding(horizontal = 12.dp), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Box(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .clipToBounds()
+                .onSizeChanged { zone = it }
+                .pointerInput(idCentre, profondeur) {
+                    detectTransformGestures { centroide, pan, zoom, _ ->
+                        val ancienne = echelle
+                        val nouvelle = (ancienne * zoom).coerceIn(0.25f, 3f)
+                        // Le point sous les doigts reste sous les doigts.
+                        val d = centroide - (centroide - decalage) * (nouvelle / ancienne) + pan
+                        echelle = nouvelle
+                        decalage = borner(nouvelle, d)
+                    }
+                }
+        ) {
+            Box(
                 Modifier
-                    .fillMaxSize()
+                    .wrapContentSize(align = Alignment.TopStart, unbounded = true)
+                    .onSizeChanged { contenu = it }
                     .graphicsLayer {
+                        transformOrigin = TransformOrigin(0f, 0f)
                         scaleX = echelle; scaleY = echelle
                         translationX = decalage.x; translationY = decalage.y
                     }
-                    .verticalScroll(rememberScrollState())
-                    .horizontalScroll(rememberScrollState())
                     .padding(10.dp)
             ) {
                 NoeudDescUi(racine, true, onOuvrir, onCentrerSur)
-                Spacer(Modifier.height(16.dp))
-                val n = compterNoeuds(racine)
-                Text(
-                    (if (racine.enfants.isEmpty() && racine.caches == 0) "Aucun enfant connu. " else n.toString() + " personne" + (if (n > 1) "s" else "") + " affichée" + (if (n > 1) "s" else "") + ". ") +
-                        "Touchez une carte : elle devient le centre de l'arbre. Appui long : sa fiche. « +n » : enfants non affichés (augmentez les générations ou touchez la carte).",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(24.dp))
             }
         }
     }

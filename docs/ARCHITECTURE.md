@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 11 décembre 2026 (v0.186). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 11 décembre 2026 (v0.187). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (82 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (62 fichiers, 462 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (82 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (63 fichiers, 464 tests).
 
 ## Couches
 
@@ -55,6 +55,15 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.187
+
+- **Correctif de fond** : `notesLibres` et `ModeleNotes` (carnets) sont chiffrés avec la clé maître, qui n'existe qu'après le PIN ; ils étaient lus à la composition initiale (donc vides au lancement, puis écrasés au premier enregistrement). Ils sont désormais lus dans `AppEcran` après le déverrouillage (`ModeleNotes.appliquer`) et vidés au verrouillage (`vider`) ; aucun enregistrement tant qu'ils ne sont pas chargés.
+- `Biometrie.raisonIndisponible` : cause lisible affichée dans le réglage du délai de verrouillage.
+- `Geneanet.kt` : horodatage de la recopie (`LienGeneanet.date`) ; la liste est relue à chaque composition (bloc replié puis redéplié).
+- `ArbreDescendant.kt` : zoom/déplacement bornés (`detectTransformGestures`, ajustement à la largeur au départ).
+- `RechercheAvancee` : filtres mémorisés (`rememberMemo`) et publiés (`onFiltre`) ; le Journal filtre « Toutes » sur les mêmes personnes.
+- `suggestionsPour` : plus d'exclusion des conjoints (sous-menu Conjoints) ; `eligibleCinqDuJour` les écarte.
 
 ## Ajouts v0.186
 

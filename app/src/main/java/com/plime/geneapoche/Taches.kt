@@ -109,7 +109,7 @@ fun eligibleCinqDuJour(ps: Piste, personnes: List<Personne>): Boolean {
     if (ps.faite) return false
     if (ps.categorie == "pere" || ps.categorie == "mere") return false
     val p = personneParId(personnes, ps.personneId) ?: return false
-    return p.numeroBrut().isNotEmpty()
+    return p.numeroBrut().isNotEmpty() && !estConjointNumerote(p)
 }
 
 // ---------------------------------------------------------------- sous-menus de « Toutes » (v0.184)

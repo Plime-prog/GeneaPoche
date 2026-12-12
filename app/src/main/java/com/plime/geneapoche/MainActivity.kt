@@ -202,7 +202,7 @@ fun AppEcran(
     // v0.88 : anomalies a verifier que l'utilisateur a choisi d'ignorer.
     var anomaliesIgnorees by remember { mutableStateOf(Stockage.lireAnomaliesIgnorees(ctx)) }
     // v0.138 : bloc Notes libre (onglet Recherches).
-    var notesLibres by remember { mutableStateOf(Stockage.lireNotesLibres(ctx)) }
+    var notesLibres by remember { mutableStateOf("") } // v0.187 : lu apres le deverrouillage
     // v0.185 : carnets de notes (menu Journal > Notes), partages par toute l'application.
     val modeleNotes = remember { ModeleNotes(ctx) }
     // G\u00E9n\u00E9aPoche 12 (12.1) : sauvegarde automatique .gpbak dans un
@@ -2243,6 +2243,12 @@ fun AppEcran(
             val charges = withContext(Dispatchers.IO) {
                 Triple(Stockage.charger(ctx), Stockage.chargerJournal(ctx), Stockage.chargerSources(ctx))
             }
+            // v0.187 : notes libres et carnets (chiffres) ne se lisent qu'APRES le deverrouillage.
+            val notesCarnets = withContext(Dispatchers.IO) {
+                Stockage.lireNotesLibres(ctx) to modeleNotes.lireFichier()
+            }
+            notesLibres = notesCarnets.first
+            modeleNotes.appliquer(notesCarnets.second)
             val rp = charges.first
             val rj = charges.second
             val rs = charges.third
@@ -2337,6 +2343,8 @@ fun AppEcran(
             sources.clear()
             citations.clear()
             pileFiches.clear()
+            notesLibres = ""
+            modeleNotes.vider()
             // v0.152 : le dernier ecran est retrouve apres le deverrouillage.
             if (idOuvert != 0L) modele.ficheAvantVerrou = idOuvert
             idOuvert = 0L

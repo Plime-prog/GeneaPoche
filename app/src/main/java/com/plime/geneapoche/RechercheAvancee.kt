@@ -46,15 +46,15 @@ private val TypesManquants = listOf(
 )
 
 @Composable
-fun RechercheAvancee(personnes: List<Personne>, onOuvrirPersonne: (Long) -> Unit) {
-    var ouvert by remember { mutableStateOf(false) }
-    var texte by remember { mutableStateOf("") }
-    var lieu by remember { mutableStateOf("") }
-    var de by remember { mutableStateOf("") }
-    var a by remember { mutableStateOf("") }
-    var statut by remember { mutableStateOf("") }
-    var manquants by remember { mutableStateOf(setOf<String>()) }
-    var depliees by remember { mutableStateOf(setOf<Long>()) }
+fun RechercheAvancee(personnes: List<Personne>, onOuvrirPersonne: (Long) -> Unit, onFiltre: (Set<Long>?) -> Unit = {}) {
+    var ouvert by rememberMemo("ra_ouvert", false)
+    var texte by rememberMemo("ra_texte", "")
+    var lieu by rememberMemo("ra_lieu", "")
+    var de by rememberMemo("ra_de", "")
+    var a by rememberMemo("ra_a", "")
+    var statut by rememberMemo("ra_statut", "")
+    var manquants by rememberMemo("ra_manquants", setOf<String>())
+    var depliees by rememberMemo("ra_depliees", setOf<Long>())
 
     val filtres = FiltresRecherche(
         texte = texte, lieu = if (communeAVerifier(lieu)) "" else lieu,
@@ -63,6 +63,10 @@ fun RechercheAvancee(personnes: List<Personne>, onOuvrirPersonne: (Long) -> Unit
     )
     val resultats = if (filtres.actif) filtrerPersonnes(personnes, filtres)
         .sortedWith { x, y -> comparerNumeros(cleNumero(x), cleNumero(y)) } else emptyList()
+
+    // v0.187 : filtres memorises (ils survivent au defilement de la liste) ; les memes personnes filtrent la liste des recherches (sous les filtres).
+    val ids: Set<Long>? = if (filtres.actif) resultats.map { it.id }.toSet() else null
+    androidx.compose.runtime.LaunchedEffect(ids) { onFiltre(ids) }
 
     Card(
         Modifier.fillMaxWidth().padding(vertical = 4.dp),
