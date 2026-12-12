@@ -634,7 +634,7 @@ fun EcranJournal(
     val vueRecherches = vueJournal == 1 || vueJournal == 3
     // v0.181 : « Toutes » = toutes les recherches ouvertes, par priorite puis numero, regroupees par
     // generation (comme l'onglet Manques) ; meme ligne et meme menu que « Tâches » et « 5 du jour ».
-    // v0.184 : quatre sous-menus (Sosa, Aboville hors Sosa, Latéraux, Autres) ; generations repliees
+    // v0.184 : quatre sous-menus (Sosa, Enfants, Conjoints, Autres) ; generations repliees
     // au premier affichage de chaque sous-menu, a deplier.
     var sousToutes by remember { mutableStateOf(CAT_SOSA) }
     val groupesOuverts = remember { mutableStateMapOf<String, Boolean>() }

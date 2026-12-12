@@ -36,7 +36,7 @@ class BlocCarnets(val carnets: List<String>, val notes: List<Note>)
 
 // Etiquette normalisee : sans « # », en minuscules, espaces remplaces par un tiret.
 fun normaliserTag(t: String): String =
-    t.trim().trimStart('#').trim().lowercase().replace(Regex("\\s+"), "-")
+    t.trim().trimStart('#').trim().replace(Regex("\\s+"), "-")
 
 // Titre montre dans les listes : le titre, sinon la premiere ligne du texte.
 fun titreAffiche(n: Note): String {
@@ -124,7 +124,7 @@ object Carnets {
                             titre = o.optString("titre", ""),
                             texte = o.optString("texte", ""),
                             carnet = o.optString("carnet", CARNET_DEFAUT).ifBlank { CARNET_DEFAUT },
-                            tags = tags.distinct(),
+                            tags = tags.distinctBy { it.lowercase() },
                             liens = liens,
                             creation = o.optLong("creation", 0L),
                             modification = o.optLong("modification", 0L),
@@ -159,15 +159,18 @@ object Carnets {
         val mots = motsDeRecherche(requete)
         return notes.filter { n ->
             (carnet == null || n.carnet == carnet) &&
-                (tag == null || tag in n.tags) &&
+                (tag == null || n.tags.any { it.equals(tag, ignoreCase = true) }) &&
                 (mots.isEmpty() || contientTous(n.titre + " " + n.texte + " " + n.tags.joinToString(" "), mots))
         }.sortedWith(compareByDescending<Note> { it.epinglee }.thenByDescending { it.modification })
     }
 
     // Etiquettes les plus utilisees (nombre decroissant puis ordre alphabetique).
     fun tagsPopulaires(notes: List<Note>): List<Pair<String, Int>> =
-        notes.flatMap { it.tags }.groupingBy { it }.eachCount().toList()
-            .sortedWith(compareByDescending<Pair<String, Int>> { it.second }.thenBy { it.first })
+        notes.flatMap { it.tags }.groupBy { it.lowercase() }.values.map { g ->
+            // v0.186 : la casse saisie est conservee ; on affiche l'ecriture la plus employee.
+            val ecriture = g.groupingBy { it }.eachCount().entries.sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key }).first().key
+            ecriture to g.size
+        }.sortedWith(compareByDescending<Pair<String, Int>> { it.second }.thenBy { it.first.lowercase() })
 
     // Notes qui pointent vers une fiche (ses actes comptent aussi), une recherche ou une source.
     fun notesLiees(notes: List<Note>, type: String, id: Long): List<Note> =

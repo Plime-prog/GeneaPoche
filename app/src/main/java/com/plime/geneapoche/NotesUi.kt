@@ -483,18 +483,18 @@ private fun androidx.compose.foundation.layout.ColumnScope.EditeurCarnet(
             TextButton(
                 onClick = {
                     val t = normaliserTag(nouvelleEtiquette)
-                    if (t.isNotEmpty()) modele.modifier(note.id) { n -> if (t in n.tags) n else n.copy(tags = n.tags + t) }
+                    if (t.isNotEmpty()) modele.modifier(note.id) { n -> if (n.tags.any { x -> x.equals(t, ignoreCase = true) }) n else n.copy(tags = n.tags + t) }
                     nouvelleEtiquette = ""
                 },
                 enabled = normaliserTag(nouvelleEtiquette).isNotEmpty()
             ) { Text("Ajouter") }
         }
         // Etiquettes deja utilisees ailleurs : un toucher pour reutiliser.
-        val suggestions = Carnets.tagsPopulaires(modele.notes).map { it.first }.filter { it !in note.tags }.take(8)
+        val suggestions = Carnets.tagsPopulaires(modele.notes).map { it.first }.filter { s -> note.tags.none { it.equals(s, ignoreCase = true) } }.take(8)
         if (suggestions.isNotEmpty()) {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 suggestions.forEach { t ->
-                    FilterChip(selected = false, onClick = { modele.modifier(note.id) { n -> n.copy(tags = n.tags + t) } }, label = { Text("+ #" + t, fontSize = 12.sp) })
+                    FilterChip(selected = false, onClick = { modele.modifier(note.id) { n -> if (n.tags.any { x -> x.equals(t, ignoreCase = true) }) n else n.copy(tags = n.tags + t) } }, label = { Text("+ #" + t, fontSize = 12.sp) })
                 }
             }
         }

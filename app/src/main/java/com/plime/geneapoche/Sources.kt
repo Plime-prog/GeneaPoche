@@ -79,6 +79,12 @@ class Source(
         return o
     }
 
+    // v0.186 : egalite par champs (la classe n'est pas une data class).
+    fun memesChamps(o: Source): Boolean =
+        id == o.id && titre == o.titre && type == o.type && commune == o.commune && dept == o.dept &&
+            periode == o.periode && depot == o.depot && cote == o.cote && url == o.url &&
+            transcription == o.transcription && notes == o.notes && fiabilite == o.fiabilite
+
     fun copie(): Source = Source(
         id, titre, type, commune, dept, periode, depot, cote, url, transcription, notes, fiabilite
     )

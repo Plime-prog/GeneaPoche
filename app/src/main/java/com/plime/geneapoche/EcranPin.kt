@@ -255,8 +255,12 @@ fun EcranPin(ctx: Context, onDeverrouille: () -> Unit) {
     val scope = rememberCoroutineScope()
     var travail by remember { mutableStateOf(false) }
 
-    fun essayer() {
-        if (pin.isEmpty() || blocage > 0L || travail) return
+    // v0.186 : proposition d'activer la biometrie apres un deverrouillage par PIN reussi.
+    var proposition by remember { mutableStateOf<String?>(null) }
+    var bio by remember { mutableStateOf(Biometrie.active(ctx)) }
+
+    fun essayerPin(saisi: String, viaBio: Boolean) {
+        if (saisi.isEmpty() || blocage > 0L || travail) return
         travail = true
         // G1-12 : le PBKDF2 (600 000 iterations) tourne HORS du thread
         // principal. Deverrouillage complet : PIN verifie PUIS cle maitre
@@ -266,9 +270,14 @@ fun EcranPin(ctx: Context, onDeverrouille: () -> Unit) {
             // fermer l'application, ni laisser l'ecran bloque sur "travail", ni
             // compter comme un PIN faux.
             try {
-                val ok = Stockage.deverrouiller(ctx, pin)
+                val ok = Stockage.deverrouiller(ctx, saisi)
                 if (ok) {
-                    onDeverrouille()
+                    if (!viaBio && Biometrie.aProposer(ctx)) proposition = saisi else onDeverrouille()
+                } else if (viaBio) {
+                    // PIN memorise obsolete : on n'ajoute pas d'echec, la biometrie est reinitialisee.
+                    Biometrie.desactiver(ctx)
+                    bio = false
+                    erreur = "Biom\u00E9trie r\u00E9initialis\u00E9e : saisissez le code PIN."
                 } else {
                     Stockage.enregistrerEchec(ctx)
                     blocage = Stockage.secondesBlocage(ctx)
@@ -281,6 +290,44 @@ fun EcranPin(ctx: Context, onDeverrouille: () -> Unit) {
                 travail = false
             }
         }
+    }
+
+    fun essayer() = essayerPin(pin, false)
+
+    fun lancerBiometrie() {
+        if (travail || blocage > 0L) return
+        Biometrie.deverrouiller(ctx, onPin = { p -> essayerPin(p, true) }, onEchec = { m ->
+            if (m.isNotEmpty()) erreur = m
+            bio = Biometrie.active(ctx)
+        })
+    }
+
+    // Proposee d'emblee a l'ouverture si elle est activee.
+    LaunchedEffect(Unit) { if (bio) lancerBiometrie() }
+
+    proposition?.let { p ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { proposition = null; onDeverrouille() },
+            title = { Text("D\u00E9verrouiller par empreinte ou visage ?") },
+            text = {
+                Text(
+                    "Vous n'aurez plus \u00E0 ressaisir le code PIN : il est conserv\u00E9 chiffr\u00E9 dans le coffre de l'appareil, utilisable seulement apr\u00E8s votre authentification biom\u00E9trique. Rien ne quitte le t\u00E9l\u00E9phone. Le code PIN reste toujours possible.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    proposition = null
+                    Biometrie.activer(ctx, p) { _ -> onDeverrouille() }
+                }) { Text("Activer") }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = { Biometrie.definirRefus(ctx, true); proposition = null; onDeverrouille() }) { Text("Ne plus proposer") }
+                    TextButton(onClick = { proposition = null; onDeverrouille() }) { Text("Plus tard") }
+                }
+            }
+        )
     }
 
     Surface(Modifier.fillMaxSize()) {
@@ -351,6 +398,11 @@ fun EcranPin(ctx: Context, onDeverrouille: () -> Unit) {
                     color = CouleurRouge,
                     modifier = Modifier.padding(vertical = 6.dp).semantics { liveRegion = LiveRegionMode.Polite }
                 )
+            }
+            if (bio) {
+                Button(onClick = { lancerBiometrie() }, enabled = !travail && blocage == 0L, modifier = Modifier.fillMaxWidth()) {
+                    Text("Utiliser l'empreinte ou le visage")
+                }
             }
             TextButton(onClick = { modeClavier = !modeClavier; erreur = "" }) {
                 Text(if (modeClavier) "Afficher le pav\u00E9 num\u00E9rique" else "Saisir une phrase secr\u00E8te au clavier")

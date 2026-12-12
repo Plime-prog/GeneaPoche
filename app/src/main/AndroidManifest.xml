@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Aucune permission : pas d'Internet, aucune donnee ne peut etre transmise. -->
+    <!-- Aucune permission reseau : pas d'Internet, aucune donnee ne peut etre transmise.
+         v0.186 : USE_BIOMETRIC (permission normale, sans reseau) = seulement l'empreinte / le visage
+         pour deverrouiller sans ressaisir le PIN. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <!-- G1-20 : aucune donnee (chiffree, inutilisable sans le PIN) ne quitte
          l'appareil via Android Backup ou un transfert d'appareil. -->
 

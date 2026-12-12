@@ -888,6 +888,8 @@ fun EcranPersonne(
                             }
                         }
                     }
+                    // v0.186 : bloc Geneanet entre Observations et Notes (vide : seulement « + Geneanet »).
+                    if (ongletFiche == 0) BlocGeneanet(p) { enregistrer() }
                     if (ongletFiche == 0) {
                         CadrePliable("Notes", p.notesLibres.trim().lineSequence().firstOrNull().orEmpty(), cle = p.id) {
                             // v0.184 : enregistrement automatique (plus de bouton « Enregistrer »).

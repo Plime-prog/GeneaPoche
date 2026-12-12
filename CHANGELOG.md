@@ -1,5 +1,17 @@
 # Historique des versions
 
+## v0.186 — Biométrie, Geneanet, arbre descendant
+
+Demande du 12 décembre 2026 (« Mot recopié après Entrée : corrigé » confirmé ; bases de plus de 1 000 personnes : « très bien »).
+
+- **Biométrie** : après un déverrouillage par PIN, l'application propose l'empreinte ou le visage (Android 11 ou plus). Le PIN est conservé chiffré dans le coffre de l'appareil, utilisable seulement après authentification biométrique ; si les empreintes changent ou si le PIN change, la biométrie est désactivée et reproposée. Le PIN reste toujours possible. Réglage dans le menu du délai de verrouillage. **Nouvelle permission `USE_BIOMETRIC`** (permission normale, sans lien avec le réseau) : `AucuneConnexionTest` la tolère seule et interdit toujours INTERNET.
+- **Fiche : bloc « Geneanet »** (replié, entre Observations et Notes) : entrées numérotées avec **auteur**, **lien** (texte collé, jamais ouvert, jamais cliquable) et **informations recopiées**, enregistrées automatiquement. Fiche sans entrée : seul un petit bouton « + Geneanet ». Le logo et la police du site n'ont pas été repris (voir RESTE-A-FAIRE).
+- **Arbre descendant** : bascule ⇅ « Ascendant / Descendant » dans l'onglet Arbre ; la personne centrale et son conjoint en haut, leurs enfants dessous, jusqu'à 2 à 5 générations (250 personnes au plus), mêmes gestes que l'arbre ascendant (toucher = centrer, appui long = fiche, pincer = zoom).
+- **Journal > Toutes** : sous-menus **Sosa**, **Enfants** (numéros d'Aboville avec un point, sans lettre), **Conjoints** (numéro terminé par une lettre), **Autres** (aucune numérotation) ; générations toujours repliées au premier affichage.
+- **Sources** : la transcription (et les autres champs) d'une source existante s'enregistre toute seule ; une nouvelle source garde son brouillon quand on change d'onglet. Cause : les champs n'étaient mémorisés qu'à l'écran.
+- **Notes** : les étiquettes gardent leurs majuscules (« Dupont » et « dupont » restent une seule étiquette).
+- 6 nouveaux tests (arbre descendant 2, Geneanet 3, source 1) et 2 tests modifiés : 462 tests. **Non essayé sur le téléphone.** Sauvegarde `.gpbak` avant installation.
+
 ## v0.185 — Menu Notes
 
 Demande du 11 décembre 2026 : un compagnon de poche pour savoir où l'on en est et garder trace de ce qui a été trouvé.

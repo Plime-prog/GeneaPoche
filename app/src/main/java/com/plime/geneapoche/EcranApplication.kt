@@ -855,10 +855,19 @@ fun EcranApplication(
                     // v0.95 (12) : menu en haut, comme le menu Personnes.
                     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 2.dp)) {
                         FilterChip(
-                            selected = vueArbre == 0,
+                            selected = vueArbre == 0 || vueArbre == 8,
                             onClick = { vueArbre = 0 },
                             label = { Text("Arbre") }
                         )
+                        // v0.186 : bascule arbre ascendant <-> arbre descendant.
+                        if (vueArbre == 0 || vueArbre == 8) {
+                            Spacer(Modifier.width(6.dp))
+                            FilterChip(
+                                selected = vueArbre == 8,
+                                onClick = { vueArbre = if (vueArbre == 8) 0 else 8 },
+                                label = { Text(if (vueArbre == 8) "\u21C5 Descendant" else "\u21C5 Ascendant") }
+                            )
+                        }
                         Spacer(Modifier.width(6.dp))
                         FilterChip(
                             selected = vueArbre == 2,
@@ -897,6 +906,13 @@ fun EcranApplication(
                             )
                         } else if (vueArbre == 3) {
                             EcranSablier(
+                                personnes = personnes,
+                                idCentre = arbreCentre,
+                                onOuvrir = { ficheHorsListe = true; onIdOuvert(it); onOnglet(0) },
+                                onCentrerSur = { onArbreCentre(it); idToucheArbre = it }
+                            )
+                        } else if (vueArbre == 8) {
+                            EcranArbreDescendant(
                                 personnes = personnes,
                                 idCentre = arbreCentre,
                                 onOuvrir = { ficheHorsListe = true; onIdOuvert(it); onOnglet(0) },

@@ -19,6 +19,7 @@ Périmètre : France uniquement, actes N/B/M/D/S.
 - **Fiches par événements** : N/B/M/D/S regroupés dans l'ordre généalogique NBMDS, éditable par appui long via la saisie d'acte pré-remplie depuis la fiche.
 - **Saisie d'acte** : témoins, coche « Signe » derrière chaque personne citée, prêtre, officier d'état civil, transcription, conjoint survivant ou décédé persisté sur les actes D/S, enfant déclarant sur un décès ; actes enrichis (déclaration, légitimité, contrat de mariage, cérémonie, cimetière…).
 - **Numérotation automatique** : Sosa-Stradonitz et d'Aboville, rien ne se saisit.
+- **v0.186** : **biométrie** (empreinte ou visage proposés après un déverrouillage par PIN, PIN toujours possible), **bloc Geneanet** sur la fiche (auteur, lien en simple texte, informations recopiées ; aucun accès à Internet), **arbre descendant** (bascule ⇅ dans l'onglet Arbre), sous-menus de « Toutes » : Sosa / Enfants / Conjoints / Autres, étiquettes qui gardent leurs majuscules, transcription d'une source enregistrée automatiquement. **Non essayée sur le téléphone.**
 - **v0.185** : **menu Notes** (Journal > Notes, avant « Stat. ») : carnets, étiquettes, recherche, notes épinglées, liens vers fiches, recherches, actes et sources, « Notes liées » sur les fiches et les recherches ; notes de fiche, de recherche et notes libres du Journal visibles et modifiables au même endroit ; tout s'enregistre automatiquement et fait partie de la sauvegarde `.gpbak`. **Non essayée sur le téléphone (compilée et testée par la CI seulement ; l'aspect n'a pas été vu).**
 - **v0.184** : **notes et recherches** : la note d'une fiche et la note d'une recherche s'**enregistrent toutes seules** (plus de bouton), avec un champ de saisie plus robuste (mot recopié après « Entrée »), « Toutes » en quatre sous-menus (Sosa, Aboville hors Sosa, Latéraux, Autres) à générations repliées, statut et priorité mis à jour immédiatement dans « 5 du jour » ; bloc de notes et « Actualiser » retirés de « Toutes ». **Non essayée sur le téléphone.**
 - **v0.183** (stabilisée, confirmée sur téléphone) : **mise à jour des dépendances** (AGP 9.5.3, Kotlin et compilateur Compose 2.5.0, BOM Compose 2026.11.01, compileSdk 37.1) ; aucune fonction nouvelle ; **non essayée sur le téléphone**.
@@ -79,7 +80,7 @@ Historique détaillé version par version : [CHANGELOG.md](CHANGELOG.md). Archit
 ## Modèle de sécurité — exact, avec ses limites
 
 - **Application 100 % locale : aucune connexion Internet, nulle part** (vérifié automatiquement à chaque build).
-- **Aucune permission Internet** dans le manifeste : l'application elle-même ne transmet rien.
+- **Aucune permission Internet** dans le manifeste (seule permission : `USE_BIOMETRIC`, pour l'empreinte ou le visage, sans lien avec le réseau) : l'application elle-même ne transmet rien.
 - ✅ **Zéro Internet** : plus aucun lien ni recherche vers les archives départementales (supprimés en v0.33) ; le seul échange externe reste le fichier GEDCOM.
 - Stockage local **chiffré AES-256/GCM** avec une **clé maître aléatoire de 256 bits liée au code PIN** (double enveloppe PBKDF2 + AndroidKeyStore) : sans le PIN, aucune donnée ne se déchiffre.
 - **Code PIN** : PBKDF2-HmacSHA256 (600 000 itérations), codes triviaux refusés, phrase secrète possible, blocage progressif après 5 erreurs (30 s / 2 min / 10 min / 1 h) insensible au changement de l'heure.
@@ -95,7 +96,7 @@ Détails dans [SECURITY.md](SECURITY.md) et [PRIVACY.md](PRIVACY.md) (politique 
 
 ## Installation
 
-**Téléchargement direct de la dernière version (v0.185)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.185-release.apk` (signé) ou `GeneaPoche-v0.185-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
+**Téléchargement direct de la dernière version (v0.186)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.186-release.apk` (signé) ou `GeneaPoche-v0.186-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
 
 Sinon, depuis les sources :
 
@@ -110,7 +111,7 @@ Sinon, depuis les sources :
 
 - Android Kotlin + Jetpack Compose, Material 3 (thème clair/sombre, palette verte).
 - AGP 9.5.3, Kotlin 2.5.0, compileSdk 37.1, targetSdk 36, JDK 17, BOM Compose 2026.11.01.
-- CI GitHub Actions : lint, tests unitaires JVM (456), APK debug et release signé à chaque push.
+- CI GitHub Actions : lint, tests unitaires JVM (462), APK debug et release signé à chaque push.
 - Banc d'essai émulateur : [docs/BANC-EMULATEUR.md](docs/BANC-EMULATEUR.md).
 - Reste à faire et limites connues : [docs/RESTE-A-FAIRE.md](docs/RESTE-A-FAIRE.md).
 - Contribuer : voir [CONTRIBUTING.md](CONTRIBUTING.md). Historique détaillé des versions : [CHANGELOG.md](CHANGELOG.md).

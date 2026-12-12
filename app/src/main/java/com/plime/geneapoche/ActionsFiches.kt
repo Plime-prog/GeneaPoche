@@ -78,6 +78,10 @@ fun fusionnerFiches(personnes: List<Personne>, garde: Personne, supprime: Person
     }
     supprime.evenementsLibres.filterNot { ev -> garde.evenementsLibres.any { it.id == ev.id } }
         .forEach { garde.evenementsLibres.add(it) }
+    if (supprime.geneanet.isNotEmpty()) {
+        val f = LienGeneanet.fusionner(garde.geneanet, supprime.geneanet)
+        garde.geneanet = f.toMutableList()
+    }
     supprime.blocsOuverts.filterNot { garde.blocsOuverts.contains(it) }.forEach { garde.blocsOuverts.add(it) }
     // 3. R\u00F4les : pris seulement s'ils sont inconnus chez garde.
     if (garde.pere == 0L && supprime.pere != 0L) garde.pere = supprime.pere

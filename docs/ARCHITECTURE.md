@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 11 décembre 2026 (v0.185). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 11 décembre 2026 (v0.186). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Aucune permission Android, aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (79 fichiers, ~27 500 lignes) ; tests JVM dans `app/src/test/…` (59 fichiers, 456 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (82 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (62 fichiers, 462 tests).
 
 ## Couches
 
@@ -55,6 +55,15 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.186
+
+- `Biometrie.kt` : déverrouillage biométrique (Android 11+). Le PIN est chiffré (AES-GCM) par une clé du Keystore **liée à l'authentification biométrique** (`setUserAuthenticationRequired`, invalidée si les empreintes changent) ; stocké dans `geneapoche_biometrie` (chiffré), jamais en clair. Proposé après un déverrouillage par PIN (`EcranPin`) ; désactivé à tout changement de PIN (`Stockage.changerPin`). Seule permission : `USE_BIOMETRIC` (`AucuneConnexionTest` l'impose et interdit INTERNET).
+- `Geneanet.kt` : `LienGeneanet` (auteur, lien **en texte seulement**, informations recopiées), champ `Personne.geneanet`, bloc `BlocGeneanet` entre Observations et Notes (enregistrement automatique ; fusion de fiches par union).
+- `ArbreDescendant.kt` : `construireDescendance` (pure, testée : profondeur, cycles, plafond de 250 personnes) et `EcranArbreDescendant` (`vueArbre == 8`, bascule ⇅ dans `EcranApplication`).
+- `Taches.kt` : sous-menus de « Toutes » Sosa / Enfants (numéro d'Aboville avec un point) / Conjoints (numéro terminé par une lettre) / Autres.
+- `Carnets.kt` : étiquettes qui conservent la casse saisie (comparaison et regroupement sans tenir compte de la casse).
+- `SourcesUi.kt` : une source existante s'enregistre automatiquement (800 ms, et à la sortie) ; une nouvelle source garde son brouillon en mémoire (`champSource`).
 
 ## Ajouts v0.185
 

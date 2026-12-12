@@ -115,21 +115,22 @@ fun eligibleCinqDuJour(ps: Piste, personnes: List<Personne>): Boolean {
 // ---------------------------------------------------------------- sous-menus de « Toutes » (v0.184)
 
 const val CAT_SOSA = 0
-const val CAT_ABOVILLE = 1
-const val CAT_LATERAUX = 2
+const val CAT_ENFANTS = 1
+const val CAT_CONJOINTS = 2
 const val CAT_AUTRES = 3
 
-val SousMenusRecherches = listOf(CAT_SOSA to "Sosa", CAT_ABOVILLE to "Aboville", CAT_LATERAUX to "Latéraux", CAT_AUTRES to "Autres")
+val SousMenusRecherches = listOf(CAT_SOSA to "Sosa", CAT_ENFANTS to "Enfants", CAT_CONJOINTS to "Conjoints", CAT_AUTRES to "Autres")
 
-// Sosa : ascendants numérotés ; Aboville : descendants du de cujus (numéro « 1.x ») hors Sosa ;
-// Latéraux : numéro d'Aboville issu d'un autre ancêtre (collatéraux) ; Autres : sans numéro.
+// v0.186 : Sosa = ascendants numérotés ; Enfants = numéros d'Aboville avec un point (« 1.2 », « 6.1 »),
+// sans lettre finale ; Conjoints = numéro terminé par une lettre (« 1.2a ») ; Autres = aucune numérotation.
 fun categorieRecherche(p: Personne?): Int {
     if (p == null) return CAT_AUTRES
     val s = p.sosa.trim().toLongOrNull()
     if (s != null && s > 0L) return CAT_SOSA
     val l = p.lateral.trim()
     if (l.isEmpty()) return CAT_AUTRES
-    return if (l == "1" || l.startsWith("1.")) CAT_ABOVILLE else CAT_LATERAUX
+    if (l.last().isLetter()) return CAT_CONJOINTS
+    return if (l.contains('.')) CAT_ENFANTS else CAT_AUTRES
 }
 
 // Profondeur d'un numéro d'Aboville : « 1.2 » = 1 (enfant), « 1.2.3 » = 2 (petit-enfant).
@@ -142,31 +143,23 @@ fun titreDescendance(d: Int): String = "D" + d.toString() + " – " + when (d) {
     else -> "Descendants"
 }
 
-// Regroupe les tâches (déjà ordonnées) d'UN sous-menu : Sosa par génération ; Aboville par
-// génération de descendants ; Latéraux par génération de l'ancêtre dont ils sont issus ;
-// Autres en un seul groupe.
+// Regroupe les tâches (déjà ordonnées) d'UN sous-menu : Sosa par génération ; Enfants et Conjoints
+// par génération de descendants ; Autres en un seul groupe.
 fun sousGroupes(categorie: Int, taches: List<Piste>, personnes: List<Personne>): List<GroupeGeneration> {
     if (taches.isEmpty()) return emptyList()
     val parId = personnes.associateBy { it.id }
     return when (categorie) {
         CAT_SOSA -> regrouperParGeneration(taches, personnes)
-        CAT_ABOVILLE -> {
+        CAT_ENFANTS, CAT_CONJOINTS -> {
             val m = sortedMapOf<Int, MutableList<Piste>>()
-            taches.forEach { t -> m.getOrPut(profondeurAboville(parId[t.personneId]?.lateral ?: "")) { mutableListOf() }.add(t) }
-            m.map { (d, l) -> GroupeGeneration(if (d <= 0) "Descendants" else titreDescendance(d), l) }
-        }
-        CAT_LATERAUX -> {
-            val m = sortedMapOf<Int, MutableList<Piste>>()
-            val autres = mutableListOf<Piste>()
             taches.forEach { t ->
-                val l = parId[t.personneId]?.lateral?.trim().orEmpty()
-                val n = l.substringBefore('.').takeWhile { it.isDigit() }.toLongOrNull()
-                if (n == null || n <= 0L) autres.add(t)
-                else m.getOrPut(63 - java.lang.Long.numberOfLeadingZeros(n)) { mutableListOf() }.add(t)
+                val l = parId[t.personneId]?.lateral?.trim().orEmpty().trimEnd { it.isLetter() }
+                m.getOrPut(profondeurAboville(l)) { mutableListOf() }.add(t)
             }
-            val res = m.map { (g, l) -> GroupeGeneration("Branches de " + titreGeneration(g), l) }.toMutableList()
-            if (autres.isNotEmpty()) res.add(GroupeGeneration("Autres branches", autres))
-            res
+            m.map { (d, l) ->
+                val titre = if (d <= 0) "Descendants" else titreDescendance(d)
+                GroupeGeneration(if (categorie == CAT_CONJOINTS) "Conjoints · " + titre else titre, l)
+            }
         }
         else -> listOf(GroupeGeneration("Sans numéro", taches))
     }

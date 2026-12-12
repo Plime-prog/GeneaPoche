@@ -24,7 +24,7 @@ class CarnetsTest {
 
     @Test
     fun tagsEtTitres() {
-        assertEquals("état-civil", normaliserTag("  #État civil "))
+        assertEquals("État-civil", normaliserTag("  #État civil "))
         assertEquals("", normaliserTag("#"))
         assertEquals("Note sans titre", titreAffiche(note(1)))
         assertEquals("Première ligne", titreAffiche(note(1, texte = "\n Première ligne \nSuite")))
@@ -44,6 +44,10 @@ class CarnetsTest {
         assertEquals(listOf(2L, 1L), Carnets.filtrer(toutes, "", null, "archives").map { it.id })
         assertEquals(listOf(1L), Carnets.filtrer(toutes, "cher", "Berry", null).map { it.id })
         assertEquals(listOf("archives" to 2, "dupont" to 1), Carnets.tagsPopulaires(toutes))
+        // v0.186 : la majuscule saisie est conservee ; « Dupont » et « dupont » sont la meme etiquette.
+        val d = note(4, "D", "", "Général", listOf("Dupont"), modif = 1)
+        assertEquals(listOf("archives" to 2, "Dupont" to 2), Carnets.tagsPopulaires(toutes + d))
+        assertEquals(listOf(2L, 4L), Carnets.filtrer(toutes + d, "", null, "DUPONT").map { it.id })
     }
 
     @Test
