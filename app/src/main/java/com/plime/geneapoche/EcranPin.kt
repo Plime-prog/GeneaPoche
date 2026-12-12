@@ -308,10 +308,10 @@ fun EcranPin(ctx: Context, onDeverrouille: () -> Unit) {
     proposition?.let { p ->
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { proposition = null; onDeverrouille() },
-            title = { Text("D\u00E9verrouiller par empreinte ou visage ?") },
+            title = { Text("D\u00E9verrouiller avec votre empreinte ?") },
             text = {
                 Text(
-                    "Vous n'aurez plus \u00E0 ressaisir le code PIN : il est conserv\u00E9 chiffr\u00E9 dans le coffre de l'appareil, utilisable seulement apr\u00E8s votre authentification biom\u00E9trique. Rien ne quitte le t\u00E9l\u00E9phone. Le code PIN reste toujours possible.",
+                    "Vous n'aurez plus \u00E0 ressaisir le code PIN : il est conserv\u00E9 chiffr\u00E9 dans le coffre de l'appareil, utilisable seulement apr\u00E8s lecture de votre empreinte. Rien ne quitte le t\u00E9l\u00E9phone. Le code PIN reste toujours possible.",
                     style = MaterialTheme.typography.bodySmall
                 )
             },
@@ -401,7 +401,7 @@ fun EcranPin(ctx: Context, onDeverrouille: () -> Unit) {
             }
             if (bio) {
                 Button(onClick = { lancerBiometrie() }, enabled = !travail && blocage == 0L, modifier = Modifier.fillMaxWidth()) {
-                    Text("Utiliser l'empreinte ou le visage")
+                    Text("Utiliser l'empreinte")
                 }
             }
             TextButton(onClick = { modeClavier = !modeClavier; erreur = "" }) {

@@ -62,4 +62,14 @@ class SousMenusRecherchesTest {
         }
         assertEquals(40, total)
     }
+
+    @Test
+    fun lesConjointsOntDesRecherchesMaisPasDansLes5DuJour() {
+        val c = pers(14, lateral = "14.1.2a")
+        val ps = listOf(c)
+        assertTrue(suggestionsPour(c, ps).isNotEmpty())
+        assertEquals(CAT_CONJOINTS, categorieRecherche(c))
+        assertTrue(!eligibleCinqDuJour(tache(1, 14), ps))
+        assertTrue(eligibleCinqDuJour(tache(2, 15), listOf(pers(15, lateral = "14.1.3"))))
+    }
 }

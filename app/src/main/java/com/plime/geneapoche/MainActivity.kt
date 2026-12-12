@@ -202,7 +202,7 @@ fun AppEcran(
     // v0.88 : anomalies a verifier que l'utilisateur a choisi d'ignorer.
     var anomaliesIgnorees by remember { mutableStateOf(Stockage.lireAnomaliesIgnorees(ctx)) }
     // v0.138 : bloc Notes libre (onglet Recherches).
-    var notesLibres by remember { mutableStateOf(Stockage.lireNotesLibres(ctx)) }
+    var notesLibres by remember { mutableStateOf("") } // v0.187 : lu apres le deverrouillage
     // v0.185 : carnets de notes (menu Journal > Notes), partages par toute l'application.
     val modeleNotes = remember { ModeleNotes(ctx) }
     // G\u00E9n\u00E9aPoche 12 (12.1) : sauvegarde automatique .gpbak dans un
@@ -656,7 +656,7 @@ fun AppEcran(
         detacherReferences(personnes, p.id)
         // G2-19 : les pistes de la personne supprimee disparaissent avec
         // elle (aucune reference orpheline ne subsiste dans le journal).
-        pistes.removeAll { it.personneId == p.id }
+        pistes.retirerSi { it.personneId == p.id }
         pileFiches.removeAll { it == p.id }
         if (idOuvert == p.id) idOuvert = 0L
         // v0.170 : l'enregistrement complet se fait hors du fil principal (voile anti-touches).
@@ -1065,7 +1065,7 @@ fun AppEcran(
             // supprimee (plus d'archivage, plus d'historique) ; G1-13 : sa note
             // eventuelle est conservee dans les notes libres de la personne.
             pistes.filter { !it.faite && it.personneId == p.id && it.categorie == cle }.forEach { conserverNote(it) }
-            pistes.removeAll { !it.faite && it.personneId == p.id && it.categorie == cle }
+            pistes.retirerSi { !it.faite && it.personneId == p.id && it.categorie == cle }
         }
         // G5 : numerotation et journal limites a cette personne.
         enregistrer(false, setOf(p.id))
@@ -2243,6 +2243,12 @@ fun AppEcran(
             val charges = withContext(Dispatchers.IO) {
                 Triple(Stockage.charger(ctx), Stockage.chargerJournal(ctx), Stockage.chargerSources(ctx))
             }
+            // v0.187 : notes libres et carnets (chiffres) ne se lisent qu'APRES le deverrouillage.
+            val notesCarnets = withContext(Dispatchers.IO) {
+                Stockage.lireNotesLibres(ctx) to modeleNotes.lireFichier()
+            }
+            notesLibres = notesCarnets.first
+            modeleNotes.appliquer(notesCarnets.second)
             val rp = charges.first
             val rj = charges.second
             val rs = charges.third
@@ -2337,6 +2343,8 @@ fun AppEcran(
             sources.clear()
             citations.clear()
             pileFiches.clear()
+            notesLibres = ""
+            modeleNotes.vider()
             // v0.152 : le dernier ecran est retrouve apres le deverrouillage.
             if (idOuvert != 0L) modele.ficheAvantVerrou = idOuvert
             idOuvert = 0L
@@ -2515,8 +2523,8 @@ fun AppEcran(
                     enregistrer()
                 },
                 supprimerSource = { id ->
-                    sources.removeAll { it.id == id }
-                    citations.removeAll { it.sourceId == id }
+                    sources.retirerSi { it.id == id }
+                    citations.retirerSi { it.sourceId == id }
                     enregistrer()
                 },
                 enregistrerCitation = { c ->
@@ -2530,7 +2538,7 @@ fun AppEcran(
                     enregistrer()
                 },
                 supprimerCitation = { id ->
-                    citations.removeAll { it.id == id }
+                    citations.retirerSi { it.id == id }
                     enregistrer()
                 },
                 validerInfo = { pers, section, valide -> validerInfo(pers, section, valide) },

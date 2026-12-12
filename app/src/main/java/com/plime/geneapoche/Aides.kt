@@ -462,3 +462,11 @@ fun datesInvalides(p: Personne): List<String> {
     p.evenementsLibres.forEach { ev -> if (!dateValide(ev.date)) res.add("événement : " + ev.intitule) }
     return res
 }
+
+// v0.187 : retire les elements voulus par INDEX, en partant de la fin. Le removeAll { } de Kotlin
+// reecrit TOUS les elements qui suivent le premier retire ; sur une liste d'etat Compose chaque
+// ecriture compare la liste entiere (cout quadratique : plusieurs secondes de gel avec des
+// milliers de recherches).
+fun <T> MutableList<T>.retirerSi(condition: (T) -> Boolean) {
+    for (i in lastIndex downTo 0) if (condition(this[i])) removeAt(i)
+}

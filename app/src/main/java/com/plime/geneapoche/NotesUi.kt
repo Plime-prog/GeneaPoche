@@ -222,7 +222,7 @@ fun EcranNotes(
                 colors = FilterChipDefaults.filterChipColors(selectedContainerColor = couleurCarnet("Journal").copy(alpha = 0.22f))
             )
             TextButton(onClick = { nouveauCarnet = true }) { Text("+ Carnet") }
-            if (carnetReel != null) TextButton(onClick = { carnetGere = carnetReel }) { Text("Gérer « " + carnetReel + " »") }
+            if (carnetReel != null && carnetReel != CARNET_DEFAUT) TextButton(onClick = { carnetGere = carnetReel }) { Text("Gérer « " + carnetReel + " »") }
         }
         if (tags.isNotEmpty()) {
             Row(

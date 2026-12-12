@@ -1,10 +1,10 @@
-# Reste à faire — état au 11 décembre 2026 (v0.186)
+# Reste à faire — état au 11 décembre 2026 (v0.187)
 
 *Récapitulatif honnête : ce qui est fait, ce qui reste, ce qui n'est pas vérifié. Mis à jour à chaque version. Révision complète du 10 décembre 2026 (code, CHANGELOG, documents, dépôt comparés un à un).*
 
 ## État en une phrase
 
-**Versions stabilisées : v0.181 (Journal harmonisé), v0.182 (changement de PIN sans gel) et v0.183 (dépendances à jour), confirmées sur le téléphone (10 et 11 décembre 2026). Les v0.184 à v0.186 sont à essayer (v0.184 : mot recopié après « Entrée » confirmé corrigé ; v0.185 : bases > 1 000 personnes confirmées).** Tout nouveau chantier part de la v0.182 ; la v0.181 est la version de repli. 462 tests JVM (62 fichiers), CI verte, aucune permission INTERNET (seule permission : `USE_BIOMETRIC`).
+**Versions stabilisées : v0.181 (Journal harmonisé), v0.182 (changement de PIN sans gel) et v0.183 (dépendances à jour), confirmées sur le téléphone (10 et 11 décembre 2026). Les v0.184 à v0.186 sont à essayer (v0.184 : mot recopié après « Entrée » confirmé corrigé ; v0.185 : bases > 1 000 personnes confirmées).** Tout nouveau chantier part de la v0.182 ; la v0.181 est la version de repli. 464 tests JVM (63 fichiers), CI verte, aucune permission INTERNET (seule permission : `USE_BIOMETRIC`).
 
 ## 1. Confirmé sur le téléphone (Samsung SM-A325F)
 
@@ -25,7 +25,7 @@ Tout le reste (performances, gels de la v0.160 à la v0.174) reste **vérifié p
 - Installer chaque nouvelle version après une sauvegarde `.gpbak` et signaler tout gel avec le rapport automatique (« Dernier incident »).
 - **Utiliser le Journal harmonisé quelques semaines**, puis lister les retouches souhaitées (annoncées, sans détail pour l'instant) : aspect (couleurs, pastilles), lecture de « ascendants » pour les 5 du jour (retenue : les recherches « Rechercher son père / sa mère » sont retirées, **les Sosas restent**), volume de recherches sur une grande base.
 - Poursuivre les actes républicains au fil des saisies (an II à an XIII) et **essayer un cas julien réel** (jamais essayé).
-- **Essayer la v0.186** : biométrie (proposition après le PIN, puis déverrouillage ; réglage dans « délai de verrouillage »), bloc Geneanet de la fiche, arbre descendant (⇅), sous-menus Sosa/Enfants/Conjoints/Autres, transcription d'une source, étiquettes avec majuscules. **Geneanet : le logo et la police du site n'ont pas été repris** (marque tierce, pas d'accès réseau pour les récupérer) ; si vous le souhaitez, fournir un fichier de logo dont vous avez le droit d'usage.
+- **Essayer la v0.187** : carnets conservés après redémarrage (restaurer le `.gpbak` pour récupérer l'ancien), empreinte (cause affichée si absente), bloc Geneanet, arbre descendant, filtre de recherche avancée, conjoints. Puis la v0.186 : : biométrie (proposition après le PIN, puis déverrouillage ; réglage dans « délai de verrouillage »), bloc Geneanet de la fiche, arbre descendant (⇅), sous-menus Sosa/Enfants/Conjoints/Autres, transcription d'une source, étiquettes avec majuscules. **Geneanet : le logo et la police du site n'ont pas été repris** (marque tierce, pas d'accès réseau pour les récupérer) ; si vous le souhaitez, fournir un fichier de logo dont vous avez le droit d'usage.
 - **Essayer la v0.185** : Journal > Notes (carnets, étiquettes, liens, « Notes liées » sur une fiche et une recherche, notes de fiche/recherche/Journal au même endroit) ; **l'aspect n'a pas été vu**, retouches probables. Puis la v0.184 : après une sauvegarde `.gpbak` : notes de fiche (Entrée, enregistrement automatique), Journal > Toutes (quatre sous-menus), 5 du jour (statut et priorité immédiats). Si le mot recopié après « Entrée » persiste, le clavier Samsung en est la cause (désactiver le texte prédictif) et il faudra un contournement.
 
 ## 3. Chantiers suspendus ou ouverts — point complet

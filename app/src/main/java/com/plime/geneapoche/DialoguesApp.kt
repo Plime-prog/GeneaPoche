@@ -135,12 +135,16 @@ fun DialogueDelaiVerrouillage(
                     TextButton(onClick = { Stockage.definirDelaiVerrouillage(ctx, 60_000L); onFermer(); onMessage("Verrouillage apr\u00E8s 1 minute.") }, Modifier.fillMaxWidth()) { Text("Apr\u00E8s 1 minute") }
                     TextButton(onClick = { Stockage.definirDelaiVerrouillage(ctx, 300_000L); onFermer(); onMessage("Verrouillage apr\u00E8s 5 minutes.") }, Modifier.fillMaxWidth()) { Text("Apr\u00E8s 5 minutes") }
                     // v0.186 : biometrie (empreinte / visage) au deverrouillage.
+                    val raison = Biometrie.raisonIndisponible(ctx)
+                    if (raison != null) {
+                        Text("Empreinte indisponible : " + raison, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
+                    }
                     if (Biometrie.disponible(ctx)) {
-                        Text("D\u00E9verrouillage biom\u00E9trique :", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
+                        Text("D\u00E9verrouillage par empreinte :", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
                         if (Biometrie.active(ctx)) {
-                            TextButton(onClick = { Biometrie.desactiver(ctx); onFermer(); onMessage("Biom\u00E9trie d\u00E9sactiv\u00E9e : le code PIN est demand\u00E9.") }, Modifier.fillMaxWidth()) { Text("D\u00E9sactiver la biom\u00E9trie") }
+                            TextButton(onClick = { Biometrie.desactiver(ctx); onFermer(); onMessage("Biom\u00E9trie d\u00E9sactiv\u00E9e : le code PIN est demand\u00E9.") }, Modifier.fillMaxWidth()) { Text("D\u00E9sactiver l'empreinte") }
                         } else {
-                            TextButton(onClick = { Biometrie.definirRefus(ctx, false); onFermer(); onMessage("Elle vous sera propos\u00E9e au prochain d\u00E9verrouillage par code PIN.") }, Modifier.fillMaxWidth()) { Text("Proposer la biom\u00E9trie au prochain d\u00E9verrouillage") }
+                            TextButton(onClick = { Biometrie.definirRefus(ctx, false); onFermer(); onMessage("Elle vous sera propos\u00E9e au prochain d\u00E9verrouillage par code PIN.") }, Modifier.fillMaxWidth()) { Text("Proposer l'empreinte au prochain d\u00E9verrouillage") }
                         }
                     }
                 }

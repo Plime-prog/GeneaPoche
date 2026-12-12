@@ -16,7 +16,7 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-// v0.186 : deverrouillage par empreinte / visage pour ne pas ressaisir le PIN.
+// v0.186 : deverrouillage par EMPREINTE (doigt) pour ne pas ressaisir le PIN.
 // Principe : le PIN est chiffre par une cle du coffre materiel Android (Keystore) qui ne sert
 // QU'APRES une authentification biometrique (cle liee aux empreintes enregistrees : si elles
 // changent, la cle est invalidee et le PIN reste exige). Le PIN et les donnees ne quittent jamais
@@ -43,6 +43,32 @@ object Biometrie {
     private fun disponibleApi30(ctx: Context): Boolean {
         val m = ctx.getSystemService(BiometricManager::class.java) ?: return false
         return m.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS
+    }
+
+    // Cause lisible d'une indisponibilite (null = disponible) : affichee dans le reglage.
+    fun raisonIndisponible(ctx: Context): String? {
+        if (Build.VERSION.SDK_INT < 30) return "Android 11 ou plus est n\u00E9cessaire."
+        return try {
+            raisonApi30(ctx)
+        } catch (e: Exception) {
+            "Lecteur d'empreinte inaccessible."
+        }
+    }
+
+    @RequiresApi(30)
+    private fun raisonApi30(ctx: Context): String? {
+        val m = ctx.getSystemService(BiometricManager::class.java) ?: return "Service biom\u00E9trique absent."
+        return when (m.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)) {
+            BiometricManager.BIOMETRIC_SUCCESS -> null
+            BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED -> "Aucune empreinte n'est enregistr\u00E9e dans les r\u00E9glages d'Android (S\u00E9curit\u00E9 et confidentialit\u00E9 > Biom\u00E9trie)."
+            BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE -> "Le lecteur d'empreinte est momentan\u00E9ment indisponible."
+            BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE ->
+                if (m.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) == BiometricManager.BIOMETRIC_SUCCESS)
+                    "Android classe ce lecteur comme \u00AB faible \u00BB : il ne peut pas prot\u00E9ger une cl\u00E9 de s\u00E9curit\u00E9."
+                else "Aucun lecteur d'empreinte reconnu comme s\u00E9curis\u00E9."
+            BiometricManager.BIOMETRIC_ERROR_SECURITY_UPDATE_REQUIRED -> "Une mise \u00E0 jour de s\u00E9curit\u00E9 d'Android est n\u00E9cessaire."
+            else -> "Empreinte non utilisable (code " + m.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) + ")."
+        }
     }
 
     fun active(ctx: Context): Boolean = prefs(ctx).contains(CLE_CT)
@@ -96,6 +122,7 @@ object Biometrie {
         val prompt = BiometricPrompt.Builder(ctx)
             .setTitle("GénéaPoche")
             .setSubtitle(sousTitre)
+            .setDescription("Posez le doigt sur le lecteur d'empreinte.")
             .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
             .setNegativeButton("Utiliser le code PIN", executeur) { _, _ -> onEchec("") }
             .build()
