@@ -8,6 +8,7 @@
 - **Geneanet** : le titre de l'entrée est le nom de l'auteur ; champ « Lien » d'une seule ligne ; recopie **horodatée** (« Recopié le … ») ; le texte saisi est conservé quand on replie puis déplie le bloc.
 - **Arbre descendant** : zoom et déplacement bornés (l'arbre ne laisse plus de zone blanche), ajusté à la largeur au départ.
 - **Recherches** : la recherche avancée filtre aussi la liste des recherches en dessous (mêmes personnes) et garde ses filtres quand on fait défiler ; les **conjoints** (ex. 14.1.2a) ont maintenant leurs recherches (sous-menu Conjoints), hors « 5 du jour ».
+- **Suppression d'une fiche** : le retrait de ses recherches se faisait en coût quadratique (gel de plusieurs secondes avec des milliers de recherches, révélé par le banc après l'ajout des recherches de conjoints) ; il est maintenant linéaire.
 - 2 nouveaux tests : 464 tests.
 
 ## v0.186 — Biométrie, Geneanet, arbre descendant

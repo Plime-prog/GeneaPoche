@@ -656,7 +656,7 @@ fun AppEcran(
         detacherReferences(personnes, p.id)
         // G2-19 : les pistes de la personne supprimee disparaissent avec
         // elle (aucune reference orpheline ne subsiste dans le journal).
-        pistes.removeAll { it.personneId == p.id }
+        pistes.retirerSi { it.personneId == p.id }
         pileFiches.removeAll { it == p.id }
         if (idOuvert == p.id) idOuvert = 0L
         // v0.170 : l'enregistrement complet se fait hors du fil principal (voile anti-touches).
@@ -1065,7 +1065,7 @@ fun AppEcran(
             // supprimee (plus d'archivage, plus d'historique) ; G1-13 : sa note
             // eventuelle est conservee dans les notes libres de la personne.
             pistes.filter { !it.faite && it.personneId == p.id && it.categorie == cle }.forEach { conserverNote(it) }
-            pistes.removeAll { !it.faite && it.personneId == p.id && it.categorie == cle }
+            pistes.retirerSi { !it.faite && it.personneId == p.id && it.categorie == cle }
         }
         // G5 : numerotation et journal limites a cette personne.
         enregistrer(false, setOf(p.id))
@@ -2523,8 +2523,8 @@ fun AppEcran(
                     enregistrer()
                 },
                 supprimerSource = { id ->
-                    sources.removeAll { it.id == id }
-                    citations.removeAll { it.sourceId == id }
+                    sources.retirerSi { it.id == id }
+                    citations.retirerSi { it.sourceId == id }
                     enregistrer()
                 },
                 enregistrerCitation = { c ->
@@ -2538,7 +2538,7 @@ fun AppEcran(
                     enregistrer()
                 },
                 supprimerCitation = { id ->
-                    citations.removeAll { it.id == id }
+                    citations.retirerSi { it.id == id }
                     enregistrer()
                 },
                 validerInfo = { pers, section, valide -> validerInfo(pers, section, valide) },
