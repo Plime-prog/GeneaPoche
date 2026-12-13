@@ -84,7 +84,7 @@ class SousMenusRecherchesTest {
         assertEquals(5, generationAboville("180.1.2"))
         assertEquals(6, generationAboville("226.4"))
         assertEquals(4, generationAboville("132.1.2.1"))
-        assertEquals(-2, generationAboville("1.2"))
+        assertEquals(-1, generationAboville("1.2"))
         assertEquals(null, generationAboville("x.1"))
         // Conjoints (lettre finale) : classes et groupes comme les exemples 2.3c, 226.4a, 132.1.2.1b.
         val ps = listOf(pers(1, lateral = "2.3c"), pers(2, lateral = "226.4a"), pers(3, lateral = "132.1.2.1b"))

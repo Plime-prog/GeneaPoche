@@ -172,7 +172,7 @@ fun sousGroupes(categorie: Int, taches: List<Piste>, personnes: List<Personne>):
         CAT_ENFANTS, CAT_CONJOINTS -> {
             // v0.188 : memes generations « en montant » que les Sosa (G0, G1, G2...), calculees
             // depuis le premier nombre du numero d'Aboville : 2.3 = G0 (frere ou soeur du de cujus),
-            // 44.2.3 = G3, 1.2 = G-2 (petit-enfant du de cujus).
+            // 44.2.3 = G3, 1.2 = G-1 (enfant du de cujus).
             val m = sortedMapOf<Int, MutableList<Piste>>()
             val inconnues = mutableListOf<Piste>()
             taches.forEach { t ->
