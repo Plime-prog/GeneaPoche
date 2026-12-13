@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 11 décembre 2026 (v0.187). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 11 décembre 2026 (v0.188). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (82 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (63 fichiers, 464 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (82 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (64 fichiers, 466 tests).
 
 ## Couches
 
@@ -55,6 +55,13 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.188
+
+- `Taches.kt` : `generationAboville` / `titreGenerationLaterale` : « Enfants » et « Conjoints » de « Toutes » sont groupés par génération comme les Sosa (premier nombre du numéro d'Aboville = génération Sosa, moins un cran par point ; lettre finale ignorée).
+- `Sources.kt` / `SourcesGedcom.kt` : types `reg_naissance`, `reg_bapteme`, `reg_mariage`, `reg_deces`, `reg_sepulture` (« Registre des … ») exportés avec le même événement GEDCOM que l'acte (`tagTypeSource`) et relus à l'identique par `_GPTYPE` ; les types existants ne changent pas, aucune migration. Le champ `transcription` s'appelle « Description du registre » dans la saisie (nom de champ et format de sauvegarde inchangés) ; il est affiché, avec les notes, dans la liste du carnet de sources.
+- `Arbre.kt` / `ArbreDescendant.kt` : enfants par `enfantsChrono` ; Sosa = cadre vert foncé épais + numéro en pastille.
+- `ChampNoteAuto` : option `compact` (champ d'une ligne de 36 dp) ; `BlocGeneanet` relit la liste à l'intérieur du contenu replié/déployé.
 
 ## Ajouts v0.187
 

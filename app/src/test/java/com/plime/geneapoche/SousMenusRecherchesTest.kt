@@ -35,9 +35,12 @@ class SousMenusRecherchesTest {
         val t = ps.map { tache(it.id, it.id) }
         fun de(cat: Int) = t.filter { categorieRecherche(ps.first { p -> p.id == it.personneId }) == cat }
         assertEquals(listOf("G0 – De cujus", "G1 – Parents", "G2 – Grands-parents"), sousGroupes(CAT_SOSA, de(CAT_SOSA), ps).map { it.titre })
-        assertEquals(listOf("D1 – Enfants", "D2 – Petits-enfants"), sousGroupes(CAT_ENFANTS, de(CAT_ENFANTS), ps).map { it.titre })
         assertEquals(
-            listOf("Conjoints · D1 – Enfants", "Conjoints · D2 – Petits-enfants"),
+            listOf("G-2 – Petits-enfants du de cujus", "G-1 – Enfants du de cujus", "G0 – Génération du de cujus"),
+            sousGroupes(CAT_ENFANTS, de(CAT_ENFANTS), ps).map { it.titre }
+        )
+        assertEquals(
+            listOf("G-2 – Petits-enfants du de cujus", "G-1 – Enfants du de cujus"),
             sousGroupes(CAT_CONJOINTS, de(CAT_CONJOINTS), ps).map { it.titre }
         )
         assertEquals(listOf("Sans numéro"), sousGroupes(CAT_AUTRES, de(CAT_AUTRES), ps).map { it.titre })
@@ -71,5 +74,26 @@ class SousMenusRecherchesTest {
         assertEquals(CAT_CONJOINTS, categorieRecherche(c))
         assertTrue(!eligibleCinqDuJour(tache(1, 14), ps))
         assertTrue(eligibleCinqDuJour(tache(2, 15), listOf(pers(15, lateral = "14.1.3"))))
+    }
+
+    @Test
+    fun generationsLateralesDesExemplesDeLUtilisateur() {
+        // Meme echelle que les Sosa : le premier nombre donne la generation, chaque point descend d'un cran.
+        assertEquals(0, generationAboville("2.3"))
+        assertEquals(3, generationAboville("44.2.3"))
+        assertEquals(5, generationAboville("180.1.2"))
+        assertEquals(6, generationAboville("226.4"))
+        assertEquals(4, generationAboville("132.1.2.1"))
+        assertEquals(-2, generationAboville("1.2"))
+        assertEquals(null, generationAboville("x.1"))
+        // Conjoints (lettre finale) : classes et groupes comme les exemples 2.3c, 226.4a, 132.1.2.1b.
+        val ps = listOf(pers(1, lateral = "2.3c"), pers(2, lateral = "226.4a"), pers(3, lateral = "132.1.2.1b"))
+        ps.forEach { assertEquals(CAT_CONJOINTS, categorieRecherche(it)) }
+        val t = ps.map { tache(it.id, it.id) }
+        assertEquals(3, sousGroupes(CAT_CONJOINTS, t, ps).sumOf { it.taches.size })
+        assertEquals(
+            listOf("G0 – Génération du de cujus", "G4 – Génération des ancêtres", "G6 – Génération des ancêtres"),
+            sousGroupes(CAT_CONJOINTS, t, ps).map { it.titre }
+        )
     }
 }

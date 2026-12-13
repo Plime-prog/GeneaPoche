@@ -26,6 +26,12 @@ val TypesSource: List<Pair<String, String>> = listOf(
     "mariage" to "Acte de mariage",
     "deces" to "Acte de d\u00e9c\u00e8s",
     "sepulture" to "Acte de s\u00e9pulture",
+    // v0.188 : un REGISTRE (ensemble d'actes) se decrit autrement qu'un acte ; meme evenement GEDCOM.
+    "reg_naissance" to "Registre des naissances",
+    "reg_bapteme" to "Registre des bapt\u00eames",
+    "reg_mariage" to "Registre des mariages",
+    "reg_deces" to "Registre des d\u00e9c\u00e8s",
+    "reg_sepulture" to "Registre des s\u00e9pultures",
     "recensement" to "Recensement",
     "notarie" to "Acte notari\u00e9",
     "militaire" to "Registre militaire",

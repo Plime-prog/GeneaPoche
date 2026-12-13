@@ -215,7 +215,8 @@ fun ArbreQuatre(
         }
         // ---- Les enfants de la personne centrale (GénéaPoche 6) :
         // rangée sous le couple central, liaisons en T.
-        val enfants = centre.enfants.map { personneParId(personnes, it) }.filterNotNull()
+        // v0.188 : ordre chronologique des naissances, de gauche a droite.
+        val enfants = enfantsChrono(centre.enfants.map { personneParId(personnes, it) }.filterNotNull())
         if (enfants.isNotEmpty()) {
             val k = enfants.size
             Column(Modifier.width(UniteArbre * k)) {
@@ -267,7 +268,9 @@ fun CarteMiniArbre(
                 onLongClick = { if (p != null) onOuvrir(p.id) },
                 onLongClickLabel = "Ouvrir la fiche"
             ),
-        border = androidx.compose.foundation.BorderStroke(1.dp, CouleurBordVert),
+        // v0.188 : un Sosa se reconnait au premier coup d'oeil (cadre vert fonce epais + numero en pastille).
+        border = if (p != null && estSosa(p)) androidx.compose.foundation.BorderStroke(2.dp, CouleurVertFonce)
+        else androidx.compose.foundation.BorderStroke(1.dp, CouleurBordVert),
         colors = androidx.compose.material3.CardDefaults.cardColors(
             containerColor = if (centre) MaterialTheme.colorScheme.primaryContainer
             else if (p == null) MaterialTheme.colorScheme.surfaceVariant
@@ -293,7 +296,23 @@ fun CarteMiniArbre(
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     val num = p.numeroAffiche()
-                    if (num.isNotEmpty()) {
+                    if (num.isNotEmpty() && estSosa(p)) {
+                        androidx.compose.material3.Surface(
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
+                            color = CouleurVertFonce
+                        ) {
+                            Text(
+                                num,
+                                Modifier.padding(horizontal = 4.dp),
+                                fontSize = 8.sp,
+                                lineHeight = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = androidx.compose.ui.graphics.Color.White,
+                                maxLines = 1
+                            )
+                        }
+                        Spacer(Modifier.width(3.dp))
+                    } else if (num.isNotEmpty()) {
                         Text(
                             num + " ",
                             fontSize = 8.sp,

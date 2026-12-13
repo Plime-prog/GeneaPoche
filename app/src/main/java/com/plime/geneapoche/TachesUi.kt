@@ -89,7 +89,8 @@ fun EnteteGeneration(titre: String, nombre: Int) {
 @Composable
 fun LigneTache(t: Piste, personnes: List<Personne>, version: Int = 0, onToucher: (Piste) -> Unit) {
     val pers = personneParId(personnes, t.personneId)
-    val numero = pers?.numeroAffiche()?.ifEmpty { "?" } ?: "?"
+    // v0.188 : pas de point d'interrogation pour une personne sans numero.
+    val numero = pers?.numeroAffiche().orEmpty()
     Surface(
         Modifier.fillMaxWidth().padding(top = 3.dp),
         shape = RoundedCornerShape(8.dp),
@@ -100,10 +101,10 @@ fun LigneTache(t: Piste, personnes: List<Personne>, version: Int = 0, onToucher:
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(Modifier.width(5.dp).fillMaxHeight().background(couleurPriorite(t.priorite)))
-            Text(
+            if (numero.isNotEmpty()) Text(
                 numero, Modifier.width(44.dp).padding(start = 6.dp),
                 fontSize = 12.sp, fontWeight = FontWeight.Bold, color = CouleurVertFonce
-            )
+            ) else Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f).padding(vertical = 4.dp, horizontal = 4.dp)) {
                 Text(textePisteActuel(t, personnes), fontSize = 13.sp, maxLines = 2)
                 Row(

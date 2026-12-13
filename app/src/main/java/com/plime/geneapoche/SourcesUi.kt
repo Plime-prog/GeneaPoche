@@ -131,7 +131,7 @@ fun EcranSources(
                     val liste = sources
                         .filter {
                             f.isEmpty() || rechercheSource(
-                                libelleSource(it) + " " + it.commune + " " + it.depot + " " + it.cote + " " + it.periode
+                                libelleSource(it) + " " + it.commune + " " + it.depot + " " + it.cote + " " + it.periode + " " + it.transcription + " " + it.notes
                             ).contains(f)
                         }
                         .sortedBy { rechercheSource(libelleSource(it)) }
@@ -153,6 +153,15 @@ fun EcranSources(
                                     Text(libelleSource(s), fontWeight = FontWeight.Bold, color = Color(0xFF1B5E20))
                                     val r = resumeSource(s)
                                     if (r.isNotEmpty()) Text(r, fontSize = 12.sp, color = Color(0xFF424242))
+                                    // v0.188 : description du registre et notes visibles dans le carnet.
+                                    if (s.transcription.isNotBlank()) Text(
+                                        s.transcription.trim(), fontSize = 12.sp, maxLines = 4,
+                                        color = Color(0xFF424242), modifier = Modifier.padding(top = 2.dp)
+                                    )
+                                    if (s.notes.isNotBlank()) Text(
+                                        "Notes : " + s.notes.trim(), fontSize = 12.sp, maxLines = 3,
+                                        color = Color(0xFF616161), modifier = Modifier.padding(top = 2.dp)
+                                    )
                                     Text(
                                         n.toString() + " citation(s)" +
                                             (if (s.fiabilite in 0..3) " \u00b7 fiabilit\u00e9 " + s.fiabilite.toString() + "/3" else ""),
@@ -313,8 +322,10 @@ private fun FicheSource(
         Spacer(Modifier.height(4.dp))
         OutlinedTextField(
             value = transcription, onValueChange = { transcription = it },
-            label = { Text("Transcription") },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp)
+            label = { Text("Description du registre") },
+            placeholder = { Text("ex. registre \u00e0 double page, folio\u00e9 1-312, d\u00e9c\u00e8s de 1893 \u00e0 1902, tables annuelles en t\u00eate, certains actes illisibles f\u00b0 200-210\u2026", fontSize = 12.sp) },
+            supportingText = { Text("D\u00e9crit le registre lui-m\u00eame, pas un acte.", fontSize = 11.sp) },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 90.dp)
         )
         Spacer(Modifier.height(4.dp))
         OutlinedTextField(
