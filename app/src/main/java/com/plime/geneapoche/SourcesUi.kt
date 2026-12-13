@@ -268,11 +268,7 @@ private fun FicheSource(
             fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium
         )
         Spacer(Modifier.height(4.dp))
-        OutlinedTextField(
-            value = titre, onValueChange = { titre = it },
-            label = { Text("Titre (r\u00e9f\u00e9rence compl\u00e8te)") },
-            modifier = Modifier.fillMaxWidth()
-        )
+        Champ("Titre (r\u00e9f\u00e9rence compl\u00e8te)", titre, { titre = it })
         TextButton(onClick = { titre = titreSuggere(construire()) }) {
             Text("Sugg\u00e9rer le titre \u00e0 partir des champs", fontSize = 12.sp)
         }
@@ -297,28 +293,14 @@ private fun FicheSource(
                 modifier = Modifier.weight(1f), communes = true
             )
             Spacer(Modifier.width(8.dp))
-            OutlinedTextField(
-                value = periode, onValueChange = { periode = it },
-                label = { Text("P\u00e9riode (1872, 1860-1872)") }, singleLine = true, modifier = Modifier.weight(1f)
-            )
+            Champ("P\u00e9riode (1872, 1860-1872)", periode, { periode = it }, modifier = Modifier.weight(1f).padding(vertical = 1.dp))
         }
         Spacer(Modifier.height(4.dp))
-        OutlinedTextField(
-            value = depot, onValueChange = { depot = it },
-            label = { Text("D\u00e9p\u00f4t (Archives d\u00e9partementales du Cher...)") },
-            modifier = Modifier.fillMaxWidth()
-        )
+        Champ("D\u00e9p\u00f4t (Archives d\u00e9partementales du Cher...)", depot, { depot = it })
         Spacer(Modifier.height(4.dp))
-        OutlinedTextField(
-            value = cote, onValueChange = { cote = it },
-            label = { Text("Cote (4 E 1234)") }, singleLine = true, modifier = Modifier.fillMaxWidth()
-        )
+        Champ("Cote (4 E 1234)", cote, { cote = it })
         Spacer(Modifier.height(4.dp))
-        OutlinedTextField(
-            value = url, onValueChange = { url = it },
-            label = { Text("Lien Internet (facultatif, jamais n\u00e9cessaire)") }, singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
+        Champ("Lien Internet (facultatif, jamais n\u00e9cessaire)", url, { url = it })
         Spacer(Modifier.height(4.dp))
         OutlinedTextField(
             value = transcription, onValueChange = { transcription = it },
@@ -638,10 +620,10 @@ private fun DialogueNouvelleSource(onCreer: (Source) -> Unit, onFermer: () -> Un
                     aide = if (communeAVerifier(commune)) "Choisissez une commune dans la liste" else "",
                     communes = true
                 )
-                OutlinedTextField(value = periode, onValueChange = { periode = it }, label = { Text("P\u00e9riode") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = depot, onValueChange = { depot = it }, label = { Text("D\u00e9p\u00f4t") }, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = cote, onValueChange = { cote = it }, label = { Text("Cote") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = titre, onValueChange = { titre = it }, label = { Text("Titre (sinon propos\u00e9)") }, modifier = Modifier.fillMaxWidth())
+                Champ("P\u00e9riode", periode, { periode = it })
+                Champ("D\u00e9p\u00f4t", depot, { depot = it })
+                Champ("Cote", cote, { cote = it })
+                Champ("Titre (sinon propos\u00e9)", titre, { titre = it })
             }
         },
         confirmButton = {

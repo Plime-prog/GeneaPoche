@@ -151,9 +151,12 @@ fun CarteUnionsEnfants(
     personnes: List<Personne>,
     onOuvrir: (Long) -> Unit,
     onAjouterEnfant: () -> Unit,
-    onRetirer: (String, Long) -> Unit
+    onRetirer: (String, Long) -> Unit,
+    onEnregistrer: () -> Unit = {}
 ) {
     val conjoints = conjointsChrono(p, personnes)
+    val unions = unionsDe(p, personnes)
+    var uOuverte by remember(p.id) { mutableStateOf<Long?>(null) }
     val enfants = enfantsChrono(p.enfants.mapNotNull { personneParId(personnes, it) })
     var aRetirer by remember(p.id) { mutableStateOf<Triple<String, Long, String>?>(null) }
 
@@ -168,6 +171,21 @@ fun CarteUnionsEnfants(
                 if (q.sexe == "F") "\u00C9pouse" else "\u00C9poux", q, onOuvrir,
                 onRetirer = { aRetirer = Triple(role, q.id, q.titre()) }
             )
+            val u = unions.firstOrNull { it.conjoint.id == q.id }
+            if (u != null) {
+                val resume = resumeUnion(u)
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 72.dp).clickable { uOuverte = if (uOuverte == q.id) null else q.id },
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        resume.ifBlank { "Union : aucune date" }, Modifier.weight(1f), fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(if (uOuverte == q.id) "Fermer" else "Modifier", fontSize = 12.sp, color = CouleurVertFonce, modifier = Modifier.padding(8.dp))
+                }
+                if (uOuverte == q.id) EditeurUnion(p, u, onEnregistrer)
+            }
         }
         if (conjoints.isEmpty()) {
             Text("Aucun conjoint renseign\u00E9.", fontSize = 13.sp, color = GrisManquant)

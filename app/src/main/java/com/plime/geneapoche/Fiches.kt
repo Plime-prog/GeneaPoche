@@ -361,7 +361,7 @@ fun EcranPersonne(
                     )
                 }
                 item(key = "unions") {
-                    CarteUnionsEnfants(p, personnes, onOuvrir, onAjouterEnfant = { menuEnfant = true }, onRetirer = onRetirer)
+                    CarteUnionsEnfants(p, personnes, onOuvrir, onAjouterEnfant = { menuEnfant = true }, onRetirer = onRetirer, onEnregistrer = { enregistrer() })
                 }
             }
             if (ongletFiche == 1) {
@@ -865,7 +865,6 @@ fun EcranPersonne(
                         // v0.151 : deductions et creations tirees d'autres fiches ;
                         // toucher une ligne ouvre la fiche dont l'acte a servi.
                         // v0.154 : reperes genealogiques calcules (bloc replie : la chronologie reste legere).
-                        BlocUnions(p, personnes, onEnregistrer = { enregistrer() })
                         val reperes = reperesGenealogiquesDe(p, personnes)
                         if (reperes.isNotEmpty()) CadrePliable("Rep\u00E8res g\u00E9n\u00E9alogiques", reperes.size.toString() + " rep\u00E8re(s)", cle = p.id) {
                             reperes.forEach { r ->

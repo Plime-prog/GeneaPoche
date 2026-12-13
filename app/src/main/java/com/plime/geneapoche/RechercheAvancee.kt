@@ -88,11 +88,9 @@ fun RechercheAvancee(personnes: List<Personne>, onOuvrirPersonne: (Long) -> Unit
                 // v0.138 : menu plus compact (comme le diagnostic) : nom et lieu
                 // sur la meme ligne, libelles courts.
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OutlinedTextField(
-                        value = texte, onValueChange = { texte = it },
-                        label = { Text("Nom, m\u00E9tier\u2026") }, singleLine = true,
-                        textStyle = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.weight(1f)
+                    Champ(
+                        "Nom, m\u00E9tier\u2026", texte, { texte = it },
+                        modifier = Modifier.weight(1f).padding(vertical = 1.dp)
                     )
                     // v0.181 : commune CONTROLEE (liste des communes) ; un texte non choisi dans la liste
                     // n'est pas appliqué comme filtre.
@@ -106,17 +104,15 @@ fun RechercheAvancee(personnes: List<Personne>, onOuvrirPersonne: (Long) -> Unit
                 }
                 Spacer(Modifier.height(4.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = de, onValueChange = { de = it.filter { c -> c.isDigit() }.take(4) },
-                        label = { Text("Ann\u00E9e de") }, singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.weight(1f)
+                    Champ(
+                        "Ann\u00E9e de", de, { de = it.filter { c -> c.isDigit() }.take(4) },
+                        modifier = Modifier.weight(1f).padding(vertical = 1.dp),
+                        clavier = KeyboardOptions(keyboardType = KeyboardType.Number)
                     )
-                    OutlinedTextField(
-                        value = a, onValueChange = { a = it.filter { c -> c.isDigit() }.take(4) },
-                        label = { Text("\u00E0") }, singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.weight(1f)
+                    Champ(
+                        "\u00E0", a, { a = it.filter { c -> c.isDigit() }.take(4) },
+                        modifier = Modifier.weight(1f).padding(vertical = 1.dp),
+                        clavier = KeyboardOptions(keyboardType = KeyboardType.Number)
                     )
                 }
                 Spacer(Modifier.height(4.dp))

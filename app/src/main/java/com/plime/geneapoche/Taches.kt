@@ -147,8 +147,8 @@ fun titreGenerationLaterale(g: Int): String = when {
     g == 2 -> "G2 – Génération des grands-parents"
     g == 3 -> "G3 – Génération des arrière-grands-parents"
     g > 3 -> "G" + g.toString() + " – Génération des ancêtres"
-    g == -1 -> "G-1 – Enfants du de cujus"
-    g == -2 -> "G-2 – Petits-enfants du de cujus"
+    g == -1 -> "G-1 – Génération des enfants du de cujus"
+    g == -2 -> "G-2 – Génération des petits-enfants du de cujus"
     else -> "G" + g.toString() + " – Descendants du de cujus"
 }
 
