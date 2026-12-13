@@ -36,11 +36,11 @@ class SousMenusRecherchesTest {
         fun de(cat: Int) = t.filter { categorieRecherche(ps.first { p -> p.id == it.personneId }) == cat }
         assertEquals(listOf("G0 – De cujus", "G1 – Parents", "G2 – Grands-parents"), sousGroupes(CAT_SOSA, de(CAT_SOSA), ps).map { it.titre })
         assertEquals(
-            listOf("G-2 – Petits-enfants du de cujus", "G-1 – Enfants du de cujus", "G0 – Génération du de cujus"),
+            listOf("G-2 – Génération des petits-enfants du de cujus", "G-1 – Génération des enfants du de cujus", "G0 – Génération du de cujus"),
             sousGroupes(CAT_ENFANTS, de(CAT_ENFANTS), ps).map { it.titre }
         )
         assertEquals(
-            listOf("G-2 – Petits-enfants du de cujus", "G-1 – Enfants du de cujus"),
+            listOf("G-2 – Génération des petits-enfants du de cujus", "G-1 – Génération des enfants du de cujus"),
             sousGroupes(CAT_CONJOINTS, de(CAT_CONJOINTS), ps).map { it.titre }
         )
         assertEquals(listOf("Sans numéro"), sousGroupes(CAT_AUTRES, de(CAT_AUTRES), ps).map { it.titre })

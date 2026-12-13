@@ -383,6 +383,8 @@ fun DialogueChoixCujus(
     onFermer: () -> Unit
 ) {
     LaunchedEffect(Unit) { onOuverture() }
+    // v0.189 : menu de recherche (prenom ou nom, sans accent) pour retrouver vite la personne.
+    var recherche by remember { mutableStateOf("") }
     AlertDialog(
                 onDismissRequest = { onFermer() },
                 title = { Text("De cujus") },
@@ -392,8 +394,15 @@ fun DialogueChoixCujus(
                             "Touchez la personne de r\u00E9f\u00E9rence : son n\u00B0 Sosa (pas forc\u00E9ment 1) sera demand\u00E9, puis toute la num\u00E9rotation Sosa et d'Aboville sera recalcul\u00E9e.",
                             style = MaterialTheme.typography.bodySmall
                         )
+                        OutlinedTextField(
+                            value = recherche, onValueChange = { recherche = it }, singleLine = true,
+                            label = { Text("Rechercher (pr\u00E9nom ou nom)") },
+                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+                        )
+                        val trouvees = filtrerPersonnes(personnes, recherche)
+                        if (trouvees.isEmpty()) Text("Aucune personne trouv\u00E9e.", Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodySmall)
                         Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
-                            personnes.sortedWith(
+                            trouvees.sortedWith(
                                 compareBy({ it.nom.trim().uppercase() }, { it.prenoms.trim().uppercase() })
                             ).forEach { cand ->
                                 Row(

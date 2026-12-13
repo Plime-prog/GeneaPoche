@@ -401,7 +401,9 @@ fun Champ(
     // Chantier 12.4 (v0.88) : communes = suggestions du COG pendant la
     // frappe ; onDept reçoit le numéro du département de la commune choisie.
     communes: Boolean = false,
-    onDept: ((String) -> Unit)? = null
+    onDept: ((String) -> Unit)? = null,
+    // v0.189 : clavier numerique pour les annees des recherches.
+    clavier: androidx.compose.foundation.text.KeyboardOptions = androidx.compose.foundation.text.KeyboardOptions.Default
 ) {
     // v0.105 : la liste de suggestions n'existe que champ ACTIF et lieu pas
     // encore choisi ; elle se replie au choix, a la perte du focus, et
@@ -417,6 +419,7 @@ fun Champ(
             value = valeur,
             onValueChange = onChange,
             singleLine = true,
+            keyboardOptions = clavier,
             textStyle = TextStyle(fontSize = 14.sp),
             visualTransformation = if (communes) SansCodeInsee() else VisualTransformation.None,
             modifier = Modifier

@@ -1,5 +1,14 @@
 # Historique des versions
 
+## v0.189 — Retouches
+
+- **Fiche** : « Conjoint(s) » et « Unions » ne forment plus qu'un cadre. Chaque conjoint est une ligne que l'on touche pour ouvrir sa fiche ; dessous, le résumé de l'union (mariage, divorce…) et « Modifier » déplie l'éditeur de l'union. Le bloc « Unions » séparé (informations redondantes) disparaît.
+- **Geneanet** : texte « Recopiez ici… » supprimé ; entrées repliées par défaut (une entrée neuve s'ouvre) ; plus de cadre ; **appui long sur le nom de l'auteur** pour le modifier.
+- **De cujus** : la liste a un champ de recherche (prénom ou nom, sans tenir compte des accents).
+- **Recherches avancées** et **Sources > Nouvelle** : tous les champs ont le même cadre que « Commune ».
+- **Journal > Toutes > Enfants** : « G-1 – Génération des enfants du de cujus » (et « G-2 – Génération des petits-enfants du de cujus »).
+- 3 nouveaux tests : 469 tests.
+
 ## v0.188 — Arbres, générations, sources
 
 - **Arbres** (ascendant et descendant) : les enfants sont placés dans l'ordre chronologique des naissances, de gauche à droite ; un **Sosa** se reconnaît tout de suite (cadre vert foncé épais, numéro dans une pastille verte).

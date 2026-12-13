@@ -5,10 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -18,7 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -72,6 +71,7 @@ fun resumeGeneanet(l: List<LienGeneanet>): String =
 
 // Bloc « Geneanet » de la fiche : replie, numerote ; invisible tant qu'il est vide (un petit bouton
 // permet d'ajouter la premiere entree).
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun BlocGeneanet(p: Personne, onSauver: () -> Unit) {
     var version by remember(p.id) { mutableStateOf(0) }
@@ -92,55 +92,66 @@ fun BlocGeneanet(p: Personne, onSauver: () -> Unit) {
         return
     }
     CadrePliable("Geneanet", resumeGeneanet(liste), cle = "gn" + p.id) {
-        Text(
-            "Recopiez ici à la main ce que vous trouvez sur Geneanet. Les liens sont du simple texte : l'application ne les ouvre jamais.",
-            Modifier.padding(bottom = 4.dp), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
         // v0.188 : relu A L'INTERIEUR du contenu : le bloc replie puis redeploye (sans recomposer
         // BlocGeneanet) affichait l'ancienne copie `liste` et perdait le texte saisi.
         val courante = version.let { p.geneanet.toList() }
         courante.forEachIndexed { i, l ->
-            Surface(
-                Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                shape = RoundedCornerShape(8.dp), color = Color.White,
-                border = BorderStroke(1.dp, CouleurGrisBord)
-            ) {
-                Column(Modifier.padding(8.dp)) {
+            androidx.compose.runtime.key(l.id) {
+                // v0.189 : entrees repliees par defaut, sans cadre ; une entree neuve (sans auteur) s'ouvre.
+                var ouverte by remember(l.id) { mutableStateOf(l.vide()) }
+                var nomEnEdition by remember(l.id) { mutableStateOf(l.vide()) }
+                Column(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(l.auteur.ifBlank { "Geneanet n° " + (i + 1) }, Modifier.weight(1f), maxLines = 1, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = CouleurVertFonce)
-                        TextButton(onClick = {
-                            p.geneanet.removeAll { it.id == l.id }
-                            version++
-                            onSauver()
-                        }) { Text("Supprimer") }
+                        if (nomEnEdition) {
+                            ChampNoteAuto(
+                                texte = l.auteur, cle = "ga" + l.id,
+                                onChange = { t -> remplacer((p.geneanet.firstOrNull { it.id == l.id } ?: l).copy(auteur = t.trim())) },
+                                modifier = Modifier.weight(1f), libelle = "Nom de l'auteur", uneLigne = true, compact = true, delaiMs = 800L
+                            )
+                            TextButton(onClick = { nomEnEdition = false }) { Text("OK") }
+                        } else {
+                            Text(
+                                l.auteur.ifBlank { "Geneanet n\u00B0 " + (i + 1) },
+                                Modifier.weight(1f).heightIn(min = 40.dp)
+                                    .combinedClickable(onClick = { ouverte = !ouverte }, onLongClick = { nomEnEdition = true })
+                                    .padding(vertical = 10.dp),
+                                maxLines = 1, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = CouleurVertFonce
+                            )
+                            Text(if (ouverte) "\u25B2" else "\u25BC", Modifier.clickable { ouverte = !ouverte }.padding(8.dp), color = CouleurVertFonce)
+                        }
                     }
-                    ChampNoteAuto(
-                        texte = l.auteur, cle = "ga" + l.id, onChange = { t -> remplacer((p.geneanet.firstOrNull { it.id == l.id } ?: l).copy(auteur = t.trim())) },
-                        modifier = Modifier.fillMaxWidth(), libelle = "Auteur", uneLigne = true, compact = true, delaiMs = 800L
-                    )
-                    ChampNoteAuto(
-                        texte = l.lien, cle = "gl" + l.id, onChange = { t -> remplacer((p.geneanet.firstOrNull { it.id == l.id } ?: l).copy(lien = t.trim())) },
-                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp), libelle = "Lien",
-                        uneLigne = true, compact = true, delaiMs = 800L
-                    )
-                    ChampNoteAuto(
-                        texte = l.texte, cle = "gt" + l.id, onChange = { t ->
-                            val cur = p.geneanet.firstOrNull { it.id == l.id } ?: l
-                            val nouveau = t.trim()
-                            if (nouveau != cur.texte) remplacer(cur.copy(texte = nouveau, date = System.currentTimeMillis()))
-                        },
-                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp), libelle = "Informations recopiées de Geneanet",
-                        style = MaterialTheme.typography.bodySmall, minLignes = 4, delaiMs = 1200L
-                    )
-                    if (l.date > 0L) Text(
-                        "Recopié le " + formaterDateHeure(l.date), Modifier.padding(top = 2.dp),
-                        fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    if (ouverte) {
+                        ChampNoteAuto(
+                            texte = l.lien, cle = "gl" + l.id, onChange = { t -> remplacer((p.geneanet.firstOrNull { it.id == l.id } ?: l).copy(lien = t.trim())) },
+                            modifier = Modifier.fillMaxWidth(), libelle = "Lien",
+                            uneLigne = true, compact = true, delaiMs = 800L
+                        )
+                        ChampNoteAuto(
+                            texte = l.texte, cle = "gt" + l.id, onChange = { t ->
+                                val cur = p.geneanet.firstOrNull { it.id == l.id } ?: l
+                                val nouveau = t.trim()
+                                if (nouveau != cur.texte) remplacer(cur.copy(texte = nouveau, date = System.currentTimeMillis()))
+                            },
+                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp), libelle = "Informations recopi\u00E9es de Geneanet",
+                            style = MaterialTheme.typography.bodySmall, minLignes = 4, delaiMs = 1200L
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                if (l.date > 0L) "Recopi\u00E9 le " + formaterDateHeure(l.date) else "",
+                                Modifier.weight(1f), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            TextButton(onClick = {
+                                p.geneanet.removeAll { it.id == l.id }
+                                version++
+                                onSauver()
+                            }) { Text("Supprimer", color = CouleurRouge) }
+                        }
+                    }
                 }
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = { ajouter() }) { Text("+ Ajouter une entrée") }
+            TextButton(onClick = { ajouter() }) { Text("+ Ajouter une entr\u00E9e") }
         }
     }
 }

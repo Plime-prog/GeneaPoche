@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 11 décembre 2026 (v0.188). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 13 décembre 2026 (v0.189). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (82 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (64 fichiers, 466 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (82 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (65 fichiers, 469 tests).
 
 ## Couches
 
@@ -55,6 +55,14 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.189
+
+- `UnionsUi.kt` : `BlocUnions` supprimé ; `resumeUnion` et `EditeurUnion` sont utilisés par `CarteUnionsEnfants` (BiographieUi.kt) : une seule ligne par conjoint, résumé de l'union dessous, éditeur replié.
+- `Geneanet.kt` : entrées sans cadre, repliées par défaut (une entrée neuve s'ouvre), appui long sur le nom pour le modifier ; texte d'aide supprimé.
+- `DialoguesApp.kt` : `DialogueChoixCujus` avec champ de recherche (`filtrerPersonnes`).
+- `Edition.kt` : `Champ` accepte `clavier` ; recherches avancées et Sources > Nouvelle utilisent `Champ` (même cadre que « Commune »).
+- `Taches.kt` : `titreGenerationLaterale` : « Génération des enfants / petits-enfants du de cujus ».
 
 ## Ajouts v0.188
 
