@@ -133,6 +133,25 @@ fun categorieRecherche(p: Personne?): Int {
     return if (l.contains('.')) CAT_ENFANTS else CAT_AUTRES
 }
 
+// v0.188 : generation d'un numero d'Aboville (sans lettre finale) : generation Sosa de son premier
+// nombre moins le nombre de points. null si le premier nombre n'est pas un entier positif.
+fun generationAboville(numero: String): Int? {
+    val racine = numero.trim().substringBefore('.').toLongOrNull() ?: return null
+    if (racine <= 0L) return null
+    return (63 - java.lang.Long.numberOfLeadingZeros(racine)) - profondeurAboville(numero)
+}
+
+fun titreGenerationLaterale(g: Int): String = when {
+    g == 0 -> "G0 – Génération du de cujus"
+    g == 1 -> "G1 – Génération des parents"
+    g == 2 -> "G2 – Génération des grands-parents"
+    g == 3 -> "G3 – Génération des arrière-grands-parents"
+    g > 3 -> "G" + g.toString() + " – Génération des ancêtres"
+    g == -1 -> "G-1 – Enfants du de cujus"
+    g == -2 -> "G-2 – Petits-enfants du de cujus"
+    else -> "G" + g.toString() + " – Descendants du de cujus"
+}
+
 // Profondeur d'un numéro d'Aboville : « 1.2 » = 1 (enfant), « 1.2.3 » = 2 (petit-enfant).
 fun profondeurAboville(numero: String): Int = numero.trim().count { it == '.' }
 
@@ -151,15 +170,19 @@ fun sousGroupes(categorie: Int, taches: List<Piste>, personnes: List<Personne>):
     return when (categorie) {
         CAT_SOSA -> regrouperParGeneration(taches, personnes)
         CAT_ENFANTS, CAT_CONJOINTS -> {
+            // v0.188 : memes generations « en montant » que les Sosa (G0, G1, G2...), calculees
+            // depuis le premier nombre du numero d'Aboville : 2.3 = G0 (frere ou soeur du de cujus),
+            // 44.2.3 = G3, 1.2 = G-1 (enfant du de cujus).
             val m = sortedMapOf<Int, MutableList<Piste>>()
+            val inconnues = mutableListOf<Piste>()
             taches.forEach { t ->
                 val l = parId[t.personneId]?.lateral?.trim().orEmpty().trimEnd { it.isLetter() }
-                m.getOrPut(profondeurAboville(l)) { mutableListOf() }.add(t)
+                val g = generationAboville(l)
+                if (g == null) inconnues.add(t) else m.getOrPut(g) { mutableListOf() }.add(t)
             }
-            m.map { (d, l) ->
-                val titre = if (d <= 0) "Descendants" else titreDescendance(d)
-                GroupeGeneration(if (categorie == CAT_CONJOINTS) "Conjoints · " + titre else titre, l)
-            }
+            val res = m.map { (g, l) -> GroupeGeneration(titreGenerationLaterale(g), l) }.toMutableList()
+            if (inconnues.isNotEmpty()) res.add(GroupeGeneration("Autres numéros", inconnues))
+            res
         }
         else -> listOf(GroupeGeneration("Sans numéro", taches))
     }

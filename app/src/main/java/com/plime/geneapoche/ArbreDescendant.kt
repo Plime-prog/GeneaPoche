@@ -61,13 +61,13 @@ fun construireDescendance(centre: Personne, personnes: List<Personne>, profondeu
         vus.add(p.id)
         total++
         val conj = personneParId(personnes, p.conjoint)?.takeIf { it.id != p.id }
-        val ids = p.enfants.distinct().filter { it != p.id && it !in vus && personneParId(personnes, it) != null }
+        // v0.188 : enfants dans l'ordre chronologique des naissances (gauche -> droite).
+        val enfants = enfantsChrono(p.enfants.distinct().filter { it != p.id && it !in vus }.mapNotNull { personneParId(personnes, it) })
         val liste = mutableListOf<NoeudDesc>()
         var caches = 0
-        if (niveau >= profondeur) caches = ids.size
-        else for (id in ids) {
-            if (total >= maxNoeuds || id in vus) { caches++; continue }
-            val e = personneParId(personnes, id) ?: continue
+        if (niveau >= profondeur) caches = enfants.size
+        else for (e in enfants) {
+            if (total >= maxNoeuds || e.id in vus) { caches++; continue }
             liste.add(noeud(e, niveau + 1))
         }
         return NoeudDesc(p, conj, liste, caches)
@@ -98,6 +98,7 @@ fun EcranArbreDescendant(
     var decalage by remember(idCentre, profondeur) { mutableStateOf(Offset.Zero) }
     var zone by remember { mutableStateOf(IntSize.Zero) }
     var contenu by remember(idCentre, profondeur) { mutableStateOf(IntSize.Zero) }
+    var echelleMin by remember(idCentre, profondeur) { mutableStateOf(0.25f) }
 
     fun borner(e: Float, d: Offset): Offset {
         val lw = contenu.width * e
@@ -108,7 +109,8 @@ fun EcranArbreDescendant(
     }
     androidx.compose.runtime.LaunchedEffect(contenu, zone) {
         if (contenu.width > 0 && zone.width > 0) {
-            val e = minOf(1f, zone.width.toFloat() / contenu.width).coerceAtLeast(0.25f)
+            val e = minOf(1f, zone.width.toFloat() / contenu.width)
+            echelleMin = minOf(0.25f, e)
             echelle = e
             decalage = borner(e, Offset.Zero)
         }
@@ -139,7 +141,7 @@ fun EcranArbreDescendant(
                 .pointerInput(idCentre, profondeur) {
                     detectTransformGestures { centroide, pan, zoom, _ ->
                         val ancienne = echelle
-                        val nouvelle = (ancienne * zoom).coerceIn(0.25f, 3f)
+                        val nouvelle = (ancienne * zoom).coerceIn(echelleMin, 3f)
                         // Le point sous les doigts reste sous les doigts.
                         val d = centroide - (centroide - decalage) * (nouvelle / ancienne) + pan
                         echelle = nouvelle

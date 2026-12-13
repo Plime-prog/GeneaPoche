@@ -22,11 +22,11 @@ private const val DEPOT_INCONNU = "D\u00e9p\u00f4t non pr\u00e9cis\u00e9"
 fun xrefSource(id: Long): String = "@S" + id.toString() + "@"
 
 fun tagTypeSource(type: String): String = when (type) {
-    "naissance" -> "BIRT"
-    "bapteme" -> "BAPM"
-    "mariage" -> "MARR"
-    "deces" -> "DEAT"
-    "sepulture" -> "BURI"
+    "naissance", "reg_naissance" -> "BIRT"
+    "bapteme", "reg_bapteme" -> "BAPM"
+    "mariage", "reg_mariage" -> "MARR"
+    "deces", "reg_deces" -> "DEAT"
+    "sepulture", "reg_sepulture" -> "BURI"
     "recensement" -> "CENS"
     else -> "EVEN"
 }

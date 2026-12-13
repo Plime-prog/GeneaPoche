@@ -19,6 +19,7 @@ Périmètre : France uniquement, actes N/B/M/D/S.
 - **Fiches par événements** : N/B/M/D/S regroupés dans l'ordre généalogique NBMDS, éditable par appui long via la saisie d'acte pré-remplie depuis la fiche.
 - **Saisie d'acte** : témoins, coche « Signe » derrière chaque personne citée, prêtre, officier d'état civil, transcription, conjoint survivant ou décédé persisté sur les actes D/S, enfant déclarant sur un décès ; actes enrichis (déclaration, légitimité, contrat de mariage, cérémonie, cimetière…).
 - **Numérotation automatique** : Sosa-Stradonitz et d'Aboville, rien ne se saisit.
+- **v0.188** : arbres (enfants dans l'ordre des naissances, Sosa en pastille verte à cadre épais), « Toutes » : Enfants et Conjoints regroupés par génération comme les Sosa, plus de « ? » dans Autres ; sources : « Description du registre » (affichée dans le carnet avec les notes) et types « Registre des naissances / baptêmes / mariages / décès / sépultures » ; bloc Geneanet : champs compacts et texte conservé au redéploiement. **Non essayée sur le téléphone.**
 - **v0.187** : retours sur la v0.186 — **carnets et notes libres enfin conservés d'un lancement à l'autre** (ils étaient lus avant la saisie du PIN), empreinte (et non visage) avec cause affichée si indisponible, bloc Geneanet corrigé (titre = auteur, champ lien compact, recopie horodatée, texte conservé au redéploiement), arbre descendant borné (plus de zone blanche), recherche avancée qui filtre aussi la liste des recherches, recherches des conjoints. **Non essayée sur le téléphone.**
 - **v0.186** : **biométrie** (empreinte ou visage proposés après un déverrouillage par PIN, PIN toujours possible), **bloc Geneanet** sur la fiche (auteur, lien en simple texte, informations recopiées ; aucun accès à Internet), **arbre descendant** (bascule ⇅ dans l'onglet Arbre), sous-menus de « Toutes » : Sosa / Enfants / Conjoints / Autres, étiquettes qui gardent leurs majuscules, transcription d'une source enregistrée automatiquement. **Non essayée sur le téléphone.**
 - **v0.185** : **menu Notes** (Journal > Notes, avant « Stat. ») : carnets, étiquettes, recherche, notes épinglées, liens vers fiches, recherches, actes et sources, « Notes liées » sur les fiches et les recherches ; notes de fiche, de recherche et notes libres du Journal visibles et modifiables au même endroit ; tout s'enregistre automatiquement et fait partie de la sauvegarde `.gpbak`. **Non essayée sur le téléphone (compilée et testée par la CI seulement ; l'aspect n'a pas été vu).**
@@ -97,7 +98,7 @@ Détails dans [SECURITY.md](SECURITY.md) et [PRIVACY.md](PRIVACY.md) (politique 
 
 ## Installation
 
-**Téléchargement direct de la dernière version (v0.187)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.187-release.apk` (signé) ou `GeneaPoche-v0.187-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
+**Téléchargement direct de la dernière version (v0.188)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.188-release.apk` (signé) ou `GeneaPoche-v0.188-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
 
 Sinon, depuis les sources :
 
@@ -112,7 +113,7 @@ Sinon, depuis les sources :
 
 - Android Kotlin + Jetpack Compose, Material 3 (thème clair/sombre, palette verte).
 - AGP 9.5.3, Kotlin 2.5.0, compileSdk 37.1, targetSdk 36, JDK 17, BOM Compose 2026.11.01.
-- CI GitHub Actions : lint, tests unitaires JVM (464), APK debug et release signé à chaque push.
+- CI GitHub Actions : lint, tests unitaires JVM (466), APK debug et release signé à chaque push.
 - Banc d'essai émulateur : [docs/BANC-EMULATEUR.md](docs/BANC-EMULATEUR.md).
 - Reste à faire et limites connues : [docs/RESTE-A-FAIRE.md](docs/RESTE-A-FAIRE.md).
 - Contribuer : voir [CONTRIBUTING.md](CONTRIBUTING.md). Historique détaillé des versions : [CHANGELOG.md](CHANGELOG.md).

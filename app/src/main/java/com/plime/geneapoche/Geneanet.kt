@@ -96,7 +96,10 @@ fun BlocGeneanet(p: Personne, onSauver: () -> Unit) {
             "Recopiez ici à la main ce que vous trouvez sur Geneanet. Les liens sont du simple texte : l'application ne les ouvre jamais.",
             Modifier.padding(bottom = 4.dp), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        liste.forEachIndexed { i, l ->
+        // v0.188 : relu A L'INTERIEUR du contenu : le bloc replie puis redeploye (sans recomposer
+        // BlocGeneanet) affichait l'ancienne copie `liste` et perdait le texte saisi.
+        val courante = version.let { p.geneanet.toList() }
+        courante.forEachIndexed { i, l ->
             Surface(
                 Modifier.fillMaxWidth().padding(vertical = 4.dp),
                 shape = RoundedCornerShape(8.dp), color = Color.White,
@@ -113,12 +116,12 @@ fun BlocGeneanet(p: Personne, onSauver: () -> Unit) {
                     }
                     ChampNoteAuto(
                         texte = l.auteur, cle = "ga" + l.id, onChange = { t -> remplacer((p.geneanet.firstOrNull { it.id == l.id } ?: l).copy(auteur = t.trim())) },
-                        modifier = Modifier.fillMaxWidth(), libelle = "Auteur", uneLigne = true, delaiMs = 800L
+                        modifier = Modifier.fillMaxWidth(), libelle = "Auteur", uneLigne = true, compact = true, delaiMs = 800L
                     )
                     ChampNoteAuto(
                         texte = l.lien, cle = "gl" + l.id, onChange = { t -> remplacer((p.geneanet.firstOrNull { it.id == l.id } ?: l).copy(lien = t.trim())) },
                         modifier = Modifier.fillMaxWidth().padding(top = 6.dp), libelle = "Lien",
-                        uneLigne = true, delaiMs = 800L
+                        uneLigne = true, compact = true, delaiMs = 800L
                     )
                     ChampNoteAuto(
                         texte = l.texte, cle = "gt" + l.id, onChange = { t ->

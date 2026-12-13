@@ -1,5 +1,14 @@
 # Historique des versions
 
+## v0.188 — Arbres, générations, sources
+
+- **Arbres** (ascendant et descendant) : les enfants sont placés dans l'ordre chronologique des naissances, de gauche à droite ; un **Sosa** se reconnaît tout de suite (cadre vert foncé épais, numéro dans une pastille verte).
+- **Arbre descendant** : zoom minimal adapté à la largeur de l'arbre.
+- **Journal > Toutes** : « Enfants » (tous les numéros d'Aboville avec un point, sans Sosa, sans lettre) et « Conjoints » (numéro terminé par une lettre) sont regroupés par génération **comme les Sosa**, en montant : G-2, G-1, G0 (génération du de cujus), G1… Le premier nombre du numéro donne la génération Sosa, chaque point descend d'un cran : 2.3 = G0, 44.2.3 = G3, 226.4a = G6, 132.1.2.1b = G4. « Autres » n'affiche plus de point d'interrogation.
+- **Sources** : le champ « Transcription » devient **« Description du registre »** (exemple de saisie fourni) ; description et notes sont maintenant **affichées dans le carnet de sources** (elles étaient enregistrées et exportées mais invisibles), et prises en compte par la recherche. Nouveaux types **« Registre des naissances / baptêmes / mariages / décès / sépultures »**, exportés comme l'événement GEDCOM correspondant ; les types existants ne sont ni renommés ni migrés.
+- **Geneanet** : champs Auteur et Lien compacts (une ligne basse) ; le texte saisi est conservé quand on replie puis déplie le bloc (la liste était figée à l'ouverture de la fiche).
+- 2 nouveaux tests : 466 tests.
+
 ## v0.187 — Retours sur la v0.186
 
 - **Notes : correctif important.** Les carnets (et les notes libres du Journal) étaient lus avant la saisie du PIN, donc vides à chaque lancement ; le premier enregistrement écrasait alors le fichier : **c'est la cause de la disparition de votre carnet**. Ils sont maintenant lus après le déverrouillage. Pour retrouver un carnet perdu : restaurer la sauvegarde `.gpbak` qui le contenait (la restauration **fusionne**, sans rien effacer). Les carnets ne figurent pas dans un fichier `.ged` (GEDCOM ne les prévoit pas et ce fichier n'est pas chiffré).
