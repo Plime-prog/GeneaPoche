@@ -63,6 +63,8 @@ fun observationsDe(p: Personne, personnes: List<Personne>? = null): List<Observa
         res.add(Observation(dec + " " + p.decesCalcule.trim() + (if (src.isNotEmpty()) ", d'apr\u00E8s " + src else "") + ".",
             if (p.decesCalculeFiche != p.id) p.decesCalculeFiche else 0L))
     }
+    // v0.190 : pistes tirees des informations recopiees de Geneanet (texte deja saisi, aucun reseau).
+    if (personnes != null) res.addAll(observationsGeneanet(p, personnes))
     return res
 }
 
