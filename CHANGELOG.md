@@ -1,5 +1,12 @@
 # Historique des versions
 
+## v0.190 — Geneanet alimente les observations
+
+- Les informations **recopiées à la main** dans le bloc Geneanet d'une fiche servent maintenant de pistes dans les **Observations** de chaque personne citée (par son premier prénom **et** son nom) : la phrase est reprise telle quelle, avec l'auteur et la fiche où elle a été recopiée (toucher ouvre cette fiche).
+- Les **années citées qui ne figurent pas sur la fiche** de la personne sont signalées « à vérifier » ; un homonyme dans la base est signalé (« citation à confirmer »). Rien n'est interprété ni inventé, rien n'est enregistré : tout est recalculé à l'affichage.
+- **Toujours aucun accès à Internet.**
+- 6 nouveaux tests : 475 tests.
+
 ## v0.189 — Retouches
 
 - **Fiche** : « Conjoint(s) » et « Unions » ne forment plus qu'un cadre. Chaque conjoint est une ligne que l'on touche pour ouvrir sa fiche ; dessous, le résumé de l'union (mariage, divorce…) et « Modifier » déplie l'éditeur de l'union. Le bloc « Unions » séparé (informations redondantes) disparaît.
