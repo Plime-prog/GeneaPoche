@@ -302,18 +302,12 @@ private fun FicheSource(
         Spacer(Modifier.height(4.dp))
         Champ("Lien Internet (facultatif, jamais n\u00e9cessaire)", url, { url = it })
         Spacer(Modifier.height(4.dp))
-        OutlinedTextField(
-            value = transcription, onValueChange = { transcription = it },
-            label = { Text("Description du registre") },
-            placeholder = { Text("ex. registre \u00e0 double page, folio\u00e9 1-312, d\u00e9c\u00e8s de 1893 \u00e0 1902, tables annuelles en t\u00eate, certains actes illisibles f\u00b0 200-210\u2026", fontSize = 12.sp) },
-            supportingText = { Text("D\u00e9crit le registre lui-m\u00eame, pas un acte.", fontSize = 11.sp) },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 90.dp)
+        Champ(
+            "Description du registre", transcription, { transcription = it }, lignes = 3,
+            aide = "D\u00e9crit le registre lui-m\u00eame, pas un acte (ex. registre \u00e0 double page, folio\u00e9 1-312, tables annuelles en t\u00eate)."
         )
         Spacer(Modifier.height(4.dp))
-        OutlinedTextField(
-            value = notes, onValueChange = { notes = it },
-            label = { Text("Notes") }, modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)
-        )
+        Champ("Notes", notes, { notes = it }, lignes = 2)
         Spacer(Modifier.height(4.dp))
         Text("Niveau de fiabilit\u00e9 (par d\u00e9faut pour les citations)", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         SelecteurFiabilite(fiabilite, "Non renseign\u00e9e") { fiabilite = it }
@@ -497,22 +491,11 @@ fun DialogueCitation(
                     )
                 }
                 Spacer(Modifier.height(6.dp))
-                OutlinedTextField(
-                    value = page, onValueChange = { page = it },
-                    label = { Text("Autre pr\u00e9cision (f\u00b0, page...)") }, singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                Champ("Autre pr\u00e9cision (f\u00b0, page...)", page, { page = it })
                 Spacer(Modifier.height(6.dp))
-                OutlinedTextField(
-                    value = extrait, onValueChange = { extrait = it },
-                    label = { Text("Extrait / transcription de l'acte") },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)
-                )
+                Champ("Extrait / transcription de l'acte", extrait, { extrait = it }, lignes = 3)
                 Spacer(Modifier.height(6.dp))
-                OutlinedTextField(
-                    value = notes, onValueChange = { notes = it },
-                    label = { Text("Notes") }, modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp)
-                )
+                Champ("Notes", notes, { notes = it }, lignes = 2)
                 Spacer(Modifier.height(6.dp))
                 Text("Fiabilit\u00e9 de cette citation", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 SelecteurFiabilite(fiabilite, "Comme la source") { fiabilite = it }

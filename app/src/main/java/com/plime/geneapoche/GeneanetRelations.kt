@@ -11,7 +11,9 @@ enum class RelGn { PARENT, GRAND_PARENT, FRATRIE, ENFANT, CONJOINT }
 // Personne citee dans le texte, avec la relation ecrite PAR RAPPORT au proprietaire de l'entree.
 // `nom` = nom complet tel qu'ecrit (le « Gall (Le) » de Geneanet devient « Le Gall »).
 class CitationGn(
-    val relation: RelGn, val nom: String, val annee: Int?, val anneeDeces: Int?, val sexe: String, val ligne: String
+    val relation: RelGn, val nom: String, val annee: Int?, val anneeDeces: Int?, val sexe: String, val ligne: String,
+    // v0.193 : pour un conjoint, date et lieux du mariage ecrits sur la ligne « Marié(e) le … avec … ».
+    val dateUnion: DateGn? = null, val lieuxUnion: List<String> = emptyList()
 )
 
 internal class NomAnnees(val nom: String, val naissance: Int?, val deces: Int?, val sexe: String)
@@ -66,6 +68,8 @@ internal fun extraireNomGn(brut: String, deuxMotsMini: Boolean = true): NomAnnee
     return NomAnnees(nom.joinToString(" "), naiss, deces, sexe)
 }
 
+internal fun enteteEstRubrique(ligne: String): Boolean = enteteGn(ligne) != null
+
 private fun enteteGn(ligne: String): Pair<Boolean, RelGn?>? {
     val n = sansAccents(ligne).lowercase().replace("œ", "oe").replace("(s)", "").trim().trimStart('-', '•', '*', ' ').trimEnd(':', ' ')
     val nb = "( ?\\(\\d+\\))?"
@@ -91,12 +95,12 @@ fun citationsGeneanet(texte: String): List<CitationGn> {
     val res = mutableListOf<CitationGn>()
     var section: RelGn? = null
     var rangParent = 0
-    fun ajouter(rel: RelGn, fragment: String, ligne: String, ordre: Boolean = false) {
+    fun ajouter(rel: RelGn, fragment: String, ligne: String, ordre: Boolean = false, union: Pair<DateGn?, List<String>>? = null) {
         val n = extraireNomGn(fragment) ?: return
         var sexe = n.sexe
         // Geneanet range les parents ainsi : pere puis mere.
         if (rel == RelGn.PARENT && sexe == "" && ordre) { sexe = if (rangParent == 0) "M" else if (rangParent == 1) "F" else ""; rangParent++ }
-        res.add(CitationGn(rel, n.nom, n.naissance, n.deces, sexe, ligne))
+        res.add(CitationGn(rel, n.nom, n.naissance, n.deces, sexe, ligne, union?.first, union?.second ?: emptyList()))
     }
     for (brut in texte.lines()) {
         val ligne = brut.trim()
@@ -105,7 +109,10 @@ fun citationsGeneanet(texte: String): List<CitationGn> {
         if (ent != null) { section = ent.second; rangParent = 0; continue }
         // « Mariee le 9 novembre 1719 (jeudi), Plouguer, ..., avec sosa Antoine BRUNO ca 1672-1752 dont » : les enfants suivent.
         if (RX_MARIE_LIGNE.containsMatchIn(ligne)) {
-            if (Regex("(?i)\\bavec\\b").containsMatchIn(ligne)) ajouter(RelGn.CONJOINT, ligne, ligne)
+            if (Regex("(?i)\\bavec\\b").containsMatchIn(ligne)) {
+                val apresLe = Regex("(?i)\\ble\\s+(.*)$").find(ligne)?.groupValues?.get(1)
+                ajouter(RelGn.CONJOINT, ligne, ligne, union = apresLe?.let { dateEtLieuxGn(it) })
+            }
             section = RelGn.ENFANT
             continue
         }
