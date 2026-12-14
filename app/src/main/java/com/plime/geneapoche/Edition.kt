@@ -403,7 +403,9 @@ fun Champ(
     communes: Boolean = false,
     onDept: ((String) -> Unit)? = null,
     // v0.189 : clavier numerique pour les annees des recherches.
-    clavier: androidx.compose.foundation.text.KeyboardOptions = androidx.compose.foundation.text.KeyboardOptions.Default
+    clavier: androidx.compose.foundation.text.KeyboardOptions = androidx.compose.foundation.text.KeyboardOptions.Default,
+    // v0.193 : zones de texte (description, notes) dans le MEME cadre que les autres champs ; `lignes` = hauteur mini.
+    lignes: Int = 1
 ) {
     // v0.105 : la liste de suggestions n'existe que champ ACTIF et lieu pas
     // encore choisi ; elle se replie au choix, a la perte du focus, et
@@ -418,7 +420,9 @@ fun Champ(
         BasicTextField(
             value = valeur,
             onValueChange = onChange,
-            singleLine = true,
+            singleLine = lignes <= 1,
+            minLines = lignes.coerceAtLeast(1),
+            maxLines = if (lignes <= 1) 1 else 12,
             keyboardOptions = clavier,
             textStyle = TextStyle(fontSize = 14.sp),
             visualTransformation = if (communes) SansCodeInsee() else VisualTransformation.None,

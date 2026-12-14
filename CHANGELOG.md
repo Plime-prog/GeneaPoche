@@ -1,5 +1,12 @@
 # Historique des versions
 
+## v0.193 — En-tête Geneanet, doublons, cadres des sources
+
+- **En-tête Geneanet comparé à la fiche** : « Née le 28 juillet 1697 - Carhaix-Plouguer… », baptême, décès, inhumation, et « Mariée le … avec … » (comparé à l'union de la fiche). Les Observations signalent : date absente de la fiche, plus précise que la fiche, ou différente ; lieu absent ou différent. Rien n'est signalé si tout concorde.
+- **Pas de doublons entre arbres** : une même information donnée par plusieurs blocs Geneanet s'affiche une seule fois, « Geneanet (Arbre A, Arbre B) : … ». Limite : regroupement des phrases identiques ; le toucher ouvre la fiche.
+- **Sources > Nouvelle** : description du registre, notes (et, dans les citations, précision, extrait et notes) dans le même cadre que « Commune ».
+- 6 nouveaux tests : 489 tests.
+
 ## v0.192 — Format réel des textes Geneanet
 
 - Lecture adaptée à vos exemples réels : lignes « Homme sosa Pierre Henri BRUNO ?1727-1774 », « Femme Perrine Gléran ?1679- », « Jeanne Francoise Gall (Le) » (devient « Le Gall »), rubriques **Parents**, **Union(s) et enfant(s)**, **Frères et sœurs**, ligne « Mariée le … avec … dont ».

@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 14 décembre 2026 (v0.192). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 14 décembre 2026 (v0.193). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (84 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (67 fichiers, 483 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (85 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (68 fichiers, 489 tests).
 
 ## Couches
 
@@ -55,6 +55,12 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.193
+
+- `GeneanetEntete.kt` (nouveau) : `enteteGeneanet` lit les lignes situées avant la première rubrique (Né/Baptisé/Décédé/Inhumé le/en…), `dateEtLieuxGn` (date française, lieux jusqu'au code commune), `etatDateGn` (vide / égale / plus précise / différente), `lieuConcordeGn`, `ecartsEvtGn`. Le mariage (ligne « Marié(e) le… avec… ») est comparé à l'union de la fiche (`unionsDe`).
+- `GeneanetObservations.kt` : regroupement : même lieu + même corps de phrase = une seule observation « Geneanet (auteur 1, auteur 2) … ».
+- `Edition.kt` : `Champ(lignes = n)` pour les zones de texte ; `SourcesUi.kt` : description, notes, précision et extrait utilisent `Champ`.
 
 ## Ajouts v0.192
 
