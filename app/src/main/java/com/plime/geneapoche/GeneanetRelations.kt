@@ -24,7 +24,7 @@ private val MOTS_VIDES = setOf(
 private val PARTICULES = setOf("de", "du", "des", "la", "le", "les", "d", "di", "van", "von", "del")
 private val RX_DEBUT_DATE = Regex("^[?~]?(\\d{3,4}|ca|vers|av|ap|avant|après|dont)([-–].*)?$|^[?~]$|^\\(\\d")
 private val RX_PART_PAREN = Regex("(?i)^\\((le|la|les|de|du|des|d')\\)$")
-private val RX_ANNEE4 = Regex("\\d{4}")
+private val RX_QUATRE_CHIFFRES_GN = Regex("\\d{4}")
 
 // Geneanet : « Homme sosa Pierre Henri BRUNO ?1727-1774 », « Jeanne Francoise Gall (Le) 1662-1714 ».
 // La casse ne permet pas de distinguer prenoms et nom : on garde le nom COMPLET tel qu'ecrit ;
@@ -61,8 +61,8 @@ internal fun extraireNomGn(brut: String, deuxMotsMini: Boolean = true): NomAnnee
     if (nom.isEmpty() || (deuxMotsMini && nom.size < 2) || !nom[0][0].isUpperCase()) return null
     val tail = tokens.subList(i, tokens.size).joinToString(" ").substringBefore("dont")
     val gauche = tail.substringBefore('-'); val droite = if (tail.contains('-')) tail.substringAfter('-') else ""
-    val naiss = RX_ANNEE4.find(gauche)?.value?.toInt()
-    val deces = RX_ANNEE4.find(droite)?.value?.toInt()
+    val naiss = RX_QUATRE_CHIFFRES_GN.find(gauche)?.value?.toInt()
+    val deces = RX_QUATRE_CHIFFRES_GN.find(droite)?.value?.toInt()
     return NomAnnees(nom.joinToString(" "), naiss, deces, sexe)
 }
 
