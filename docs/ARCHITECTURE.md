@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 14 décembre 2026 (v0.191). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 14 décembre 2026 (v0.192). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (84 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (67 fichiers, 482 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (84 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (67 fichiers, 483 tests).
 
 ## Couches
 
@@ -55,6 +55,11 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.192
+
+- `GeneanetRelations.kt` réécrit pour le format réel de Geneanet : `extraireNomGn` garde le nom COMPLET tel qu'écrit (la casse ne distingue pas prénoms et nom), retire « Homme/Femme/sosa » (sexe retenu), met « Gall (Le) » en « Le Gall », lit les années (naissance, décès, « ?1727 », « ca 1660 ») ; `candidatsGn` compare par mots (premier prénom + mots du nom) et écarte les fiches dont la naissance diffère de plus de 2 ans (père et fils homonymes) ; parents : père puis mère ; rubrique « Union(s) et enfant(s) » avec « Mariée le … avec … dont ».
+- `GeneanetObservations.kt` : la fratrie ignore la personne elle-même.
 
 ## Ajouts v0.191
 
