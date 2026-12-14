@@ -79,7 +79,9 @@ fun observationsGeneanet(p: Personne, personnes: List<Personne>): List<Observati
                 val brutes = candidatsGn(c, personnes)
                 // La fratrie Geneanet liste aussi la personne elle-meme : on l'ignore.
                 if (c.relation == RelGn.FRATRIE && brutes.any { it.id == o.id }) continue
-                val cands = brutes.filter { it.id != o.id }
+                // v0.194 : une personne deja liee dans la base par cette relation l'emporte (nom souple, annee libre).
+                val lies = candidatsLiesGn(c, o, personnes)
+                val cands = if (lies.isNotEmpty()) lies else brutes.filter { it.id != o.id }
                 if (o.id == p.id) {
                     // Cote proprietaire : personnes citees ABSENTES de la base, ou dont le lien manque.
                     if (cands.isEmpty()) {

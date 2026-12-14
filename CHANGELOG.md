@@ -1,5 +1,12 @@
 # Historique des versions
 
+## v0.194 — Frères et sœurs de Geneanet déjà dans la base
+
+- **Correction** : des frères et sœurs signalés « absents de la base » alors qu'ils existaient. Cause : la correspondance exigeait le même premier prénom et une année de naissance à 2 ans près, or Geneanet écrit souvent d'autres prénoms (« Anne Jacquette » pour « Jacquette ») et des années estimées (« ?1679 »).
+- Désormais, une personne **déjà liée dans la base** par la relation citée (même père ou même mère pour la fratrie, parents, enfants, conjoints) est reconnue dès que tous les mots du nom et un de ses prénoms figurent dans le texte ; l'écart d'année est signalé à part (« Naissance : Geneanet 1679, fiche 1675 »).
+- Si plusieurs frères et sœurs ont des prénoms voisins, le plus proche par l'année est retenu.
+- 2 nouveaux tests : 491 tests.
+
 ## v0.193 — En-tête Geneanet, doublons, cadres des sources
 
 - **En-tête Geneanet comparé à la fiche** : « Née le 28 juillet 1697 - Carhaix-Plouguer… », baptême, décès, inhumation, et « Mariée le … avec … » (comparé à l'union de la fiche). Les Observations signalent : date absente de la fiche, plus précise que la fiche, ou différente ; lieu absent ou différent. Rien n'est signalé si tout concorde.

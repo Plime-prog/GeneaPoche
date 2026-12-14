@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 14 décembre 2026 (v0.193). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 14 décembre 2026 (v0.194). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (85 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (68 fichiers, 489 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (85 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (68 fichiers, 491 tests).
 
 ## Couches
 
@@ -55,6 +55,10 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.194
+
+- `GeneanetRelations.kt` : `candidatsLiesGn` : pour une relation citée, les personnes DÉJÀ liées dans la base (même père/mère, parents, enfants, conjoints) dont le nom correspond de façon souple (tous les mots du nom + un prénom quelconque, année libre) l'emportent sur la correspondance stricte (premier prénom + année à ±2 ans).
 
 ## Ajouts v0.193
 
