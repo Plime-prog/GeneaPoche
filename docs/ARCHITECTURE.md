@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 14 décembre 2026 (v0.190). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 14 décembre 2026 (v0.191). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (83 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (66 fichiers, 475 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (84 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (67 fichiers, 482 tests).
 
 ## Couches
 
@@ -55,6 +55,11 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.191
+
+- `GeneanetRelations.kt` (nouveau) : `citationsGeneanet(texte)` lit les rubriques (Parents, Grands-parents, Frères et sœurs, Enfants, Marié…/Avec…) et les phrases (« fils de X et de Y », « marié avec X », « frère de X », « père de X ») ; `extraireNomGn` (prénoms Capitalisés + NOM en majuscules + année) ; `candidatsGn` (prénom + nom, départage par l'année de naissance) ; `etatLienGn` compare à la base (déjà / absent / autre).
+- `GeneanetObservations.kt` : côté fiche citée (lien déjà présent, absent ou différent, année de naissance différente) et côté fiche propriétaire (personnes citées absentes de la base, liens manquants, homonymes). Les lignes déjà interprétées ne sont plus répétées en extrait brut.
 
 ## Ajouts v0.190
 

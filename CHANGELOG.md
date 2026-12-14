@@ -1,5 +1,13 @@
 # Historique des versions
 
+## v0.191 — Relations lues dans le texte Geneanet
+
+- Le texte recopié dans le bloc Geneanet est lu pour les **relations** : rubriques *Parents*, *Grands-parents*, *Frères et sœurs*, *Enfants*, *Marié le… / Avec…*, et phrases du type « fils de X et de Y », « marié avec X », « frère de X », « père de X ».
+- Dans les **Observations** de chaque personne citée : « cité comme père de X : lien déjà dans la base / absent de la base / la fiche indique un autre lien », avec l'année de naissance si elle diffère. Dans celles du propriétaire : les personnes citées **absentes de la base**, les liens manquants, les homonymes à choisir.
+- Une personne n'est retenue que si une ligne la désigne nettement (prénom + NOM) ; rien n'est inventé, rien n'est enregistré, toujours **aucun accès à Internet**.
+- Limite : le format exact des textes recopiés n'a pas pu être vérifié sur le site ; à ajuster avec des exemples réels.
+- 7 nouveaux tests : 482 tests.
+
 ## v0.190 — Geneanet alimente les observations
 
 - Les informations **recopiées à la main** dans le bloc Geneanet d'une fiche servent maintenant de pistes dans les **Observations** de chaque personne citée (par son premier prénom **et** son nom) : la phrase est reprise telle quelle, avec l'auteur et la fiche où elle a été recopiée (toucher ouvre cette fiche).
