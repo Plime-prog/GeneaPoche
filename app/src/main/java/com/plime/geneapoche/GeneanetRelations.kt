@@ -13,9 +13,9 @@ class CitationGn(val relation: RelGn, val prenoms: String, val nom: String, val 
 
 private val RX_ANNEE_REL = Regex("\\b(1[0-9]{3}|20[0-2][0-9])\\b")
 private val MOTS_VIDES = setOf(
-    "avec", "marie", "mariee", "epoux", "epouse", "fils", "fille", "de", "d", "et", "le", "la", "ne", "nee", "pere", "mere",
-    "frere", "soeur", "veuf", "veuve", "conjoint", "conjointe", "mariage", "union", "ou", "legitime", "naturel", "naturelle",
-    "demi", "du", "des", "a", "x"
+    "avec", "marié", "mariée", "époux", "épouse", "fils", "fille", "de", "d", "et", "le", "la", "né", "née",
+    "veuf", "veuve", "conjoint", "conjointe", "mariage", "union", "ou", "légitime", "naturel", "naturelle",
+    "demi", "du", "des", "à", "x"
 )
 private val RX_ROMAIN = Regex("^[IVXLC]+$")
 
@@ -35,7 +35,7 @@ internal fun extraireNomGn(brut: String): Triple<String, String, Int?>? {
     if (iAvec != null) s = s.substring(iAvec.range.last + 1).trim()
     val tokens = s.split(Regex("[\\s,;()]+")).filter { it.isNotEmpty() }
     var i = 0
-    while (i < tokens.size && sansAccents(tokens[i]).lowercase().trimEnd('\'', '’') in MOTS_VIDES) i++
+    while (i < tokens.size && tokens[i].lowercase().trimEnd('\'', '’') in MOTS_VIDES) i++
     // premiere suite « prenoms Capitalises » + « NOM EN MAJUSCULES »
     var j = i
     while (j < tokens.size) {
@@ -62,7 +62,7 @@ private fun enteteGn(ligne: String): Pair<Boolean, RelGn?>? {
         Regex("parents?$nb").matches(n) -> Pair(true, RelGn.PARENT)
         Regex("grands?[- ]parents?( paternels?| maternels?)?$nb").matches(n) -> Pair(true, RelGn.GRAND_PARENT)
         Regex("arriere.*").matches(n) -> Pair(true, null)
-        Regex("(demi[- ])?(freres? et soeurs?|freres|soeurs|fratrie)( .*)?$nb").matches(n) -> Pair(true, RelGn.FRATRIE)
+        Regex("(demi[- ])?(freres? et so[e]urs?|freres|so[e]urs|fratrie)( .*)?$nb").matches(n) -> Pair(true, RelGn.FRATRIE)
         Regex("enfants?$nb|(mariages?|unions?) et enfants?$nb").matches(n) -> Pair(true, RelGn.ENFANT)
         Regex("(conjoints?|epoux|epouse|mariages?|unions?)$nb").matches(n) -> Pair(true, RelGn.CONJOINT)
         Regex("(sources?|notes?|biographie|evenements.*|chronologie|documents?|photos?|arbre.*|descendance.*|temoins?)$nb").matches(n) -> Pair(true, null)
@@ -73,7 +73,7 @@ private fun enteteGn(ligne: String): Pair<Boolean, RelGn?>? {
 private val RX_MARIE_LIGNE = Regex("(?i)^\\s*(marié|mariée|pacsé|pacsée|divorcé|divorcée|fiancé|fiancée|union libre)\\b")
 private val RX_FILS_DE = Regex("(?i)\\b(?:fils|fille)\\s+(?:légitime\\s+|naturel(?:le)?\\s+)?de\\s+(.+?)\\s+et\\s+de\\s+(.+?)(?:[.;]|$|,\\s)")
 private val RX_MARIE_AVEC = Regex("(?i)(?:\\b(?:marié|mariée|époux|épouse)\\b[^.;\\n]*?\\bavec|\\b(?:veuf|veuve)\\s+de)\\s+([^.;\\n,]+)")
-private val RX_FRATRIE_DE = Regex("(?i)\\b(?:demi-)?(?:frère|sœur|soeur)\\s+de\\s+([^.;\\n,]+)")
+private val RX_FRATRIE_DE = Regex("(?i)\\b(?:demi-)?(?:frère|sœur|so[e]ur)\\s+de\\s+([^.;\\n,]+)")
 private val RX_PARENT_DE = Regex("(?i)\\b(?:père|mère)\\s+de\\s+([^.;\\n,]+)")
 
 fun citationsGeneanet(texte: String): List<CitationGn> {
