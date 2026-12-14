@@ -46,7 +46,7 @@ fun observationsGeneanet(p: Personne, personnes: List<Personne>): List<Observati
         personnes.any { q -> q.id != p.id && nn(q.nom) == n && nn(q.prenoms).substringBefore(' ') == pr }
     }
     fun auteurDe(e: LienGeneanet, i: Int) = e.auteur.ifBlank { "Geneanet n° " + (i + 1) }
-    fun identite(c: CitationGn) = c.prenoms + " " + c.nom + (c.annee?.let { " (" + it + ")" } ?: "")
+    fun identite(c: CitationGn) = c.nom + (c.annee?.let { " (" + it + ")" } ?: "")
     for (o in personnes) {
         if (o.geneanet.isEmpty()) continue
         for ((i, e) in o.geneanet.withIndex()) {
@@ -54,27 +54,29 @@ fun observationsGeneanet(p: Personne, personnes: List<Personne>): List<Observati
             val auteur = auteurDe(e, i)
             val lignesRelations = HashSet<String>()
             for (c in citationsGeneanet(e.texte)) {
-                val cands = candidatsGn(c, personnes).filter { it.id != o.id }
+                val brutes = candidatsGn(c, personnes)
+                // La fratrie Geneanet liste aussi la personne elle-meme : on l'ignore.
+                if (c.relation == RelGn.FRATRIE && brutes.any { it.id == o.id }) continue
+                val cands = brutes.filter { it.id != o.id }
                 if (o.id == p.id) {
                     // Cote proprietaire : personnes citees ABSENTES de la base, ou dont le lien manque.
-                    if (nn(c.nom) == nn(p.nom) && nn(c.prenoms).substringBefore(' ') == nn(p.prenoms).substringBefore(' ')) continue
                     if (cands.isEmpty()) {
-                        res.add(Observation("Geneanet (" + auteur + ") cite " + identite(c) + " comme " + libelleRelGn(c.relation, "") + ", absent(e) de la base.", 0L))
+                        res.add(Observation("Geneanet (" + auteur + ") cite " + identite(c) + " comme " + libelleRelGn(c.relation, c.sexe) + ", absent(e) de la base.", 0L))
                     } else if (cands.size == 1) {
                         val q = cands[0]
                         val etat = etatLienGn(c.relation, p, q, personnes)
                         if (etat != EtatLienGn.DEJA) res.add(Observation(
-                            "Geneanet (" + auteur + ") cite " + q.titre() + " comme " + libelleRelGn(c.relation, q.sexe) + " : " +
+                            "Geneanet (" + auteur + ") cite " + q.titre() + " comme " + libelleRelGn(c.relation, q.sexe.ifBlank { c.sexe }) + " : " +
                                 (if (etat == EtatLienGn.AUTRE) "la fiche indique un autre lien." else "lien absent de la base."), q.id))
                     } else {
-                        res.add(Observation("Geneanet (" + auteur + ") cite " + identite(c) + " comme " + libelleRelGn(c.relation, "") + " : " + cands.size + " homonymes dans la base, à choisir.", 0L))
+                        res.add(Observation("Geneanet (" + auteur + ") cite " + identite(c) + " comme " + libelleRelGn(c.relation, c.sexe) + " : " + cands.size + " homonymes dans la base, \u00E0 choisir.", 0L))
                     }
                 } else if (cands.any { it.id == p.id }) {
                     // Cote personne citee : la fiche d'ou vient le texte, la relation ecrite, l'etat du lien.
                     lignesRelations.add(c.ligne)
                     val etat = etatLienGn(c.relation, o, p, personnes)
                     val sb = StringBuilder("Geneanet (").append(auteur).append(", fiche de ").append(o.titre()).append(") cite ").append(p.titre())
-                        .append(" comme ").append(libelleRelGn(c.relation, p.sexe)).append(" de ").append(o.titre()).append(" : ")
+                        .append(" comme ").append(libelleRelGn(c.relation, p.sexe.ifBlank { c.sexe })).append(" de ").append(o.titre()).append(" : ")
                         .append(when (etat) { EtatLienGn.DEJA -> "lien déjà dans la base."; EtatLienGn.AUTRE -> "la fiche indique un autre lien."; else -> "lien absent de la base." })
                     val an = c.annee
                     val nais = anneeDe(p.dateNaissance)

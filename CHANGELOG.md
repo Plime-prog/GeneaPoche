@@ -1,5 +1,12 @@
 # Historique des versions
 
+## v0.192 — Format réel des textes Geneanet
+
+- Lecture adaptée à vos exemples réels : lignes « Homme sosa Pierre Henri BRUNO ?1727-1774 », « Femme Perrine Gléran ?1679- », « Jeanne Francoise Gall (Le) » (devient « Le Gall »), rubriques **Parents**, **Union(s) et enfant(s)**, **Frères et sœurs**, ligne « Mariée le … avec … dont ».
+- La casse ne distinguant pas prénoms et nom, les personnes sont reconnues **par mots** (premier prénom + mots du nom) et départagées par les **années** : un père et un fils homonymes ne sont plus confondus, une naissance à plus de 2 ans d'écart est considérée comme une autre personne.
+- Parents lus dans l'ordre père puis mère ; dans la fratrie, la personne elle-même est ignorée.
+- 1 test de plus (réécriture des tests sur vos deux exemples) : 483 tests.
+
 ## v0.191 — Relations lues dans le texte Geneanet
 
 - Le texte recopié dans le bloc Geneanet est lu pour les **relations** : rubriques *Parents*, *Grands-parents*, *Frères et sœurs*, *Enfants*, *Marié le… / Avec…*, et phrases du type « fils de X et de Y », « marié avec X », « frère de X », « père de X ».
