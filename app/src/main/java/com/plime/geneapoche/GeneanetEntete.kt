@@ -47,7 +47,7 @@ fun enteteGeneanet(texte: String): List<EvtGn> {
     for (brut in texte.lines()) {
         val l = brut.trim()
         if (l.isEmpty()) continue
-        if (enteteEstRubrique(l)) break
+        if (enteteEstRubrique(l) && !l.lowercase().startsWith("sosa")) break
         val m = RX_EVT.find(l) ?: continue
         val mot = m.groupValues[1].lowercase()
         val lib = when {
