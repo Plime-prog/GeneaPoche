@@ -77,3 +77,45 @@ Homme Antoine BRUNO 1719-1719
         assertTrue(obs.toString(), obs.none { it.contains(": naissance") || it.contains(": décès") })
     }
 }
+
+// v0.194 : freres et soeurs deja presents dans la base, reconnus malgre un prenom different ou une annee estimee.
+class FratrieGeneanetTest {
+    private val texte = """
+Béatrice CLAUDINE GLERAN
+Parents
+sosa Paul GLERAN ca 1660-1720
+ 
+Frères et sœurs
+Femme Perrine Gléran ?1679-
+Femme Anne Jacquette Gléran ?1687
+Femme sosa Béatrice CLAUDINE GLERAN 1697-1769
+"""
+
+    private fun base(): List<Personne> {
+        val paul = Personne(id = 9, prenoms = "Paul", nom = "Gleran", sexe = "M")
+        val moi = Personne(id = 1, prenoms = "Béatrice Claudine", nom = "Gleran", sexe = "F", dateNaissance = "28/07/1697", pere = 9)
+        // annee de naissance eloignee de l'estimation (1676 contre ?1679 : 3 ans)
+        val perrine = Personne(id = 2, prenoms = "Perrine", nom = "Gleran", sexe = "F", dateNaissance = "1675", pere = 9)
+        // premier prenom different du premier mot ecrit
+        val anne = Personne(id = 3, prenoms = "Jacquette", nom = "Gleran", sexe = "F", dateNaissance = "1687", pere = 9)
+        moi.geneanet.add(LienGeneanet(1L, auteur = "Arbre A", texte = texte))
+        return listOf(paul, moi, perrine, anne)
+    }
+
+    @Test
+    fun freresEtSoeursDeLaBaseNeSontPasDitsAbsents() {
+        val b = base()
+        val obs = observationsGeneanet(b[1], b).map { it.texte }
+        assertTrue(obs.toString(), obs.none { it.contains("absent(e) de la base") })
+        assertTrue(obs.toString(), obs.none { it.contains("lien absent de la base") })
+    }
+
+    @Test
+    fun coteFrereLeLienEstDejaDansLaBase() {
+        val b = base()
+        val t = observationsGeneanet(b[2], b).map { it.texte }
+        assertTrue(t.toString(), t.any { it.contains("lien déjà dans la base") && it.contains("Naissance : Geneanet 1679, fiche 1675") })
+        val t2 = observationsGeneanet(b[3], b).map { it.texte }
+        assertTrue(t2.toString(), t2.any { it.contains("comme sœur de") && it.contains("lien déjà dans la base") })
+    }
+}

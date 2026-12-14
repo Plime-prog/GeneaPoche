@@ -160,6 +160,35 @@ fun candidatsGn(c: CitationGn, personnes: List<Personne>): List<Personne> {
     return gardes
 }
 
+// v0.194 : personnes DEJA liees dans la base selon la relation citee (frere/soeur = meme pere ou meme mere,
+// parent, enfant, conjoint...) dont le nom correspond de facon SOUPLE : tous les mots du nom ET au moins un
+// prenom figurent dans le nom ecrit, quelle que soit l'annee (les « ?1679 » de Geneanet sont des estimations).
+// Un lien deja present dans la base prouve la correspondance ; l'ecart d'annee est signale a part.
+fun candidatsLiesGn(c: CitationGn, o: Personne, personnes: List<Personne>): List<Personne> {
+    fun par(id: Long) = if (id == 0L) null else personneParId(personnes, id)
+    val lies: List<Personne> = when (c.relation) {
+        RelGn.PARENT -> listOfNotNull(par(o.pere), par(o.mere))
+        RelGn.GRAND_PARENT -> listOfNotNull(par(o.pere), par(o.mere)).flatMap { listOfNotNull(par(it.pere), par(it.mere)) }
+        RelGn.FRATRIE -> personnes.filter { q -> q.id != o.id && ((o.pere != 0L && q.pere == o.pere) || (o.mere != 0L && q.mere == o.mere)) }
+        RelGn.ENFANT -> enfantsDe(o, personnes)
+        RelGn.CONJOINT -> personnes.filter { q -> q.id != o.id && (q.id in o.tousConjoints() || o.id in q.tousConjoints()) }
+    }
+    val mots = nn(c.nom).split(' ').toSet()
+    val ok = lies.filter { q ->
+        val nm = nn(q.nom).split(' ').filter { it.isNotEmpty() }
+        val prenoms = nn(q.prenoms).split(' ').filter { it.isNotEmpty() }
+        nm.isNotEmpty() && nm.all { it in mots } && prenoms.any { it in mots } &&
+            !(c.sexe != "" && q.sexe != "" && c.sexe != q.sexe)
+    }.distinctBy { it.id }
+    if (ok.size > 1 && c.annee != null) {
+        // plusieurs freres/soeurs aux prenoms voisins : le plus proche par l'annee de naissance
+        val avecAnnee = ok.mapNotNull { q -> anneeDe(q.dateNaissance)?.let { q to Math.abs(it - c.annee) } }
+        val mini = avecAnnee.minOfOrNull { it.second }
+        if (mini != null) return avecAnnee.filter { it.second == mini }.map { it.first }
+    }
+    return ok
+}
+
 enum class EtatLienGn { DEJA, ABSENT, AUTRE }
 
 fun etatLienGn(rel: RelGn, o: Personne, q: Personne, personnes: List<Personne>): EtatLienGn {
