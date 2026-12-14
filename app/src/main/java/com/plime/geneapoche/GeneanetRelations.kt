@@ -131,9 +131,12 @@ internal fun nn(s: String): String = sansAccents(s).lowercase().replace(Regex("[
 // sans accents ni casse). Departage par les annees : meme naissance (ou a 2 ans pres) ; sinon ecartee.
 fun candidatsGn(c: CitationGn, personnes: List<Personne>): List<Personne> {
     val mots = nn(c.nom).split(' ').toSet()
+    val premier = nn(c.nom).substringBefore(' ')
     val tous = personnes.filter { q ->
         val pr = nn(q.prenoms).substringBefore(' '); val nm = nn(q.nom).split(' ').filter { it.isNotEmpty() }
-        pr.isNotEmpty() && nm.isNotEmpty() && pr in mots && nm.all { it in mots }
+        // le premier mot ecrit est le premier prenom ; un sexe connu des deux cotes doit concorder
+        pr.isNotEmpty() && nm.isNotEmpty() && pr == premier && nm.all { it in mots } &&
+            !(c.sexe != "" && q.sexe != "" && c.sexe != q.sexe)
     }
     val gardes = tous.filter { q ->
         val nq = anneeDe(q.dateNaissance); val dq = anneeDe(q.dateDeces)
