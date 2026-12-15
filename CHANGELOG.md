@@ -1,5 +1,14 @@
 # Historique des versions
 
+## v0.197 — Sans alliance, sans postérité
+
+- **Nouveauté** : sur la fiche, bloc Conjoint(s)/Enfants, deux états à cocher : **Sans alliance** et **Sans postérité**, pour clôturer explicitement une personne dont les recherches sont terminées (par exemple un Sosa sans union ni enfant connus).
+- Les états ne se posent que si la fiche est vide du côté correspondant (pas de conjoint, pas d'enfant) : ils traduisent un constat de recherche, pas un oubli.
+- **Journal** : les états posés font taire les suggestions correspondantes (conjoint, date de mariage, enfants) ; les recherches déjà ouvertes dans le journal sont archivées automatiquement à la passe suivante, comme les autres recherches devenues sans objet.
+- **GEDCOM** : les deux états survivent au round-trip Heredis grâce aux balises privées `_GPSANS` / `_GPPOST` (ignorées par Heredis et les autres logiciels, réimportées sans perte, comme `_GPVERIF`).
+- **Tests** : 3 nouveaux tests JVM (round-trip JSON, silence des suggestions) ; total 498.
+- À confirmer sur téléphone (boutons visibles et libellés) après installation ; sauvegarde `.gpbak` avant installation, comme d'habitude.
+
 ## v0.196 — Blocs Geneanet conservés dans le .ged
 
 - **Correction** : les blocs Geneanet n'étaient enregistrés que dans les données internes et les sauvegardes `.gpbak`, **pas dans le fichier .ged** : après une installation neuve et l'import d'un .ged, ils disparaissaient. Ils sont maintenant exportés dans le .ged (balise privée `_GPGN`, ignorée par Heredis et les autres logiciels) et relus à l'import, aussi lors d'une fusion dans une base existante (sans doublon).
