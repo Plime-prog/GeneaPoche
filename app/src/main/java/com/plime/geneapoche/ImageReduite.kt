@@ -173,9 +173,10 @@ object DiagnosticBlocage {
                     note = true
                     try {
                         val pile = principal.thread.stackTrace.take(40).joinToString("\n") { "  at " + it }
-                        java.io.File(appCtx.filesDir, "dernier_incident.txt").writeText(
-                            "FIG\u00C9 (\u00E9cran principal bloqu\u00E9 plus de 4 s)\n" + resumeMemoire(appCtx) + "\n\n" + pile
-                        )
+                        val rapport = "FIG\u00C9 (\u00E9cran principal bloqu\u00E9 plus de 4 s)\n" + resumeMemoire(appCtx) + "\n\n" + pile
+                        java.io.File(appCtx.filesDir, "dernier_incident.txt").writeText(rapport)
+                        // v0.195 : alerte rouge immediate (visible des que l'ecran redevient reactif).
+                        AlerteErreur.signaler("L'\u00E9cran principal est rest\u00E9 fig\u00E9 plus de 4 secondes.\n\n" + rapport)
                     } catch (e: Throwable) {
                     }
                 } else if (attente < 1500L) note = false
