@@ -226,7 +226,7 @@ fun construireGedcom(
     lignes.add("0 HEAD")
     lignes.add("1 SOUR GENEAPOCHE")
     lignes.add("2 NAME GeneaPoche")
-    lignes.add("2 VERS 0.195") // G2-02 : version REELLE de l'application ; un test verifie l'accord avec versionName
+    lignes.add("2 VERS 0.196") // G2-02 : version REELLE de l'application ; un test verifie l'accord avec versionName
     lignes.add("1 CHAR UTF-8")
     lignes.add("1 LANG fr")
     // G\u00E9n\u00E9aPoche 3 : double format d'export. 5.5.1 pour Heredis ;
@@ -296,6 +296,8 @@ fun construireGedcom(
         if (p.identiteVerifiee == "coche" || p.identiteVerifiee == "croix") {
             lignes.add("1 _GPVERIF " + p.identiteVerifiee)
         }
+        // v0.196 : les blocs Geneanet recopies a la main voyagent dans le .ged (une ligne privee par entree).
+        p.geneanet.filter { !it.vide() }.forEach { l -> ajouterValeur(lignes, 1, "_GPGN", l.versGedcom()) }
         // v0.98 : ROUND-TRIP COMPLET. Tous les champs GénéaPoche partent
         // dans des tags privés _GP* (ignorés par Heredis et les autres
         // logiciels) et sont RELUS à l'import : un export suivi d'un
@@ -643,6 +645,7 @@ fun importerGedcomRapporte(texte: String): ResultatImport {
         val gpTemoins = mutableMapOf<String, String>()
         val gpSignataires = mutableMapOf<String, String>()
         var gpBlo = ""
+        val gpGn = mutableListOf<LienGeneanet>()
         var gpNdd = ""; var gpNth = ""; var gpBlg = ""
         var gpCon = ""; var gpDsp = ""
         var gpDdd = ""; var gpDth = ""; var gpDnr = ""; var gpDnp = ""; var gpDdm = ""; var gpDna = ""; var gpDnl = ""
@@ -733,6 +736,8 @@ fun importerGedcomRapporte(texte: String): ResultatImport {
                     }
                     // v0.89 : certification d'identit\u00E9 (export GeneaPoche).
                     "_GPVERIF" -> ind.verif = contenu.removePrefix("_GPVERIF").trim()
+                    // v0.196 : blocs Geneanet (une ligne par entree).
+                    "_GPGN" -> LienGeneanet.depuisGedcom(contenu.removePrefix("_GPGN").trim().replace("@@", "@"))?.let { ind.gpGn.add(it) }
                     // v0.98 : round-trip complet des champs GeneaPoche.
                     "_GPLAT" -> ind.gpLat = contenu.removePrefix("_GPLAT").trim()
                     "_GPSIT" -> ind.gpSit = contenu.removePrefix("_GPSIT").trim()
@@ -896,6 +901,7 @@ fun importerGedcomRapporte(texte: String): ResultatImport {
                 lateral = ind.gpLat,
                 situation = ind.gpSit.replace("@@", "@"),
                 domicile = ind.gpDom.replace("@@", "@"),
+                geneanet = ind.gpGn,
                 naissanceCalculee = ind.gpNca.replace("@@", "@"),
                 naissanceCalculeeSource = ind.gpNcs.replace("@@", "@"),
                 creeDepuis = ind.gpCrd.replace("@@", "@"),

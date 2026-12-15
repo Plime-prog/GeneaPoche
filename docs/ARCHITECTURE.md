@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 14 décembre 2026 (v0.195). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 14 décembre 2026 (v0.196). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (86 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (69 fichiers, 492 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (86 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (70 fichiers, 495 tests).
 
 ## Couches
 
@@ -55,6 +55,10 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.196
+
+- GEDCOM : blocs Geneanet exportés dans la balise privée `_GPGN` (`LienGeneanet.versGedcom` : `id|date|auteur|lien|texte`, échappements `\\`, `\p`, `\n`, découpe CONC) et relus par `importerGedcomRapporte` (`LienGeneanet.depuisGedcom`) ; `fusionnerImportees` ajoute les blocs absents (même auteur + même texte = doublon). Jusqu'à la v0.195 ils n'existaient que dans personnes.bin et les .gpbak.
 
 ## Ajouts v0.195
 
