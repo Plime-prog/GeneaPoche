@@ -57,6 +57,12 @@ fun fusionnerImportees(
             if (doublon.deptSepulture.isBlank()) doublon.deptSepulture = imp.deptSepulture
             if (doublon.profession.isBlank()) doublon.profession = imp.profession
             if (doublon.notesLibres.isBlank()) doublon.notesLibres = imp.notesLibres
+            // v0.196 : blocs Geneanet de la personne importee ajoutes s'ils n'existent pas deja (meme auteur + meme texte).
+            imp.geneanet.forEach { gI ->
+                if (doublon.geneanet.none { it.auteur.trim() == gI.auteur.trim() && it.texte.trim() == gI.texte.trim() }) {
+                    doublon.geneanet.add(gI.copy(id = LienGeneanet.nouvelId(doublon.geneanet, System.currentTimeMillis())))
+                }
+            }
             imp.evenementsLibres.forEach { evI ->
                 if (doublon.evenementsLibres.none {
                     it.intitule.trim().uppercase() == evI.intitule.trim().uppercase() &&
@@ -102,7 +108,8 @@ fun fusionnerImportees(
                 signatairesM = convertir(imp.signatairesM, true), signatairesD = convertir(imp.signatairesD, true),
                 signatairesS = convertir(imp.signatairesS, true),
                 blocsOuverts = imp.blocsOuverts.toMutableList(),
-                evenementsLibres = imp.evenementsLibres.toMutableList()
+                evenementsLibres = imp.evenementsLibres.toMutableList(),
+                geneanet = imp.geneanet.toMutableList()
             )
         )
         IndexPersonnes.invalider()

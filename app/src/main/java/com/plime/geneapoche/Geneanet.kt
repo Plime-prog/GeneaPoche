@@ -38,7 +38,41 @@ data class LienGeneanet(
 
     fun versJson(): JSONObject = JSONObject().put("id", id).put("auteur", auteur).put("lien", lien).put("texte", texte).put("date", date)
 
+    // v0.196 : une entree sur UNE ligne GEDCOM privee « _GPGN » : id|date|auteur|lien|texte
+    // (retours a la ligne, barres verticales et barres obliques inverses echappes).
+    fun versGedcom(): String = listOf(id.toString(), date.toString(), echapperGn(auteur), echapperGn(lien), echapperGn(texte)).joinToString("|")
+
     companion object {
+        private fun echapperGn(s: String): String =
+            s.replace("\\", "\\\\").replace("|", "\\p").replace("\r", "").replace("\n", "\\n")
+
+        private fun retablirGn(s: String): String {
+            val sb = StringBuilder()
+            var i = 0
+            while (i < s.length) {
+                val c = s[i]
+                if (c == '\\' && i + 1 < s.length) {
+                    when (s[i + 1]) {
+                        'n' -> sb.append('\n')
+                        'p' -> sb.append('|')
+                        else -> sb.append(s[i + 1])
+                    }
+                    i += 2
+                } else { sb.append(c); i++ }
+            }
+            return sb.toString()
+        }
+
+        fun depuisGedcom(valeur: String): LienGeneanet? {
+            val parts = valeur.split("|")
+            if (parts.size < 5) return null
+            val l = LienGeneanet(
+                id = parts[0].trim().toLongOrNull() ?: 0L, date = parts[1].trim().toLongOrNull() ?: 0L,
+                auteur = retablirGn(parts[2]), lien = retablirGn(parts[3]), texte = retablirGn(parts.drop(4).joinToString("|"))
+            )
+            return if (l.vide()) null else l
+        }
+
         fun depuisJson(o: JSONObject) = LienGeneanet(
             id = o.optLong("id", 0L), auteur = o.optString("auteur", ""),
             lien = o.optString("lien", ""), texte = o.optString("texte", ""), date = o.optLong("date", 0L)

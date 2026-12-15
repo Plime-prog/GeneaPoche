@@ -1,5 +1,11 @@
 # Historique des versions
 
+## v0.196 — Blocs Geneanet conservés dans le .ged
+
+- **Correction** : les blocs Geneanet n'étaient enregistrés que dans les données internes et les sauvegardes `.gpbak`, **pas dans le fichier .ged** : après une installation neuve et l'import d'un .ged, ils disparaissaient. Ils sont maintenant exportés dans le .ged (balise privée `_GPGN`, ignorée par Heredis et les autres logiciels) et relus à l'import, aussi lors d'une fusion dans une base existante (sans doublon).
+- **Attention** : un .ged exporté avec une version précédente ne contient pas ces blocs. Pour les retrouver, importer la sauvegarde `.gpbak` (elle les contient) puis exporter un nouveau .ged.
+- 3 nouveaux tests : 495 tests.
+
 ## v0.195 — Alerte d'erreur très visible, correction d'un figeage
 
 - **Alerte rouge** : un encadré rouge à bordure blanche s'affiche **par-dessus tout le reste** (même par-dessus une boîte de dialogue ouverte) quand l'écran principal reste figé plus de 4 s, ou au lancement suivant un arrêt brutal de l'application. Il explique le risque, affiche le rapport technique (appareil, mémoire, pile ; aucune donnée généalogique) et propose « Copier le rapport » et « Fermer ». Rien n'est envoyé : tout reste sur l'appareil. Le rapport reste aussi dans Réglages > « Dernier incident ».
