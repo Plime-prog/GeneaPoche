@@ -145,6 +145,9 @@ class MainActivity : ComponentActivity() {
                 typography = TypographieGeneaPoche
             ) {
                 AppEcran(this, verrou, etatTheme, classeTaille)
+                // v0.195 : encadre rouge d'alerte par-dessus tout (figeage, arret brutal precedent, erreur signalee).
+                androidx.compose.runtime.LaunchedEffect(Unit) { AlerteErreur.verifierAuDemarrage(this@MainActivity) }
+                AlerteErreurUi()
             }
         }
     }

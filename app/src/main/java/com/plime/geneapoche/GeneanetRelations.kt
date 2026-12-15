@@ -33,9 +33,9 @@ private val RX_QUATRE_CHIFFRES_GN = Regex("\\d{4}")
 // c'est la base qui dit si cette personne existe (comparaison par mots).
 internal fun extraireNomGn(brut: String, deuxMotsMini: Boolean = true): NomAnnees? {
     var s = brut.trim().trimStart('-', '•', '*', '·', ' ')
-    val iAvec = Regex("(?i)\\bavec\\b").find(s)
+    val iAvec = RX_AVEC_GN.find(s)
     if (iAvec != null) s = s.substring(iAvec.range.last + 1).trim()
-    val tokens = s.split(Regex("\\s+")).filter { it.isNotEmpty() }
+    val tokens = s.split(RX_ESPACES_GN).filter { it.isNotEmpty() }
     var i = 0
     var sexe = ""
     while (i < tokens.size) {
@@ -70,19 +70,30 @@ internal fun extraireNomGn(brut: String, deuxMotsMini: Boolean = true): NomAnnee
 
 internal fun enteteEstRubrique(ligne: String): Boolean = enteteGn(ligne) != null
 
+private val RX_AVEC_GN = Regex("(?i)\\bavec\\b")
+private val RX_ESPACES_GN = Regex("\\s+")
+private val RX_LE_SUITE_GN = Regex("(?i)\\ble\\s+(.*)$")
+private val RX_AVEC_DEBUT_GN = Regex("(?i)^\\s*avec\\b")
+private val RX_ET_GN = Regex("\\s+(?:et|&)\\s+")
+private val RX_NON_ALNUM_GN = Regex("[^a-z0-9]+")
+
+// v0.195 : expressions COMPILEES UNE FOIS (les compiler a chaque ligne figeait l'ecran sur une grosse base).
+private class EnteteGnDef(val rx: Regex, val rel: RelGn?)
+private const val NB_GN = "( ?\\(\\d+\\))?"
+private val ENTETES_GN = listOf(
+    EnteteGnDef(Regex("parents?$NB_GN"), RelGn.PARENT),
+    EnteteGnDef(Regex("grands?[- ]parents?( paternels?| maternels?)?$NB_GN"), RelGn.GRAND_PARENT),
+    EnteteGnDef(Regex("arriere.*"), null),
+    EnteteGnDef(Regex("((demi[- ])?freres?( et (demi[- ])?so[e]urs?)?|so[e]urs?|fratrie)( .*)?$NB_GN"), RelGn.FRATRIE),
+    EnteteGnDef(Regex("enfants?$NB_GN|(mariages?|unions?) et enfants?$NB_GN"), RelGn.ENFANT),
+    EnteteGnDef(Regex("(conjoints?|epoux|epouse|mariages?|unions?)$NB_GN"), RelGn.CONJOINT),
+    EnteteGnDef(Regex("(sources?|notes?|biographie|evenements.*|chronologie|documents?|photos?|arbre.*|descendance.*|temoins?|sosa ?:.*)$NB_GN"), null)
+)
+
 private fun enteteGn(ligne: String): Pair<Boolean, RelGn?>? {
-    val n = sansAccents(ligne).lowercase().replace("œ", "oe").replace("(s)", "").trim().trimStart('-', '•', '*', ' ').trimEnd(':', ' ')
-    val nb = "( ?\\(\\d+\\))?"
-    return when {
-        Regex("parents?$nb").matches(n) -> Pair(true, RelGn.PARENT)
-        Regex("grands?[- ]parents?( paternels?| maternels?)?$nb").matches(n) -> Pair(true, RelGn.GRAND_PARENT)
-        Regex("arriere.*").matches(n) -> Pair(true, null)
-        Regex("((demi[- ])?freres?( et (demi[- ])?so[e]urs?)?|so[e]urs?|fratrie)( .*)?$nb").matches(n) -> Pair(true, RelGn.FRATRIE)
-        Regex("enfants?$nb|(mariages?|unions?) et enfants?$nb").matches(n) -> Pair(true, RelGn.ENFANT)
-        Regex("(conjoints?|epoux|epouse|mariages?|unions?)$nb").matches(n) -> Pair(true, RelGn.CONJOINT)
-        Regex("(sources?|notes?|biographie|evenements.*|chronologie|documents?|photos?|arbre.*|descendance.*|temoins?|sosa ?:.*)$nb").matches(n) -> Pair(true, null)
-        else -> null
-    }
+    val n = sansAccents(ligne).lowercase().replace("\u0153", "oe").replace("(s)", "").trim().trimStart('-', '\u2022', '*', ' ').trimEnd(':', ' ')
+    for (d in ENTETES_GN) if (d.rx.matches(n)) return Pair(true, d.rel)
+    return null
 }
 
 private val RX_MARIE_LIGNE = Regex("(?i)^\\s*(marié|mariée|pacsé|pacsée|divorcé|divorcée|fiancé|fiancée|union libre)\\b")
@@ -91,7 +102,16 @@ private val RX_MARIE_AVEC = Regex("(?i)(?:\\b(?:marié|mariée|époux|épouse)\\
 private val RX_FRATRIE_DE = Regex("(?i)\\b(?:demi-)?(?:frère|sœur|so[e]ur)\\s+de\\s+([^.;\\n,]+)")
 private val RX_PARENT_DE = Regex("(?i)\\b(?:père|mère)\\s+de\\s+([^.;\\n,]+)")
 
-fun citationsGeneanet(texte: String): List<CitationGn> {
+private val CACHE_CITATIONS = object : LinkedHashMap<String, List<CitationGn>>(32, 0.75f, true) {
+    override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<CitationGn>>?) = size > 64
+}
+
+// Resultat memorise par texte (l'analyse est deterministe et la fiche est relue a chaque affichage).
+fun citationsGeneanet(texte: String): List<CitationGn> = synchronized(CACHE_CITATIONS) {
+    CACHE_CITATIONS.getOrPut(texte) { citationsGeneanetCalcul(texte) }
+}
+
+private fun citationsGeneanetCalcul(texte: String): List<CitationGn> {
     val res = mutableListOf<CitationGn>()
     var section: RelGn? = null
     var rangParent = 0
@@ -109,14 +129,14 @@ fun citationsGeneanet(texte: String): List<CitationGn> {
         if (ent != null) { section = ent.second; rangParent = 0; continue }
         // « Mariee le 9 novembre 1719 (jeudi), Plouguer, ..., avec sosa Antoine BRUNO ca 1672-1752 dont » : les enfants suivent.
         if (RX_MARIE_LIGNE.containsMatchIn(ligne)) {
-            if (Regex("(?i)\\bavec\\b").containsMatchIn(ligne)) {
-                val apresLe = Regex("(?i)\\ble\\s+(.*)$").find(ligne)?.groupValues?.get(1)
+            if (RX_AVEC_GN.containsMatchIn(ligne)) {
+                val apresLe = RX_LE_SUITE_GN.find(ligne)?.groupValues?.get(1)
                 ajouter(RelGn.CONJOINT, ligne, ligne, union = apresLe?.let { dateEtLieuxGn(it) })
             }
             section = RelGn.ENFANT
             continue
         }
-        if (Regex("(?i)^\\s*avec\\b").containsMatchIn(ligne)) { ajouter(RelGn.CONJOINT, ligne, ligne); continue }
+        if (RX_AVEC_DEBUT_GN.containsMatchIn(ligne)) { ajouter(RelGn.CONJOINT, ligne, ligne); continue }
         // phrases ecrites : « fils de X et de Y », « marie avec X », « frere de X », « pere de X »
         var phrase = false
         RX_FILS_DE.find(ligne)?.let { m -> phrase = true; ajouter(RelGn.PARENT, m.groupValues[1], ligne); ajouter(RelGn.PARENT, m.groupValues[2], ligne) }
@@ -127,24 +147,47 @@ fun citationsGeneanet(texte: String): List<CitationGn> {
         // lignes de liste sous une rubrique : « Homme sosa Pierre BRUNO 1727-1774 », « A 1712-1772 et B 1731-1772 »
         val rel = section ?: continue
         if (ligne.length > 160) continue
-        for (morceau in ligne.split(Regex("\\s+(?:et|&)\\s+"))) ajouter(rel, morceau, ligne, ordre = true)
+        for (morceau in ligne.split(RX_ET_GN)) ajouter(rel, morceau, ligne, ordre = true)
     }
     return res.distinctBy { Triple(it.relation, nn(it.nom), it.annee) }
 }
 
-internal fun nn(s: String): String = sansAccents(s).lowercase().replace(Regex("[^a-z0-9]+"), " ").trim()
+internal fun nn(s: String): String = sansAccents(s).lowercase().replace(RX_NON_ALNUM_GN, " ").trim()
 
-// Fiches de la base dont le premier prenom ET tous les mots du nom figurent dans le nom ecrit (par mots,
-// sans accents ni casse). Departage par les annees : meme naissance (ou a 2 ans pres) ; sinon ecartee.
-fun candidatsGn(c: CitationGn, personnes: List<Personne>): List<Personne> {
+// Noms normalises de toute la base, calcules UNE FOIS par appel (et non par citation).
+class EntreeNomGn(val p: Personne, val prenom: String, val nomMots: List<String>)
+
+fun indexNomsGn(personnes: List<Personne>): List<EntreeNomGn> = personnes.mapNotNull { q ->
+    val pr = nn(q.prenoms).substringBefore(' ')
+    val nm = nn(q.nom).split(' ').filter { it.isNotEmpty() }
+    if (pr.isEmpty() || nm.isEmpty()) null else EntreeNomGn(q, pr, nm)
+}
+
+private var memoSignature = 0
+private var memoIndex: List<EntreeNomGn>? = null
+
+// Index memorise : reconstruit seulement si un nom, un prenom ou le nombre de fiches a change
+// (l'export PDF demande les observations de chaque fiche ; sans cela l'index serait refait a chaque fois).
+fun indexNomsGnMemo(personnes: List<Personne>): List<EntreeNomGn> = synchronized(CACHE_CITATIONS) {
+    var sig = personnes.size
+    for (q in personnes) sig = sig * 31 + q.nom.hashCode() * 17 + q.prenoms.hashCode() + System.identityHashCode(q)
+    val m = memoIndex
+    if (m != null && sig == memoSignature && m.size <= personnes.size) return m
+    val neuf = indexNomsGn(personnes)
+    memoIndex = neuf; memoSignature = sig
+    neuf
+}
+
+// Fiches de la base dont le premier prenom est le premier mot ecrit et dont tous les mots du nom figurent
+// dans le nom ecrit (par mots, sans accents ni casse). Departage par les annees : meme naissance (ou a 2 ans
+// pres) ; sinon ecartee.
+fun candidatsGn(c: CitationGn, personnes: List<Personne>, index: List<EntreeNomGn>? = null): List<Personne> {
     val mots = nn(c.nom).split(' ').toSet()
     val premier = nn(c.nom).substringBefore(' ')
-    val tous = personnes.filter { q ->
-        val pr = nn(q.prenoms).substringBefore(' '); val nm = nn(q.nom).split(' ').filter { it.isNotEmpty() }
-        // le premier mot ecrit est le premier prenom ; un sexe connu des deux cotes doit concorder
-        pr.isNotEmpty() && nm.isNotEmpty() && pr == premier && nm.all { it in mots } &&
-            !(c.sexe != "" && q.sexe != "" && c.sexe != q.sexe)
-    }
+    val tous = (index ?: indexNomsGn(personnes)).filter { e ->
+        e.prenom == premier && e.nomMots.all { it in mots } &&
+            !(c.sexe != "" && e.p.sexe != "" && c.sexe != e.p.sexe)
+    }.map { it.p }
     val gardes = tous.filter { q ->
         val nq = anneeDe(q.dateNaissance); val dq = anneeDe(q.dateDeces)
         when {

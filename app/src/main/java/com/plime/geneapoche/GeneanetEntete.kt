@@ -17,6 +17,9 @@ class EvtGn(val libelle: String, val date: DateGn?, val lieux: List<String>)
 
 private val MOIS_GN = listOf("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre")
 private val RX_DATE_FR = Regex("(?i)^(?:(\\d{1,2})(?:er)?\\s+)?(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\\s+(\\d{4})")
+private val RX_PAREN_DEBUT = Regex("^\\s*\\([^)]*\\)")
+private val RX_JMA = Regex("(\\d{1,2})/(\\d{1,2})/(\\d{4})")
+private val RX_MA = Regex("(\\d{1,2})/(\\d{4})")
 private val RX_ANNEE_SEULE = Regex("^(\\d{4})\\b")
 private val RX_CODE_COMMUNE = Regex("^[0-9][0-9AB]\\d{3}$")
 private val RX_EVT = Regex("(?i)^\\s*(né|née|né\\(e\\)|baptisé|baptisée|décédé|décédée|inhumé|inhumée|enterré|enterrée)\\s+(le|en)\\s+(.*)$")
@@ -34,7 +37,7 @@ internal fun dateEtLieuxGn(reste: String): Pair<DateGn?, List<String>> {
         val y = RX_ANNEE_SEULE.find(r)
         if (y != null) { date = DateGn(null, null, y.groupValues[1].toInt()); apres = r.substring(y.range.last + 1) }
     }
-    apres = apres.replace(Regex("^\\s*\\([^)]*\\)"), "").trim()
+    apres = apres.replace(RX_PAREN_DEBUT, "").trim()
     apres = apres.removePrefix("-").removePrefix(",").trim()
     apres = apres.substringBefore(" avec ").substringBefore(", à l'âge").substringBefore(" à l'âge").substringBefore(" dont").trim().trimEnd(',')
     val lieux = apres.split(",").map { it.trim() }.takeWhile { it.isNotEmpty() && !RX_CODE_COMMUNE.matches(it) }.take(3)
@@ -66,8 +69,8 @@ enum class EtatDateGn { EGAL, VIDE, PRECISE, DIFF, INCONNU }
 
 internal fun dateFicheGn(s: String): DateGn? {
     val t = s.trim()
-    Regex("(\\d{1,2})/(\\d{1,2})/(\\d{4})").find(t)?.let { return DateGn(it.groupValues[1].toInt(), it.groupValues[2].toInt(), it.groupValues[3].toInt()) }
-    Regex("(\\d{1,2})/(\\d{4})").find(t)?.let { return DateGn(null, it.groupValues[1].toInt(), it.groupValues[2].toInt()) }
+    RX_JMA.find(t)?.let { return DateGn(it.groupValues[1].toInt(), it.groupValues[2].toInt(), it.groupValues[3].toInt()) }
+    RX_MA.find(t)?.let { return DateGn(null, it.groupValues[1].toInt(), it.groupValues[2].toInt()) }
     return anneeDe(t)?.let { DateGn(null, null, it) }
 }
 

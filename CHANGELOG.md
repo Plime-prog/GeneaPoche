@@ -1,5 +1,11 @@
 # Historique des versions
 
+## v0.195 — Alerte d'erreur très visible, correction d'un figeage
+
+- **Alerte rouge** : un encadré rouge à bordure blanche s'affiche **par-dessus tout le reste** (même par-dessus une boîte de dialogue ouverte) quand l'écran principal reste figé plus de 4 s, ou au lancement suivant un arrêt brutal de l'application. Il explique le risque, affiche le rapport technique (appareil, mémoire, pile ; aucune donnée généalogique) et propose « Copier le rapport » et « Fermer ». Rien n'est envoyé : tout reste sur l'appareil. Le rapport reste aussi dans Réglages > « Dernier incident ».
+- **Cause du figeage rapporté** (Samsung SM-A325F, pile dans `Pattern.compile`) : l'analyse des textes Geneanet recompilait des expressions régulières pour chaque fiche de la base à chaque affichage d'une fiche (observations). Désormais compilées une fois, noms de la base indexés une fois, analyse mémorisée par texte.
+- 1 nouveau test (garde-fou de vitesse sur 5 000 personnes) : 492 tests.
+
 ## v0.194 — Frères et sœurs de Geneanet déjà dans la base
 
 - **Correction** : des frères et sœurs signalés « absents de la base » alors qu'ils existaient. Cause : la correspondance exigeait le même premier prénom et une année de naissance à 2 ans près, or Geneanet écrit souvent d'autres prénoms (« Anne Jacquette » pour « Jacquette ») et des années estimées (« ?1679 »).

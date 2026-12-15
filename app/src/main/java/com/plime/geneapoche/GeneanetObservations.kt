@@ -5,20 +5,22 @@ package com.plime.geneapoche
 // reprend la phrase telle qu'elle a ete recopiee, sans l'interpreter, et signale seulement les
 // annees citees qui ne figurent nulle part sur la fiche de la personne (a verifier).
 
+private val RX_ESPACES_MULTI_GN = Regex(" +")
+private val RX_FIN_PHRASE_GN = Regex("(?<=[.;])\\s+")
 private val RX_ANNEE_GN = Regex("\\b(1[0-9]{3}|20[0-2][0-9])\\b")
 private val RX_DATE_GN = Regex("\\b\\d{1,2}[/.]\\d{1,2}[/.](1[0-9]{3}|20[0-2][0-9])\\b")
 
 private fun normaliserGn(s: String): String {
     val sb = StringBuilder(" ")
     for (c in sansAccents(s).lowercase()) sb.append(if (c.isLetterOrDigit()) c else ' ')
-    return sb.append(' ').toString().replace(Regex(" +"), " ")
+    return sb.append(' ').toString().replace(RX_ESPACES_MULTI_GN, " ")
 }
 
 // Decoupe un texte recopie en phrases : une ligne = une phrase ; les lignes trop longues sont
 // coupees aux points et points-virgules.
 internal fun phrasesGeneanet(texte: String): List<String> =
     texte.lines().flatMap { l ->
-        if (l.length <= 300) listOf(l) else l.split(Regex("(?<=[.;])\\s+"))
+        if (l.length <= 300) listOf(l) else l.split(RX_FIN_PHRASE_GN)
     }.map { it.trim() }.filter { it.length >= 6 }
 
 // Vrai si la phrase cite la personne : son premier prenom ET son nom, comme mots entiers.
@@ -50,9 +52,10 @@ fun observationsGeneanet(p: Personne, personnes: List<Personne>): List<Observati
     }
     val anneesFiche = lazy { anneesDeLaFiche(p) }
     // Les homonymes (meme prenom + meme nom) rendent la citation incertaine : on le dit.
+    val index = lazy { indexNomsGnMemo(personnes) }
     val homonymes = lazy {
-        val n = nn(p.nom); val pr = nn(p.prenoms).substringBefore(' ')
-        personnes.any { q -> q.id != p.id && nn(q.nom) == n && nn(q.prenoms).substringBefore(' ') == pr }
+        val n = nn(p.nom).split(' ').filter { it.isNotEmpty() }; val pr = nn(p.prenoms).substringBefore(' ')
+        index.value.any { q -> q.p.id != p.id && q.nomMots == n && q.prenom == pr }
     }
     fun auteurDe(e: LienGeneanet, i: Int) = e.auteur.ifBlank { "Geneanet n\u00B0 " + (i + 1) }
     fun identite(c: CitationGn) = c.nom + (c.annee?.let { " (" + it + ")" } ?: "")
@@ -76,7 +79,7 @@ fun observationsGeneanet(p: Personne, personnes: List<Personne>): List<Observati
                 }
             }
             for (c in citationsGeneanet(e.texte)) {
-                val brutes = candidatsGn(c, personnes)
+                val brutes = candidatsGn(c, personnes, index.value)
                 // La fratrie Geneanet liste aussi la personne elle-meme : on l'ignore.
                 if (c.relation == RelGn.FRATRIE && brutes.any { it.id == o.id }) continue
                 // v0.194 : une personne deja liee dans la base par cette relation l'emporte (nom souple, annee libre).
