@@ -1,10 +1,10 @@
-# Reste à faire — état au 15 décembre 2026 (v0.196)
+# Reste à faire — état au 15 décembre 2026 (v0.197 : états sans alliance / sans postérité)
 
 *Récapitulatif honnête : ce qui est fait, ce qui reste, ce qui n'est pas vérifié. Mis à jour à chaque version. Révision complète du 10 décembre 2026 (code, CHANGELOG, documents, dépôt comparés un à un).*
 
 ## État en une phrase
 
-**Versions stabilisées : v0.181 (Journal harmonisé), v0.182 (changement de PIN sans gel) et v0.183 (dépendances à jour), confirmées sur le téléphone (10 et 11 décembre 2026). Les v0.184 à v0.186 sont à essayer (v0.184 : mot recopié après « Entrée » confirmé corrigé ; v0.185 : bases > 1 000 personnes confirmées).** Tout nouveau chantier part de la v0.182 ; la v0.181 est la version de repli. 495 tests JVM (70 fichiers), CI verte, aucune permission INTERNET (seule permission : `USE_BIOMETRIC`).
+**Versions stabilisées : v0.181 (Journal harmonisé), v0.182 (changement de PIN sans gel) et v0.183 (dépendances à jour), confirmées sur le téléphone (10 et 11 décembre 2026). Les v0.184 à v0.186 sont à essayer (v0.184 : mot recopié après « Entrée » confirmé corrigé ; v0.185 : bases > 1 000 personnes confirmées).** Tout nouveau chantier part de la v0.182 ; la v0.181 est la version de repli. 498 tests JVM (71 fichiers), CI verte, aucune permission INTERNET (seule permission : `USE_BIOMETRIC`).
 
 ## 1. Confirmé sur le téléphone (Samsung SM-A325F)
 
