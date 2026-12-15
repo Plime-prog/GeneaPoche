@@ -928,7 +928,7 @@ fun AppEcran(
         enregistrer()
     }
 
-    depuis le bloc Naissance : anti-doublon strict sur
+    // Saisie d'un parent depuis le bloc Naissance : anti-doublon strict sur
     // nom + prenoms (insensible a la casse) ; si la fiche existe, on la lie,
     // sinon on la cree. L'enfant est ajoute a la liste des enfants du parent,
     // puis tout est resynchronise (numeros, journal) par enregistrer().
