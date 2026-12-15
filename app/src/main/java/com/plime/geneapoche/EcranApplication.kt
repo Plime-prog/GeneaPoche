@@ -213,6 +213,8 @@ class ActionsApplication(
     val nouveauTemoin: (String, Long, String, String) -> Unit,
     val retirerTemoin: (String, Long) -> Unit,
     val basculerSignature: (String, Long) -> Unit,
+    // v0.197 : etats etablis sans alliance / sans posterite.
+    val marquerEtatFamilial: (Personne, String, Boolean) -> Unit = { _, _, _ -> },
     val majEvenement: (String, String, String, String, String, String) -> Unit,
     // G\u00E9n\u00E9aPoche 3 : \u00E9v\u00E9nements libres de la chronologie.
     val majEvenementLibre: (Personne, EvenementLibre) -> Unit,
@@ -1775,6 +1777,7 @@ fun EcranApplication(
             onNouveauTemoin = { type, id, nom, prenoms -> nouveauTemoin(type, id, nom, prenoms) },
             onRetirerTemoin = { type, id -> retirerTemoin(type, id) },
             onBasculerSignature = { type, id -> basculerSignature(type, id) },
+            onEtatFamilial = { cle, valeur -> marquerEtatFamilial(p, cle, valeur) },
             onEnregistrerActe = enregistrerActe,
             sources = sources,
             citations = citations,

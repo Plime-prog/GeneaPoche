@@ -152,7 +152,9 @@ fun CarteUnionsEnfants(
     onOuvrir: (Long) -> Unit,
     onAjouterEnfant: () -> Unit,
     onRetirer: (String, Long) -> Unit,
-    onEnregistrer: () -> Unit = {}
+    onEnregistrer: () -> Unit = {},
+    // v0.197 : pose/retire les etats etablis ("alliance", "posterite").
+    onEtatFamilial: (String, Boolean) -> Unit = { _, _ -> }
 ) {
     val conjoints = conjointsChrono(p, personnes)
     val unions = unionsDe(p, personnes)
@@ -165,6 +167,30 @@ fun CarteUnionsEnfants(
         conjoints.size.toString() + (if (conjoints.size > 1) " unions" else " union"),
         cle = "conj" + p.id.toString()
     ) {
+        // v0.197 : etats etablis ; ils arretent les suggestions du journal.
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = { onEtatFamilial("alliance", !p.sansAlliance) }) {
+                Text(
+                    (if (p.sansAlliance) "✓ " else "") + "Sans alliance",
+                    fontSize = 12.sp,
+                    color = if (p.sansAlliance) CouleurVertFonce else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            TextButton(onClick = { onEtatFamilial("posterite", !p.sansPosterite) }) {
+                Text(
+                    (if (p.sansPosterite) "✓ " else "") + "Sans postérité",
+                    fontSize = 12.sp,
+                    color = if (p.sansPosterite) CouleurVertFonce else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        if (p.sansAlliance || p.sansPosterite) {
+            Text(
+                "État établi : les recherches correspondantes sont archivées.",
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         conjoints.forEach { q ->
             val role = if (q.id == p.conjoint) "conjoint" else "conjointsupp"
             LienFamille(

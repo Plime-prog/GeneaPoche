@@ -906,7 +906,29 @@ fun AppEcran(
         enregistrer()
     }
 
-    // Saisie d'un parent depuis le bloc Naissance : anti-doublon strict sur
+    // Saisie d'un parent     // v0.197 : etats etablis "sans alliance" / "sans posterite" ; le journal
+    // archive tout seul les recherches correspondantes (suggestion disparue).
+    fun marquerEtatFamilial(p: Personne, cle: String, valeur: Boolean) {
+        when (cle) {
+            "alliance" -> {
+                if (valeur && (p.conjoint != 0L || p.conjointsSupp.isNotEmpty())) {
+                    message = "Retirez d'abord le conjoint pour marquer sans alliance."
+                    return
+                }
+                p.sansAlliance = valeur
+            }
+            "posterite" -> {
+                if (valeur && p.enfants.isNotEmpty()) {
+                    message = "Retirez d'abord les enfants pour marquer sans posterite."
+                    return
+                }
+                p.sansPosterite = valeur
+            }
+        }
+        enregistrer()
+    }
+
+    depuis le bloc Naissance : anti-doublon strict sur
     // nom + prenoms (insensible a la casse) ; si la fiche existe, on la lie,
     // sinon on la cree. L'enfant est ajoute a la liste des enfants du parent,
     // puis tout est resynchronise (numeros, journal) par enregistrer().
@@ -2486,6 +2508,7 @@ fun AppEcran(
                 nouveauTemoin = { type, id, nom, prenoms -> nouveauTemoin(type, id, nom, prenoms) },
                 retirerTemoin = { type, id -> retirerTemoin(type, id) },
                 basculerSignature = { type, id -> basculerSignature(type, id) },
+                marquerEtatFamilial = { p2, cle, valeur -> marquerEtatFamilial(p2, cle, valeur) },
                 majEvenement = { type, d, h, co, de, rf -> majEvenement(type, d, h, co, de, rf) },
                 // G\u00E9n\u00E9aPoche 3 : \u00E9v\u00E9nements libres de la chronologie.
                 majEvenementLibre = { pers, ev -> modifierEvenementLibre(pers, ev) },

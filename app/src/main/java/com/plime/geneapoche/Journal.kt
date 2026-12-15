@@ -430,16 +430,22 @@ fun suggestionsPour(p: Personne, personnes: List<Personne>): List<Suggestion> {
     // v0.84 : ni recherche de conjoint ni d'enfants pour un vivant de
     // moins de 30 ans, ni pour une personne decedee avant 25 ans.
     if (!jeunesse) {
-        if (p.conjoint == 0L && p.conjointsSupp.isEmpty()) {
+        if (p.conjoint == 0L && p.conjointsSupp.isEmpty() && !p.sansAlliance) {
             ajouter("conjoint", "Rechercher le conjoint de " + titreCourt(p), "C", "", "", mDebut, mFin)
         }
-        if (p.enfants.isEmpty()) {
+        if (p.enfants.isEmpty() && !p.sansPosterite) {
             val anneeM = anneeDe(p.dateMariage)
             val debut = anneeM?.toString() ?: ""
             val fin = anneeM?.let { (it + 25).toString() } ?: ""
             ajouter("enfants", "Rechercher les enfants de " + titreCourt(p) + (if (debut.isNotEmpty()) { " (apr\u00E8s le mariage de " + debut + ")" } else { "" }), "A", debut = debut, fin = fin)
         }
     }
+
+    // v0.197 : les etats etablis font taire les suggestions correspondantes
+    // (les recherches deja ouvertes sont archivees automatiquement, la
+    // suggestion n'existant plus).
+    if (p.sansAlliance) res.removeAll { it.cle == "conjoint" || it.cle.startsWith("mariage") }
+    if (p.sansPosterite) res.removeAll { it.cle == "enfants" }
 
     return res
 }

@@ -339,7 +339,11 @@ data class Personne(
     var signatairesB: MutableList<Long> = mutableListOf(),
     var signatairesM: MutableList<Long> = mutableListOf(),
     var signatairesD: MutableList<Long> = mutableListOf(),
-    var signatairesS: MutableList<Long> = mutableListOf()
+    var signatairesS: MutableList<Long> = mutableListOf(),
+    // v0.197 : etats etablis par la recherche : sans alliance (jamais mariee),
+    // sans posterite (aucun enfant). Ils font taire les suggestions du journal.
+    var sansAlliance: Boolean = false,
+    var sansPosterite: Boolean = false
 ) {
     // Normalisation systematique a TOUTE construction (chargement, import,
     // creation) : nom en majuscules, prenoms a l'initiale pres, dates
@@ -470,6 +474,8 @@ data class Personne(
         o.put("profession", profession)
         o.put("notesLibres", notesLibres)
         o.put("identiteVerifiee", identiteVerifiee)
+        o.put("sansAlliance", sansAlliance)
+        o.put("sansPosterite", sansPosterite)
         o.put("dateNaissance", dateNaissance)
         o.put("heureNaissance", heureNaissance)
         o.put("lieuNaissance", lieuNaissance)
@@ -721,6 +727,8 @@ data class Personne(
             p.enregistreS = o.optBoolean("enregistreS", false)
             p.enregistreD = o.optBoolean("enregistreD", false)
             p.conjointEnVieDeces = o.optBoolean("conjointEnVieDeces", true)
+            p.sansAlliance = o.optBoolean("sansAlliance", false)
+            p.sansPosterite = o.optBoolean("sansPosterite", false)
             return p
         }
     }

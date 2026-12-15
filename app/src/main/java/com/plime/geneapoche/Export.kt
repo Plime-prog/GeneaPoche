@@ -296,6 +296,9 @@ fun construireGedcom(
         if (p.identiteVerifiee == "coche" || p.identiteVerifiee == "croix") {
             lignes.add("1 _GPVERIF " + p.identiteVerifiee)
         }
+        // v0.197 : etats etablis (survivent au round-trip Heredis).
+        if (p.sansAlliance) lignes.add("1 _GPSANS 1")
+        if (p.sansPosterite) lignes.add("1 _GPPOST 1")
         // v0.196 : les blocs Geneanet recopies a la main voyagent dans le .ged (une ligne privee par entree).
         p.geneanet.filter { !it.vide() }.forEach { l -> ajouterValeur(lignes, 1, "_GPGN", l.versGedcom()) }
         // v0.98 : ROUND-TRIP COMPLET. Tous les champs GénéaPoche partent
@@ -637,6 +640,8 @@ fun importerGedcomRapporte(texte: String): ResultatImport {
         var rfn = ""
         // v0.89 : certification d'identit\u00E9 relue ("coche"/"croix").
         var verif = ""
+        // v0.197 : etats etablis relus.
+        var gpSans = false; var gpPost = false
         // v0.98 : round-trip complet - tous les champs _GP* relus.
         var gpLat = ""; var gpSit = ""; var gpDom = ""
         var gpNca = ""; var gpNcs = ""; var gpNcf = 0L; var gpCrd = ""; var gpCrf = 0L; var gpDca = ""; var gpDcs = ""; var gpDcf = 0L
@@ -736,6 +741,8 @@ fun importerGedcomRapporte(texte: String): ResultatImport {
                     }
                     // v0.89 : certification d'identit\u00E9 (export GeneaPoche).
                     "_GPVERIF" -> ind.verif = contenu.removePrefix("_GPVERIF").trim()
+                    "_GPSANS" -> ind.gpSans = true
+                    "_GPPOST" -> ind.gpPost = true
                     // v0.196 : blocs Geneanet (une ligne par entree).
                     "_GPGN" -> LienGeneanet.depuisGedcom(contenu.removePrefix("_GPGN").trim().replace("@@", "@"))?.let { ind.gpGn.add(it) }
                     // v0.98 : round-trip complet des champs GeneaPoche.
@@ -891,6 +898,7 @@ fun importerGedcomRapporte(texte: String): ResultatImport {
                 profession = ind.occu,
                 sosa = ind.rfn,
                 identiteVerifiee = if (ind.verif == "coche" || ind.verif == "croix") ind.verif else "auto",
+                sansAlliance = ind.gpSans, sansPosterite = ind.gpPost,
                 notesLibres = ind.notes.joinToString("\n\n"),
                 dateNaissance = ind.nD, heureNaissance = ind.nH, lieuNaissance = ind.nL, deptNaissance = ind.nDpt,
                 dateBapteme = ind.bD, heureBapteme = ind.bH, lieuBapteme = ind.bL, deptBapteme = ind.bDpt,

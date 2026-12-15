@@ -143,6 +143,8 @@ fun EcranPersonne(
     onNouveauTemoin: (String, Long, String, String) -> Unit,
     onRetirerTemoin: (String, Long) -> Unit,
     onBasculerSignature: (String, Long) -> Unit,
+    // v0.197 : etats etablis "sans alliance" / "sans posterite".
+    onEtatFamilial: (String, Boolean) -> Unit = { _, _ -> },
     // G\u00E9n\u00E9aPoche 2 : enregistrement d'un acte saisi depuis la fiche
     // (bloc \u00C9v\u00E9nement ou appui long sur un bloc N/B/M/S/D).
     onEnregistrerActe: (ActeSaisie) -> Unit,
@@ -361,7 +363,7 @@ fun EcranPersonne(
                     )
                 }
                 item(key = "unions") {
-                    CarteUnionsEnfants(p, personnes, onOuvrir, onAjouterEnfant = { menuEnfant = true }, onRetirer = onRetirer, onEnregistrer = { enregistrer() })
+                    CarteUnionsEnfants(p, personnes, onOuvrir, onAjouterEnfant = { menuEnfant = true }, onRetirer = onRetirer, onEnregistrer = { enregistrer() }, onEtatFamilial = onEtatFamilial)
                 }
             }
             if (ongletFiche == 1) {
