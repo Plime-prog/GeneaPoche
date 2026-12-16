@@ -1,0 +1,158 @@
+package com.plime.geneapoche
+
+import org.json.JSONArray
+import org.json.JSONObject
+import java.text.Normalizer
+
+// v0.199 : registre des recherches NEGATIVES. Partie PURE (sans Android) : modele, JSON, validation,
+// couverture d'une suggestion du journal, fusion avec une sauvegarde.
+// Une recherche negative dit : « commune X, annees A a B, actes de type T, registre R : consulte, rien trouve ».
+// Le journal ne repropose plus une recherche entierement couverte par une telle entree.
+
+const val TYPE_TOUS_ACTES = "*"
+
+data class RechercheNegative(
+    val id: Long,
+    val date: Long = 0L,            // horodatage de l'enregistrement
+    val commune: String = "",
+    val debut: String = "",         // annee (4 chiffres) ou vide = sans borne
+    val fin: String = "",
+    val typeActe: String = TYPE_TOUS_ACTES, // N B M D S ou « * » (tous les actes)
+    val registre: String = "",      // registre consulte (ex. « Etat civil, registre des naissances »)
+    val personneId: Long = 0L,      // personne a l'origine de la recherche (0 = aucune)
+    val note: String = ""
+)
+
+object RegistreNegatif {
+    val TYPES = listOf("N", "B", "M", "D", "S", TYPE_TOUS_ACTES)
+
+    fun nomType(t: String): String = when (t) {
+        "N" -> "Naissances"
+        "B" -> "Baptêmes"
+        "M" -> "Mariages"
+        "D" -> "Décès"
+        "S" -> "Sépultures"
+        else -> "Tous les actes"
+    }
+
+    private fun sansAccents(s: String): String =
+        Normalizer.normalize(s, Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").lowercase()
+
+    // « Plouguerneau (29) », « plouguerneau », « PLOUGUERNEAU, Finistère » -> « plouguerneau ».
+    fun communeNormalisee(s: String): String {
+        var t = s.trim()
+        val v = t.indexOf(',')
+        if (v >= 0) t = t.substring(0, v)
+        t = t.replace(Regex("\\(.*?\\)"), " ")
+        return sansAccents(t).replace(Regex("[^a-z0-9]+"), " ").trim()
+    }
+
+    private fun annee(s: String): Int? = s.trim().takeIf { Regex("^\\d{4}$").matches(it) }?.toInt()
+
+    // Message d'erreur en francais, ou null si l'entree est valide.
+    fun valider(commune: String, debut: String, fin: String, type: String): String? {
+        if (communeNormalisee(commune).isEmpty()) return "Indiquez la commune consultée."
+        if (type !in TYPES) return "Choisissez le type d'acte."
+        if (debut.isNotBlank() && annee(debut) == null) return "L'année de début doit comporter 4 chiffres."
+        if (fin.isNotBlank() && annee(fin) == null) return "L'année de fin doit comporter 4 chiffres."
+        val d = annee(debut); val f = annee(fin)
+        if (d != null && f != null && d > f) return "L'année de début doit précéder l'année de fin."
+        return null
+    }
+
+    // Type d'acte d'une suggestion du journal (null = non concernee : parents, sexe, groupe d'actes...).
+    fun typeDeSuggestion(cle: String): String? = when {
+        cle.startsWith("naissance") -> "N"
+        cle.startsWith("bapteme") -> "B"
+        cle.startsWith("mariage") -> "M"
+        cle.startsWith("deces") -> "D"
+        cle.startsWith("sepulture") -> "S"
+        else -> null
+    }
+
+    // Vrai si la recherche negative couvre ENTIEREMENT la recherche visee (meme commune, meme type,
+    // periode visee incluse dans la periode consultee). Une periode visee sans borne n'est couverte
+    // que par une recherche negative elle aussi sans borne de ce cote.
+    fun couvre(n: RechercheNegative, lieu: String, type: String, debut: String, fin: String): Boolean {
+        val c = communeNormalisee(lieu)
+        if (c.isEmpty() || c != communeNormalisee(n.commune)) return false
+        if (n.typeActe != TYPE_TOUS_ACTES && n.typeActe != type) return false
+        val nd = annee(n.debut) ?: Int.MIN_VALUE
+        val nf = annee(n.fin) ?: Int.MAX_VALUE
+        val sd = annee(debut) ?: Int.MIN_VALUE
+        val sf = annee(fin) ?: Int.MAX_VALUE
+        return nd <= sd && sf <= nf
+    }
+
+    fun couverte(negatives: List<RechercheNegative>, s: Suggestion): Boolean {
+        val t = typeDeSuggestion(s.cle) ?: return false
+        return negatives.any { couvre(it, s.lieu, t, s.debut, s.fin) }
+    }
+
+    // Suggestions du journal moins celles deja recherchees sans resultat.
+    fun suggestionsFiltrees(p: Personne, personnes: List<Personne>, negatives: List<RechercheNegative>): List<Suggestion> {
+        val toutes = suggestionsPour(p, personnes)
+        if (negatives.isEmpty()) return toutes
+        return toutes.filterNot { couverte(negatives, it) }
+    }
+
+    fun libelle(n: RechercheNegative): String {
+        val periode = when {
+            n.debut.isNotBlank() && n.fin.isNotBlank() -> n.debut.trim() + "–" + n.fin.trim()
+            n.debut.isNotBlank() -> "depuis " + n.debut.trim()
+            n.fin.isNotBlank() -> "jusqu'en " + n.fin.trim()
+            else -> "toutes périodes"
+        }
+        return nomType(n.typeActe) + " · " + n.commune.trim() + " · " + periode
+    }
+
+    private fun cleDoublon(n: RechercheNegative): String =
+        listOf(communeNormalisee(n.commune), n.debut.trim(), n.fin.trim(), n.typeActe, sansAccents(n.registre).trim()).joinToString("|")
+
+    fun versJson(liste: List<RechercheNegative>): String {
+        val a = JSONArray()
+        liste.forEach {
+            val o = JSONObject()
+            o.put("id", it.id); o.put("date", it.date); o.put("commune", it.commune)
+            o.put("debut", it.debut); o.put("fin", it.fin); o.put("type", it.typeActe)
+            o.put("registre", it.registre); o.put("personneId", it.personneId); o.put("note", it.note)
+            a.put(o)
+        }
+        return JSONObject().put("v", 1).put("negatives", a).toString()
+    }
+
+    fun depuisJson(json: String?): List<RechercheNegative> {
+        if (json.isNullOrBlank()) return emptyList()
+        return try {
+            val a = JSONObject(json).optJSONArray("negatives") ?: return emptyList()
+            (0 until a.length()).mapNotNull { i ->
+                val o = a.optJSONObject(i) ?: return@mapNotNull null
+                val n = RechercheNegative(
+                    id = o.optLong("id", 0L), date = o.optLong("date", 0L), commune = o.optString("commune", ""),
+                    debut = o.optString("debut", ""), fin = o.optString("fin", ""),
+                    typeActe = o.optString("type", TYPE_TOUS_ACTES).ifBlank { TYPE_TOUS_ACTES },
+                    registre = o.optString("registre", ""), personneId = o.optLong("personneId", 0L),
+                    note = o.optString("note", "")
+                )
+                if (communeNormalisee(n.commune).isEmpty()) null else n
+            }
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    // Fusion sans rien perdre ni doubler : une entree identique (commune, periode, type, registre) n'est pas rajoutee.
+    fun fusionner(base: List<RechercheNegative>, importees: List<RechercheNegative>): List<RechercheNegative> {
+        val res = base.toMutableList()
+        val vus = res.map { cleDoublon(it) }.toHashSet()
+        var prochain = (res.maxOfOrNull { it.id } ?: 0L) + 1L
+        importees.forEach { n ->
+            if (vus.add(cleDoublon(n))) {
+                val id = if (res.any { it.id == n.id } || n.id <= 0L) prochain++ else n.id
+                if (id >= prochain) prochain = id + 1
+                res.add(n.copy(id = id))
+            }
+        }
+        return res
+    }
+}

@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 16 décembre 2026 (v0.198). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 16 décembre 2026 (v0.199). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (86 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (72 fichiers, 523 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (90 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (73 fichiers, 541 tests).
 
 ## Couches
 
@@ -55,6 +55,12 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.199
+
+- `RegistreNegatif.kt` (pur) : `RechercheNegative` (commune, période, type d'acte, registre), validation, `couvre` (même commune normalisée, même type ou « tous les actes », période visée incluse), `suggestionsFiltrees` (utilisée par `completerJournal`), JSON et fusion sans doublon. `ModeleNegatives.kt` : état observable, fichier chiffré `negatives.bin` (chargé au déverrouillage, vidé au verrouillage), clé `negatives` dans la sauvegarde `.gpbak`. `NegativesUi.kt` : écran Journal > Négatives et dialogue pré-rempli.
+- Une recherche de type « acte » (naissance, baptême, mariage, décès, sépulture) sans lieu connu n'est jamais couverte ; les recherches groupées (`actes_enreg`), parents, enfants, conjoint ne sont pas concernées.
+- `EcranPin.kt` + `EmpreinteDessin.kt` : bouton d'empreinte rond (empreinte de pouce dessinée) ; `BiographieUi.kt` : « Sans postérité » dans Enfant(s).
 
 ## Ajouts v0.198
 

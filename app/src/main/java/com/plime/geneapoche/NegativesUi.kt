@@ -1,0 +1,131 @@
+package com.plime.geneapoche
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+// v0.199 : registre des recherches negatives (Journal > Recherches > Négatives).
+
+// Valeurs proposees d'emblee dans le dialogue (depuis une recherche du journal).
+data class PreRemplissageNegatif(
+    val commune: String = "",
+    val debut: String = "",
+    val fin: String = "",
+    val type: String = TYPE_TOUS_ACTES,
+    val personneId: Long = 0L
+)
+
+@Composable
+fun DialogueNegative(
+    modele: ModeleNegatives,
+    initial: PreRemplissageNegatif,
+    onFermer: () -> Unit
+) {
+    var commune by remember { mutableStateOf(initial.commune) }
+    var debut by remember { mutableStateOf(initial.debut) }
+    var fin by remember { mutableStateOf(initial.fin) }
+    var type by remember { mutableStateOf(initial.type) }
+    var registre by remember { mutableStateOf("") }
+    var note by remember { mutableStateOf("") }
+    var erreur by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onFermer,
+        title = { Text("Recherche sans résultat") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    "Notez ce que vous avez consulté sans rien trouver : le journal ne reproposera plus une recherche entièrement couverte.",
+                    fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                OutlinedTextField(commune, { commune = it; erreur = "" }, label = { Text("Commune consultée") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(debut, { debut = it.take(4); erreur = "" }, label = { Text("De (année)") }, singleLine = true, modifier = Modifier.weight(1f))
+                    OutlinedTextField(fin, { fin = it.take(4); erreur = "" }, label = { Text("À (année)") }, singleLine = true, modifier = Modifier.weight(1f))
+                }
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    RegistreNegatif.TYPES.forEach { t ->
+                        FilterChip(selected = type == t, onClick = { type = t; erreur = "" }, label = { Text(RegistreNegatif.nomType(t)) })
+                    }
+                }
+                OutlinedTextField(registre, { registre = it }, label = { Text("Registre consulté (cote, série, tables…)") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(note, { note = it }, label = { Text("Note") }, minLines = 2, modifier = Modifier.fillMaxWidth())
+                if (erreur.isNotEmpty()) Text(erreur, color = CouleurRouge, fontSize = 12.sp)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val e = modele.ajouter(commune, debut, fin, type, registre, initial.personneId, note)
+                if (e == null) onFermer() else erreur = e
+            }) { Text("Enregistrer") }
+        },
+        dismissButton = { TextButton(onClick = onFermer) { Text("Annuler") } }
+    )
+}
+
+@Composable
+fun EcranNegatives(modele: ModeleNegatives, personnes: List<Personne>) {
+    var ajout by remember { mutableStateOf(false) }
+    var aSupprimer by remember { mutableStateOf<RechercheNegative?>(null) }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).verticalScroll(rememberScrollState())) {
+        Text(
+            "Recherches effectuées sans résultat : commune, période, type d'acte et registre. Le journal ne repropose pas une recherche entièrement couverte (même commune, même type d'acte, période incluse).",
+            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 6.dp)
+        )
+        Button(onClick = { ajout = true }, Modifier.fillMaxWidth()) { Text("Ajouter une recherche sans résultat") }
+        if (modele.liste.isEmpty()) {
+            Text("Aucune recherche négative enregistrée.", fontSize = 13.sp, color = GrisManquant, modifier = Modifier.padding(vertical = 12.dp))
+        }
+        modele.liste.sortedByDescending { it.date }.forEach { n ->
+            Card(
+                Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                border = BorderStroke(1.dp, Color(0xFF9CBF9A))
+            ) {
+                Column(Modifier.fillMaxWidth().padding(10.dp)) {
+                    Text(RegistreNegatif.libelle(n), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    if (n.registre.isNotBlank()) Text("Registre : " + n.registre, fontSize = 12.sp)
+                    val pers = if (n.personneId != 0L) personneParId(personnes, n.personneId) else null
+                    if (pers != null) Text("Pour : " + pers.titre(), fontSize = 12.sp)
+                    if (n.note.isNotBlank()) Text(n.note, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (n.date > 0L) Text("Enregistrée le " + formaterDateHeure(n.date), fontSize = 11.sp, color = Color.Gray)
+                    TextButton(onClick = { aSupprimer = n }) { Text("Supprimer", fontSize = 12.sp) }
+                }
+            }
+        }
+    }
+    if (ajout) DialogueNegative(modele, PreRemplissageNegatif(), onFermer = { ajout = false })
+    aSupprimer?.let { n ->
+        AlertDialog(
+            onDismissRequest = { aSupprimer = null },
+            title = { Text("Supprimer cette recherche négative ?") },
+            text = { Text(RegistreNegatif.libelle(n) + "\n\nLes recherches qu'elle couvrait pourront être reproposées par le journal.") },
+            confirmButton = { TextButton(onClick = { modele.supprimer(n.id); aSupprimer = null }) { Text("Supprimer") } },
+            dismissButton = { TextButton(onClick = { aSupprimer = null }) { Text("Annuler") } }
+        )
+    }
+}

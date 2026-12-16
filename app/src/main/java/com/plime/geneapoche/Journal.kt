@@ -702,12 +702,12 @@ fun EcranJournal(
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         FilterChip(selected = vueJournal == 0, onClick = { onVueJournal(0) }, label = { Text("Synth\u00E8se") })
-        FilterChip(selected = vueJournal == 1 || vueJournal == 3 || vueJournal == 4 || vueJournal == 5, onClick = { onVueJournal(1) }, label = { Text("Recherches") })
+        FilterChip(selected = vueJournal == 1 || vueJournal == 3 || vueJournal == 4 || vueJournal == 5 || vueJournal == 7, onClick = { onVueJournal(1) }, label = { Text("Recherches") })
         FilterChip(selected = vueJournal == 6, onClick = { onVueJournal(6) }, label = { Text("Notes") })
         FilterChip(selected = vueJournal == 2, onClick = { onVueJournal(2) }, label = { Text("Stat.") })
     }
     // v0.156 : "5 du jour" et "Manques" sont des sous-vues de Recherches.
-    if (vueJournal == 1 || vueJournal == 3 || vueJournal == 4 || vueJournal == 5) {
+    if (vueJournal == 1 || vueJournal == 3 || vueJournal == 4 || vueJournal == 5 || vueJournal == 7) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -716,6 +716,7 @@ fun EcranJournal(
             FilterChip(selected = vueJournal == 3, onClick = { onVueJournal(3) }, label = { Text("5 du jour") })
             FilterChip(selected = vueJournal == 5, onClick = { onVueJournal(5) }, label = { Text("T\u00E2ches") })
             FilterChip(selected = vueJournal == 4, onClick = { onVueJournal(4) }, label = { Text("Manques") })
+            FilterChip(selected = vueJournal == 7, onClick = { onVueJournal(7) }, label = { Text("N\u00E9gatives") })
         }
     }
     if (vueJournal == 6) {
@@ -727,6 +728,12 @@ fun EcranJournal(
                 onOuvrirPersonne = onOuvrirPersonne, onOuvrirRecherche = onOuvrirRecherche,
                 onOuvrirSources = onOuvrirSources
             )
+        }
+    } else
+    if (vueJournal == 7) {
+        val modeleNeg = LocalModeleNegatives.current
+        Column(Modifier.weight(1f)) {
+            if (modeleNeg != null) EcranNegatives(modeleNeg, personnes)
         }
     } else
     if (vueJournal == 5) {
@@ -1357,6 +1364,17 @@ fun CarteRecherche(
                 "Enregistr\u00E9e le " + formaterDateHeure(piste.enCoursDate),
                 fontSize = 11.sp, color = Color.Gray
             )
+            // v0.199 : recherche faite sans resultat -> registre des recherches negatives (champs preremplis).
+            val modeleNeg = LocalModeleNegatives.current
+            if (modeleNeg != null && lettreEvenement.isNotEmpty()) {
+                var dialogueNeg by remember(piste.id) { mutableStateOf(false) }
+                TextButton(onClick = { dialogueNeg = true }) { Text("Rien trouv\u00E9 : l'ajouter au registre") }
+                if (dialogueNeg) DialogueNegative(
+                    modeleNeg,
+                    PreRemplissageNegatif(piste.lieu, piste.debut, piste.fin, lettreEvenement, piste.personneId),
+                    onFermer = { dialogueNeg = false }
+                )
+            }
         }
     }
 }

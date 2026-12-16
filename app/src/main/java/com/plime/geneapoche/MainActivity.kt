@@ -208,6 +208,8 @@ fun AppEcran(
     var notesLibres by remember { mutableStateOf("") } // v0.187 : lu apres le deverrouillage
     // v0.185 : carnets de notes (menu Journal > Notes), partages par toute l'application.
     val modeleNotes = remember { ModeleNotes(ctx) }
+    // v0.199 : registre des recherches negatives (chiffre, charge au deverrouillage).
+    val modeleNegatives = remember { ModeleNegatives(ctx) }
     // G\u00E9n\u00E9aPoche 12 (12.1) : sauvegarde automatique .gpbak dans un
     // dossier choisi apr\u00E8s N modifications + cl\u00E9 de r\u00E9cup\u00E9ration.
     var dossierSauvegarde by remember { mutableStateOf(Stockage.lireDossierSauvegarde(ctx)) }
@@ -301,6 +303,7 @@ fun AppEcran(
         val maintenant = System.currentTimeMillis()
         val aRetirer = mutableListOf<Piste>()
         val suggestionsMemo = HashMap<Long, Set<String>>()  // v0.169 : une fois par personne
+        val negs = modeleNegatives.liste.toList()  // v0.199 : recherches deja faites sans resultat
         pistes.filter { !it.faite }.forEach { ps ->
             // G2-17 : les rapports d'integrite restent dans le journal
             // jusqu'a leur suppression manuelle.
@@ -313,7 +316,7 @@ fun AppEcran(
             // restent ouvertes jusqu'a re-validation manuelle.
             if (ps.categorie.startsWith("verif_") && pers != null) return@forEach
             val encoreManquante = pers != null &&
-                suggestionsMemo.getOrPut(pers.id) { suggestionsPour(pers, personnes).map { it.cle }.toHashSet() }
+                suggestionsMemo.getOrPut(pers.id) { RegistreNegatif.suggestionsFiltrees(pers, personnes, negs).map { it.cle }.toHashSet() }
                     .contains(ps.categorie)
             if (pers == null || !encoreManquante) {
                 aRetirer.add(ps)
@@ -331,7 +334,7 @@ fun AppEcran(
         for (ps in pistes.toList()) if (!ps.faite) categoriesParPersonne.getOrPut(ps.personneId) { HashSet() }.add(ps.categorie)
         personnes.filter { personnesTouchees == null || it.id in personnesTouchees!! }.forEach { p ->
             val existantes: Set<String> = categoriesParPersonne[p.id] ?: emptySet()
-            suggestionsPour(p, personnes).forEach { s ->
+            RegistreNegatif.suggestionsFiltrees(p, personnes, negs).forEach { s ->
                 if (categoriesIgnorees.contains(p.id.toString() + "|" + s.cle)) return@forEach
                 if (s.cle !in existantes) aCreer.add(p.id to s)
             }
@@ -389,6 +392,7 @@ fun AppEcran(
         val citC = citations.toList()
         val notesC = notesLibres
         val carnetsC = modeleNotes.versJson()
+        val negativesC = modeleNegatives.versJson()
         occupation = "Sauvegarde automatique..."
         scopeTravail.launch(Dispatchers.IO) {
             try {
@@ -401,7 +405,7 @@ fun AppEcran(
                 )
                 var ok = false
                 if (uri != null) {
-                    ok = Sauvegarde.exporter(ctx, uri, phrase, persC, pisC, srcC, citC, notesC, carnetsC)
+                    ok = Sauvegarde.exporter(ctx, uri, phrase, persC, pisC, srcC, citC, notesC, carnetsC, negativesC)
                 }
                 withContext(Dispatchers.Main) {
                     Stockage.razCompteurSauvegarde(ctx)
@@ -906,6 +910,9 @@ fun AppEcran(
         }
         enregistrer()
     }
+
+    // v0.199 : tout changement du registre des recherches negatives resynchronise le journal.
+    modeleNegatives.surChangement = { enregistrer(false) }
 
     // v0.197 / v0.198 : etats etablis « sans alliance » / « sans posterite » ; les recherches
     // correspondantes encore ouvertes disparaissent aussitot (journal resynchronise pour cette personne).
@@ -1464,9 +1471,10 @@ fun AppEcran(
         occupation = "Sauvegarde .gpbak en cours..."
         val notesC = notesLibres
         val carnetsC = modeleNotes.versJson()
+        val negativesC = modeleNegatives.versJson()
         scopeTravail.launch(Dispatchers.IO) {
             try {
-                if (Sauvegarde.exporter(ctx, uri, phrase, personnes, pistes, sources.toList(), citations.toList(), notesC, carnetsC)) {
+                if (Sauvegarde.exporter(ctx, uri, phrase, personnes, pistes, sources.toList(), citations.toList(), notesC, carnetsC, negativesC)) {
                     // 12.2 : rappel de suppression du fichier partag\u00E9.
                     Stockage.noterFichierPartage(ctx, uri.lastPathSegment?.substringAfterLast('/') ?: "sauvegarde .gpbak")
                     withContext(Dispatchers.Main) {
@@ -1524,6 +1532,7 @@ fun AppEcran(
                     }
                     // v0.185 : carnets de notes de la sauvegarde, fusionnes sans rien perdre.
                     modeleNotes.fusionnerDepuis(contenu.carnets)
+                    modeleNegatives.fusionnerDepuis(contenu.negatives)
                     // Chantier 12.0 : les anciennes sauvegardes contenaient des
                     // actes stockes ; leurs coches "Enregistre" sont posees sur
                     // les fiches correspondantes (une par type d'acte).
@@ -2260,10 +2269,11 @@ fun AppEcran(
             }
             // v0.187 : notes libres et carnets (chiffres) ne se lisent qu'APRES le deverrouillage.
             val notesCarnets = withContext(Dispatchers.IO) {
-                Stockage.lireNotesLibres(ctx) to modeleNotes.lireFichier()
+                Triple(Stockage.lireNotesLibres(ctx), modeleNotes.lireFichier(), modeleNegatives.lireFichier())
             }
             notesLibres = notesCarnets.first
             modeleNotes.appliquer(notesCarnets.second)
+            modeleNegatives.appliquer(notesCarnets.third)
             val rp = charges.first
             val rj = charges.second
             val rs = charges.third
@@ -2360,6 +2370,7 @@ fun AppEcran(
             pileFiches.clear()
             notesLibres = ""
             modeleNotes.vider()
+            modeleNegatives.vider()
             // v0.152 : le dernier ecran est retrouve apres le deverrouillage.
             if (idOuvert != 0L) modele.ficheAvantVerrou = idOuvert
             idOuvert = 0L
@@ -2436,6 +2447,7 @@ fun AppEcran(
         Box {
         CompositionLocalProvider(
             LocalModeleNotes provides modeleNotes,
+            LocalModeleNegatives provides modeleNegatives,
             LocalOuvrirNote provides { cle: String -> modeleNotes.demande = cle }
         ) {
         EcranApplication(

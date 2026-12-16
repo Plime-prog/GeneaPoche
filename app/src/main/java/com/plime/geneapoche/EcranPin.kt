@@ -2,6 +2,7 @@ package com.plime.geneapoche
 
 import android.content.Context
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -47,6 +48,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -400,8 +402,27 @@ fun EcranPin(ctx: Context, onDeverrouille: () -> Unit) {
                 )
             }
             if (bio) {
-                Button(onClick = { lancerBiometrie() }, enabled = !travail && blocage == 0L, modifier = Modifier.fillMaxWidth()) {
-                    Text("Utiliser l'empreinte")
+                // v0.199 : grand bouton rond, empreinte de pouce dessinee.
+                val actif = !travail && blocage == 0L
+                androidx.compose.foundation.layout.Column(
+                    Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Box(
+                        Modifier
+                            .size(168.dp)
+                            .clip(CircleShape)
+                            .background(if (actif) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
+                            .clickable(enabled = actif) { lancerBiometrie() }
+                            .semantics { contentDescription = "Utiliser l'empreinte" },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        EmpreintePouce(
+                            couleur = if (actif) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            taille = 128.dp
+                        )
+                    }
+                    Text("Utiliser l'empreinte", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
                 }
             }
             TextButton(onClick = { modeClavier = !modeClavier; erreur = "" }) {
