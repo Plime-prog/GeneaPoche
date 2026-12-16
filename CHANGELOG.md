@@ -1,5 +1,14 @@
 # Historique des versions
 
+## v0.198 — Revue de la v0.197 : états établis fiabilisés
+
+- **Correction** : après « Sans alliance » / « Sans postérité », les recherches correspondantes **restaient ouvertes** (notamment le mariage, resté dans la recherche groupée « Retrouver les actes non enregistrés »). Le mariage n'est plus évalué pour une personne sans alliance ; le journal de la fiche est resynchronisé aussitôt.
+- **Correction** : un état devenu faux (un conjoint ou un enfant ajouté ensuite) est ignoré par le journal, n'affiche plus de ✓ et est effacé à l'enregistrement ; retirer ensuite le conjoint fait renaître la recherche.
+- **Correction** : l'import d'une base (fusion avec une fiche déjà connue) reprend les états « sans alliance / sans postérité » sans jamais contredire la base.
+- **Français** : messages de refus accentués et nettoyage d'un commentaire corrompu.
+- **Tests** : 25 nouveaux tests JVM (refus/acceptation, recherches groupées, jeunes, indépendance entre personnes, nettoyage, GEDCOM aller-retour, fusion) ; total 523.
+- À confirmer sur téléphone ; sauvegarde `.gpbak` avant installation.
+
 ## v0.197 — Sans alliance, sans postérité
 
 - **Nouveauté** : sur la fiche, bloc Conjoint(s)/Enfants, deux états à cocher : **Sans alliance** et **Sans postérité**, pour clôturer explicitement une personne dont les recherches sont terminées (par exemple un Sosa sans union ni enfant connus).

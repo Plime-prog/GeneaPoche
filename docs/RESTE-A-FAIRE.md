@@ -1,4 +1,4 @@
-# Reste à faire — état au 15 décembre 2026 (v0.197 : états sans alliance / sans postérité)
+# Reste à faire — état au 16 décembre 2026 (v0.198 : états sans alliance / sans postérité fiabilisés)
 
 *Récapitulatif honnête : ce qui est fait, ce qui reste, ce qui n'est pas vérifié. Mis à jour à chaque version. Révision complète du 10 décembre 2026 (code, CHANGELOG, documents, dépôt comparés un à un).*
 

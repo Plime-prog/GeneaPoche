@@ -56,6 +56,9 @@ fun fusionnerImportees(
             if (doublon.lieuSepulture.isBlank()) doublon.lieuSepulture = imp.lieuSepulture
             if (doublon.deptSepulture.isBlank()) doublon.deptSepulture = imp.deptSepulture
             if (doublon.profession.isBlank()) doublon.profession = imp.profession
+            // v0.198 : etats familiaux etablis repris de la fiche importee (sauf s'ils contredisent la base).
+            if (imp.sansAlliance && doublon.conjoint == 0L && doublon.conjointsSupp.isEmpty()) doublon.sansAlliance = true
+            if (imp.sansPosterite && doublon.enfants.isEmpty()) doublon.sansPosterite = true
             if (doublon.notesLibres.isBlank()) doublon.notesLibres = imp.notesLibres
             // v0.196 : blocs Geneanet de la personne importee ajoutes s'ils n'existent pas deja (meme auteur + meme texte).
             imp.geneanet.forEach { gI ->

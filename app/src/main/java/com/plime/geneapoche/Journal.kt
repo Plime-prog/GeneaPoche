@@ -391,7 +391,8 @@ fun suggestionsPour(p: Personne, personnes: List<Personne>): List<Suggestion> {
 
     evenement("naissance", "N", LibellesNaissance, champsEvenement(p, "N"), true, strN, strN)
     evenement("bapteme", "B", LibellesBapteme, champsEvenement(p, "B"), p.blocsOuverts.contains("bapteme") || p.dateBapteme.isNotBlank() || p.heureBapteme.isNotBlank() || p.lieuBapteme.isNotBlank(), strN, strN)
-    evenement("mariage", "M", LibellesMariage, champsEvenement(p, "M"), !jeunesse, mDebut, mFin)
+    // v0.198 : « sans alliance » retire AUSSI le mariage de l'acte groupe « actes_enreg ».
+    evenement("mariage", "M", LibellesMariage, champsEvenement(p, "M"), !jeunesse && !p.sansAllianceEffectif(), mDebut, mFin)
     // Deces et sepulture : uniquement si la personne peut avoir plus de 100 ans.
     evenement("deces", "D", LibellesDeces, champsEvenement(p, "D"), decesPossible, dDebut, dFin)
     evenement("sepulture", "S", LibellesSepulture, champsEvenement(p, "S"), decesPossible && (p.blocsOuverts.contains("sepulture") || p.dateSepulture.isNotBlank() || p.heureSepulture.isNotBlank() || p.lieuSepulture.isNotBlank()), dDebut, dFin)
@@ -430,22 +431,16 @@ fun suggestionsPour(p: Personne, personnes: List<Personne>): List<Suggestion> {
     // v0.84 : ni recherche de conjoint ni d'enfants pour un vivant de
     // moins de 30 ans, ni pour une personne decedee avant 25 ans.
     if (!jeunesse) {
-        if (p.conjoint == 0L && p.conjointsSupp.isEmpty() && !p.sansAlliance) {
+        if (p.conjoint == 0L && p.conjointsSupp.isEmpty() && !p.sansAllianceEffectif()) {
             ajouter("conjoint", "Rechercher le conjoint de " + titreCourt(p), "C", "", "", mDebut, mFin)
         }
-        if (p.enfants.isEmpty() && !p.sansPosterite) {
+        if (p.enfants.isEmpty() && !p.sansPosteriteEffectif()) {
             val anneeM = anneeDe(p.dateMariage)
             val debut = anneeM?.toString() ?: ""
             val fin = anneeM?.let { (it + 25).toString() } ?: ""
             ajouter("enfants", "Rechercher les enfants de " + titreCourt(p) + (if (debut.isNotEmpty()) { " (apr\u00E8s le mariage de " + debut + ")" } else { "" }), "A", debut = debut, fin = fin)
         }
     }
-
-    // v0.197 : les etats etablis font taire les suggestions correspondantes
-    // (les recherches deja ouvertes sont archivees automatiquement, la
-    // suggestion n'existant plus).
-    if (p.sansAlliance) res.removeAll { it.cle == "conjoint" || it.cle.startsWith("mariage") }
-    if (p.sansPosterite) res.removeAll { it.cle == "enfants" }
 
     return res
 }
@@ -1450,3 +1445,42 @@ fun LigneRechercheCompacte(
 
 private val RXJ_JMA = Regex("^(\\d{1,2})/(\\d{1,2})/(\\d{4})$")
 private val RXJ_CP = Regex(", (\\d{5}|2[AB]\\d{3})(,|$)")
+
+
+// v0.198 : etats familiaux etablis. Un etat « sans alliance » / « sans posterite » n'a de sens que
+// tant qu'aucun conjoint / aucun enfant n'est enregistre : sinon il est perime et ignore.
+fun Personne.sansAllianceEffectif(): Boolean = sansAlliance && conjoint == 0L && conjointsSupp.isEmpty()
+fun Personne.sansPosteriteEffectif(): Boolean = sansPosterite && enfants.isEmpty()
+
+// Applique un etat familial (cle « alliance » ou « posterite »). Renvoie un message de refus, ou null si
+// l'etat a ete applique. Retirer un etat (valeur = false) est toujours permis.
+fun appliquerEtatFamilial(p: Personne, cle: String, valeur: Boolean): String? {
+    when (cle) {
+        "alliance" -> {
+            if (valeur && (p.conjoint != 0L || p.conjointsSupp.isNotEmpty())) {
+                return "Retirez d\u2019abord le conjoint pour marquer \u00AB sans alliance \u00BB."
+            }
+            p.sansAlliance = valeur
+        }
+        "posterite" -> {
+            if (valeur && p.enfants.isNotEmpty()) {
+                return "Retirez d\u2019abord les enfants pour marquer \u00AB sans post\u00E9rit\u00E9 \u00BB."
+            }
+            p.sansPosterite = valeur
+        }
+        else -> return "\u00C9tat familial inconnu."
+    }
+    return null
+}
+
+// Efface les etats perimes (conjoint ou enfant ajoute apres coup). Renvoie le nombre de fiches corrigees.
+fun nettoyerEtatsFamiliaux(personnes: List<Personne>): Int {
+    var n = 0
+    for (p in personnes) {
+        var change = false
+        if (p.sansAlliance && !p.sansAllianceEffectif()) { p.sansAlliance = false; change = true }
+        if (p.sansPosterite && !p.sansPosteriteEffectif()) { p.sansPosterite = false; change = true }
+        if (change) n++
+    }
+    return n
+}
