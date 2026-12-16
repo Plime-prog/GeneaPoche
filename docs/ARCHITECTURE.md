@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 14 décembre 2026 (v0.196). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 16 décembre 2026 (v0.198). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (86 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (71 fichiers, 498 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (86 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (72 fichiers, 523 tests).
 
 ## Couches
 
@@ -55,6 +55,16 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.198
+
+- `Journal.kt` : `sansAllianceEffectif()` / `sansPosteriteEffectif()` (un état n'est valable que sans conjoint / sans enfant), `appliquerEtatFamilial` (règle de refus testable hors interface), `nettoyerEtatsFamiliaux` (efface les états périmés à chaque enregistrement). Le mariage n'est plus évalué du tout pour une personne « sans alliance » (il disparaît aussi de la recherche groupée `actes_enreg`).
+- `MainActivity.marquerEtatFamilial` resynchronise le journal de la personne touchée (`personnesTouchees`) ; `ImportBase.kt` reprend les états de la fiche importée sans contredire la base.
+- Tests : `EtatFamilialApprofondiTest` (25 tests).
+
+## Ajouts v0.197
+
+- Champs `Personne.sansAlliance` / `sansPosterite` (JSON, balises GEDCOM privées `_GPSANS` / `_GPPOST`), boutons dans la carte Conjoint(s) (`BiographieUi.kt`).
 
 ## Ajouts v0.196
 

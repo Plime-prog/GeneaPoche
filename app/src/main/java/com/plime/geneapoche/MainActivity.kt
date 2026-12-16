@@ -484,6 +484,7 @@ fun AppEcran(
                 ?: 0L
             renumeroter(personnes, cujusId, sosaCujus)
         }
+        nettoyerEtatsFamiliaux(personnes)  // v0.198 : etats perimes (conjoint/enfant ajoute apres coup)
         completerJournal(personnesTouchees)
         // G5 : serialisation puis comparaison au cache : seuls les fichiers
         // dont le texte a change sont rechiffres et reecrits sur le disque.
@@ -906,26 +907,15 @@ fun AppEcran(
         enregistrer()
     }
 
-    // Saisie d'un parent     // v0.197 : etats etablis "sans alliance" / "sans posterite" ; le journal
-    // archive tout seul les recherches correspondantes (suggestion disparue).
+    // v0.197 / v0.198 : etats etablis « sans alliance » / « sans posterite » ; les recherches
+    // correspondantes encore ouvertes disparaissent aussitot (journal resynchronise pour cette personne).
     fun marquerEtatFamilial(p: Personne, cle: String, valeur: Boolean) {
-        when (cle) {
-            "alliance" -> {
-                if (valeur && (p.conjoint != 0L || p.conjointsSupp.isNotEmpty())) {
-                    message = "Retirez d'abord le conjoint pour marquer sans alliance."
-                    return
-                }
-                p.sansAlliance = valeur
-            }
-            "posterite" -> {
-                if (valeur && p.enfants.isNotEmpty()) {
-                    message = "Retirez d'abord les enfants pour marquer sans posterite."
-                    return
-                }
-                p.sansPosterite = valeur
-            }
+        val refus = appliquerEtatFamilial(p, cle, valeur)
+        if (refus != null) {
+            message = refus
+            return
         }
-        enregistrer()
+        enregistrer(recalculNumerotation = false, personnesTouchees = setOf(p.id))
     }
 
     // Saisie d'un parent depuis le bloc Naissance : anti-doublon strict sur

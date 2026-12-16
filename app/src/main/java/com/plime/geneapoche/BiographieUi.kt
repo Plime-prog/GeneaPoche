@@ -169,24 +169,24 @@ fun CarteUnionsEnfants(
     ) {
         // v0.197 : etats etablis ; ils arretent les suggestions du journal.
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = { onEtatFamilial("alliance", !p.sansAlliance) }) {
+            TextButton(onClick = { onEtatFamilial("alliance", !p.sansAllianceEffectif()) }) {
                 Text(
-                    (if (p.sansAlliance) "✓ " else "") + "Sans alliance",
+                    (if (p.sansAllianceEffectif()) "✓ " else "") + "Sans alliance",
                     fontSize = 12.sp,
-                    color = if (p.sansAlliance) CouleurVertFonce else MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (p.sansAllianceEffectif()) CouleurVertFonce else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            TextButton(onClick = { onEtatFamilial("posterite", !p.sansPosterite) }) {
+            TextButton(onClick = { onEtatFamilial("posterite", !p.sansPosteriteEffectif()) }) {
                 Text(
-                    (if (p.sansPosterite) "✓ " else "") + "Sans postérité",
+                    (if (p.sansPosteriteEffectif()) "✓ " else "") + "Sans postérité",
                     fontSize = 12.sp,
-                    color = if (p.sansPosterite) CouleurVertFonce else MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (p.sansPosteriteEffectif()) CouleurVertFonce else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
-        if (p.sansAlliance || p.sansPosterite) {
+        if (p.sansAllianceEffectif() || p.sansPosteriteEffectif()) {
             Text(
-                "État établi : les recherches correspondantes sont archivées.",
+                "État établi : les recherches correspondantes sont retirées du journal.",
                 fontSize = 11.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
