@@ -106,11 +106,13 @@ object Sauvegarde {
         // v0.139 : bloc Notes de l'onglet Recherches.
         notes: String = "",
         // v0.185 : carnets de notes (JSON ; absent des anciennes sauvegardes).
-        carnets: String = ""
+        carnets: String = "",
+        // v0.199 : registre des recherches negatives (JSON ; absent des anciennes sauvegardes).
+        negatives: String = ""
     ): Boolean {
         return try {
             if (phrase.length < 6) return false
-            val clair = jsonSauvegarde(personnes, pistes, sources, citations, notes, carnets).toByteArray(Charsets.UTF_8)
+            val clair = jsonSauvegarde(personnes, pistes, sources, citations, notes, carnets, negatives).toByteArray(Charsets.UTF_8)
             val chiffre = chiffrerOctets(phrase, clair) ?: return false
             // v0.132 : ecriture verifiee (voir FichierExport), fichier vide supprime si echec.
             val erreur = FichierExport.ecrire(ctx, uri, chiffre)
@@ -124,7 +126,7 @@ object Sauvegarde {
     // v0.139 : construction du contenu clair, separee pour etre testee sans Android.
     fun jsonSauvegarde(
         personnes: List<Personne>, pistes: List<Piste>, sources: List<Source>,
-        citations: List<Citation>, notes: String, carnets: String = ""
+        citations: List<Citation>, notes: String, carnets: String = "", negatives: String = ""
     ): String {
         val racine = JSONObject()
         val jp = JSONArray()
@@ -137,6 +139,7 @@ object Sauvegarde {
         racine.put("citations", citationsVersJson(citations))
         racine.put("notes", notes)
         if (carnets.isNotBlank()) racine.put("carnets", carnets)
+        if (negatives.isNotBlank()) racine.put("negatives", negatives)
         return racine.toString()
     }
 
@@ -164,7 +167,9 @@ object Sauvegarde {
         // v0.139 : null = sauvegarde plus ancienne, sans bloc Notes.
         val notes: String? = null,
         // v0.185 : carnets de notes (JSON), null = sauvegarde plus ancienne.
-        val carnets: String? = null
+        val carnets: String? = null,
+        // v0.199 : registre des recherches negatives (JSON), null = sauvegarde plus ancienne.
+        val negatives: String? = null
     )
 
     // v0.108 : lecture par flux avec plafond ; null si le flux depasse la limite.
@@ -226,7 +231,8 @@ object Sauvegarde {
                 sourcesDepuisJson(racine.optJSONArray("sources")),
                 citationsDepuisJson(racine.optJSONArray("citations")),
                 if (racine.has("notes")) racine.optString("notes", "") else null,
-                if (racine.has("carnets")) racine.optString("carnets", "") else null
+                if (racine.has("carnets")) racine.optString("carnets", "") else null,
+                if (racine.has("negatives")) racine.optString("negatives", "") else null
             )
         } catch (e: Exception) {
             null

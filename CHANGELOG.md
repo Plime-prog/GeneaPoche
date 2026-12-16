@@ -1,5 +1,15 @@
 # Historique des versions
 
+## v0.199 — Registre des recherches négatives
+
+- **Nouveauté** : **Journal > Recherches > Négatives**. On y note une recherche effectuée sans résultat : commune, années (de… à…), type d'acte (naissances, baptêmes, mariages, décès, sépultures ou tous les actes), registre consulté, note. Le journal ne repropose plus une recherche **entièrement couverte** (même commune, même type d'acte, période visée comprise dans la période consultée) ; supprimer l'entrée la fait revenir.
+- Sur chaque recherche du journal, bouton **« Rien trouvé : l'ajouter au registre »** (commune, période et type déjà remplis).
+- Le registre est chiffré comme le reste, **inclus dans les sauvegardes .gpbak** (fusionné sans doublon à la restauration). Rien ne quitte le téléphone.
+- **Fiche** : « Sans postérité » est déplacé dans le bloc **Enfant(s)** ; « Sans alliance » reste dans Conjoint(s).
+- **Déverrouillage** : grand bouton rond avec une empreinte de pouce dessinée.
+- **Tests** : 18 nouveaux tests JVM ; total 541.
+- À confirmer sur téléphone (aspect de l'empreinte, dialogue, puces du Journal) ; sauvegarde `.gpbak` avant installation.
+
 ## v0.198 — Revue de la v0.197 : états établis fiabilisés
 
 - **Correction** : après « Sans alliance » / « Sans postérité », les recherches correspondantes **restaient ouvertes** (notamment le mariage, resté dans la recherche groupée « Retrouver les actes non enregistrés »). Le mariage n'est plus évalué pour une personne sans alliance ; le journal de la fiche est resynchronisé aussitôt.

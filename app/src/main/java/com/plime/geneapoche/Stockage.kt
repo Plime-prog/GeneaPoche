@@ -34,6 +34,7 @@ object Stockage {
     private const val FICHIER_SOURCES = "sources.bin"
     private const val FICHIER_NOTES = "notes_libres.bin"
     private const val FICHIER_CARNETS = "carnets.bin"
+    private const val FICHIER_NEGATIVES = "negatives.bin"
     private const val FICHIER_ACTES = "actes.bin"
     private const val DOSSIER_IMAGES = "actes_img"
     private const val ANCIEN_FICHIER_CLAIR = "personnes.json"
@@ -490,6 +491,16 @@ object Stockage {
         }
 
     fun sauverCarnets(ctx: Context, texte: String): Boolean = ecrireFichierChiffre(ctx, FICHIER_CARNETS, texte)
+
+    // v0.199 : registre des recherches negatives (un seul texte JSON chiffre, meme lecture que les carnets).
+    fun lireNegatives(ctx: Context): String =
+        try {
+            lireChiffreToutOuRien(ctx, FICHIER_NEGATIVES) { texte -> mutableListOf(texte) }.liste.firstOrNull() ?: ""
+        } catch (e: Exception) {
+            ""
+        }
+
+    fun sauverNegatives(ctx: Context, texte: String): Boolean = ecrireFichierChiffre(ctx, FICHIER_NEGATIVES, texte)
 
     private fun ecrireFichierChiffre(ctx: Context, nom: String, texte: String): Boolean {
         return try {

@@ -19,6 +19,7 @@ Périmètre : France uniquement, actes N/B/M/D/S.
 - **Fiches par événements** : N/B/M/D/S regroupés dans l'ordre généalogique NBMDS, éditable par appui long via la saisie d'acte pré-remplie depuis la fiche.
 - **Saisie d'acte** : témoins, coche « Signe » derrière chaque personne citée, prêtre, officier d'état civil, transcription, conjoint survivant ou décédé persisté sur les actes D/S, enfant déclarant sur un décès ; actes enrichis (déclaration, légitimité, contrat de mariage, cérémonie, cimetière…).
 - **Numérotation automatique** : Sosa-Stradonitz et d'Aboville, rien ne se saisit.
+- **v0.199** : **registre des recherches négatives** (Journal > Recherches > Négatives : commune, période, type d'acte, registre consulté ; le journal ne repropose plus une recherche entièrement couverte ; bouton « Rien trouvé » sur chaque recherche ; inclus dans les sauvegardes .gpbak) ; « Sans postérité » déplacé dans le bloc Enfant(s) ; grand bouton d'empreinte de pouce au déverrouillage.
 - **v0.198** : revue de la v0.197 (« sans alliance » / « sans postérité ») : les recherches encore ouvertes **disparaissent aussitôt** (y compris le mariage dans la recherche groupée des actes non enregistrés), un état devenu faux (conjoint ou enfant ajouté ensuite) est ignoré puis effacé, l'import d'un .ged reprend les états ; 25 nouveaux tests.
 - **v0.197** : états établis **Sans alliance** et **Sans postérité** sur la fiche (balises privées `_GPSANS` / `_GPPOST` dans le .ged).
 - **v0.196** : **les blocs Geneanet sont conservés dans le fichier .ged** (balise privée `_GPGN`, une ligne par entrée : auteur, lien, texte recopié, horodatage) et relus à l'import, y compris lors d'une fusion dans une base existante. Un .ged exporté AVANT cette version ne les contient pas : utiliser la sauvegarde .gpbak. **Non essayée sur le téléphone.**
@@ -108,7 +109,7 @@ Détails dans [SECURITY.md](SECURITY.md) et [PRIVACY.md](PRIVACY.md) (politique 
 
 ## Installation
 
-**Téléchargement direct de la dernière version (v0.198)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.198-release.apk` (signé) ou `GeneaPoche-v0.198-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
+**Téléchargement direct de la dernière version (v0.199)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.199-release.apk` (signé) ou `GeneaPoche-v0.199-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
 
 Sinon, depuis les sources :
 
@@ -123,7 +124,7 @@ Sinon, depuis les sources :
 
 - Android Kotlin + Jetpack Compose, Material 3 (thème clair/sombre, palette verte).
 - AGP 9.5.3, Kotlin 2.5.0, compileSdk 37.1, targetSdk 36, JDK 17, BOM Compose 2026.11.01.
-- CI GitHub Actions : lint, tests unitaires JVM (523), APK debug et release signé à chaque push.
+- CI GitHub Actions : lint, tests unitaires JVM (541), APK debug et release signé à chaque push.
 - Banc d'essai émulateur : [docs/BANC-EMULATEUR.md](docs/BANC-EMULATEUR.md).
 - Reste à faire et limites connues : [docs/RESTE-A-FAIRE.md](docs/RESTE-A-FAIRE.md).
 - Contribuer : voir [CONTRIBUTING.md](CONTRIBUTING.md). Historique détaillé des versions : [CHANGELOG.md](CHANGELOG.md).

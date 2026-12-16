@@ -167,7 +167,8 @@ fun CarteUnionsEnfants(
         conjoints.size.toString() + (if (conjoints.size > 1) " unions" else " union"),
         cle = "conj" + p.id.toString()
     ) {
-        // v0.197 : etats etablis ; ils arretent les suggestions du journal.
+        // v0.197 : etat etabli ; il arrete les suggestions du journal (v0.199 : « Sans posterite »
+        // est dans le bloc Enfant(s), plus logique).
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = { onEtatFamilial("alliance", !p.sansAllianceEffectif()) }) {
                 Text(
@@ -176,17 +177,10 @@ fun CarteUnionsEnfants(
                     color = if (p.sansAllianceEffectif()) CouleurVertFonce else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            TextButton(onClick = { onEtatFamilial("posterite", !p.sansPosteriteEffectif()) }) {
-                Text(
-                    (if (p.sansPosteriteEffectif()) "✓ " else "") + "Sans postérité",
-                    fontSize = 12.sp,
-                    color = if (p.sansPosteriteEffectif()) CouleurVertFonce else MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
         }
-        if (p.sansAllianceEffectif() || p.sansPosteriteEffectif()) {
+        if (p.sansAllianceEffectif()) {
             Text(
-                "État établi : les recherches correspondantes sont retirées du journal.",
+                "État établi : les recherches de conjoint et de mariage sont retirées du journal.",
                 fontSize = 11.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -231,7 +225,23 @@ fun CarteUnionsEnfants(
         if (enfants.isEmpty()) {
             Text("Aucun enfant renseign\u00E9.", fontSize = 13.sp, color = GrisManquant)
         }
-        TextButton(onClick = onAjouterEnfant) { Text("Ajouter un enfant", fontWeight = FontWeight.Bold) }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = onAjouterEnfant) { Text("Ajouter un enfant", fontWeight = FontWeight.Bold) }
+            TextButton(onClick = { onEtatFamilial("posterite", !p.sansPosteriteEffectif()) }) {
+                Text(
+                    (if (p.sansPosteriteEffectif()) "✓ " else "") + "Sans postérité",
+                    fontSize = 12.sp,
+                    color = if (p.sansPosteriteEffectif()) CouleurVertFonce else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        if (p.sansPosteriteEffectif()) {
+            Text(
+                "État établi : la recherche des enfants est retirée du journal.",
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 
     val cible = aRetirer
