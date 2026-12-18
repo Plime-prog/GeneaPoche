@@ -154,7 +154,7 @@ fun observationsGeneanet(p: Personne, personnes: List<Personne>): List<Observati
                 val annees = RX_ANNEE_GN.findAll(phrase).map { it.value.toInt() }.toSet()
                 val absentes = annees.filter { it !in anneesFiche.value }.sorted()
                 // v0.202 : une phrase dont toutes les annees figurent deja sur la fiche n'apporte rien de nouveau.
-                if (absentes.isEmpty()) continue
+                if (annees.isNotEmpty() && absentes.isEmpty()) continue
                 n++
                 val sb = StringBuilder(": \u00AB ").append(extrait).append(" \u00BB")
                 if (absentes.isNotEmpty()) {

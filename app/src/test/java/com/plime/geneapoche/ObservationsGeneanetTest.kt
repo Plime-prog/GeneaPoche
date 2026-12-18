@@ -27,8 +27,8 @@ class ObservationsGeneanetTest {
     fun anneeDejaSurLaFicheNEstPasSignalee() {
         val a = avecTexte(pers(1, "Jean", "Martin"), "Pierre Dupont né en 1825 à Bourges.")
         val b = pers(2, "Pierre", "Dupont", "12/03/1825")
-        val t = observationsGeneanet(b, listOf(a, b))[0].texte
-        assertTrue(t, !t.contains("à vérifier"))
+        // v0.202 : toutes les années figurent déjà sur la fiche : rien de nouveau à signaler
+        assertTrue(observationsGeneanet(b, listOf(a, b)).isEmpty())
     }
 
     @Test
