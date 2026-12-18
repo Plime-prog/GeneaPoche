@@ -587,7 +587,7 @@ private fun DialogueAjoutLien(
                         LIEN_SOURCE -> sources.filter { Carnets.texteCorrespond(saisie, it.titre + " " + it.cote) }.take(25)
                             .map { it.titre.ifBlank { "Source sans titre" } to LienNote(LIEN_SOURCE, it.id) }
                         else -> filtrerPersonnes(personnes, saisie).take(25)
-                            .map { it.titre() to (if (type == LIEN_FICHE) LienNote(LIEN_FICHE, it.id) else null) }
+                            .map { (it.dateNaissance.trim().ifBlank { "?" } + " \u00B7 " + it.titre()) to (if (type == LIEN_FICHE) LienNote(LIEN_FICHE, it.id) else null) }
                     }
                     if (saisie.isBlank() && type != LIEN_SOURCE) Text("Tapez quelques lettres pour chercher.", fontSize = 12.sp, color = Color.Gray, modifier = Modifier.padding(top = 6.dp))
                     resultats.forEachIndexed { i, (texte, lien) ->
@@ -637,5 +637,25 @@ fun BlocNotesLiees(type: String, id: Long, modifier: Modifier = Modifier, avantO
             }
         }
         if (liees.size > 6) Text("… et " + (liees.size - 6) + " autres dans Journal > Notes", fontSize = 11.sp, color = Color.Gray)
+    }
+}
+
+// v0.201 : bloc « Notes liees » de la FICHE : affiche seulement s'il y a des notes ; encadre comme les autres blocs.
+@Composable
+fun BlocNotesLieesFiche(id: Long) {
+    val modele = LocalModeleNotes.current ?: return
+    val ouvrir = LocalOuvrirNote.current
+    val liees = Carnets.notesLiees(modele.notes, LIEN_FICHE, id)
+    if (liees.isEmpty()) return
+    CadrePliable("Notes li\u00E9es", liees.size.toString() + (if (liees.size > 1) " notes" else " note"), cle = "nl" + id) {
+        liees.forEach { n ->
+            Row(
+                Modifier.fillMaxWidth().clickable { ouvrir("N:" + n.id) }.padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(titreAffiche(n), Modifier.weight(1f), fontSize = 14.sp, maxLines = 2)
+                Text(n.carnet, fontSize = 11.sp, color = couleurCarnet(n.carnet), fontWeight = FontWeight.Bold)
+            }
+        }
     }
 }

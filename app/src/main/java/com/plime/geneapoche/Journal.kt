@@ -567,7 +567,9 @@ class DiagnosticJournal(
     val isolees: List<Personne>,
     val nonCertifiees: List<Personne>,
     val anniversaires: List<AlerteJour>,
-    val trous: Pair<Int, Int>
+    val trous: Pair<Int, Int>,
+    // v0.201 : toutes les observations tirees des blocs Geneanet (id de fiche, texte).
+    val obsGeneanet: List<Pair<Long, String>> = emptyList()
 )
 
 @Composable
@@ -673,7 +675,8 @@ fun EcranJournal(
                         personnesIsolees(personnes),
                         personnes.filterNot { identiteCertifiee(it) },
                         alertesDuJour(personnes),
-                        trousGenealogiques(personnes)
+                        trousGenealogiques(personnes),
+                        toutesObservationsGeneanet(personnes)
                     )
                 } catch (e: Exception) {
                     DiagnosticJournal(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), Pair(0, 0))
@@ -687,6 +690,8 @@ fun EcranJournal(
     val isolees = diag?.isolees ?: emptyList()
     val nonCertifiees = diag?.nonCertifiees ?: emptyList()
     val anniversaires = diag?.anniversaires ?: emptyList()
+    val obsGeneanet = diag?.obsGeneanet ?: emptyList()
+    var obsGnToutes by remember { mutableStateOf(false) }
     // GeneaPoche 12 : BUG CORRIGE - les identites non certifiees comptaient
     // AUSSI dans l'encadre : il ne doit pas disparaitre tant qu'il reste
     // quelque chose a examiner (anomalie, doublon, branche isolee, identite).
@@ -948,6 +953,36 @@ fun EcranJournal(
                     Modifier.padding(8.dp), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+        }
+        if (vueSynthese && obsGeneanet.isNotEmpty()) {
+            item {
+                Card(
+                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    border = BorderStroke(1.dp, CouleurBordVert)
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                        Text(
+                            "Observations Geneanet (" + obsGeneanet.size + ")",
+                            fontWeight = FontWeight.Bold, color = CouleurVertFonce
+                        )
+                        (if (obsGnToutes) obsGeneanet else obsGeneanet.take(8)).forEach { (id, t) ->
+                            Text(
+                                t,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (id != 0L) CouleurVertFonce else Color.Unspecified,
+                                modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+                                    .then(if (id != 0L) Modifier.clickable { onOuvrirPersonne(id) } else Modifier)
+                            )
+                        }
+                        if (obsGeneanet.size > 8) {
+                            TextButton(onClick = { obsGnToutes = !obsGnToutes }) {
+                                Text(if (obsGnToutes) "Réduire" else "Voir les " + obsGeneanet.size + " observations")
+                            }
+                        }
+                    }
+                }
             }
         }
         if (diagnostic) {

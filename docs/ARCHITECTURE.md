@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 18 décembre 2026 (v0.200). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 18 décembre 2026 (v0.201). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (92 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (76 fichiers, 591 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (92 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (77 fichiers, 598 tests).
 
 ## Couches
 
@@ -55,6 +55,12 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.201
+
+- `Fiches.kt` : ligne unique « + Geneanet / + Source / + Note liée » (chaque bloc n'est affiché que s'il est renseigné ; `BlocGeneanet(rafraichir, sansBoutonVide)`, `BlocSourcesFiche(demandeAjout, sansBoutonVide)`, `BlocNotesLieesFiche` dans `NotesUi.kt`) ; `evenementsFamille` ajoute décès/veuvage des conjoints ; onglet Recherches : bloc « Synthèse » = `EcranTableauRecherches(integre = true)` (titres figés : deux colonnes partageant le même défilement vertical).
+- `TableauRecherches.kt` : « Comment ? » vide par défaut, plus de registre ni de période inventés, `lienParDefaut` (Geneanet, puis source citée, puis source de la commune), `moinsDe15`.
+- `GeneanetObservations.kt` : `dejaGeneanet` (la personne a son propre lien : observations des autres fiches masquées), `toutesObservationsGeneanet` (Journal > Synthèse). `Edition.kt` : `DialogueNouveauParent` ne propose que des hommes (père) ou des femmes (mère).
 
 ## Ajouts v0.200
 

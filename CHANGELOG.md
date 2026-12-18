@@ -1,5 +1,16 @@
 # Historique des versions
 
+## v0.201 — Fiche resserrée, tableau dans l'onglet Recherches
+
+- **Déverrouillage** : « Saisir une phrase secrète au clavier » directement sous le pavé numérique ; l'empreinte seule, tout en bas, sans texte.
+- **Fiche** : « + Geneanet », « + Source » et « + Note liée » sur une même ligne ; chaque bloc n'apparaît que s'il contient une information ; « Notes liées » liste les notes existantes dans un bloc encadré.
+- **Chronologie** : décès de chaque conjoint, « Veuvage » quand l'union n'a pas pris fin par divorce ou annulation.
+- **Notes > Ajouter un lien** : la date de naissance précède chaque personne (homonymes).
+- **Ajouter un père / une mère** : seulement des hommes / seulement des femmes parmi les fiches existantes.
+- **Fiche > Recherches** : bloc « Synthèse » = le tableau de bord de la v0.200 pour la personne ; titres figés, lignes deux fois plus basses, « Comment ? » vide par défaut, seules les données existantes sont affichées, pas de « + Mariage » ni « + Enfant » avant 15 ans, lien prérempli (Geneanet, sources), couleurs noir (non consulté), vert (trouvé), rouge (rien) ; « Non consulté / Trouvé / Rien » sur une seule ligne.
+- **Observations** : si la fiche porte déjà son lien Geneanet, les observations tirées des autres fiches ne s'affichent plus ; **Journal > Synthèse** reprend toutes les observations Geneanet.
+- **Corrigé** : erreur de lint (« + Source » du bloc vide).
+
 ## v0.200 — Tableau de bord des recherches et retouches
 
 - **Nouveauté** : **Journal > Recherches > Tableau**. Pour la personne choisie, une ligne par élément utile (identité, naissance, acte de N, baptême, acte de B, mariages et actes de M, enfants, décès et acte de D, sépulture et acte de S, recensements) et des colonnes : comment (Geneanet, sources proposées), commune (contrôlée), registre, période, lien, consultation (horodatage), résultat ✔/❌, statut, priorité, notes. Tout est prérempli depuis la fiche (gris italique) et chaque saisie met à jour la recherche du journal : synchronisation partout. Lignes ajoutables pour les mariages et les enfants. Pas de mariage ni d'enfant pour les mineurs, pas de décès ni de sépulture pour les moins de 100 ans, recensements limités aux années référencées (1836-1936). Un résultat ❌ peut être ajouté au registre des recherches négatives.

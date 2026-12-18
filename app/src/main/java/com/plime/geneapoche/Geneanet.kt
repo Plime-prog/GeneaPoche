@@ -107,11 +107,11 @@ fun resumeGeneanet(l: List<LienGeneanet>): String =
 // permet d'ajouter la premiere entree).
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-fun BlocGeneanet(p: Personne, onSauver: () -> Unit) {
+fun BlocGeneanet(p: Personne, rafraichir: Int = 0, sansBoutonVide: Boolean = false, onSauver: () -> Unit) {
     var version by remember(p.id) { mutableStateOf(0) }
     // v0.187 : lu a CHAQUE composition (et non memorise) : un bloc replie puis redeplie
     // reprend le texte deja saisi.
-    val liste = version.let { p.geneanet.toList() }
+    val liste = (version + rafraichir).let { p.geneanet.toList() }
     fun ajouter() {
         p.geneanet.add(LienGeneanet(LienGeneanet.nouvelId(p.geneanet, System.currentTimeMillis())))
         version++
@@ -122,13 +122,13 @@ fun BlocGeneanet(p: Personne, onSauver: () -> Unit) {
         if (i >= 0 && p.geneanet[i] != l) { p.geneanet[i] = l; onSauver() }
     }
     if (liste.isEmpty()) {
-        TextButton(onClick = { ajouter() }) { Text("+ Geneanet", color = CouleurVertFonce, fontWeight = FontWeight.Bold) }
+        if (!sansBoutonVide) TextButton(onClick = { ajouter() }) { Text("+ Geneanet", color = CouleurVertFonce, fontWeight = FontWeight.Bold) }
         return
     }
     CadrePliable("Geneanet", resumeGeneanet(liste), cle = "gn" + p.id) {
         // v0.188 : relu A L'INTERIEUR du contenu : le bloc replie puis redeploye (sans recomposer
         // BlocGeneanet) affichait l'ancienne copie `liste` et perdait le texte saisi.
-        val courante = version.let { p.geneanet.toList() }
+        val courante = (version + rafraichir).let { p.geneanet.toList() }
         courante.forEachIndexed { i, l ->
             androidx.compose.runtime.key(l.id) {
                 // v0.189 : entrees repliees par defaut, sans cadre ; une entree neuve (sans auteur) s'ouvre.

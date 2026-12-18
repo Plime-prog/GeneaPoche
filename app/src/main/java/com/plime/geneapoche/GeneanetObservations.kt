@@ -69,6 +69,9 @@ fun observationsGeneanet(p: Personne, personnes: List<Personne>): List<Observati
         val n = nn(p.nom).split(' ').filter { it.isNotEmpty() }; val pr = nn(p.prenoms).split(' ').filter { it.isNotEmpty() }
         index.value.none { q -> q.p.id != p.id && q.nomMots == n && q.prenoms == pr }
     }
+    // v0.201 : la personne porte deja son propre lien Geneanet dans la base : les observations
+    // tirees des blocs des AUTRES fiches ne sont plus affichees (elle a ses propres informations).
+    val dejaGeneanet = p.geneanet.any { it.lien.isNotBlank() }
     fun auteurDe(e: LienGeneanet, i: Int) = e.auteur.ifBlank { "Geneanet n\u00B0 " + (i + 1) }
     fun identite(c: CitationGn) = c.nom + (c.annee?.let { " (" + it + ")" } ?: "")
     for (o in personnes) {
@@ -120,7 +123,7 @@ fun observationsGeneanet(p: Personne, personnes: List<Personne>): List<Observati
                     } else {
                         ajouter(auteur, "", "cite " + identite(c) + " comme " + libelleRelGn(c.relation, c.sexe) + " : " + cands.size + " homonymes dans la base, \u00E0 choisir.", 0L)
                     }
-                } else if (cands.any { it.id == p.id }) {
+                } else if (!dejaGeneanet && cands.any { it.id == p.id }) {
                     // Cote personne citee : la fiche d'ou vient le texte, la relation ecrite, l'etat du lien.
                     lignesRelations.add(c.ligne)
                     val etat = etatLienGn(c.relation, o, p, personnes)
@@ -134,7 +137,7 @@ fun observationsGeneanet(p: Personne, personnes: List<Personne>): List<Observati
                     ajouter(auteur, ", fiche de " + o.titre(), sb.toString(), o.id)
                 }
             }
-            if (o.id == p.id) continue
+            if (o.id == p.id || dejaGeneanet) continue
             var n = 0
             for (phrase in phrasesGeneanet(e.texte)) {
                 if (n >= 5) break
@@ -158,4 +161,19 @@ fun observationsGeneanet(p: Personne, personnes: List<Personne>): List<Observati
     return groupes.values.map { g ->
         Observation("Geneanet (" + g.auteurs.joinToString(", ") + g.lieu + ") " + g.corps.removePrefix(" "), g.ficheId)
     }
+}
+
+// v0.201 : toutes les observations Geneanet de la base (Journal > Synthese), une ligne par observation,
+// precedee de la personne concernee ; la fiche ouverte au toucher est celle qui porte l'information.
+fun toutesObservationsGeneanet(personnes: List<Personne>): List<Pair<Long, String>> {
+    val res = ArrayList<Pair<Long, String>>()
+    val vus = HashSet<String>()
+    for (o in personnes) {
+        if (o.geneanet.none { it.texte.isNotBlank() }) continue
+        for (ob in observationsGeneanet(o, personnes)) {
+            val ligne = o.titre() + " : " + ob.texte
+            if (vus.add(ligne)) res.add(Pair(if (ob.ficheId != 0L) ob.ficheId else o.id, ligne))
+        }
+    }
+    return res
 }

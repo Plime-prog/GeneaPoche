@@ -177,11 +177,11 @@ class TableauRecherchesTest {
         val l = LigneTab("acte_N", "Acte de N", "naissance", "N")
         val v = TableauRecherches.valeurs(l, p, listOf(p), null, emptyList(), emptyList())
         assertEquals("Brest, 29019, Finistère", v.commune)
-        assertEquals("Naissances", v.registre)
+        assertEquals("", v.registre)
         assertEquals("1850", v.debut); assertEquals("1850", v.fin)
         assertEquals("A", v.statut); assertEquals(2, v.priorite)
         assertTrue(v.propose)
-        assertEquals("Geneanet", v.methode)
+        assertEquals("", v.methode)
     }
 
     @Test
@@ -203,7 +203,7 @@ class TableauRecherchesTest {
             return v.debut to v.fin
         }
         assertEquals("1850" to "1851", per("acte_B", "bapteme", "B"))
-        assertEquals("1870" to "1895", per("mariage:0", "mariage", "M"))
+        assertEquals("" to "", per("mariage:0", "mariage", "M"))
         assertEquals("1920" to "1920", per("acte_D", "deces", "D"))
         assertEquals("1881" to "1881", per("recensement:1881", "recensement", an = 1881))
         assertEquals("" to "", per("identite", "identite"))
@@ -270,5 +270,24 @@ class TableauRecherchesTest {
         assertEquals("✔", TableauRecherches.symboleResultat("+"))
         assertEquals("❌", TableauRecherches.symboleResultat("-"))
         assertEquals("–", TableauRecherches.symboleResultat(""))
+    }
+
+    @Test
+    fun moinsDeQuinzeAnsPasDeLignesAjoutables() {
+        val p = pers(); p.dateNaissance = "10/05/2015"; p.dateDeces = ""
+        assertTrue(TableauRecherches.moinsDe15(p, 2026))
+        p.dateNaissance = "10/05/2005"
+        assertFalse(TableauRecherches.moinsDe15(p, 2026))
+        p.dateNaissance = "10/05/2015"; p.dateDeces = "01/01/2040"
+        assertFalse(TableauRecherches.moinsDe15(p, 2026))
+    }
+
+    @Test
+    fun lienParDefautGeneanetPuisSource() {
+        val p = pers()
+        assertEquals("", TableauRecherches.lienParDefaut(p, emptyList(), emptyList(), ""))
+        p.geneanet.add(LienGeneanet(1L, lien = "https://gw.example.invalid/p"))
+        assertEquals("https://gw.example.invalid/p", TableauRecherches.lienParDefaut(p, emptyList(), emptyList(), ""))
+        assertEquals("https://gw.example.invalid/p", TableauRecherches.valeurs(LigneTab("acte_N", "x", "naissance", "N"), p, listOf(p), null, emptyList(), emptyList()).lien)
     }
 }

@@ -568,7 +568,9 @@ fun DialogueNouveauParent(
     var nom by remember { mutableStateOf("") }
     var prenoms by remember { mutableStateOf("") }
     val titreDialogue = if (role == "pere") "Saisir le p\u00E8re" else "Saisir la m\u00E8re"
-    val candidatsParent = candidatsCorrespondants(personnes, nom, prenoms, "")
+    // v0.201 : un pere = uniquement des hommes existants, une mere = uniquement des femmes.
+    val sexeVoulu = if (role == "pere") "M" else "F"
+    val candidatsParent = candidatsCorrespondants(personnes, nom, prenoms, "").filter { it.sexe == sexeVoulu }
 
     AlertDialog(
         onDismissRequest = onAnnuler,
