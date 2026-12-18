@@ -19,6 +19,12 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // DIAGNOSTIC TEMPORAIRE v0.200 : rapport texte du lint (relu par la CI, retire ensuite).
+    lint {
+        textReport = true
+        textOutput = file("build/reports/lint-diag.txt")
+    }
+
     signingConfigs {
         // v0.140 : cle de signature STABLE (depot) pour la signature par defaut.
         // Avant, la cle "debug" etait regeneree a chaque build de la CI : chaque
@@ -100,3 +106,15 @@ dependencies {
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.uiautomator:uiautomator:2.4.1")
 }
+
+// DIAGNOSTIC TEMPORAIRE v0.200 : recopie le rapport lint dans les resultats de test (affiches par la CI).
+val diagLint = tasks.register("diagLint") {
+    doLast {
+        val f = file("build/reports/lint-diag.txt")
+        val sortie = file("build/test-results/diag-lint.txt")
+        sortie.parentFile.mkdirs()
+        val lignes = if (f.exists()) f.readLines().filter { it.contains("Error:") || it.contains("Warning:").not() && it.isNotBlank() }.take(60) else listOf("pas de rapport")
+        sortie.writeText(lignes.joinToString("\n") { "MESURE_V159 LINT " + it.trim() })
+    }
+}
+tasks.matching { it.name == "lintDebug" }.configureEach { finalizedBy(diagLint) }
