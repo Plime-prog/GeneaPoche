@@ -113,8 +113,14 @@ val diagLint = tasks.register("diagLint") {
         val f = file("build/reports/lint-diag.txt")
         val sortie = file("build/test-results/diag-lint.txt")
         sortie.parentFile.mkdirs()
-        val lignes = if (f.exists()) f.readLines().filter { it.contains("Error:") || it.contains("Warning:").not() && it.isNotBlank() }.take(60) else listOf("pas de rapport")
-        sortie.writeText(lignes.joinToString("\n") { "MESURE_V159 LINT " + it.trim() })
+        val dir = file("build/reports")
+        val lignes = mutableListOf<String>()
+        dir.walkTopDown().take(40).forEach { lignes.add("FICHIER " + it.relativeTo(dir).path + " " + it.length()) }
+        val xml = file("build/reports/lint-results-debug.xml")
+        if (xml.exists()) xml.readLines().filter { it.contains("severity=\"Error\"") || it.contains("message=") || it.contains("file=") }.take(40).forEach { lignes.add(it.trim().take(300)) }
+        val tx = file("build/reports/lint-diag.txt")
+        if (tx.exists()) tx.readLines().take(40).forEach { lignes.add(it.trim().take(300)) }
+        sortie.writeText(lignes.joinToString("\n") { "MESURE_V159 LINT " + it })
     }
 }
 tasks.matching { it.name == "lintDebug" }.configureEach { finalizedBy(diagLint) }
