@@ -54,7 +54,7 @@ class ObservationsGeneanetTest {
 
     @Test
     fun homonymeSignaleSiMemeNomPrenomsEtNaissance() {
-        val a = avecTexte(pers(1, "Jean", "Martin"), "Pierre Dupont né en 1825, laboureur.")
+        val a = avecTexte(pers(1, "Jean", "Martin"), "Pierre Dupont né en 1825, décédé en 1890.")
         val b = pers(2, "Pierre", "Dupont", "1825")
         val c = pers(3, "Pierre", "Dupont", "1825")
         val t = observationsGeneanet(b, listOf(a, b, c))[0].texte
