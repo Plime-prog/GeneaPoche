@@ -633,15 +633,18 @@ fun BlocSourcesFiche(
     citations: List<Citation>,
     onEnregistrerCitation: (Citation) -> Unit,
     onSupprimerCitation: (Long) -> Unit,
-    onCreerSource: (Source) -> Long
+    onCreerSource: (Source) -> Long,
+    demandeAjout: Int = 0,
+    sansBoutonVide: Boolean = false
 ) {
     val miennes = citationsDe(citations, p.id).filter { sourceParId(sources, it.sourceId) != null }
     var ouvert by remember(p.id) { mutableStateOf(false) }
     var ajout by remember { mutableStateOf(false) }
     var edition by remember { mutableStateOf<Citation?>(null) }
     // v0.200 : bloc vide = seulement « + Source » (comme « + Geneanet »).
+    androidx.compose.runtime.LaunchedEffect(demandeAjout) { if (demandeAjout > 0) ajout = true }
     if (miennes.isEmpty()) {
-        TextButton(onClick = { ajout = true }) { Text("+ Source", color = Color(0xFF1B5E20), fontWeight = FontWeight.Bold) }
+        if (!sansBoutonVide) TextButton(onClick = { ajout = true }) { Text("+ Source", color = Color(0xFF1B5E20), fontWeight = FontWeight.Bold) }
     } else {
     Card(
         Modifier.fillMaxWidth().padding(vertical = 3.dp),

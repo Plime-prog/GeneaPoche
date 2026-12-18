@@ -48,7 +48,8 @@ private val COLONNES: List<Pair<String, Dp>> = listOf(
     "Consultation" to 100.dp, "Résultat" to 70.dp, "Statut" to 80.dp, "Priorité" to 90.dp, "Notes" to 170.dp
 )
 private val LARGEUR_LIBELLE = 120.dp
-private val HAUTEUR_LIGNE = 54.dp
+private val HAUTEUR_LIGNE = 27.dp
+private val HAUTEUR_TITRE = 24.dp
 
 @Composable
 fun EcranTableauRecherches(
@@ -60,11 +61,12 @@ fun EcranTableauRecherches(
     onAjouter: (Piste) -> Unit,
     onSauver: () -> Unit,
     onOuvrirPersonne: (Long) -> Unit,
-    negatives: ModeleNegatives?
+    negatives: ModeleNegatives?,
+    integre: Boolean = false
 ) {
     val ctx = LocalContext.current
     val anneeCourante = remember { java.time.LocalDate.now().year }
-    var choisieId by remember { mutableStateOf(personneInitiale) }
+    var choisieId by remember(personneInitiale) { mutableStateOf(personneInitiale) }
     var recherchePers by remember { mutableStateOf(false) }
     var version by remember { mutableStateOf(0) }
     var edition by remember { mutableStateOf<LigneTab?>(null) }
@@ -75,75 +77,86 @@ fun EcranTableauRecherches(
     }
     val lignes = remember(p.id, personnes.size, pistes.size, version) { TableauRecherches.lignes(p, personnes, pistes, anneeCourante) }
 
-    Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(p.titre(), Modifier.weight(1f), fontWeight = FontWeight.Bold, color = CouleurVertFonce, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            TextButton(onClick = { recherchePers = true }) { Text("Changer") }
-            TextButton(onClick = { onOuvrirPersonne(p.id) }) { Text("Fiche") }
+    val defV = rememberScrollState()
+    val defH = rememberScrollState()
+    val hCorps = minOf(HAUTEUR_LIGNE * lignes.size, if (integre) 330.dp else 460.dp)
+    val moins15 = TableauRecherches.moinsDe15(p, anneeCourante)
+    Column(Modifier.fillMaxWidth().padding(horizontal = if (integre) 0.dp else 8.dp)) {
+        if (!integre) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(p.titre(), Modifier.weight(1f), fontWeight = FontWeight.Bold, color = CouleurVertFonce, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                TextButton(onClick = { recherchePers = true }) { Text("Changer") }
+                TextButton(onClick = { onOuvrirPersonne(p.id) }) { Text("Fiche") }
+            }
         }
         Text(
-            "Touchez une ligne pour la compléter. Gris : valeur déduite de la fiche. Tout est synchronisé avec le journal et la fiche.",
-            fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+            "Touchez une ligne pour la compléter. Noir : non consulté, vert : trouvé, rouge : rien. Synchronisé avec le journal.",
+            fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-            Row(Modifier.fillMaxWidth()) {
-                // Colonne des libelles (fixe) ; les autres colonnes defilent horizontalement.
-                Column(Modifier.width(LARGEUR_LIBELLE)) {
-                    Box(Modifier.height(32.dp).fillMaxWidth().background(CouleurVertFonce).padding(4.dp), contentAlignment = Alignment.CenterStart) {
-                        Text("Élément", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                    }
+        // Titres FIGES : seul le corps defile verticalement (les deux colonnes partagent le meme defilement).
+        Row(Modifier.fillMaxWidth()) {
+            Column(Modifier.width(LARGEUR_LIBELLE)) {
+                Box(Modifier.height(HAUTEUR_TITRE).fillMaxWidth().background(CouleurVertFonce).padding(horizontal = 4.dp), contentAlignment = Alignment.CenterStart) {
+                    Text("Élément", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                }
+                Column(Modifier.height(hCorps).verticalScroll(defV)) {
                     lignes.forEach { l ->
+                        val ps = TableauRecherches.piste(l, p, pistes)
+                        val r = ps?.resultat.orEmpty()
                         Box(
                             Modifier.height(HAUTEUR_LIGNE).fillMaxWidth()
                                 .border(BorderStroke(0.5.dp, CouleurGrisBord))
                                 .background(couleurGroupe(l.groupe))
-                                .clickable { edition = l }.padding(4.dp),
+                                .clickable { edition = l }.padding(horizontal = 4.dp),
                             contentAlignment = Alignment.CenterStart
                         ) {
-                            Text(l.libelle, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                            Text(l.libelle, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = couleurResultat(r))
                         }
                     }
                 }
-                Column(Modifier.horizontalScroll(rememberScrollState())) {
-                    Row(Modifier.height(32.dp).background(CouleurVertFonce)) {
-                        COLONNES.forEach { (nom, w) ->
-                            Box(Modifier.width(w).height(32.dp).padding(4.dp), contentAlignment = Alignment.CenterStart) {
-                                Text(nom, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1)
-                            }
+            }
+            Column(Modifier.weight(1f).horizontalScroll(defH)) {
+                Row(Modifier.height(HAUTEUR_TITRE).background(CouleurVertFonce)) {
+                    COLONNES.forEach { (nom, w) ->
+                        Box(Modifier.width(w).height(HAUTEUR_TITRE).padding(horizontal = 4.dp), contentAlignment = Alignment.CenterStart) {
+                            Text(nom, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1)
                         }
                     }
+                }
+                Column(Modifier.height(hCorps).verticalScroll(defV)) {
                     lignes.forEach { l ->
                         val ps = TableauRecherches.piste(l, p, pistes)
                         val v = TableauRecherches.valeurs(l, p, personnes, ps, sources, citations)
                         val gris = v.propose
+                        val col = couleurResultat(v.resultat)
                         Row(Modifier.height(HAUTEUR_LIGNE).clickable { edition = l }) {
-                            Cellule(COLONNES[0].second, v.methode.lines().filter { it.isNotBlank() }.joinToString("\n"), gris)
-                            Cellule(COLONNES[1].second, communeLisible(v.commune), gris)
-                            Cellule(COLONNES[2].second, v.registre, gris)
-                            Cellule(COLONNES[3].second, periodeTexte(v.debut, v.fin), gris)
-                            Cellule(COLONNES[4].second, v.lien, gris)
-                            Cellule(COLONNES[5].second, if (v.consultation > 0L) formaterDateHeure(v.consultation) else "", false)
-                            Cellule(COLONNES[6].second, TableauRecherches.symboleResultat(v.resultat), false, couleurResultat(v.resultat))
-                            Cellule(COLONNES[7].second, libelleStatut(v.statut), ps == null)
-                            Cellule(COLONNES[8].second, TableauRecherches.symbolePriorite(v.priorite), ps == null)
-                            Cellule(COLONNES[9].second, v.note.trim(), false)
+                            Cellule(COLONNES[0].second, v.methode.lines().filter { it.isNotBlank() }.joinToString(" · "), gris, col)
+                            Cellule(COLONNES[1].second, communeLisible(v.commune), gris, col)
+                            Cellule(COLONNES[2].second, v.registre, gris, col)
+                            Cellule(COLONNES[3].second, periodeTexte(v.debut, v.fin), gris, col)
+                            Cellule(COLONNES[4].second, v.lien, gris, col)
+                            Cellule(COLONNES[5].second, if (v.consultation > 0L) formaterDateHeure(v.consultation) else "", false, col)
+                            Cellule(COLONNES[6].second, if (v.resultat.isEmpty()) "" else TableauRecherches.symboleResultat(v.resultat), false, col)
+                            Cellule(COLONNES[7].second, if (ps == null) "" else libelleStatut(v.statut), false, col)
+                            Cellule(COLONNES[8].second, if (ps == null) "" else TableauRecherches.symbolePriorite(v.priorite), false, col)
+                            Cellule(COLONNES[9].second, v.note.trim().replace("\n", " "), false, col)
                         }
                     }
                 }
             }
-            // Lignes ajoutables : mariages et enfants.
-            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = {
-                    val cle = "mariage:x" + System.currentTimeMillis()
-                    onAjouter(nouvellePiste(ctx, p, cle, "Mariage supplémentaire"))
-                    version++; edition = LigneTab(cle, "Mariage supplémentaire", "mariage", "M", ajoutee = true)
-                }) { Text("+ Mariage") }
-                TextButton(onClick = {
-                    val cle = "enfant:x" + System.currentTimeMillis()
-                    onAjouter(nouvellePiste(ctx, p, cle, "Enfant supplémentaire"))
-                    version++; edition = LigneTab(cle, "Enfant supplémentaire", "enfant", ajoutee = true)
-                }) { Text("+ Enfant") }
-            }
+        }
+        // Lignes ajoutables : mariages et enfants (pas avant 15 ans).
+        if (!moins15) Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = {
+                val cle = "mariage:x" + System.currentTimeMillis()
+                onAjouter(nouvellePiste(ctx, p, cle, "Mariage supplémentaire"))
+                version++; edition = LigneTab(cle, "Mariage supplémentaire", "mariage", "M", ajoutee = true)
+            }) { Text("+ Mariage", fontSize = 12.sp) }
+            TextButton(onClick = {
+                val cle = "enfant:x" + System.currentTimeMillis()
+                onAjouter(nouvellePiste(ctx, p, cle, "Enfant supplémentaire"))
+                version++; edition = LigneTab(cle, "Enfant supplémentaire", "enfant", ajoutee = true)
+            }) { Text("+ Enfant", fontSize = 12.sp) }
         }
     }
 
@@ -197,17 +210,17 @@ private fun couleurGroupe(g: String): Color = when (g) {
     else -> Color(0xFFF1F8E9)
 }
 
-private fun couleurResultat(r: String): Color = when (r) { "+" -> CouleurVertFonce; "-" -> CouleurRouge; else -> Color.Gray }
+private fun couleurResultat(r: String): Color = when (r) { "+" -> CouleurVertFonce; "-" -> CouleurRouge; else -> Color.Black }
 
 @Composable
 private fun Cellule(largeur: Dp, texte: String, propose: Boolean, couleur: Color = Color.Unspecified) {
     Box(
-        Modifier.width(largeur).height(HAUTEUR_LIGNE).border(BorderStroke(0.5.dp, CouleurGrisBord)).padding(4.dp),
+        Modifier.width(largeur).height(HAUTEUR_LIGNE).border(BorderStroke(0.5.dp, CouleurGrisBord)).padding(horizontal = 4.dp),
         contentAlignment = Alignment.CenterStart
     ) {
         Text(
-            texte, fontSize = 12.sp, maxLines = 3, overflow = TextOverflow.Ellipsis,
-            color = if (propose) Color.Gray else couleur,
+            texte, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            color = couleur,
             fontStyle = if (propose) androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal
         )
     }
@@ -282,7 +295,7 @@ private fun DialogueLigneTableau(
                             onClick = {
                                 val lignesM = methode.lines().map { it.trim() }.filter { it.isNotEmpty() }
                                 methode = if (pr in lignesM) lignesM.filter { it != pr }.joinToString("\n") else (lignesM + pr).joinToString("\n")
-                                if (lien.isBlank()) lien = TableauRecherches.liensPropose(methode, sources).firstOrNull().orEmpty()
+                                if (lien.isBlank()) lien = TableauRecherches.liensPropose(methode, sources, p).firstOrNull().orEmpty()
                             },
                             label = { Text(pr, maxLines = 1, softWrap = false) }
                         )
@@ -308,10 +321,10 @@ private fun DialogueLigneTableau(
                     if (consultation > 0L) TextButton(onClick = { consultation = 0L }) { Text("Effacer") }
                 }
                 Text("Résultat", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(selected = resultat == "", onClick = { resultat = "" }, label = { Text("– Non consulté") })
-                    FilterChip(selected = resultat == "+", onClick = { resultat = "+"; if (consultation == 0L) consultation = System.currentTimeMillis() }, label = { Text("✔ Trouvé") })
-                    FilterChip(selected = resultat == "-", onClick = { resultat = "-"; if (consultation == 0L) consultation = System.currentTimeMillis() }, label = { Text("❌ Rien") })
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    FilterChip(selected = resultat == "", onClick = { resultat = "" }, label = { Text("– Non consulté", fontSize = 11.sp, maxLines = 1, softWrap = false) })
+                    FilterChip(selected = resultat == "+", onClick = { resultat = "+"; if (consultation == 0L) consultation = System.currentTimeMillis() }, label = { Text("✔ Trouvé", fontSize = 11.sp, maxLines = 1, softWrap = false) })
+                    FilterChip(selected = resultat == "-", onClick = { resultat = "-"; if (consultation == 0L) consultation = System.currentTimeMillis() }, label = { Text("❌ Rien", fontSize = 11.sp, maxLines = 1, softWrap = false) })
                 }
                 if (resultat == "-" && ligne.type.isNotEmpty() && negatives != null) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -321,11 +334,11 @@ private fun DialogueLigneTableau(
                 }
                 Text("Statut", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    StatutsTache.forEach { (code, nom) -> FilterChip(selected = statut == code, onClick = { statut = code }, label = { Text(nom, maxLines = 1, softWrap = false) }) }
+                    StatutsTache.forEach { (code, nom) -> FilterChip(selected = statut == code, onClick = { statut = code }, label = { Text(nom, fontSize = 11.sp, maxLines = 1, softWrap = false) }) }
                 }
                 Text("Priorité", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    PrioritesTache.forEach { (code, nom) -> FilterChip(selected = priorite == code, onClick = { priorite = code }, label = { Text(nom, maxLines = 1, softWrap = false) }) }
+                    PrioritesTache.forEach { (code, nom) -> FilterChip(selected = priorite == code, onClick = { priorite = code }, label = { Text(nom, fontSize = 11.sp, maxLines = 1, softWrap = false) }) }
                 }
                 OutlinedTextField(note, { note = it }, label = { Text("Notes (liées à la recherche et à la fiche)") }, minLines = 2, modifier = Modifier.fillMaxWidth())
                 if (erreur.isNotEmpty()) Text(erreur, color = CouleurRouge, fontSize = 12.sp)

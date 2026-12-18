@@ -402,10 +402,11 @@ fun EcranPin(ctx: Context, onDeverrouille: () -> Unit) {
                     modifier = Modifier.padding(vertical = 6.dp).semantics { liveRegion = LiveRegionMode.Polite }
                 )
             }
-            Spacer(Modifier.weight(1f))
+            // v0.201 : le bouton clavier est juste sous le pave ; l'empreinte seule, tout en bas.
             TextButton(onClick = { modeClavier = !modeClavier; erreur = "" }) {
                 Text(if (modeClavier) "Afficher le pav\u00E9 num\u00E9rique" else "Saisir une phrase secr\u00E8te au clavier")
             }
+            Spacer(Modifier.weight(1f))
             if (bio) {
                 // v0.200 : bouton reduit de moitie, tout en bas comme sur un telephone.
                 val actif = !travail && blocage == 0L
@@ -427,7 +428,6 @@ fun EcranPin(ctx: Context, onDeverrouille: () -> Unit) {
                             taille = 68.dp
                         )
                     }
-                    Text("Utiliser l'empreinte", modifier = Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall)
                 }
             }
         }

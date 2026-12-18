@@ -182,6 +182,8 @@ fun EcranPersonne(
     var ouverts by remember { mutableStateOf(setOf<String>()) }
     // v0.102 : onglet de la fiche (0 Fiche, 1 Biographie).
     var ongletFiche by remember { mutableStateOf(0) }
+    var demandeSource by remember(p.id) { mutableStateOf(0) }
+    var gnRafraichir by remember(p.id) { mutableStateOf(0) }
     var avecHistoire by remember { mutableStateOf(true) }
     var pistesOuvertes by remember { mutableStateOf(setOf<String>()) }
     // Dialogues : mariage, enfant, parent, temoin.
@@ -829,6 +831,24 @@ fun EcranPersonne(
                             }
                         }
                     }
+                    // v0.201 : tableau de bord des recherches de CETTE personne, sous le bloc Recherches.
+                    if (ongletFiche == 2) {
+                        Text(
+                            "Synth\u00E8se",
+                            Modifier.padding(top = 10.dp, bottom = 2.dp),
+                            fontWeight = FontWeight.Bold, color = CouleurVertFonce,
+                            style = MaterialTheme.typography.titleSmall
+                        )
+                        EcranTableauRecherches(
+                            pistes = pistes, personnes = personnes, sources = sources, citations = citations,
+                            personneInitiale = p.id,
+                            onAjouter = { ps -> (pistes as? MutableList<Piste>)?.add(ps); enregistrer() },
+                            onSauver = { enregistrer() },
+                            onOuvrirPersonne = onOuvrir,
+                            negatives = LocalModeleNegatives.current,
+                            integre = true
+                        )
+                    }
                     // G\u00E9n\u00E9aPoche 2 : bloc \u00C9V\u00C9NEMENT encadr\u00E9 sans libell\u00E9
                     // (remplace les deux rang\u00E9es de boutons) : il ouvre la
                     // m\u00EAME saisie que le menu +Saisie, pr\u00E9-rempli avec les
@@ -858,11 +878,37 @@ fun EcranPersonne(
 
                     }
                     // v0.92 : bloc SOURCES (citations de cette personne).
+                    // v0.201 : « + Geneanet », « + Source » et « + Note li\u00E9e » sur UNE ligne ; chaque bloc
+                    // n'est affich\u00E9 que s'il contient une information.
+                    if (ongletFiche == 0) {
+                        val modeleNotesF = LocalModeleNotes.current
+                        val ouvrirNoteF = LocalOuvrirNote.current
+                        val aSources = citationsDe(citations, p.id).any { sourceParId(sources, it.sourceId) != null }
+                        val aNotes = modeleNotesF != null && Carnets.notesLiees(modeleNotesF.notes, LIEN_FICHE, p.id).isNotEmpty()
+                        if (p.geneanet.isEmpty() || !aSources || !aNotes) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                                if (p.geneanet.isEmpty()) TextButton(onClick = {
+                                    p.geneanet.add(LienGeneanet(LienGeneanet.nouvelId(p.geneanet, System.currentTimeMillis())))
+                                    gnRafraichir++
+                                    enregistrer()
+                                }) { Text("+ Geneanet", color = CouleurVertFonce, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+                                if (!aSources) TextButton(onClick = { demandeSource++ }) {
+                                    Text("+ Source", color = CouleurVertFonce, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                }
+                                if (!aNotes && modeleNotesF != null) TextButton(onClick = {
+                                    val nn = modeleNotesF.creer(liens = listOf(LienNote(LIEN_FICHE, p.id)))
+                                    ouvrirNoteF("N:" + nn.id)
+                                }) { Text("+ Note li\u00E9e", color = CouleurVertFonce, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+                            }
+                        }
+                    }
+                    // v0.92 : bloc SOURCES (citations de cette personne).
                     if (ongletFiche == 0) BlocSourcesFiche(
                         p = p, personnes = personnes, sources = sources, citations = citations,
                         onEnregistrerCitation = onEnregistrerCitation,
                         onSupprimerCitation = onSupprimerCitation,
-                        onCreerSource = onCreerSource
+                        onCreerSource = onCreerSource,
+                        demandeAjout = demandeSource, sansBoutonVide = true
                     )
                     if (ongletFiche == 0) {
                         // v0.151 : deductions et creations tirees d'autres fiches ;
@@ -891,7 +937,7 @@ fun EcranPersonne(
                         }
                     }
                     // v0.186 : bloc Geneanet entre Observations et Notes (vide : seulement « + Geneanet »).
-                    if (ongletFiche == 0) BlocGeneanet(p) { enregistrer() }
+                    if (ongletFiche == 0) BlocGeneanet(p, rafraichir = gnRafraichir, sansBoutonVide = true) { enregistrer() }
                     if (ongletFiche == 0) {
                         CadrePliable("Notes", p.notesLibres.trim().lineSequence().firstOrNull().orEmpty(), cle = p.id) {
                             // v0.184 : enregistrement automatique (plus de bouton « Enregistrer »).
@@ -906,7 +952,7 @@ fun EcranPersonne(
                             )
                         }
                         // v0.185 : notes de carnet reliees a cette fiche (ses actes comptent aussi).
-                        BlocNotesLiees(LIEN_FICHE, p.id)
+                        BlocNotesLieesFiche(p.id)
                     }
 
             }
@@ -1515,6 +1561,16 @@ fun evenementsFamille(p: Personne, personnes: List<Personne>): List<Pair<Int, St
             fr.dateMariage, fr.lieuMariage, fr.deptMariage,
             "Mariage de " + lienFr + " " + fr.titre() + conjointDeTxt(fr, personnes)        )?.let { res.add(it) }
         decesRelatif(fr, lienFr)
+    }
+    // v0.201 : deces de chaque conjoint ; « Veuvage » quand l'union n'a pas pris fin par divorce ou annulation.
+    unionsDe(p, personnes).forEach { u ->
+        val c = u.conjoint
+        if (c.dateDeces.isBlank()) return@forEach
+        val veuf = u.fin != "divorce" && u.fin != "annulation"
+        ligne(
+            c.dateDeces, c.lieuDeces, c.deptDeces,
+            (if (veuf) "Veuvage : d\u00E9c\u00E8s " else "D\u00E9c\u00E8s ") + "de " + (if (c.sexe == "F") "l'\u00E9pouse " else "l'\u00E9poux ") + c.titre()
+        )?.let { res.add(it) }
     }
     // Enfants : mariage (la personne y est presente et consentante) et deces.
     p.enfants.mapNotNull { personneParId(personnes, it) }.forEach { e ->
