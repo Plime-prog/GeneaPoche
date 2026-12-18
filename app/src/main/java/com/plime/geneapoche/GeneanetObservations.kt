@@ -127,6 +127,12 @@ fun observationsGeneanet(p: Personne, personnes: List<Personne>): List<Observati
                     // Cote personne citee : la fiche d'ou vient le texte, la relation ecrite, l'etat du lien.
                     lignesRelations.add(c.ligne)
                     val etat = etatLienGn(c.relation, o, p, personnes)
+                    // v0.202 : seule l'information ABSENTE de la base est signalee : lien deja present et naissance
+                    // identique => rien a afficher.
+                    val anC = c.annee
+                    val naisC = anneeDe(p.dateNaissance)
+                    val ecartNaissance = anC != null && naisC != null && anC != naisC
+                    if (etat == EtatLienGn.DEJA && !ecartNaissance) continue
                     val sb = StringBuilder("cite ").append(p.titre())
                         .append(" comme ").append(libelleRelGn(c.relation, p.sexe.ifBlank { c.sexe })).append(" de ").append(o.titre()).append(" : ")
                         .append(when (etat) { EtatLienGn.DEJA -> "lien d\u00E9j\u00E0 dans la base."; EtatLienGn.AUTRE -> "la fiche indique un autre lien."; else -> "lien absent de la base." })
@@ -143,11 +149,13 @@ fun observationsGeneanet(p: Personne, personnes: List<Personne>): List<Observati
                 if (n >= 5) break
                 if (phrase in lignesRelations) continue
                 if (!citePersonne(normaliserGn(phrase), p, identiteUnique.value)) continue
-                n++
                 val extrait = if (phrase.length > 220) phrase.take(217).trimEnd() + "\u2026" else phrase
                 val dates = RX_DATE_GN.findAll(phrase).map { it.value }.toList()
                 val annees = RX_ANNEE_GN.findAll(phrase).map { it.value.toInt() }.toSet()
                 val absentes = annees.filter { it !in anneesFiche.value }.sorted()
+                // v0.202 : une phrase dont toutes les annees figurent deja sur la fiche n'apporte rien de nouveau.
+                if (absentes.isEmpty()) continue
+                n++
                 val sb = StringBuilder(": \u00AB ").append(extrait).append(" \u00BB")
                 if (absentes.isNotEmpty()) {
                     val vus = absentes.map { a -> dates.firstOrNull { it.endsWith(a.toString()) } ?: a.toString() }

@@ -116,6 +116,6 @@ Femme sosa Béatrice CLAUDINE GLERAN 1697-1769
         val t = observationsGeneanet(b[2], b).map { it.texte }
         assertTrue(t.toString(), t.any { it.contains("lien déjà dans la base") && it.contains("Naissance : Geneanet 1679, fiche 1675") })
         val t2 = observationsGeneanet(b[3], b).map { it.texte }
-        assertTrue(t2.toString(), t2.any { it.contains("comme sœur de") && it.contains("lien déjà dans la base") })
+        assertTrue(t2.toString(), t2.none { it.contains("comme sœur de") })
     }
 }

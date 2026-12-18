@@ -21,14 +21,16 @@ class TableauRecherchesTest {
     @Test
     fun personneAdulteDecedee() {
         val c = cles(pers())
-        listOf("identite", "naissance", "acte_N", "bapteme", "acte_B", "mariage:0", "acte_M:0", "enfant:0", "deces", "acte_D", "sepulture", "acte_S").forEach {
+        listOf("identite", "naissance", "bapteme", "mariage:0", "enfant:0", "deces", "sepulture").forEach {
             assertTrue(it, c.contains(it))
         }
+        // v0.202 : plus de ligne « acte » : une colonne « Acte »
+        assertTrue(c.none { it.startsWith("acte_") })
         // l'ordre est celui demande : identite, N, acte N, B, acte B, mariages, enfants, deces, sepulture, recensements
-        assertTrue(c.indexOf("naissance") < c.indexOf("acte_B"))
-        assertTrue(c.indexOf("acte_M:0") < c.indexOf("enfant:0"))
+        assertTrue(c.indexOf("naissance") < c.indexOf("bapteme"))
+        assertTrue(c.indexOf("mariage:0") < c.indexOf("enfant:0"))
         assertTrue(c.indexOf("enfant:0") < c.indexOf("deces"))
-        assertTrue(c.indexOf("acte_S") < c.indexOf("recensement:1851"))
+        assertTrue(c.indexOf("sepulture") < c.indexOf("recensement:1851"))
     }
 
     @Test
@@ -111,7 +113,7 @@ class TableauRecherchesTest {
         p.conjoint = 2L; c1.conjoint = 1L; p.conjointsSupp.add(3L)
         p.enfants.addAll(listOf(5L, 4L))
         val c = cles(p, listOf(p, c1, c2, e1, e2))
-        listOf("mariage:2", "acte_M:2", "mariage:3", "acte_M:3", "enfant:4", "enfant:5").forEach { assertTrue(it, c.contains(it)) }
+        listOf("mariage:2", "mariage:3", "enfant:4", "enfant:5").forEach { assertTrue(it, c.contains(it)) }
         assertFalse(c.contains("mariage:0"))
         assertFalse(c.contains("enfant:0"))
         assertTrue("enfants chronologiques", c.indexOf("enfant:4") < c.indexOf("enfant:5"))
@@ -135,8 +137,8 @@ class TableauRecherchesTest {
     fun laLignePrendLaRechercheDuJournal() {
         val p = pers()
         val a = Piste(1L, personneId = 1L, type = "A", categorie = "naissance_acte")
-        val l = TableauRecherches.lignes(p, listOf(p), listOf(a), ANNEE).first { it.cle == "acte_N" }
-        assertSame(a, TableauRecherches.piste(l, p, listOf(a)))
+        val l = TableauRecherches.lignes(p, listOf(p), listOf(a), ANNEE).first { it.cle == "naissance" }
+        assertSame(a, TableauRecherches.piste(TableauRecherches.ligneActe(l)!!, p, listOf(a)))
     }
 
     @Test
@@ -285,9 +287,45 @@ class TableauRecherchesTest {
     @Test
     fun lienParDefautGeneanetPuisSource() {
         val p = pers()
-        assertEquals("", TableauRecherches.lienParDefaut(p, emptyList(), emptyList(), ""))
+        assertEquals("", TableauRecherches.lienParDefaut("identite", p, emptyList(), emptyList(), ""))
         p.geneanet.add(LienGeneanet(1L, lien = "https://gw.example.invalid/p"))
-        assertEquals("https://gw.example.invalid/p", TableauRecherches.lienParDefaut(p, emptyList(), emptyList(), ""))
-        assertEquals("https://gw.example.invalid/p", TableauRecherches.valeurs(LigneTab("acte_N", "x", "naissance", "N"), p, listOf(p), null, emptyList(), emptyList()).lien)
+        assertEquals("https://gw.example.invalid/p", TableauRecherches.lienParDefaut("identite", p, emptyList(), emptyList(), ""))
+        // le lien Geneanet ne concerne que la ligne Identite
+        assertEquals("", TableauRecherches.valeurs(LigneTab("naissance", "x", "naissance", "N"), p, listOf(p), null, emptyList(), emptyList()).lien)
+        assertEquals("https://gw.example.invalid/p", TableauRecherches.valeurs(LigneTab("identite", "x", "identite"), p, listOf(p), null, emptyList(), emptyList()).lien)
+    }
+
+    @Test
+    fun militaireSeulementPourLesHommesMajeurs() {
+        assertTrue(cles(pers()).contains("militaire"))
+        val f = pers(); f.sexe = "F"
+        assertFalse(cles(f).contains("militaire"))
+        val enfant = pers(naissance = (ANNEE - 10).toString(), deces = ""); enfant.sexe = "M"
+        assertFalse(cles(enfant).contains("militaire"))
+    }
+
+    @Test
+    fun colonneActeRetrouveLaPisteDeLActe() {
+        val p = pers()
+        assertEquals("acte_N", TableauRecherches.ligneActe(LigneTab("naissance", "N", "naissance", "N"))!!.cle)
+        assertEquals("acte_M:7", TableauRecherches.ligneActe(LigneTab("mariage:7", "M", "mariage", "M", conjointId = 7L))!!.cle)
+        assertNull(TableauRecherches.ligneActe(LigneTab("enfant:4", "E", "enfant")))
+        assertNull(TableauRecherches.ligneActe(LigneTab("mariage:x1", "M", "mariage", "M", ajoutee = true)))
+    }
+
+    @Test
+    fun lienParDefautDeLaCommuneRecherchee() {
+        val p = pers()
+        val s1 = Source(10L, titre = "AD Cher", commune = "Bourges", url = "https://ad.example.invalid/bourges")
+        val s2 = Source(11L, titre = "AD Nievre", commune = "Nevers", url = "https://ad.example.invalid/nevers")
+        assertEquals("https://ad.example.invalid/nevers", TableauRecherches.lienParDefaut("naissance", p, listOf(s1, s2), emptyList(), "Nevers"))
+        assertEquals("", TableauRecherches.lienParDefaut("naissance", p, listOf(s1, s2), emptyList(), ""))
+    }
+
+    @Test
+    fun parentPlusAge() {
+        val e = pers(); e.dateNaissance = "1880"
+        val v = pers(2L, "1850", "", "Pere"); val j = pers(3L, "1890", "", "Jeune"); val i = pers(4L, "", "", "Inconnu")
+        assertTrue(plusAgeQue(v, e)); assertFalse(plusAgeQue(j, e)); assertTrue(plusAgeQue(i, e))
     }
 }

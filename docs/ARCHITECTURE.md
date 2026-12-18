@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 18 décembre 2026 (v0.201). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 18 décembre 2026 (v0.202). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (92 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (77 fichiers, 598 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (92 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (78 fichiers, 605 tests).
 
 ## Couches
 
@@ -55,6 +55,12 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.202
+
+- `TableauRecherches.kt` : plus de lignes « Acte de … » ; `ligneActe(l)` donne la piste de l'acte, affichée dans la colonne « Acte » (`TableauUi.kt`, colonnes Résultat puis Acte en tête, Résultat aussi en premier champ du dialogue) ; ligne `militaire` (hommes majeurs) ; `lienParDefaut(groupe, …)` : Geneanet pour « Identité », sinon source de la commune recherchée.
+- `ListesPersonnes.kt` : `plusAgeQue` (père / mère plus âgés que l'enfant, année inconnue tolérée), utilisé par `candidatsPourRole` et `DialogueNouveauParent`.
+- `GeneanetObservations.kt` : une observation n'est gardée que si elle apporte une information absente de la base (lien déjà présent et même naissance, ou phrase dont toutes les années figurent sur la fiche : ignorées).
 
 ## Ajouts v0.201
 

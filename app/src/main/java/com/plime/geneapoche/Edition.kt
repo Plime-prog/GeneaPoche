@@ -563,14 +563,15 @@ fun DialogueNouveauParent(
     onValider: (String, String) -> Unit,
     onAnnuler: () -> Unit,
     // v0.107 : fiches existantes proposees systematiquement (nom + DATES).
-    personnes: List<Personne> = emptyList()
+    personnes: List<Personne> = emptyList(),
+    enfant: Personne? = null
 ) {
     var nom by remember { mutableStateOf("") }
     var prenoms by remember { mutableStateOf("") }
     val titreDialogue = if (role == "pere") "Saisir le p\u00E8re" else "Saisir la m\u00E8re"
     // v0.201 : un pere = uniquement des hommes existants, une mere = uniquement des femmes.
     val sexeVoulu = if (role == "pere") "M" else "F"
-    val candidatsParent = candidatsCorrespondants(personnes, nom, prenoms, "").filter { it.sexe == sexeVoulu }
+    val candidatsParent = candidatsCorrespondants(personnes, nom, prenoms, "").filter { it.sexe == sexeVoulu && (enfant == null || plusAgeQue(it, enfant)) }
 
     AlertDialog(
         onDismissRequest = onAnnuler,
