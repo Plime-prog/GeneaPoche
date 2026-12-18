@@ -73,9 +73,7 @@ object TableauRecherches {
 
         res.add(LigneTab("identite", "Identité", "identite"))
         res.add(LigneTab("naissance", "Naissance", "naissance", "N"))
-        res.add(LigneTab("acte_N", "Acte de N", "naissance", "N"))
         res.add(LigneTab("bapteme", "Baptême", "bapteme", "B"))
-        res.add(LigneTab("acte_B", "Acte de B", "bapteme", "B"))
 
         // Mariages : une ligne par union, plus les lignes ajoutees. Ni mariage ni enfant pour un mineur
         // (sauf s'ils existent deja dans la fiche).
@@ -84,12 +82,10 @@ object TableauRecherches {
         if (mariageUtile && !(p.sansAllianceEffectif() && ajoutees("mariage:x").isEmpty())) {
             if (unions.isEmpty()) {
                 res.add(LigneTab("mariage:0", "Mariage", "mariage", "M"))
-                res.add(LigneTab("acte_M:0", "Acte de M", "mariage", "M"))
             }
             unions.forEach { u ->
                 val suite = (if (u.date.isNotBlank()) " (" + (anneeDe(u.date)?.toString() ?: u.date.trim()) + ")" else "")
                 res.add(LigneTab("mariage:" + u.conjoint.id, "Mariage avec " + u.conjoint.titre() + suite, "mariage", "M", conjointId = u.conjoint.id))
-                res.add(LigneTab("acte_M:" + u.conjoint.id, "Acte de M avec " + u.conjoint.titre(), "mariage", "M", conjointId = u.conjoint.id))
             }
         }
         ajoutees("mariage:x").forEach { res.add(LigneTab(it, "Mariage supplémentaire", "mariage", "M", ajoutee = true)) }
@@ -106,12 +102,13 @@ object TableauRecherches {
         }
         ajoutees("enfant:x").forEach { res.add(LigneTab(it, "Enfant supplémentaire", "enfant", ajoutee = true)) }
 
+        // v0.202 : service militaire, pour les hommes majeurs seulement.
+        if (p.sexe == "M" && !mineur) res.add(LigneTab("militaire", "Militaire", "militaire"))
+
         // Deces et sepulture : pas pour un contemporain de moins de 100 ans.
         if (!estContemporain(p, anneeCourante)) {
             res.add(LigneTab("deces", "Décès", "deces", "D"))
-            res.add(LigneTab("acte_D", "Acte de D", "deces", "D"))
             res.add(LigneTab("sepulture", "Sépulture", "sepulture", "S"))
-            res.add(LigneTab("acte_S", "Acte de S", "sepulture", "S"))
         }
 
         // Recensements : seulement les annees de recensement referencees pendant la vie de la personne.
@@ -122,6 +119,17 @@ object TableauRecherches {
             }
         }
         return res
+    }
+
+    // v0.202 : plus de ligne « Acte de … » : la colonne « Acte » du tableau porte la piste de l'acte correspondant.
+    fun ligneActe(l: LigneTab): LigneTab? = when {
+        l.ajoutee -> null
+        l.cle == "naissance" -> LigneTab("acte_N", "Acte de N", "naissance", "N")
+        l.cle == "bapteme" -> LigneTab("acte_B", "Acte de B", "bapteme", "B")
+        l.cle == "deces" -> LigneTab("acte_D", "Acte de D", "deces", "D")
+        l.cle == "sepulture" -> LigneTab("acte_S", "Acte de S", "sepulture", "S")
+        l.cle.startsWith("mariage:") -> LigneTab("acte_M:" + l.cle.removePrefix("mariage:"), "Acte de M", "mariage", "M", conjointId = l.conjointId)
+        else -> null
     }
 
     // Categories de suggestions du journal qui correspondent a une ligne (la piste existante est alors reutilisee).
@@ -204,14 +212,14 @@ object TableauRecherches {
         return (gn + sources.filter { libelleSource(it) in lignes }.mapNotNull { it.url.trim().ifEmpty { null } }).distinct()
     }
 
-    // v0.201 : lien prerempli : Geneanet de la personne, sinon lien d'une source citee, sinon d'une source de la commune.
-    fun lienParDefaut(p: Personne, sources: List<Source>, citations: List<Citation>, commune: String): String {
-        p.geneanet.map { it.lien.trim() }.firstOrNull { it.isNotEmpty() }?.let { return it }
-        citationsDe(citations, p.id).mapNotNull { sourceParId(sources, it.sourceId) }
-            .map { it.url.trim() }.firstOrNull { it.isNotEmpty() }?.let { return it }
+    // v0.202 : le lien prerempli ne concerne que ce que l'on recherche : le lien Geneanet pour la ligne « Identité » ;
+    // pour les autres lignes, une source de la commune recherchee (citee par la personne en priorite).
+    fun lienParDefaut(groupe: String, p: Personne, sources: List<Source>, citations: List<Citation>, commune: String): String {
+        if (groupe == "identite") return p.geneanet.map { it.lien.trim() }.firstOrNull { it.isNotEmpty() }.orEmpty()
         val c = RegistreNegatif.communeNormalisee(commune)
-        if (c.isNotEmpty()) sources.firstOrNull { RegistreNegatif.communeNormalisee(it.commune) == c && it.url.isNotBlank() }?.let { return it.url.trim() }
-        return ""
+        if (c.isEmpty()) return ""
+        val citees = citationsDe(citations, p.id).mapNotNull { sourceParId(sources, it.sourceId) }
+        return (citees + sources).firstOrNull { RegistreNegatif.communeNormalisee(it.commune) == c && it.url.isNotBlank() }?.url?.trim().orEmpty()
     }
 
     fun valeurs(l: LigneTab, p: Personne, personnes: List<Personne>, ps: Piste?, sources: List<Source>, citations: List<Citation>): ValeursLigne {
@@ -221,7 +229,7 @@ object TableauRecherches {
         val fin = ps?.fin?.ifBlank { null } ?: f0
         // v0.201 : « Comment ? » est VIDE par defaut (les propositions restent dans la fenetre de saisie).
         val methode = ps?.methode.orEmpty()
-        val lien = ps?.lien?.ifBlank { null } ?: lienParDefaut(p, sources, citations, commune)
+        val lien = ps?.lien?.ifBlank { null } ?: lienParDefaut(l.groupe, p, sources, citations, commune)
         return ValeursLigne(
             methode = methode, commune = commune,
             registre = ps?.registre?.ifBlank { null } ?: defautRegistre(l),

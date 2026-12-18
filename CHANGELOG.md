@@ -1,5 +1,11 @@
 # Historique des versions
 
+## v0.202 — Tableau resserré, parents plus âgés, observations utiles
+
+- **Fiche > Recherches > Synthèse** : ligne « Militaire » (hommes majeurs seulement) ; plus de lignes d'actes mais une colonne « Acte » ; « Résultat » en première colonne et premier champ de la fenêtre ; gris (non consulté), vert (trouvé), rouge (rien) ; le lien ne concerne que ce que l'on recherche (Geneanet pour « Identité », source de la commune recherchée sinon).
+- **Ajouter un père / une mère** : seulement des hommes / des femmes plus âgés que la personne (année de naissance inconnue : proposé).
+- **Observations Geneanet** (fiche et Journal > Synthèse) : seulement ce qui n'existe pas déjà dans la base.
+
 ## v0.201 — Fiche resserrée, tableau dans l'onglet Recherches
 
 - **Déverrouillage** : « Saisir une phrase secrète au clavier » directement sous le pavé numérique ; l'empreinte seule, tout en bas, sans texte.

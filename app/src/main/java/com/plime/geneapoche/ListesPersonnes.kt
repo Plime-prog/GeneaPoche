@@ -67,11 +67,19 @@ fun contientSansAccents(texte: String, motif: String): Boolean =
 // v0.138 : personnes proposees pour un role de parent / conjoint / enfant dans
 // la fenetre "Choisir...". Le pere n'est choisi que parmi les hommes (sexe M),
 // la mere que parmi les femmes (sexe F) ; les autres roles restent libres.
+// v0.202 : un parent est plus age que son enfant (annees de naissance connues des deux cotes) ;
+// si une annee manque, on ne peut pas l'exclure.
+fun plusAgeQue(parent: Personne, enfant: Personne): Boolean {
+    val ap = anneeDe(parent.dateNaissance.ifBlank { parent.naissanceCalculee }) ?: return true
+    val ae = anneeDe(enfant.dateNaissance.ifBlank { enfant.naissanceCalculee }) ?: return true
+    return ap < ae
+}
+
 fun candidatsPourRole(personnes: List<Personne>, p: Personne, role: String): List<Personne> =
     personnes.filter { q ->
         q.id != p.id && when (role) {
-            "pere" -> q.sexe == "M" && q.id != p.mere && q.id != p.conjoint && !p.conjointsSupp.contains(q.id)
-            "mere" -> q.sexe == "F" && q.id != p.pere && q.id != p.conjoint && !p.conjointsSupp.contains(q.id)
+            "pere" -> q.sexe == "M" && plusAgeQue(q, p) && q.id != p.mere && q.id != p.conjoint && !p.conjointsSupp.contains(q.id)
+            "mere" -> q.sexe == "F" && plusAgeQue(q, p) && q.id != p.pere && q.id != p.conjoint && !p.conjointsSupp.contains(q.id)
             "conjoint" -> q.id != p.pere && q.id != p.mere && !p.conjointsSupp.contains(q.id)
             "conjointsupp" -> q.id != p.conjoint && !p.conjointsSupp.contains(q.id) &&
                 q.id != p.pere && q.id != p.mere

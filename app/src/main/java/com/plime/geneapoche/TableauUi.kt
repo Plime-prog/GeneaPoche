@@ -44,8 +44,8 @@ import androidx.compose.ui.unit.sp
 // modifie la recherche correspondante du journal : elle est donc partout dans l'application.
 
 private val COLONNES: List<Pair<String, Dp>> = listOf(
-    "Comment ?" to 150.dp, "Commune" to 130.dp, "Registre" to 120.dp, "Période" to 90.dp, "Lien" to 110.dp,
-    "Consultation" to 100.dp, "Résultat" to 70.dp, "Statut" to 80.dp, "Priorité" to 90.dp, "Notes" to 170.dp
+    "Résultat" to 62.dp, "Acte" to 46.dp, "Comment ?" to 150.dp, "Commune" to 130.dp, "Registre" to 120.dp, "Période" to 90.dp,
+    "Lien" to 110.dp, "Consultation" to 100.dp, "Statut" to 80.dp, "Priorité" to 90.dp, "Notes" to 170.dp
 )
 private val LARGEUR_LIBELLE = 120.dp
 private val HAUTEUR_LIGNE = 27.dp
@@ -90,7 +90,7 @@ fun EcranTableauRecherches(
             }
         }
         Text(
-            "Touchez une ligne pour la compléter. Noir : non consulté, vert : trouvé, rouge : rien. Synchronisé avec le journal.",
+            "Touchez une ligne pour la compléter. Gris : non consulté, vert : trouvé, rouge : rien. Synchronisé avec le journal.",
             fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         // Titres FIGES : seul le corps defile verticalement (les deux colonnes partagent le meme defilement).
@@ -130,16 +130,21 @@ fun EcranTableauRecherches(
                         val gris = v.propose
                         val col = couleurResultat(v.resultat)
                         Row(Modifier.height(HAUTEUR_LIGNE).clickable { edition = l }) {
-                            Cellule(COLONNES[0].second, v.methode.lines().filter { it.isNotBlank() }.joinToString(" · "), gris, col)
-                            Cellule(COLONNES[1].second, communeLisible(v.commune), gris, col)
-                            Cellule(COLONNES[2].second, v.registre, gris, col)
-                            Cellule(COLONNES[3].second, periodeTexte(v.debut, v.fin), gris, col)
-                            Cellule(COLONNES[4].second, v.lien, gris, col)
-                            Cellule(COLONNES[5].second, if (v.consultation > 0L) formaterDateHeure(v.consultation) else "", false, col)
-                            Cellule(COLONNES[6].second, if (v.resultat.isEmpty()) "" else TableauRecherches.symboleResultat(v.resultat), false, col)
-                            Cellule(COLONNES[7].second, if (ps == null) "" else libelleStatut(v.statut), false, col)
-                            Cellule(COLONNES[8].second, if (ps == null) "" else TableauRecherches.symbolePriorite(v.priorite), false, col)
-                            Cellule(COLONNES[9].second, v.note.trim().replace("\n", " "), false, col)
+                            val la = TableauRecherches.ligneActe(l)
+                            val acteR = la?.let { TableauRecherches.piste(it, p, pistes)?.resultat }.orEmpty()
+                            val textes = listOf(
+                                if (v.resultat.isEmpty()) "" else TableauRecherches.symboleResultat(v.resultat),
+                                if (la == null) "" else if (acteR.isEmpty()) "" else TableauRecherches.symboleResultat(acteR),
+                                v.methode.lines().filter { it.isNotBlank() }.joinToString(" · "),
+                                communeLisible(v.commune), v.registre, periodeTexte(v.debut, v.fin), v.lien,
+                                if (v.consultation > 0L) formaterDateHeure(v.consultation) else "",
+                                if (ps == null) "" else libelleStatut(v.statut),
+                                if (ps == null) "" else TableauRecherches.symbolePriorite(v.priorite),
+                                v.note.trim().replace("\n", " ")
+                            )
+                            textes.forEachIndexed { i, tx ->
+                                Cellule(COLONNES[i].second, tx, gris && i in 3..6, if (i == 1) couleurResultat(acteR) else col)
+                            }
                         }
                     }
                 }
@@ -166,12 +171,24 @@ fun EcranTableauRecherches(
         val ps = TableauRecherches.piste(l, p, pistes)
         DialogueLigneTableau(
             ligne = l, p = p, personnes = personnes, ps = ps, sources = sources, citations = citations, negatives = negatives,
-            onEnregistrer = { v, ajouterNegative ->
+            acteInit = TableauRecherches.ligneActe(l)?.let { TableauRecherches.piste(it, p, pistes)?.resultat }.orEmpty(),
+            avecActe = TableauRecherches.ligneActe(l) != null,
+            onEnregistrer = { v, ajouterNegative, acteRes ->
                 val maintenant = System.currentTimeMillis()
                 val cible = ps ?: nouvellePiste(ctx, p, l.cle, l.libelle).also { onAjouter(it) }
                 TableauRecherches.appliquer(cible, v, maintenant)
                 if (ajouterNegative && v.resultat == "-" && l.type.isNotEmpty()) {
                     negatives?.ajouter(v.commune, v.debut, v.fin, l.type, v.registre, p.id, v.note)
+                }
+                TableauRecherches.ligneActe(l)?.let { la ->
+                    val pa = TableauRecherches.piste(la, p, pistes)
+                    if (pa != null || acteRes.isNotEmpty()) {
+                        val ca = pa ?: nouvellePiste(ctx, p, la.cle, la.libelle).also { onAjouter(it) }
+                        if (ca.resultat != acteRes) {
+                            ca.resultat = acteRes
+                            if (acteRes.isNotEmpty() && ca.consultation == 0L) ca.consultation = maintenant
+                        }
+                    }
                 }
                 onSauver(); version++; edition = null
             },
@@ -210,7 +227,7 @@ private fun couleurGroupe(g: String): Color = when (g) {
     else -> Color(0xFFF1F8E9)
 }
 
-private fun couleurResultat(r: String): Color = when (r) { "+" -> CouleurVertFonce; "-" -> CouleurRouge; else -> Color.Black }
+private fun couleurResultat(r: String): Color = when (r) { "+" -> CouleurVertFonce; "-" -> CouleurRouge; else -> Color(0xFF757575) }
 
 @Composable
 private fun Cellule(largeur: Dp, texte: String, propose: Boolean, couleur: Color = Color.Unspecified) {
@@ -260,7 +277,9 @@ private fun DialogueLigneTableau(
     sources: List<Source>,
     citations: List<Citation>,
     negatives: ModeleNegatives?,
-    onEnregistrer: (ValeursLigne, Boolean) -> Unit,
+    acteInit: String,
+    avecActe: Boolean,
+    onEnregistrer: (ValeursLigne, Boolean, String) -> Unit,
     onSupprimerLigne: (() -> Unit)?,
     onFermer: () -> Unit
 ) {
@@ -276,6 +295,7 @@ private fun DialogueLigneTableau(
     var statut by remember { mutableStateOf(init.statut) }
     var priorite by remember { mutableStateOf(init.priorite) }
     var note by remember { mutableStateOf(init.note) }
+    var acteRes by remember { mutableStateOf(acteInit) }
     var ajouterNegative by remember { mutableStateOf(true) }
     var erreur by remember { mutableStateOf("") }
     val propositions = remember(commune) { TableauRecherches.methodesProposees(p, sources, citations, commune) }
@@ -286,6 +306,26 @@ private fun DialogueLigneTableau(
         title = { Text(ligne.libelle, fontSize = 16.sp) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Résultat", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    FilterChip(selected = resultat == "", onClick = { resultat = "" }, label = { Text("– Non consulté", fontSize = 11.sp, maxLines = 1, softWrap = false) })
+                    FilterChip(selected = resultat == "+", onClick = { resultat = "+"; if (consultation == 0L) consultation = System.currentTimeMillis() }, label = { Text("✔ Trouvé", fontSize = 11.sp, maxLines = 1, softWrap = false) })
+                    FilterChip(selected = resultat == "-", onClick = { resultat = "-"; if (consultation == 0L) consultation = System.currentTimeMillis() }, label = { Text("❌ Rien", fontSize = 11.sp, maxLines = 1, softWrap = false) })
+                }
+                if (resultat == "-" && ligne.type.isNotEmpty() && negatives != null) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = ajouterNegative, onCheckedChange = { ajouterNegative = it })
+                        Text("Ajouter au registre des recherches négatives", fontSize = 12.sp)
+                    }
+                }
+                if (avecActe) {
+                    Text("Acte", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        FilterChip(selected = acteRes == "", onClick = { acteRes = "" }, label = { Text("– Non consulté", fontSize = 11.sp, maxLines = 1, softWrap = false) })
+                        FilterChip(selected = acteRes == "+", onClick = { acteRes = "+" }, label = { Text("✔ Trouvé", fontSize = 11.sp, maxLines = 1, softWrap = false) })
+                        FilterChip(selected = acteRes == "-", onClick = { acteRes = "-" }, label = { Text("❌ Rien", fontSize = 11.sp, maxLines = 1, softWrap = false) })
+                    }
+                }
                 Text("Comment ?", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 OutlinedTextField(methode, { methode = it }, minLines = 2, placeholder = { Text("Une méthode par ligne") }, modifier = Modifier.fillMaxWidth())
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -320,18 +360,6 @@ private fun DialogueLigneTableau(
                     TextButton(onClick = { consultation = System.currentTimeMillis() }) { Text("Consulté maintenant") }
                     if (consultation > 0L) TextButton(onClick = { consultation = 0L }) { Text("Effacer") }
                 }
-                Text("Résultat", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    FilterChip(selected = resultat == "", onClick = { resultat = "" }, label = { Text("– Non consulté", fontSize = 11.sp, maxLines = 1, softWrap = false) })
-                    FilterChip(selected = resultat == "+", onClick = { resultat = "+"; if (consultation == 0L) consultation = System.currentTimeMillis() }, label = { Text("✔ Trouvé", fontSize = 11.sp, maxLines = 1, softWrap = false) })
-                    FilterChip(selected = resultat == "-", onClick = { resultat = "-"; if (consultation == 0L) consultation = System.currentTimeMillis() }, label = { Text("❌ Rien", fontSize = 11.sp, maxLines = 1, softWrap = false) })
-                }
-                if (resultat == "-" && ligne.type.isNotEmpty() && negatives != null) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = ajouterNegative, onCheckedChange = { ajouterNegative = it })
-                        Text("Ajouter au registre des recherches négatives", fontSize = 12.sp)
-                    }
-                }
                 Text("Statut", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     StatutsTache.forEach { (code, nom) -> FilterChip(selected = statut == code, onClick = { statut = code }, label = { Text(nom, fontSize = 11.sp, maxLines = 1, softWrap = false) }) }
@@ -349,7 +377,7 @@ private fun DialogueLigneTableau(
             TextButton(onClick = {
                 val v = ValeursLigne(methode, commune, registre, debut, fin, lien, consultation, resultat, statut, priorite, note, false)
                 val e = TableauRecherches.controler(v, !sansCommune)
-                if (e != null) erreur = e else onEnregistrer(v, ajouterNegative)
+                if (e != null) erreur = e else onEnregistrer(v, ajouterNegative, acteRes)
             }) { Text("Enregistrer") }
         },
         dismissButton = { TextButton(onClick = onFermer) { Text("Annuler") } }

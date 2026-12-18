@@ -1029,7 +1029,8 @@ fun EcranPersonne(
                 parentRole = ""
             },
             onAnnuler = { parentRole = "" },
-            personnes = personnes
+            personnes = personnes,
+            enfant = p
         )
     }
 

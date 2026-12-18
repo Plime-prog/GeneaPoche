@@ -40,7 +40,7 @@ class RevueFicheV201Test {
     @Test
     fun lienGeneanetDejaPresentMasqueLesObservationsDesAutresFiches() {
         val a = Personne(id = 1L, prenoms = "Jean", nom = "Martin")
-        a.geneanet.add(LienGeneanet(1L, auteur = "Marie D.", texte = "Pierre Dupont né en 1825 à Bourges."))
+        a.geneanet.add(LienGeneanet(1L, auteur = "Marie D.", texte = "Pierre Dupont né en 1825, décédé en 1890."))
         val b = Personne(id = 2L, prenoms = "Pierre", nom = "Dupont", dateNaissance = "1825")
         assertEquals(1, observationsGeneanet(b, listOf(a, b)).size)
         b.geneanet.add(LienGeneanet(2L, lien = "https://exemple.invalid/b"))
@@ -50,7 +50,7 @@ class RevueFicheV201Test {
     @Test
     fun journalListeToutesLesObservationsGeneanet() {
         val a = Personne(id = 1L, prenoms = "Jean", nom = "Martin")
-        a.geneanet.add(LienGeneanet(1L, auteur = "Marie D.", texte = "Pierre Dupont né en 1825 à Bourges."))
+        a.geneanet.add(LienGeneanet(1L, auteur = "Marie D.", texte = "Pierre Dupont né en 1825, décédé en 1890."))
         val b = Personne(id = 2L, prenoms = "Pierre", nom = "Dupont", dateNaissance = "1825")
         val l = toutesObservationsGeneanet(listOf(a, b))
         assertTrue(l.isNotEmpty())

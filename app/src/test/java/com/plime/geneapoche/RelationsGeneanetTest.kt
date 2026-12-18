@@ -114,7 +114,7 @@ Homme Jean Marie BERTHELOT 1879-1931
         val base = base2()
         val moi = base[1]; val fils = base[3]
         val chezFils = observationsGeneanet(fils, base).map { it.texte }
-        assertTrue(chezFils.toString(), chezFils.any { it.contains("comme fils de") && it.contains("lien déjà dans la base") })
+        assertTrue(chezFils.toString(), chezFils.none { it.contains("lien déjà dans la base") })
         val chezMoi = observationsGeneanet(moi, base).map { it.texte }
         assertFalse(chezMoi.toString(), chezMoi.any { it.contains("homonymes") })
         assertTrue(chezMoi.toString(), chezMoi.any { it.contains("Marie Véronique Le NOC") && it.contains("mère") && it.contains("absent(e) de la base") })
@@ -125,7 +125,7 @@ Homme Jean Marie BERTHELOT 1879-1931
     fun soeurDejaLieeParLePere() {
         val base = base2()
         val t = observationsGeneanet(base[2], base).map { it.texte }
-        assertTrue(t.toString(), t.any { it.contains("comme sœur de") && it.contains("lien déjà dans la base") })
+        assertTrue(t.toString(), t.none { it.contains("comme sœur de") })
     }
 
     @Test
