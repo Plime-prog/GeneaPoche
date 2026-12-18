@@ -115,11 +115,15 @@ val diagLint = tasks.register("diagLint") {
         sortie.parentFile.mkdirs()
         val dir = file("build/reports")
         val lignes = mutableListOf<String>()
-        dir.walkTopDown().take(40).forEach { lignes.add("FICHIER " + it.relativeTo(dir).path + " " + it.length()) }
+        dir.walkTopDown().take(0).forEach { lignes.add("FICHIER " + it.relativeTo(dir).path + " " + it.length()) }
         val xml = file("build/reports/lint-results-debug.xml")
-        if (xml.exists()) xml.readLines().filter { it.contains("severity=\"Error\"") || it.contains("message=") || it.contains("file=") }.take(40).forEach { lignes.add(it.trim().take(300)) }
-        val tx = file("build/reports/lint-diag.txt")
-        if (tx.exists()) tx.readLines().take(40).forEach { lignes.add(it.trim().take(300)) }
+        if (false) xml.readLines().filter { it.contains("severity=\"Error\"") || it.contains("message=") || it.contains("file=") }.take(40).forEach { lignes.add(it.trim().take(300)) }
+        val tx = file("build/reports/lint-results-debug.txt")
+        if (tx.exists()) {
+            val l = tx.readLines()
+            l.forEachIndexed { i, t -> if (t.contains("Error:") || t.contains("errors,")) { lignes.add("ERR " + t.trim().take(300)); if (i + 1 < l.size) lignes.add("ERR2 " + l[i + 1].trim().take(200)) } }
+            l.takeLast(3).forEach { lignes.add("FIN " + it.trim().take(200)) }
+        }
         sortie.writeText(lignes.joinToString("\n") { "MESURE_V159 LINT " + it })
     }
 }
