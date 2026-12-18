@@ -117,16 +117,16 @@ fun EcranTableauRecherches(
                         val v = TableauRecherches.valeurs(l, p, personnes, ps, sources, citations)
                         val gris = v.propose
                         Row(Modifier.height(HAUTEUR_LIGNE).clickable { edition = l }) {
-                            cellule(COLONNES[0].second, v.methode.lines().filter { it.isNotBlank() }.joinToString("\n"), gris)
-                            cellule(COLONNES[1].second, communeLisible(v.commune), gris)
-                            cellule(COLONNES[2].second, v.registre, gris)
-                            cellule(COLONNES[3].second, periodeTexte(v.debut, v.fin), gris)
-                            cellule(COLONNES[4].second, v.lien, gris)
-                            cellule(COLONNES[5].second, if (v.consultation > 0L) formaterDateHeure(v.consultation) else "", false)
-                            cellule(COLONNES[6].second, TableauRecherches.symboleResultat(v.resultat), false, couleurResultat(v.resultat))
-                            cellule(COLONNES[7].second, libelleStatut(v.statut), ps == null)
-                            cellule(COLONNES[8].second, TableauRecherches.symbolePriorite(v.priorite), ps == null)
-                            cellule(COLONNES[9].second, v.note.trim(), false)
+                            Cellule(COLONNES[0].second, v.methode.lines().filter { it.isNotBlank() }.joinToString("\n"), gris)
+                            Cellule(COLONNES[1].second, communeLisible(v.commune), gris)
+                            Cellule(COLONNES[2].second, v.registre, gris)
+                            Cellule(COLONNES[3].second, periodeTexte(v.debut, v.fin), gris)
+                            Cellule(COLONNES[4].second, v.lien, gris)
+                            Cellule(COLONNES[5].second, if (v.consultation > 0L) formaterDateHeure(v.consultation) else "", false)
+                            Cellule(COLONNES[6].second, TableauRecherches.symboleResultat(v.resultat), false, couleurResultat(v.resultat))
+                            Cellule(COLONNES[7].second, libelleStatut(v.statut), ps == null)
+                            Cellule(COLONNES[8].second, TableauRecherches.symbolePriorite(v.priorite), ps == null)
+                            Cellule(COLONNES[9].second, v.note.trim(), false)
                         }
                     }
                 }
@@ -200,7 +200,7 @@ private fun couleurGroupe(g: String): Color = when (g) {
 private fun couleurResultat(r: String): Color = when (r) { "+" -> CouleurVertFonce; "-" -> CouleurRouge; else -> Color.Gray }
 
 @Composable
-private fun cellule(largeur: Dp, texte: String, propose: Boolean, couleur: Color = Color.Unspecified) {
+private fun Cellule(largeur: Dp, texte: String, propose: Boolean, couleur: Color = Color.Unspecified) {
     Box(
         Modifier.width(largeur).height(HAUTEUR_LIGNE).border(BorderStroke(0.5.dp, CouleurGrisBord)).padding(4.dp),
         contentAlignment = Alignment.CenterStart
