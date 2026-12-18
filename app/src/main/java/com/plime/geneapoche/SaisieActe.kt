@@ -694,7 +694,15 @@ fun EcranSaisieActe(
 
         // v0.58 : champs compactes, deux par ligne.
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Champ("Commune", commune, { commune = it }, modifier = Modifier.weight(1f), communes = true, onDept = { dept = it })
+            Champ("Commune", commune, { commune = it }, modifier = Modifier.weight(1f), communes = true, onDept = { dept = it },
+                // v0.200 : controle de la commune d'un recensement (choisie dans la liste, format interne).
+                erreur = recensement && communeAVerifier(commune))
+        }
+        if (recensement && communeAVerifier(commune)) {
+            Text(
+                "Commune non reconnue : choisissez-la dans la liste propos\u00E9e (un recensement est toujours rattach\u00E9 \u00E0 une commune).",
+                Modifier.padding(horizontal = 12.dp), fontSize = 12.sp, color = CouleurRouge
+            )
         }
         // Chantier 12.0 : coche "Enregistr\u00E9" (l'acte est conserve ailleurs,
         // plus aucun stockage d'image/transcription dans l'application).
@@ -1450,9 +1458,12 @@ fun EcranSaisieActe(
             onClick = { enregistrerFormulaire(false) },
             // v0.91 : une date ancienne hors format ne bloque plus la
             // sauvegarde de l'acte (champ date en rouge + journal).
-            enabled = (personneId != 0L || nom.isNotBlank()) && heureValide(heure),
+            enabled = (personneId != 0L || nom.isNotBlank()) && heureValide(heure) && !(type == "E" && intitule.trim().startsWith("Recensement") && commune.isBlank()),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
         ) { Text("Enregistrer") }
+        if (type == "E" && intitule.trim().startsWith("Recensement") && commune.isBlank()) {
+            Text("Indiquez la commune du recensement.", Modifier.padding(horizontal = 12.dp, vertical = 2.dp), fontSize = 12.sp, color = CouleurRouge)
+        }
         if (!((personneId != 0L || nom.isNotBlank()) && heureValide(heure))) {
             Text(
                 if (!(personneId != 0L || nom.isNotBlank())) "Choisissez ou saisissez la personne concern\u00E9e pour enregistrer."

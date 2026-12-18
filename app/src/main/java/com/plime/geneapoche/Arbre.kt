@@ -297,21 +297,15 @@ fun CarteMiniArbre(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     val num = p.numeroAffiche()
                     if (num.isNotEmpty() && estSosa(p)) {
-                        androidx.compose.material3.Surface(
-                            shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
-                            color = CouleurVertFonce
-                        ) {
-                            Text(
-                                num,
-                                Modifier.padding(horizontal = 4.dp),
-                                fontSize = 8.sp,
-                                lineHeight = 10.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = androidx.compose.ui.graphics.Color.White,
-                                maxLines = 1
-                            )
-                        }
-                        Spacer(Modifier.width(3.dp))
+                        // v0.200 : numero Sosa SANS cercle ni pastille (vert fonce, gras).
+                        Text(
+                            num + " ",
+                            fontSize = 8.sp,
+                            lineHeight = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = CouleurVertFonce,
+                            maxLines = 1
+                        )
                     } else if (num.isNotEmpty()) {
                         Text(
                             num + " ",

@@ -100,8 +100,9 @@ fun DialogueCreationPin(onCree: (String) -> Unit) {
     Surface(Modifier.fillMaxSize()) {
         Column(
             Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().padding(24.dp),
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.Top
         ) {
+            Spacer(Modifier.weight(1f))
             Icon(Icons.Filled.Lock, contentDescription = null)
             Text("Bienvenue dans G\u00E9n\u00E9aPoche", style = MaterialTheme.typography.titleLarge)
             Text("D\u00E9finissez un code PIN pour prot\u00E9ger vos donn\u00E9es.", Modifier.padding(vertical = 8.dp))
@@ -401,16 +402,20 @@ fun EcranPin(ctx: Context, onDeverrouille: () -> Unit) {
                     modifier = Modifier.padding(vertical = 6.dp).semantics { liveRegion = LiveRegionMode.Polite }
                 )
             }
+            Spacer(Modifier.weight(1f))
+            TextButton(onClick = { modeClavier = !modeClavier; erreur = "" }) {
+                Text(if (modeClavier) "Afficher le pav\u00E9 num\u00E9rique" else "Saisir une phrase secr\u00E8te au clavier")
+            }
             if (bio) {
-                // v0.199 : grand bouton rond, empreinte de pouce dessinee.
+                // v0.200 : bouton reduit de moitie, tout en bas comme sur un telephone.
                 val actif = !travail && blocage == 0L
                 androidx.compose.foundation.layout.Column(
-                    Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                    Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Box(
                         Modifier
-                            .size(168.dp)
+                            .size(88.dp)
                             .clip(CircleShape)
                             .background(if (actif) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
                             .clickable(enabled = actif) { lancerBiometrie() }
@@ -419,14 +424,11 @@ fun EcranPin(ctx: Context, onDeverrouille: () -> Unit) {
                     ) {
                         EmpreintePouce(
                             couleur = if (actif) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            taille = 128.dp
+                            taille = 68.dp
                         )
                     }
-                    Text("Utiliser l'empreinte", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
+                    Text("Utiliser l'empreinte", modifier = Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall)
                 }
-            }
-            TextButton(onClick = { modeClavier = !modeClavier; erreur = "" }) {
-                Text(if (modeClavier) "Afficher le pav\u00E9 num\u00E9rique" else "Saisir une phrase secr\u00E8te au clavier")
             }
         }
     }

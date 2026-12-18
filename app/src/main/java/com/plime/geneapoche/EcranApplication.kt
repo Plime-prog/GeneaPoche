@@ -311,6 +311,10 @@ fun EcranApplication(
     // v0.154 : fiche ouverte depuis le Journal, l'Arbre ou une Source : toucher
     // Personnes affiche CETTE fiche (et non la liste).
     var ficheHorsListe by remember { mutableStateOf(false) }
+    // v0.200 : tri et noeuds deplies d'Aboville remontes ici : ils survivent a l'ouverture d'une fiche
+    // (au retour, les noms sont toujours deployes).
+    var triPersonnes by remember { mutableStateOf(3) }
+    var ouvertsAboville by remember { mutableStateOf<Set<String>>(emptySet()) }
     // v0.96 : changer d'onglet ferme l'ecran scinde (l'image ne doit
     // jamais rester affichee sur un autre ecran).
     val choisirOnglet: (Int) -> Unit = { o ->
@@ -637,7 +641,6 @@ fun EcranApplication(
                     // Onglet PERSONNES : compteur, tri A-Z / Aboville / Branches, index, cartes.
                     // triPersonnes : 0 = A-Z, 1 = Aboville (n croissant), 2 = Branches, 3 = Sosa.
                     // v0.95 (12) : SOSA par d\u00e9faut, puis Aboville, Branches, A-Z.
-                    var triPersonnes by remember { mutableStateOf(3) }
                     // v0.109 : tris PARESSEUX (calcules seulement si le tri affiche
                     // les utilise) et a cles pre-calculees : taper dans la recherche
                     // ne retrie plus toute la base a chaque frappe.
@@ -647,8 +650,6 @@ fun EcranApplication(
                     // commencent par elle sont affiches) ; re-toucher efface.
                     var lettreChoisie by remember { mutableStateOf<Char?>(null) }
                     // Branches : id du grand-parent choisi (filtre), null = tout.
-                    // v0.158 : noeuds depliés de l'arbre Aboville (chemins).
-                    var ouvertsAboville by remember { mutableStateOf<Set<String>>(emptySet()) }
                     // G3-14 : recherche immediate par nom ou lieu.
                     var recherche by remember { mutableStateOf("") }
                     val lettresUtilisees by lazy(LazyThreadSafetyMode.NONE) {

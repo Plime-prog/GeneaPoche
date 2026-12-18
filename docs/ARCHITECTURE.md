@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 16 décembre 2026 (v0.199). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 16 décembre 2026 (v0.200). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (90 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (73 fichiers, 541 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (92 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (76 fichiers, 591 tests).
 
 ## Couches
 
@@ -55,6 +55,12 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.200
+
+- `TableauRecherches.kt` (pur) + `TableauUi.kt` : tableau de bord des recherches (Journal > Recherches > Tableau). Chaque ligne est portée par une `Piste` : la recherche du journal équivalente (même catégorie que la suggestion) ou une piste de catégorie `tab:...` (jamais retirée par `completerJournal`). `Piste` gagne `methode`, `registre`, `lien`, `consultation`, `resultat`. Un résultat « rien trouvé » peut alimenter le registre des recherches négatives.
+- Identification par nom + prénoms + date de naissance : `citePersonne`, `candidatsGn`, `doublonsPotentiels` (`memeNaissance`).
+- `Histoire.kt` : `ordonnerEvenements` / `rangChrono` (ordre logique dans une même année) ; `Biographie.kt` : `phrasesUnions` (divorce, veuvage, remariage). `BiographieUi.kt` : `decedeJeuneSansFamille`. `ArbreAboville.kt` : indicateurs ; `EcranApplication.kt` : états du tri et des nœuds dépliés conservés.
 
 ## Ajouts v0.199
 

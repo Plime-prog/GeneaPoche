@@ -1,5 +1,17 @@
 # Historique des versions
 
+## v0.200 — Tableau de bord des recherches et retouches
+
+- **Nouveauté** : **Journal > Recherches > Tableau**. Pour la personne choisie, une ligne par élément utile (identité, naissance, acte de N, baptême, acte de B, mariages et actes de M, enfants, décès et acte de D, sépulture et acte de S, recensements) et des colonnes : comment (Geneanet, sources proposées), commune (contrôlée), registre, période, lien, consultation (horodatage), résultat ✔/❌, statut, priorité, notes. Tout est prérempli depuis la fiche (gris italique) et chaque saisie met à jour la recherche du journal : synchronisation partout. Lignes ajoutables pour les mariages et les enfants. Pas de mariage ni d'enfant pour les mineurs, pas de décès ni de sépulture pour les moins de 100 ans, recensements limités aux années référencées (1836-1936). Un résultat ❌ peut être ajouté au registre des recherches négatives.
+- **Geneanet et doublons** : une personne n'est reconnue que par nom + tous les prénoms + année de naissance (ou identité unique si la naissance est inconnue) ; un doublon du journal exige même nom, mêmes prénoms et même naissance.
+- **Fiche** : bloc vert figé en haut (naissance et décès) ; « + Source » seul quand il n'y a aucune source ; « Sans alliance » / « Sans postérité » remplacent « 0 union » / « 0 enfant » et ne sont proposés que sans union / sans enfant ; blocs Conjoint(s) et Enfant(s) masqués pour un enfant décédé jeune.
+- **Biographie** : « Sa vie » raconte unions, divorces, veuvages et remariages avec dates et lieux ; les notions historiques ne s'affichent que si le bouton Histoire est actif ; la chronologie respecte l'ordre logique dans une même année et signale le veuvage.
+- **Arbre / Aboville** : numéros Sosa sans cercle ; indicateurs à la place de « Fiche » ; les noms dépliés et le tri sont conservés au retour d'une fiche.
+- **Saisie d'un recensement** : commune obligatoire et contrôlée.
+- **Déverrouillage** : bouton d'empreinte réduit de moitié, tout en bas ; « Saisir une phrase secrète » au-dessus.
+- **Recherches négatives** : la puce « Négatives » n'est plus à la verticale (rangée défilante).
+- **Tests** : 50 nouveaux tests JVM ; total 591.
+
 ## v0.199 — Registre des recherches négatives
 
 - **Nouveauté** : **Journal > Recherches > Négatives**. On y note une recherche effectuée sans résultat : commune, années (de… à…), type d'acte (naissances, baptêmes, mariages, décès, sépultures ou tous les actes), registre consulté, note. Le journal ne repropose plus une recherche **entièrement couverte** (même commune, même type d'acte, période visée comprise dans la période consultée) ; supprimer l'entrée la fait revenir.

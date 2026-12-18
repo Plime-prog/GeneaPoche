@@ -1,0 +1,248 @@
+package com.plime.geneapoche
+
+// v0.200 : tableau de bord des recherches (double entree : lignes = elements a rechercher pour UNE
+// personne, colonnes = comment, ou, quand, resultat...). Logique PURE, sans Android.
+// Chaque ligne est portee par une Piste du journal : une recherche existante (type « A », meme
+// categorie que la suggestion du journal) quand il y en a une, sinon une piste de categorie « tab:... ».
+// Toute saisie modifie donc la piste : journal, fiche et tableau restent synchronises.
+
+class LigneTab(
+    val cle: String,
+    val libelle: String,
+    val groupe: String,          // identite, naissance, bapteme, mariage, enfant, deces, sepulture, recensement
+    val type: String = "",       // N B M D S pour une recherche d'acte, sinon ""
+    val ajoutee: Boolean = false,
+    val conjointId: Long = 0L,
+    val enfantId: Long = 0L,
+    val annee: Int = 0
+)
+
+// Valeurs affichees / editees d'une ligne.
+data class ValeursLigne(
+    val methode: String,
+    val commune: String,
+    val registre: String,
+    val debut: String,
+    val fin: String,
+    val lien: String,
+    val consultation: Long,
+    val resultat: String,
+    val statut: String,
+    val priorite: Int,
+    val note: String,
+    val propose: Boolean       // vrai : rien n'est encore enregistre pour cette ligne (valeurs deduites)
+)
+
+object TableauRecherches {
+    const val PREFIXE = "tab:"
+
+    fun categorie(cle: String): String = PREFIXE + cle
+
+    // Annees de recensement nominatif en France (tous les 5 ans de 1836 a 1936 ; 1871 reporte a 1872 ; pas de 1916).
+    fun anneesRecensement(debutVie: Int, finVie: Int): List<Int> =
+        (maxOf(debutVie, 1836)..minOf(finVie, 1936)).filter { it >= 1836 && (it - 1836) % 5 == 0 && it != 1916 }
+            .map { if (it == 1871) 1872 else it }
+
+    fun estMineur(p: Personne, anneeCourante: Int): Boolean {
+        val an = anneeDe(p.dateNaissance.ifBlank { p.naissanceCalculee }) ?: return false
+        val ad = anneeDe(p.dateDeces)
+        return if (ad != null) ad - an < 18 else anneeCourante - an < 18
+    }
+
+    // Moins de 100 ans, sans deces connu : pas de ligne Deces / Sepulture.
+    fun estContemporain(p: Personne, anneeCourante: Int): Boolean {
+        if (anneeDe(p.dateDeces) != null) return false
+        val an = anneeDe(p.dateNaissance.ifBlank { p.naissanceCalculee }) ?: return false
+        return anneeCourante - an < 100
+    }
+
+    fun lignes(p: Personne, personnes: List<Personne>, pistes: List<Piste>, anneeCourante: Int): List<LigneTab> {
+        val res = mutableListOf<LigneTab>()
+        val an = anneeDe(p.dateNaissance.ifBlank { p.naissanceCalculee })
+        val ad = anneeDe(p.dateDeces)
+        val mineur = estMineur(p, anneeCourante)
+        val propres = pistes.filter { it.personneId == p.id && it.categorie.startsWith(PREFIXE) }
+        fun ajoutees(prefixe: String) = propres.map { it.categorie.removePrefix(PREFIXE) }.filter { it.startsWith(prefixe) }.distinct()
+
+        res.add(LigneTab("identite", "Identité", "identite"))
+        res.add(LigneTab("naissance", "Naissance", "naissance", "N"))
+        res.add(LigneTab("acte_N", "Acte de N", "naissance", "N"))
+        res.add(LigneTab("bapteme", "Baptême", "bapteme", "B"))
+        res.add(LigneTab("acte_B", "Acte de B", "bapteme", "B"))
+
+        // Mariages : une ligne par union, plus les lignes ajoutees. Ni mariage ni enfant pour un mineur
+        // (sauf s'ils existent deja dans la fiche).
+        val unions = unionsDe(p, personnes)
+        val mariageUtile = !mineur || unions.isNotEmpty()
+        if (mariageUtile && !(p.sansAllianceEffectif() && ajoutees("mariage:x").isEmpty())) {
+            if (unions.isEmpty()) {
+                res.add(LigneTab("mariage:0", "Mariage", "mariage", "M"))
+                res.add(LigneTab("acte_M:0", "Acte de M", "mariage", "M"))
+            }
+            unions.forEach { u ->
+                val suite = (if (u.date.isNotBlank()) " (" + (anneeDe(u.date)?.toString() ?: u.date.trim()) + ")" else "")
+                res.add(LigneTab("mariage:" + u.conjoint.id, "Mariage avec " + u.conjoint.titre() + suite, "mariage", "M", conjointId = u.conjoint.id))
+                res.add(LigneTab("acte_M:" + u.conjoint.id, "Acte de M avec " + u.conjoint.titre(), "mariage", "M", conjointId = u.conjoint.id))
+            }
+        }
+        ajoutees("mariage:x").forEach { res.add(LigneTab(it, "Mariage supplémentaire", "mariage", "M", ajoutee = true)) }
+
+        // Enfants : une ligne par enfant connu, plus les lignes ajoutees.
+        val enfants = enfantsChrono(p.enfants.mapNotNull { personneParId(personnes, it) })
+        if (enfants.isNotEmpty()) {
+            enfants.forEach { e ->
+                val a = anneeDe(e.dateNaissance.ifBlank { e.naissanceCalculee })
+                res.add(LigneTab("enfant:" + e.id, "Enfant : " + e.titre() + (if (a != null) " (" + a + ")" else ""), "enfant", enfantId = e.id))
+            }
+        } else if (!mineur && !p.sansPosteriteEffectif()) {
+            res.add(LigneTab("enfant:0", "Enfants", "enfant"))
+        }
+        ajoutees("enfant:x").forEach { res.add(LigneTab(it, "Enfant supplémentaire", "enfant", ajoutee = true)) }
+
+        // Deces et sepulture : pas pour un contemporain de moins de 100 ans.
+        if (!estContemporain(p, anneeCourante)) {
+            res.add(LigneTab("deces", "Décès", "deces", "D"))
+            res.add(LigneTab("acte_D", "Acte de D", "deces", "D"))
+            res.add(LigneTab("sepulture", "Sépulture", "sepulture", "S"))
+            res.add(LigneTab("acte_S", "Acte de S", "sepulture", "S"))
+        }
+
+        // Recensements : seulement les annees de recensement referencees pendant la vie de la personne.
+        if (an != null) {
+            val fin = ad ?: minOf(an + 90, anneeCourante)
+            anneesRecensement(an, fin).forEach { y ->
+                res.add(LigneTab("recensement:$y", "Recensement $y", "recensement", annee = y))
+            }
+        }
+        return res
+    }
+
+    // Categories de suggestions du journal qui correspondent a une ligne (la piste existante est alors reutilisee).
+    fun equivalents(l: LigneTab, p: Personne): List<String> = when {
+        l.cle == "identite" -> listOf("sexe")
+        l.cle == "naissance" -> listOf("naissance_date", "naissance_lieu")
+        l.cle == "acte_N" -> listOf("naissance_acte", "naissance_enreg")
+        l.cle == "bapteme" -> listOf("bapteme_date", "bapteme_lieu")
+        l.cle == "acte_B" -> listOf("bapteme_acte", "bapteme_enreg")
+        l.cle == "deces" -> listOf("deces_date", "deces_lieu")
+        l.cle == "acte_D" -> listOf("deces_acte", "deces_enreg")
+        l.cle == "sepulture" -> listOf("sepulture_date", "sepulture_lieu")
+        l.cle == "acte_S" -> listOf("sepulture_acte", "sepulture_enreg")
+        l.cle == "mariage:0" || l.cle == "mariage:" + p.conjoint -> listOf("conjoint", "mariage_date", "mariage_lieu")
+        l.cle == "acte_M:0" || l.cle == "acte_M:" + p.conjoint -> listOf("mariage_acte", "mariage_enreg")
+        l.cle == "enfant:0" -> listOf("enfants")
+        else -> emptyList()
+    }
+
+    // Piste qui porte la ligne : celle du tableau (« tab:... »), sinon une recherche ouverte equivalente du journal.
+    fun piste(l: LigneTab, p: Personne, pistes: List<Piste>): Piste? {
+        val cat = categorie(l.cle)
+        pistes.firstOrNull { it.personneId == p.id && it.categorie == cat }?.let { return it }
+        val eq = equivalents(l, p)
+        if (eq.isEmpty()) return null
+        return pistes.firstOrNull { it.personneId == p.id && !it.faite && it.categorie in eq }
+    }
+
+    private fun anS(s: String): String = anneeDe(s)?.toString() ?: ""
+
+    private fun defautCommune(l: LigneTab, p: Personne, personnes: List<Personne>): String = when {
+        l.cle == "naissance" || l.cle == "acte_N" -> p.lieuNaissance
+        l.cle == "bapteme" || l.cle == "acte_B" -> p.lieuBapteme.ifBlank { p.lieuNaissance }
+        l.cle.startsWith("mariage:") || l.cle.startsWith("acte_M:") ->
+            unionsDe(p, personnes).firstOrNull { it.conjoint.id == l.conjointId }?.lieu?.ifBlank { null } ?: p.lieuMariage
+        l.cle.startsWith("enfant:") -> personneParId(personnes, l.enfantId)?.lieuNaissance.orEmpty()
+        l.cle == "deces" || l.cle == "acte_D" -> p.lieuDeces
+        l.cle == "sepulture" || l.cle == "acte_S" -> p.lieuSepulture.ifBlank { p.lieuDeces }
+        l.groupe == "recensement" -> p.domicile.ifBlank { p.lieuNaissance }
+        else -> ""
+    }
+
+    private fun defautPeriode(l: LigneTab, p: Personne, personnes: List<Personne>): Pair<String, String> {
+        val n = anneeDe(p.dateNaissance.ifBlank { p.naissanceCalculee })
+        val d = anneeDe(p.dateDeces)
+        return when {
+            l.cle == "naissance" || l.cle == "acte_N" -> anS(p.dateNaissance.ifBlank { p.naissanceCalculee }).let { it to it }
+            l.cle == "bapteme" || l.cle == "acte_B" -> (n?.toString() ?: "") to (n?.plus(1)?.toString() ?: "")
+            l.cle.startsWith("mariage:") || l.cle.startsWith("acte_M:") -> {
+                val u = unionsDe(p, personnes).firstOrNull { it.conjoint.id == l.conjointId }
+                val am = anneeDe(u?.date ?: p.dateMariage)
+                if (am != null) am.toString() to am.toString() else (n?.plus(20)?.toString() ?: "") to (n?.plus(45)?.toString() ?: "")
+            }
+            l.cle.startsWith("enfant:") -> anS(personneParId(personnes, l.enfantId)?.dateNaissance.orEmpty()).let { it to it }
+            l.cle == "deces" || l.cle == "acte_D" || l.cle == "sepulture" || l.cle == "acte_S" ->
+                if (d != null) d.toString() to d.toString() else (n?.plus(50)?.toString() ?: "") to (n?.plus(95)?.toString() ?: "")
+            l.groupe == "recensement" -> l.annee.toString() to l.annee.toString()
+            else -> "" to ""
+        }
+    }
+
+    private fun defautRegistre(l: LigneTab): String = when (l.type) {
+        "N" -> "Naissances"; "B" -> "Baptêmes"; "M" -> "Mariages"; "D" -> "Décès"; "S" -> "Sépultures"
+        else -> if (l.groupe == "recensement") "Recensement " + l.annee else ""
+    }
+
+    // « Comment ? » : Geneanet (un choix par bloc recopie) et sources de la personne ou de la commune.
+    fun methodesProposees(p: Personne, sources: List<Source>, citations: List<Citation>, commune: String): List<String> {
+        val res = LinkedHashSet<String>()
+        if (p.geneanet.isEmpty()) res.add("Geneanet")
+        p.geneanet.forEachIndexed { i, g -> res.add("Geneanet : " + g.auteur.ifBlank { "n° " + (i + 1) }) }
+        citationsDe(citations, p.id).mapNotNull { sourceParId(sources, it.sourceId) }.forEach { res.add(libelleSource(it)) }
+        val c = RegistreNegatif.communeNormalisee(commune)
+        if (c.isNotEmpty()) sources.filter { RegistreNegatif.communeNormalisee(it.commune) == c }.forEach { res.add(libelleSource(it)) }
+        return res.toList()
+    }
+
+    // Liens (url ou cote) connus des sources citees dans « Comment ? ».
+    fun liensPropose(methode: String, sources: List<Source>): List<String> {
+        val lignes = methode.lines().map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+        return sources.filter { libelleSource(it) in lignes }.mapNotNull { it.url.trim().ifEmpty { null } }.distinct()
+    }
+
+    fun valeurs(l: LigneTab, p: Personne, personnes: List<Personne>, ps: Piste?, sources: List<Source>, citations: List<Citation>): ValeursLigne {
+        val commune = ps?.lieu?.ifBlank { null } ?: defautCommune(l, p, personnes)
+        val (d0, f0) = defautPeriode(l, p, personnes)
+        val debut = ps?.debut?.ifBlank { null } ?: d0
+        val fin = ps?.fin?.ifBlank { null } ?: f0
+        val methode = ps?.methode?.ifBlank { null }
+            ?: if (l.groupe == "identite") "" else methodesProposees(p, sources, citations, commune).firstOrNull().orEmpty()
+        val lien = ps?.lien?.ifBlank { null } ?: liensPropose(methode, sources).firstOrNull().orEmpty()
+        return ValeursLigne(
+            methode = methode, commune = commune,
+            registre = ps?.registre?.ifBlank { null } ?: defautRegistre(l),
+            debut = debut, fin = fin, lien = lien,
+            consultation = ps?.consultation ?: 0L, resultat = ps?.resultat.orEmpty(),
+            statut = ps?.statut ?: "A", priorite = ps?.priorite ?: 2, note = ps?.enCours.orEmpty(),
+            propose = ps == null
+        )
+    }
+
+    // Applique les valeurs saisies a la piste. Renvoie vrai si la note a change.
+    fun appliquer(ps: Piste, v: ValeursLigne, maintenant: Long): Boolean {
+        ps.methode = v.methode.trim()
+        ps.lieu = v.commune.trim()
+        ps.registre = v.registre.trim()
+        ps.debut = v.debut.trim()
+        ps.fin = v.fin.trim()
+        ps.lien = v.lien.trim()
+        ps.consultation = v.consultation
+        ps.resultat = v.resultat
+        ps.statut = v.statut
+        ps.priorite = v.priorite
+        val noteChangee = ps.enCours != v.note
+        if (noteChangee) { ps.enCours = v.note; ps.enCoursDate = maintenant }
+        return noteChangee
+    }
+
+    // Controle de la saisie : message d'erreur, ou null.
+    fun controler(v: ValeursLigne, avecCommune: Boolean): String? {
+        if (v.debut.isNotBlank() && !Regex("^\\d{4}$").matches(v.debut.trim())) return "L'année de début doit comporter 4 chiffres."
+        if (v.fin.isNotBlank() && !Regex("^\\d{4}$").matches(v.fin.trim())) return "L'année de fin doit comporter 4 chiffres."
+        val d = v.debut.trim().toIntOrNull(); val f = v.fin.trim().toIntOrNull()
+        if (d != null && f != null && d > f) return "L'année de début doit précéder l'année de fin."
+        if (avecCommune && v.commune.isNotBlank() && communeAVerifier(v.commune)) return "Commune non reconnue : choisissez-la dans la liste proposée."
+        return null
+    }
+
+    fun symboleResultat(r: String): String = when (r) { "+" -> "✔"; "-" -> "❌"; else -> "–" }
+    fun symbolePriorite(p: Int): String = when (p) { 1 -> "▲ Haute"; 3 -> "▼ Basse"; else -> "● Normale" }
+}

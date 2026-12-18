@@ -270,7 +270,13 @@ fun chronologieFamille(p: Personne, personnes: List<Personne>, masquerHorsVie: B
         if (u.date.isNotBlank()) ajoute(u.date, (if (i == 0) "Mariage" else "Remariage") + " avec " + c.titre() + rang, 1)
         if ((u.fin == "divorce" || u.fin == "annulation") && u.dateFin.isNotBlank())
             ajoute(u.dateFin, (if (u.fin == "divorce") "Divorce" else "Annulation du mariage") + " avec " + c.titre(), 1)
-        if (c.dateDeces.isNotBlank()) ajoute(c.dateDeces, "D\u00E9c\u00E8s de " + (if (c.sexe == "F") "l'\u00E9pouse " else "l'\u00E9poux ") + c.titre(), 0, true)
+        // v0.200 : veuvage = conjoint decede sans divorce ni annulation : ligne « Veuvage : deces de ... ».
+        val finParDeces = u.fin != "divorce" && u.fin != "annulation"
+        if (c.dateDeces.isNotBlank()) ajoute(
+            c.dateDeces,
+            (if (finParDeces) "Veuvage : d\u00E9c\u00E8s " else "D\u00E9c\u00E8s ") + "de " + (if (c.sexe == "F") "l'\u00E9pouse " else "l'\u00E9poux ") + c.titre(),
+            0, true
+        )
     }
     p.enfants.mapNotNull { parId[it] }.forEach { e ->
         val qui = if (e.sexe == "F") "de la fille " else if (e.sexe == "M") "du fils " else "de l'enfant "
@@ -280,7 +286,39 @@ fun chronologieFamille(p: Personne, personnes: List<Personne>, masquerHorsVie: B
     p.evenementsLibres.forEach { e -> ajoute(e.date, e.intitule.trim().ifEmpty { "\u00C9v\u00E9nement" }, 1) }
     ajoute(p.dateSepulture, "S\u00E9pulture")
     if (p.dateDeces.isNotBlank()) ajoute(p.dateDeces, "D\u00E9c\u00E8s")
-    return res.sortedWith(compareBy({ it.cle }, { it.libelle }))
+    return ordonnerEvenements(res)
+}
+
+// v0.200 : rang logique d'un evenement au sein d'une MEME annee (naissance avant bapteme, avant mariage,
+// avant naissance des enfants, avant deces, avant sepulture...).
+fun rangChrono(libelle: String): Int = when {
+    libelle == "Naissance" || libelle.startsWith("Naissance (") -> 0
+    libelle == "Bapt\u00EAme" -> 1
+    libelle.startsWith("Mariage") || libelle.startsWith("Remariage") -> 3
+    libelle.startsWith("Naissance ") -> 4
+    libelle.startsWith("Divorce") || libelle.startsWith("Annulation") -> 5
+    libelle.startsWith("D\u00E9c\u00E8s de la fille") || libelle.startsWith("D\u00E9c\u00E8s du fils") || libelle.startsWith("D\u00E9c\u00E8s de l'enfant") -> 6
+    libelle.startsWith("Veuvage") -> 7
+    libelle == "D\u00E9c\u00E8s" -> 9
+    libelle == "S\u00E9pulture" -> 10
+    else -> 5
+}
+
+// Ordre chronologique : par date quand le mois est connu ; un evenement dont le mois est inconnu
+// prend sa place selon son rang logique dans l'annee (jamais avant la naissance, jamais apres le deces...).
+fun ordonnerEvenements(liste: List<EvtFamille>): List<EvtFamille> {
+    val res = ArrayList<EvtFamille>(liste.size)
+    liste.groupBy { it.annee }.toSortedMap().values.forEach { an ->
+        val dates = an.filter { it.mois > 0 }.sortedWith(compareBy({ it.mois }, { it.jour }, { rangChrono(it.libelle) }, { it.libelle }))
+        val sans = an.filter { it.mois <= 0 }.sortedWith(compareBy({ rangChrono(it.libelle) }, { it.libelle }))
+        val out = dates.toMutableList()
+        sans.forEach { s ->
+            val i = out.indexOfFirst { it.mois > 0 && rangChrono(it.libelle) > rangChrono(s.libelle) }
+            if (i < 0) out.add(s) else out.add(i, s)
+        }
+        res.addAll(out)
+    }
+    return res
 }
 
 // ---------------------------------------------------------------- Chemin de parente
