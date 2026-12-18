@@ -14,7 +14,7 @@ class ObservationsGeneanetTest {
 
     @Test
     fun citeUneAutrePersonneAvecLExtraitEtLeLien() {
-        val a = avecTexte(pers(1, "Jean", "Martin"), "Mariage de Pierre DUPONT avec Anne Bernard le 12/05/1850.")
+        val a = avecTexte(pers(1, "Jean", "Martin"), "Pierre Louis DUPONT né en 1825 : mariage avec Anne Bernard le 12/05/1850.")
         val b = pers(2, "Pierre Louis", "Dupont", "1825")
         val obs = observationsGeneanet(b, listOf(a, b))
         assertEquals(1, obs.size)
@@ -33,10 +33,10 @@ class ObservationsGeneanetTest {
 
     @Test
     fun anneeAbsenteEstSignalee() {
-        val a = avecTexte(pers(1, "Jean", "Martin"), "Pierre Dupont né en 1826 à Bourges.")
+        val a = avecTexte(pers(1, "Jean", "Martin"), "Pierre Dupont né en 1825, marié en 1850 à Bourges.")
         val b = pers(2, "Pierre", "Dupont", "1825")
         val t = observationsGeneanet(b, listOf(a, b))[0].texte
-        assertTrue(t, t.contains("à vérifier : 1826"))
+        assertTrue(t, t.contains("à vérifier : 1850"))
     }
 
     @Test
@@ -53,11 +53,41 @@ class ObservationsGeneanetTest {
     }
 
     @Test
-    fun homonymeSignale() {
+    fun homonymeSignaleSiMemeNomPrenomsEtNaissance() {
+        val a = avecTexte(pers(1, "Jean", "Martin"), "Pierre Dupont né en 1825, laboureur.")
+        val b = pers(2, "Pierre", "Dupont", "1825")
+        val c = pers(3, "Pierre", "Dupont", "1825")
+        val t = observationsGeneanet(b, listOf(a, b, c))[0].texte
+        assertTrue(t, t.contains("homonyme"))
+    }
+
+    // v0.200 : un seul prénom ne suffit pas à identifier la personne.
+    @Test
+    fun unSeulPrenomNeSuffitPas() {
+        val a = avecTexte(pers(1, "Jean", "Martin"), "Pierre Dupont né en 1825, laboureur.")
+        val b = pers(2, "Pierre Louis", "Dupont", "1825")
+        assertTrue(observationsGeneanet(b, listOf(a, b)).isEmpty())
+    }
+
+    @Test
+    fun memeNomEtPrenomsMaisAutreNaissanceNonCite() {
+        val a = avecTexte(pers(1, "Jean", "Martin"), "Pierre Dupont né en 1860, laboureur.")
+        val b = pers(2, "Pierre", "Dupont", "1825")
+        assertTrue(observationsGeneanet(b, listOf(a, b)).isEmpty())
+    }
+
+    @Test
+    fun sansNaissanceIdentiteUniqueSuffit() {
+        val a = avecTexte(pers(1, "Jean", "Martin"), "Pierre Dupont, laboureur.")
+        val b = pers(2, "Pierre", "Dupont")
+        assertEquals(1, observationsGeneanet(b, listOf(a, b)).size)
+    }
+
+    @Test
+    fun sansNaissanceHomonymesNonCites() {
         val a = avecTexte(pers(1, "Jean", "Martin"), "Pierre Dupont, laboureur.")
         val b = pers(2, "Pierre", "Dupont")
         val c = pers(3, "Pierre", "Dupont")
-        val t = observationsGeneanet(b, listOf(a, b, c))[0].texte
-        assertTrue(t, t.contains("homonyme"))
+        assertTrue(observationsGeneanet(b, listOf(a, b, c)).isEmpty())
     }
 }

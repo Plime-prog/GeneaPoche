@@ -14,7 +14,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -84,7 +89,19 @@ fun NoeudAboville(
                 val detail = (if (dates.isNotBlank()) dates else "") + (if (enfants.isNotEmpty()) (if (dates.isNotBlank()) " · " else "") + enfants.size + " enfant" + (if (enfants.size > 1) "s" else "") else "")
                 if (detail.isNotBlank()) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text("Fiche", Modifier.clickable { onFiche(p) }.padding(8.dp), color = CouleurVertFonce, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            // v0.200 : les indicateurs (identite certifiee ou a verifier, renseignements N/M/D) remplacent « Fiche ».
+            Row(Modifier.clickable { onFiche(p) }.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (identiteCertifiee(p)) {
+                    Icon(Icons.Filled.Check, contentDescription = "Identit\u00E9 certifi\u00E9e", Modifier.size(18.dp), tint = CouleurVertFonce)
+                } else {
+                    Icon(Icons.Filled.Close, contentDescription = "Identit\u00E9 \u00E0 v\u00E9rifier", Modifier.size(15.dp), tint = CouleurRouge)
+                }
+                Spacer(Modifier.width(4.dp))
+                val (nInd, totalInd) = indicateurPersonne(p)
+                Surface(shape = RoundedCornerShape(50), color = couleurCompteur(nInd, totalInd)) {
+                    Text("  " + nInd + "/" + totalInd + "  ", color = Color.White, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                }
+            }
         }
         if (ouvert) {
             val filet = CouleurVert

@@ -60,8 +60,21 @@ fun friseBiographie(p: Personne, personnes: List<Personne>, avecHistoire: Boolea
             }
         }
     }
-    val ordre = listOf("vie", "famille", "histoire", "regime")
-    return res.sortedWith(compareBy({ it.cle }, { ordre.indexOf(it.genre) }))
+    // v0.200 : les evenements de la famille gardent l'ordre logique de chronologieFamille ; histoire et
+    // regimes s'y inserent par date (apres les evenements du meme exercice dont le mois est inconnu).
+    val famille = res.filter { it.genre == "vie" || it.genre == "famille" }.toMutableList()
+    val ordre = listOf("histoire", "regime")
+    res.filter { it.genre != "vie" && it.genre != "famille" }
+        .sortedWith(compareBy({ it.cle }, { ordre.indexOf(it.genre) }))
+        .forEach { h ->
+            val ah = h.cle / 10000L
+            val i = famille.indexOfFirst { f ->
+                val af = f.cle / 10000L
+                af > ah || (af == ah && (f.cle / 100L) % 100L > 0L && f.cle > h.cle)
+            }
+            if (i < 0) famille.add(h) else famille.add(i, h)
+        }
+    return famille
 }
 
 fun detail(date: String, lieu: String): String {
@@ -95,14 +108,7 @@ fun recitBiographie(p: Personne, personnes: List<Personne>): List<String> {
     sb.append(".")
     res.add(sb.toString())
     if (p.profession.isNotBlank()) res.add(il + " exer\u00E7ait le m\u00E9tier de " + p.profession.trim() + ".")
-    val conjoints = p.tousConjoints().mapNotNull { parId[it] }
-    if (conjoints.isNotEmpty()) {
-        val m = detail(p.dateMariage, p.lieuMariage)
-        res.add(
-            il + (if (f) " s'est mari\u00E9e" else " s'est mari\u00E9") + m + " avec " + conjoints.first().titre() +
-                (if (conjoints.size > 1) ", puis avec " + conjoints.drop(1).joinToString(", ") { it.titre() } else "") + "."
-        )
-    }
+    res.addAll(phrasesUnions(p, personnes))
     // v0.149 : enfants cites dans l'ordre CHRONOLOGIQUE des naissances.
     val enfants = enfantsChrono(p.enfants.mapNotNull { parId[it] })
     if (enfants.isNotEmpty()) {
@@ -121,5 +127,51 @@ fun recitBiographie(p: Personne, personnes: List<Personne>): List<String> {
     // v0.148 : declaration du deces (par une personne existante ou saisie libre).
     phraseDecesDeclarePar(p, parId[p.declarantId])?.let { res.add(it) }
     personnes.filter { it.id != p.id && it.declarantId == p.id }.forEach { res.add(phraseADeclare(p, it)) }
+    return res
+}
+
+
+// v0.200 : unions, remariages, divorces et veuvages racontes union par union, avec dates et lieux.
+fun phrasesUnions(p: Personne, personnes: List<Personne>): List<String> {
+    val unions = unionsDe(p, personnes)
+    if (unions.isEmpty()) return emptyList()
+    val f = p.sexe == "F"
+    val il = if (f) "Elle" else "Il"
+    val anDecesP = anneeDe(p.dateDeces)
+    fun veuvage(u: UnionResolue): Boolean {
+        if (u.fin == "divorce" || u.fin == "annulation") return false
+        val ad = anneeDe(u.conjoint.dateDeces) ?: return false
+        return anDecesP == null || ad <= anDecesP
+    }
+    fun etat(u: UnionResolue): String {
+        val c = u.conjoint
+        return if (u.fin == "divorce" || u.fin == "annulation") {
+            (if (f) "Divorc\u00E9e" else "Divorc\u00E9").let { if (u.fin == "annulation") "Mariage annul\u00E9" else it } + " de " + c.titre() +
+                (if (u.dateFin.isNotBlank()) " le " + dateAffichee(u.dateFin.trim()) else "")
+        } else {
+            (if (f) "Veuve" else "Veuf") + " de " + c.titre() + " (" + (if (c.sexe == "F") "d\u00E9c\u00E9d\u00E9e" else "d\u00E9c\u00E9d\u00E9") + detail(c.dateDeces, c.lieuDeces) + ")"
+        }
+    }
+    val res = mutableListOf<String>()
+    unions.forEachIndexed { i, u ->
+        val fini = u.fin == "divorce" || u.fin == "annulation" || veuvage(u)
+        val avant = if (i == 0) null else unions[i - 1]
+        val ouverture = when {
+            i == 0 -> il + (if (f) " s'est mari\u00E9e" else " s'est mari\u00E9")
+            avant != null && (avant.fin == "divorce" || avant.fin == "annulation" || veuvage(avant)) ->
+                etat(avant) + ", " + il.lowercase() + (if (f) " s'est remari\u00E9e" else " s'est remari\u00E9")
+            else -> il + (if (f) " s'est remari\u00E9e" else " s'est remari\u00E9")
+        }
+        res.add(ouverture + detail(u.date, u.lieu) + " avec " + u.conjoint.titre() + ".")
+        // Derniere union terminee : on le dit (les precedentes l'ont ete dans la phrase du remariage).
+        if (i == unions.size - 1 && fini) {
+            if (u.fin == "divorce" || u.fin == "annulation") {
+                res.add((if (u.fin == "divorce") "Le mariage a pris fin par divorce" else "Le mariage a \u00E9t\u00E9 annul\u00E9") +
+                    (if (u.dateFin.isNotBlank()) " le " + dateAffichee(u.dateFin.trim()) else "") + ".")
+            } else {
+                res.add(il + (if (f) " est rest\u00E9e " else " est rest\u00E9 ") + etat(u).replaceFirstChar { it.lowercase() } + ".")
+            }
+        }
+    }
     return res
 }

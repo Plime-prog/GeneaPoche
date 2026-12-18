@@ -106,8 +106,6 @@ fun EnteteSynthese(p: Personne, nbRecherches: Int) {
     val lignes = mutableListOf<String>()
     val n = detail(p.dateNaissance, p.lieuNaissance).trim()
     if (n.isNotEmpty()) lignes.add((if (f) "N\u00E9e " else "N\u00E9 ") + n)
-    val m = detail(p.dateMariage, p.lieuMariage).trim()
-    if (m.isNotEmpty()) lignes.add((if (f) "Mari\u00E9e " else "Mari\u00E9 ") + m)
     val d = detail(p.dateDeces, p.lieuDeces).trim()
     if (d.isNotEmpty()) lignes.add((if (f) "D\u00E9c\u00E9d\u00E9e " else "D\u00E9c\u00E9d\u00E9 ") + d)
     val (nInd, totalInd) = indicateurPersonne(p)
@@ -120,9 +118,6 @@ fun EnteteSynthese(p: Personne, nbRecherches: Int) {
             Text(plage + age + (if (vivant && ad == null) "  (vivant pr\u00E9sum\u00E9)" else ""),
                 fontWeight = FontWeight.Bold, fontSize = 18.sp, color = CouleurVertFonce)
             lignes.forEach { Text(it, Modifier.padding(top = 2.dp), fontSize = 13.sp) }
-            if (p.profession.isNotBlank()) Text(p.profession.trim(), Modifier.padding(top = 2.dp), fontSize = 13.sp, fontWeight = FontWeight.Medium)
-            if (p.domicile.isNotBlank()) Text("Domicile : " + p.domicile.trim(), Modifier.padding(top = 2.dp), fontSize = 12.sp)
-            if (p.situation.isNotBlank()) Text("Situation : " + p.situation.trim(), Modifier.padding(top = 2.dp), fontSize = 12.sp)
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Pastille(if (identiteCertifiee(p)) "Identit\u00E9 certifi\u00E9e" else "Identit\u00E9 \u00E0 v\u00E9rifier",
                     if (identiteCertifiee(p)) CouleurVert else CouleurRouge)
@@ -162,27 +157,26 @@ fun CarteUnionsEnfants(
     val enfants = enfantsChrono(p.enfants.mapNotNull { personneParId(personnes, it) })
     var aRetirer by remember(p.id) { mutableStateOf<Triple<String, Long, String>?>(null) }
 
-    CadrePliable(
+    // v0.200 : enfant sans vie ou decede jeune, sans union ni enfant : ni Conjoint(s) ni Enfant(s).
+    val masquerFamille = decedeJeuneSansFamille(p, conjoints.size, enfants.size)
+    if (!masquerFamille) CadrePliable(
         "Conjoint(s)",
-        conjoints.size.toString() + (if (conjoints.size > 1) " unions" else " union"),
+        if (conjoints.isEmpty() && p.sansAllianceEffectif()) "Sans alliance"
+        else conjoints.size.toString() + (if (conjoints.size > 1) " unions" else " union"),
         cle = "conj" + p.id.toString()
     ) {
-        // v0.197 : etat etabli ; il arrete les suggestions du journal (v0.199 : « Sans posterite »
-        // est dans le bloc Enfant(s), plus logique).
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // v0.200 : « Sans alliance » n'est propose que s'il n'y a aucune union.
+        if (conjoints.isEmpty()) {
             TextButton(onClick = { onEtatFamilial("alliance", !p.sansAllianceEffectif()) }) {
                 Text(
-                    (if (p.sansAllianceEffectif()) "✓ " else "") + "Sans alliance",
+                    (if (p.sansAllianceEffectif()) "\u2713 " else "") + "Sans alliance",
                     fontSize = 12.sp,
                     color = if (p.sansAllianceEffectif()) CouleurVertFonce else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-        }
-        if (p.sansAllianceEffectif()) {
-            Text(
-                "État établi : les recherches de conjoint et de mariage sont retirées du journal.",
-                fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+            if (p.sansAllianceEffectif()) Text(
+                "\u00C9tat \u00E9tabli : les recherches de conjoint et de mariage sont retir\u00E9es du journal.",
+                fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         conjoints.forEach { q ->
@@ -207,13 +201,14 @@ fun CarteUnionsEnfants(
                 if (uOuverte == q.id) EditeurUnion(p, u, onEnregistrer)
             }
         }
-        if (conjoints.isEmpty()) {
+        if (conjoints.isEmpty() && !p.sansAllianceEffectif()) {
             Text("Aucun conjoint renseign\u00E9.", fontSize = 13.sp, color = GrisManquant)
         }
     }
-    CadrePliable(
+    if (!masquerFamille) CadrePliable(
         "Enfant(s)",
-        enfants.size.toString() + (if (enfants.size > 1) " enfants" else " enfant"),
+        if (enfants.isEmpty() && p.sansPosteriteEffectif()) "Sans post\u00E9rit\u00E9"
+        else enfants.size.toString() + (if (enfants.size > 1) " enfants" else " enfant"),
         cle = "enf" + p.id.toString()
     ) {
         enfants.forEach { q ->
@@ -222,24 +217,24 @@ fun CarteUnionsEnfants(
                 onRetirer = { aRetirer = Triple("enfant", q.id, q.titre()) }
             )
         }
-        if (enfants.isEmpty()) {
+        if (enfants.isEmpty() && !p.sansPosteriteEffectif()) {
             Text("Aucun enfant renseign\u00E9.", fontSize = 13.sp, color = GrisManquant)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = onAjouterEnfant) { Text("Ajouter un enfant", fontWeight = FontWeight.Bold) }
-            TextButton(onClick = { onEtatFamilial("posterite", !p.sansPosteriteEffectif()) }) {
+            // v0.200 : « Sans post\u00E9rit\u00E9 » n'est propos\u00E9 que s'il n'y a aucun enfant.
+            if (enfants.isEmpty()) TextButton(onClick = { onEtatFamilial("posterite", !p.sansPosteriteEffectif()) }) {
                 Text(
-                    (if (p.sansPosteriteEffectif()) "✓ " else "") + "Sans postérité",
+                    (if (p.sansPosteriteEffectif()) "\u2713 " else "") + "Sans post\u00E9rit\u00E9",
                     fontSize = 12.sp,
                     color = if (p.sansPosteriteEffectif()) CouleurVertFonce else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
-        if (p.sansPosteriteEffectif()) {
+        if (enfants.isEmpty() && p.sansPosteriteEffectif()) {
             Text(
-                "État établi : la recherche des enfants est retirée du journal.",
-                fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                "\u00C9tat \u00E9tabli : la recherche des enfants est retir\u00E9e du journal.",
+                fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -300,7 +295,7 @@ fun CarteFamilleBio(p: Personne, personnes: List<Personne>, onOuvrir: (Long) -> 
 }
 
 @Composable
-fun CarteRecitBio(p: Personne, personnes: List<Personne>) {
+fun CarteRecitBio(p: Personne, personnes: List<Personne>, avecHistoire: Boolean = true) {
     val recit = remember(p, personnes) { recitBiographie(p, personnes) }
     Card(
         Modifier.fillMaxWidth().padding(vertical = 4.dp),
@@ -310,9 +305,19 @@ fun CarteRecitBio(p: Personne, personnes: List<Personne>) {
         Column(Modifier.fillMaxWidth().padding(10.dp)) {
             Text("Sa vie", fontWeight = FontWeight.Bold, color = CouleurVertFonce)
             recit.forEach { Text(it, Modifier.padding(top = 4.dp), fontSize = 14.sp) }
-            phrasesHistoriquesPersonne(p).forEach {
+            // v0.200 : notions historiques seulement si le bouton Histoire est actif.
+            if (avecHistoire) phrasesHistoriquesPersonne(p).forEach {
                 Text(it, Modifier.padding(top = 4.dp), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
+}
+
+
+// v0.200 : personne decedee a moins de 15 ans (ou mort-nee, meme annee) et sans conjoint ni enfant enregistre.
+fun decedeJeuneSansFamille(p: Personne, nbConjoints: Int, nbEnfants: Int): Boolean {
+    if (nbConjoints > 0 || nbEnfants > 0) return false
+    val ad = anneeDe(p.dateDeces) ?: return false
+    val an = anneeDe(p.dateNaissance.ifBlank { p.naissanceCalculee }) ?: return false
+    return ad >= an && ad - an < 15
 }

@@ -789,6 +789,12 @@ data class Piste(
     var priorite: Int = 2, // 1 haute, 2 normale, 3 basse
     var echeance: String = "", // jj/mm/aaaa (vide = sans echeance)
     var minutes: Int = 0, // duree estimee en minutes (0 = non estimee)
+    // v0.200 : colonnes du tableau de bord des recherches.
+    var methode: String = "", // « Comment ? » : une ou plusieurs lignes (Geneanet, source...)
+    var registre: String = "", // registre consulte
+    var lien: String = "", // lien ou cote (simple texte : l'application n'ouvre aucun lien)
+    var consultation: Long = 0L, // horodatage (ms) de la derniere consultation
+    var resultat: String = "", // "" non consulte, "+" trouve, "-" rien trouve
     var historique: MutableList<Recherche> = mutableListOf()
 ) {
     fun versJson(): JSONObject {
@@ -811,6 +817,11 @@ data class Piste(
         o.put("priorite", priorite)
         o.put("echeance", echeance)
         o.put("minutes", minutes)
+        o.put("methode", methode)
+        o.put("registre", registre)
+        o.put("lien", lien)
+        o.put("consultation", consultation)
+        o.put("resultat", resultat)
         val tableau = JSONArray()
         historique.forEach { tableau.put(it.versJson()) }
         o.put("historique", tableau)
@@ -837,6 +848,11 @@ data class Piste(
             priorite = o.optInt("priorite", 2),
             echeance = o.optString("echeance", ""),
             minutes = o.optInt("minutes", 0),
+            methode = o.optString("methode", ""),
+            registre = o.optString("registre", ""),
+            lien = o.optString("lien", ""),
+            consultation = o.optLong("consultation", 0L),
+            resultat = o.optString("resultat", ""),
             historique = mutableListOf<Recherche>().apply {
                 val tableau = o.optJSONArray("historique")
                 if (tableau != null) {

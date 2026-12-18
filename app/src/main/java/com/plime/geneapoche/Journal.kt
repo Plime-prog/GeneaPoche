@@ -245,6 +245,15 @@ fun cleDoublon(idA: Long, idB: Long): String =
 private fun cleHomonyme(s: String): String =
     sansAccents(s).lowercase().replace(RX13, " ").trim()
 
+// v0.200 : deux fiches ont la meme naissance : dates identiques, ou meme annee si l'une est incomplete.
+fun memeNaissance(a: Personne, b: Personne): Boolean {
+    val da = a.dateNaissance.trim(); val db = b.dateNaissance.trim()
+    if (da.isEmpty() || db.isEmpty()) return false
+    if (da == db) return true
+    val ya = anneeDe(da); val yb = anneeDe(db)
+    return ya != null && ya == yb && (!dateComplete(da) || !dateComplete(db))
+}
+
 fun doublonsPotentiels(personnes: List<Personne>, gardes: Set<String> = emptySet()): List<Doublon> {
     val l = mutableListOf<Doublon>()
     // v0.99 : plus de comparaison de toutes les paires O(n^2). Les personnes
@@ -261,17 +270,11 @@ fun doublonsPotentiels(personnes: List<Personne>, gardes: Set<String> = emptySet
         if (groupe.size < 2) return@forEach
         for (i in groupe.indices) {
             val (p, prenomsP) = groupe[i]
-            val anneeP = anneeDe(p.dateNaissance)
             for (j in i + 1 until groupe.size) {
                 val (q, prenomsQ) = groupe[j]
-                val memesPrenoms = prenomsP == prenomsQ
-                // Meme nom, meme premier prenom ET meme annee de naissance :
-                // doublon probable meme si les autres prenoms different.
-                val anneeQ = anneeDe(q.dateNaissance)
-                val memePremier = prenomsP.isNotEmpty() &&
-                    prenomsP.substringBefore(' ') == prenomsQ.substringBefore(' ') &&
-                    anneeP != null && anneeP == anneeQ
-                if (memesPrenoms || memePremier) {
+                // v0.200 : doublon = MEME nom, MEMES prenoms ET MEME date de naissance (deux dates inconnues
+                // ne prouvent rien : trop d'homonymes). Date incomplete d'un cote : meme annee.
+                if (prenomsP == prenomsQ && memeNaissance(p, q)) {
                     if (!gardes.contains(cleDoublon(p.id, q.id))) {
                         l.add(Doublon(p.id, q.id, p.titre()))
                     }
@@ -702,21 +705,23 @@ fun EcranJournal(
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         FilterChip(selected = vueJournal == 0, onClick = { onVueJournal(0) }, label = { Text("Synth\u00E8se") })
-        FilterChip(selected = vueJournal == 1 || vueJournal == 3 || vueJournal == 4 || vueJournal == 5 || vueJournal == 7, onClick = { onVueJournal(1) }, label = { Text("Recherches") })
+        FilterChip(selected = vueJournal == 1 || vueJournal == 3 || vueJournal == 4 || vueJournal == 5 || vueJournal == 7 || vueJournal == 8, onClick = { onVueJournal(1) }, label = { Text("Recherches") })
         FilterChip(selected = vueJournal == 6, onClick = { onVueJournal(6) }, label = { Text("Notes") })
         FilterChip(selected = vueJournal == 2, onClick = { onVueJournal(2) }, label = { Text("Stat.") })
     }
     // v0.156 : "5 du jour" et "Manques" sont des sous-vues de Recherches.
-    if (vueJournal == 1 || vueJournal == 3 || vueJournal == 4 || vueJournal == 5 || vueJournal == 7) {
+    if (vueJournal == 1 || vueJournal == 3 || vueJournal == 4 || vueJournal == 5 || vueJournal == 7 || vueJournal == 8) {
+        // v0.200 : rangee defilable (la puce « N\u00E9gatives » ne passe plus a la verticale).
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            FilterChip(selected = vueJournal == 1, onClick = { onVueJournal(1) }, label = { Text("Toutes") })
-            FilterChip(selected = vueJournal == 3, onClick = { onVueJournal(3) }, label = { Text("5 du jour") })
-            FilterChip(selected = vueJournal == 5, onClick = { onVueJournal(5) }, label = { Text("T\u00E2ches") })
-            FilterChip(selected = vueJournal == 4, onClick = { onVueJournal(4) }, label = { Text("Manques") })
-            FilterChip(selected = vueJournal == 7, onClick = { onVueJournal(7) }, label = { Text("N\u00E9gatives") })
+            FilterChip(selected = vueJournal == 8, onClick = { onVueJournal(8) }, label = { Text("Tableau", maxLines = 1, softWrap = false) })
+            FilterChip(selected = vueJournal == 1, onClick = { onVueJournal(1) }, label = { Text("Toutes", maxLines = 1, softWrap = false) })
+            FilterChip(selected = vueJournal == 3, onClick = { onVueJournal(3) }, label = { Text("5 du jour", maxLines = 1, softWrap = false) })
+            FilterChip(selected = vueJournal == 5, onClick = { onVueJournal(5) }, label = { Text("T\u00E2ches", maxLines = 1, softWrap = false) })
+            FilterChip(selected = vueJournal == 4, onClick = { onVueJournal(4) }, label = { Text("Manques", maxLines = 1, softWrap = false) })
+            FilterChip(selected = vueJournal == 7, onClick = { onVueJournal(7) }, label = { Text("N\u00E9gatives", maxLines = 1, softWrap = false) })
         }
     }
     if (vueJournal == 6) {
@@ -727,6 +732,16 @@ fun EcranJournal(
                 notesLibres = notesLibres, onNotesLibres = onNotesLibres, onSauver = onSauver,
                 onOuvrirPersonne = onOuvrirPersonne, onOuvrirRecherche = onOuvrirRecherche,
                 onOuvrirSources = onOuvrirSources
+            )
+        }
+    } else
+    if (vueJournal == 8) {
+        // v0.200 : tableau de bord des recherches d'une personne (double entree).
+        Column(Modifier.weight(1f)) {
+            EcranTableauRecherches(
+                pistes = pistes, personnes = personnes, sources = sources, citations = citations,
+                personneInitiale = idChoisie, onAjouter = onAjouterTache, onSauver = onSauver,
+                onOuvrirPersonne = onOuvrirPersonne, negatives = LocalModeleNegatives.current
             )
         }
     } else

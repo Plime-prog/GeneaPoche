@@ -23,12 +23,17 @@ internal fun phrasesGeneanet(texte: String): List<String> =
         if (l.length <= 300) listOf(l) else l.split(RX_FIN_PHRASE_GN)
     }.map { it.trim() }.filter { it.length >= 6 }
 
-// Vrai si la phrase cite la personne : son premier prenom ET son nom, comme mots entiers.
-internal fun citePersonne(phraseNormalisee: String, p: Personne): Boolean {
+// v0.200 : Vrai si la phrase cite la personne SANS AMBIGUITE : son nom, TOUS ses prenoms (mots entiers) et
+// son annee de naissance. Sans annee de naissance sur la fiche, seule une identite (nom + prenoms)
+// unique dans la base suffit (`unique`). Un seul prenom ne suffit plus : trop d'homonymes.
+internal fun citePersonne(phraseNormalisee: String, p: Personne, unique: Boolean = false): Boolean {
     val nom = normaliserGn(p.nom).trim()
-    val prenom = normaliserGn(p.prenoms).trim().substringBefore(' ')
-    if (nom.length < 2 || prenom.length < 2) return false
-    return phraseNormalisee.contains(" $nom ") && phraseNormalisee.contains(" $prenom ")
+    val prenoms = normaliserGn(p.prenoms).trim().split(' ').filter { it.isNotEmpty() }
+    if (nom.length < 2 || prenoms.isEmpty() || prenoms.any { it.length < 2 }) return false
+    if (!phraseNormalisee.contains(" $nom ")) return false
+    if (!prenoms.all { phraseNormalisee.contains(" $it ") }) return false
+    val an = anneeDe(p.dateNaissance)
+    return if (an != null) phraseNormalisee.contains(" $an ") else unique
 }
 
 private fun anneesDeLaFiche(p: Personne): Set<Int> {
@@ -53,9 +58,16 @@ fun observationsGeneanet(p: Personne, personnes: List<Personne>): List<Observati
     val anneesFiche = lazy { anneesDeLaFiche(p) }
     // Les homonymes (meme prenom + meme nom) rendent la citation incertaine : on le dit.
     val index = lazy { indexNomsGnMemo(personnes) }
+    // v0.200 : homonyme = MEME nom, MEMES prenoms et MEME annee de naissance (ou deux fiches sans annee).
     val homonymes = lazy {
-        val n = nn(p.nom).split(' ').filter { it.isNotEmpty() }; val pr = nn(p.prenoms).substringBefore(' ')
-        index.value.any { q -> q.p.id != p.id && q.nomMots == n && q.prenom == pr }
+        val n = nn(p.nom).split(' ').filter { it.isNotEmpty() }; val pr = nn(p.prenoms).split(' ').filter { it.isNotEmpty() }
+        val an = anneeDe(p.dateNaissance)
+        index.value.any { q -> q.p.id != p.id && q.nomMots == n && q.prenoms == pr && q.annee == an }
+    }
+    // Identite (nom + prenoms) sans autre fiche portant les memes : suffit quand la naissance est inconnue.
+    val identiteUnique = lazy {
+        val n = nn(p.nom).split(' ').filter { it.isNotEmpty() }; val pr = nn(p.prenoms).split(' ').filter { it.isNotEmpty() }
+        index.value.none { q -> q.p.id != p.id && q.nomMots == n && q.prenoms == pr }
     }
     fun auteurDe(e: LienGeneanet, i: Int) = e.auteur.ifBlank { "Geneanet n\u00B0 " + (i + 1) }
     fun identite(c: CitationGn) = c.nom + (c.annee?.let { " (" + it + ")" } ?: "")
@@ -127,7 +139,7 @@ fun observationsGeneanet(p: Personne, personnes: List<Personne>): List<Observati
             for (phrase in phrasesGeneanet(e.texte)) {
                 if (n >= 5) break
                 if (phrase in lignesRelations) continue
-                if (!citePersonne(normaliserGn(phrase), p)) continue
+                if (!citePersonne(normaliserGn(phrase), p, identiteUnique.value)) continue
                 n++
                 val extrait = if (phrase.length > 220) phrase.take(217).trimEnd() + "\u2026" else phrase
                 val dates = RX_DATE_GN.findAll(phrase).map { it.value }.toList()

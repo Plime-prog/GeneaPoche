@@ -639,6 +639,10 @@ fun BlocSourcesFiche(
     var ouvert by remember(p.id) { mutableStateOf(false) }
     var ajout by remember { mutableStateOf(false) }
     var edition by remember { mutableStateOf<Citation?>(null) }
+    // v0.200 : bloc vide = seulement « + Source » (comme « + Geneanet »).
+    if (miennes.isEmpty()) {
+        TextButton(onClick = { ajout = true }) { Text("+ Source", color = Color(0xFF1B5E20), fontWeight = FontWeight.Bold) }
+    } else
     Card(
         Modifier.fillMaxWidth().padding(vertical = 3.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),

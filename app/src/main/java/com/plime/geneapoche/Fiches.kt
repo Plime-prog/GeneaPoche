@@ -347,13 +347,14 @@ fun EcranPersonne(
                 }
             )
         }
+        // v0.200 : bloc recapitulatif vert FIGE en haut (N et D) ; le reste defile dessous.
+        if (ongletFiche == 0) Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+            EnteteSynthese(p, pistes.count { it.personneId == p.id && !it.faite })
+        }
         LazyColumn(
-            // G\u00E9n\u00E9aPoche 3 : cartouche d'identit\u00E9 et parents FIG\u00C9 en t\u00EAte
-            // de fiche pendant le d\u00E9filement ; la chronologie d\u00E9file dessous.
-            Modifier.fillMaxSize().padding(horizontal = 12.dp)
+            Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp)
         ) {
             if (ongletFiche == 0) {
-                item(key = "synthese") { EnteteSynthese(p, pistes.count { it.personneId == p.id && !it.faite }) }
                 item(key = "parents") {
                     CarteParents(
                         p = p,
@@ -368,7 +369,7 @@ fun EcranPersonne(
             }
             if (ongletFiche == 1) {
                 item(key = "entourage") { CarteFamilleBio(p, personnes, onOuvrir) }
-                item(key = "recit") { CarteRecitBio(p, personnes) }
+                item(key = "recit") { CarteRecitBio(p, personnes, avecHistoire) }
                 item(key = "puceHistoire") {
                     Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("Chronologie", Modifier.weight(1f), fontWeight = FontWeight.Bold, color = CouleurVertFonce)

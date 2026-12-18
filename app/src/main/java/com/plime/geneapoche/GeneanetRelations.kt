@@ -155,12 +155,13 @@ private fun citationsGeneanetCalcul(texte: String): List<CitationGn> {
 internal fun nn(s: String): String = sansAccents(s).lowercase().replace(RX_NON_ALNUM_GN, " ").trim()
 
 // Noms normalises de toute la base, calcules UNE FOIS par appel (et non par citation).
-class EntreeNomGn(val p: Personne, val prenom: String, val nomMots: List<String>)
+class EntreeNomGn(val p: Personne, val prenom: String, val nomMots: List<String>, val prenoms: List<String> = listOf(prenom), val annee: Int? = null)
 
 fun indexNomsGn(personnes: List<Personne>): List<EntreeNomGn> = personnes.mapNotNull { q ->
     val pr = nn(q.prenoms).substringBefore(' ')
     val nm = nn(q.nom).split(' ').filter { it.isNotEmpty() }
-    if (pr.isEmpty() || nm.isEmpty()) null else EntreeNomGn(q, pr, nm)
+    if (pr.isEmpty() || nm.isEmpty()) null
+    else EntreeNomGn(q, pr, nm, nn(q.prenoms).split(' ').filter { it.isNotEmpty() }, anneeDe(q.dateNaissance))
 }
 
 private var memoSignature = 0
@@ -185,7 +186,9 @@ fun candidatsGn(c: CitationGn, personnes: List<Personne>, index: List<EntreeNomG
     val mots = nn(c.nom).split(' ').toSet()
     val premier = nn(c.nom).substringBefore(' ')
     val tous = (index ?: indexNomsGn(personnes)).filter { e ->
+        // v0.200 : identification = nom + TOUS les prenoms (ou, a defaut, la meme annee de naissance).
         e.prenom == premier && e.nomMots.all { it in mots } &&
+            (e.prenoms.all { it in mots } || (c.annee != null && e.annee != null && c.annee == e.annee)) &&
             !(c.sexe != "" && e.p.sexe != "" && c.sexe != e.p.sexe)
     }.map { it.p }
     val gardes = tous.filter { q ->
