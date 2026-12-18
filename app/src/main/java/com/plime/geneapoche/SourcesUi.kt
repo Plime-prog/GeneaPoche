@@ -642,7 +642,7 @@ fun BlocSourcesFiche(
     // v0.200 : bloc vide = seulement « + Source » (comme « + Geneanet »).
     if (miennes.isEmpty()) {
         TextButton(onClick = { ajout = true }) { Text("+ Source", color = Color(0xFF1B5E20), fontWeight = FontWeight.Bold) }
-    } else
+    } else {
     Card(
         Modifier.fillMaxWidth().padding(vertical = 3.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -680,6 +680,7 @@ fun BlocSourcesFiche(
                 OutlinedButton(onClick = { ajout = true }, Modifier.fillMaxWidth()) { Text("Ajouter une source") }
             }
         }
+    }
     }
     if (ajout) {
         DialogueCitation(

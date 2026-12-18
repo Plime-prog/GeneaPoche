@@ -19,12 +19,6 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // DIAGNOSTIC TEMPORAIRE v0.200 : rapport texte du lint (relu par la CI, retire ensuite).
-    lint {
-        textReport = true
-        textOutput = file("build/reports/lint-diag.txt")
-    }
-
     signingConfigs {
         // v0.140 : cle de signature STABLE (depot) pour la signature par defaut.
         // Avant, la cle "debug" etait regeneree a chaque build de la CI : chaque
@@ -106,25 +100,3 @@ dependencies {
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.uiautomator:uiautomator:2.4.1")
 }
-
-// DIAGNOSTIC TEMPORAIRE v0.200 : recopie le rapport lint dans les resultats de test (affiches par la CI).
-val diagLint = tasks.register("diagLint") {
-    doLast {
-        val f = file("build/reports/lint-diag.txt")
-        val sortie = file("build/test-results/diag-lint.txt")
-        sortie.parentFile.mkdirs()
-        val dir = file("build/reports")
-        val lignes = mutableListOf<String>()
-        dir.walkTopDown().take(0).forEach { lignes.add("FICHIER " + it.relativeTo(dir).path + " " + it.length()) }
-        val xml = file("build/reports/lint-results-debug.xml")
-        if (false) xml.readLines().filter { it.contains("severity=\"Error\"") || it.contains("message=") || it.contains("file=") }.take(40).forEach { lignes.add(it.trim().take(300)) }
-        val tx = file("build/reports/lint-results-debug.txt")
-        if (tx.exists()) {
-            val l = tx.readLines()
-            l.forEachIndexed { i, t -> if (t.contains("Error:") || t.contains("errors,")) { lignes.add("ERR " + t.trim().take(300)); if (i + 1 < l.size) lignes.add("ERR2 " + l[i + 1].trim().take(200)) } }
-            l.takeLast(3).forEach { lignes.add("FIN " + it.trim().take(200)) }
-        }
-        sortie.writeText(lignes.joinToString("\n") { "MESURE_V159 LINT " + it })
-    }
-}
-tasks.matching { it.name == "lintDebug" }.configureEach { finalizedBy(diagLint) }
