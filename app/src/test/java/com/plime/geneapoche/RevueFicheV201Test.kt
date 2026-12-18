@@ -54,7 +54,7 @@ class RevueFicheV201Test {
         val b = Personne(id = 2L, prenoms = "Pierre", nom = "Dupont", dateNaissance = "1825")
         val l = toutesObservationsGeneanet(listOf(a, b))
         assertTrue(l.isNotEmpty())
-        assertTrue(l.all { it.second.startsWith("Martin Jean") })
+        assertTrue(l.all { it.second.startsWith("Dupont Pierre") })
         assertFalse(toutesObservationsGeneanet(listOf(b)).isNotEmpty())
     }
 }

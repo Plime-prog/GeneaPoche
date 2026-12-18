@@ -166,13 +166,18 @@ fun observationsGeneanet(p: Personne, personnes: List<Personne>): List<Observati
 // v0.201 : toutes les observations Geneanet de la base (Journal > Synthese), une ligne par observation,
 // precedee de la personne concernee ; la fiche ouverte au toucher est celle qui porte l'information.
 fun toutesObservationsGeneanet(personnes: List<Personne>): List<Pair<Long, String>> {
+    val textes = personnes.flatMap { o -> o.geneanet.map { it.texte } }.filter { it.isNotBlank() }
+    if (textes.isEmpty()) return emptyList()
+    val gros = nn(textes.joinToString(" "))
     val res = ArrayList<Pair<Long, String>>()
     val vus = HashSet<String>()
-    for (o in personnes) {
-        if (o.geneanet.none { it.texte.isNotBlank() }) continue
-        for (ob in observationsGeneanet(o, personnes)) {
-            val ligne = o.titre() + " : " + ob.texte
-            if (vus.add(ligne)) res.add(Pair(if (ob.ficheId != 0L) ob.ficheId else o.id, ligne))
+    for (q in personnes) {
+        // Une personne n'est examinee que si son nom figure quelque part dans les textes recopies (calcul borne).
+        val nom = nn(q.nom).trim()
+        if (nom.isEmpty() || !gros.contains(nom)) continue
+        for (ob in observationsGeneanet(q, personnes)) {
+            val ligne = q.titre() + " : " + ob.texte
+            if (vus.add(ligne)) res.add(Pair(if (ob.ficheId != 0L) ob.ficheId else q.id, ligne))
         }
     }
     return res
