@@ -45,7 +45,7 @@ class TableauRecherchesTest {
     fun anneesRecensementBornees() {
         assertEquals(emptyList<Int>(), TableauRecherches.anneesRecensement(1940, 2000))
         assertEquals(listOf(1836), TableauRecherches.anneesRecensement(1800, 1840))
-        assertEquals(listOf(1936), TableauRecherches.anneesRecensement(1930, 2000))
+        assertEquals(listOf(1931, 1936), TableauRecherches.anneesRecensement(1930, 2000))
     }
 
     @Test
