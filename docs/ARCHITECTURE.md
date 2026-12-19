@@ -1,6 +1,6 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 18 décembre 2026 (v0.202). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 18 décembre 2026 (v0.203). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
@@ -55,6 +55,10 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.203
+
+- `Journal.kt` : puce « Tableau » (vue 8) supprimée (une vue 8 mémorisée revient à « Toutes ») ; « 5 du jour » : commentaire retiré, carte « Observations Geneanet » (5 observations en rotation quotidienne, `toutesObservationsGeneanet`). `Taches.kt` : `eligibleCinqDuJour` écarte les recherches d'actes (`*_acte`).
 
 ## Ajouts v0.202
 
