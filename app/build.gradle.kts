@@ -94,7 +94,7 @@ dependencies {
     implementation("androidx.core:core-splashscreen:1.2.0")
     // G2-10 : tests unitaires JVM.
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.json:json:20260814")
+    testImplementation("org.json:json:20261213")
     // v0.173 : banc d'essai emulateur (uniquement dans l'APK de test, jamais dans l'application).
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:runner:1.6.2")
