@@ -1,5 +1,10 @@
 # Historique des versions
 
+## v0.203 — Journal allégé
+
+- **Journal > Recherches** : menu « Tableau » supprimé (déplacé dans la fiche).
+- **5 du jour** : commentaire supprimé ; plus de recherche d'actes ; ajout de 5 observations Geneanet du jour (celles qui manquent à la base).
+
 ## v0.202 — Tableau resserré, parents plus âgés, observations utiles
 
 - **Fiche > Recherches > Synthèse** : ligne « Militaire » (hommes majeurs seulement) ; plus de lignes d'actes mais une colonne « Acte » ; « Résultat » en première colonne et premier champ de la fenêtre ; gris (non consulté), vert (trouvé), rouge (rien) ; le lien ne concerne que ce que l'on recherche (Geneanet pour « Identité », source de la commune recherchée sinon).

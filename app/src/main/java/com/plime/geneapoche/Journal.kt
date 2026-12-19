@@ -684,6 +684,21 @@ fun EcranJournal(
             }
         }.value
     } else null
+    androidx.compose.runtime.LaunchedEffect(vueJournal) { if (vueJournal == 8) onVueJournal(1) }
+    // v0.203 : 5 observations Geneanet pour les « 5 du jour » (calcul hors du fil principal).
+    val obsDuJour: List<Pair<Long, String>> = if (vueJournal == 3) {
+        produceState<List<Pair<Long, String>>>(emptyList(), empreinte, rafraichir, jourDiag) {
+            value = withContext(Dispatchers.Default) {
+                try {
+                    val toutes = toutesObservationsGeneanet(personnes)
+                    if (toutes.size <= 5) toutes else {
+                        val dep = Math.floorMod(jourDiag.hashCode(), toutes.size)
+                        List(5) { toutes[(dep + it) % toutes.size] }
+                    }
+                } catch (e: Exception) { emptyList() }
+            }
+        }.value
+    } else emptyList()
     val anomalies = diag?.anomalies ?: emptyList()
     val aCorriger = diag?.aCorriger ?: emptyList()
     val doublons = diag?.doublons ?: emptyList()
@@ -710,18 +725,17 @@ fun EcranJournal(
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         FilterChip(selected = vueJournal == 0, onClick = { onVueJournal(0) }, label = { Text("Synth\u00E8se") })
-        FilterChip(selected = vueJournal == 1 || vueJournal == 3 || vueJournal == 4 || vueJournal == 5 || vueJournal == 7 || vueJournal == 8, onClick = { onVueJournal(1) }, label = { Text("Recherches") })
+        FilterChip(selected = vueJournal == 1 || vueJournal == 3 || vueJournal == 4 || vueJournal == 5 || vueJournal == 7, onClick = { onVueJournal(1) }, label = { Text("Recherches") })
         FilterChip(selected = vueJournal == 6, onClick = { onVueJournal(6) }, label = { Text("Notes") })
         FilterChip(selected = vueJournal == 2, onClick = { onVueJournal(2) }, label = { Text("Stat.") })
     }
     // v0.156 : "5 du jour" et "Manques" sont des sous-vues de Recherches.
-    if (vueJournal == 1 || vueJournal == 3 || vueJournal == 4 || vueJournal == 5 || vueJournal == 7 || vueJournal == 8) {
+    if (vueJournal == 1 || vueJournal == 3 || vueJournal == 4 || vueJournal == 5 || vueJournal == 7) {
         // v0.200 : rangee defilable (la puce « N\u00E9gatives » ne passe plus a la verticale).
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            FilterChip(selected = vueJournal == 8, onClick = { onVueJournal(8) }, label = { Text("Tableau", maxLines = 1, softWrap = false) })
             FilterChip(selected = vueJournal == 1, onClick = { onVueJournal(1) }, label = { Text("Toutes", maxLines = 1, softWrap = false) })
             FilterChip(selected = vueJournal == 3, onClick = { onVueJournal(3) }, label = { Text("5 du jour", maxLines = 1, softWrap = false) })
             FilterChip(selected = vueJournal == 5, onClick = { onVueJournal(5) }, label = { Text("T\u00E2ches", maxLines = 1, softWrap = false) })
@@ -737,16 +751,6 @@ fun EcranJournal(
                 notesLibres = notesLibres, onNotesLibres = onNotesLibres, onSauver = onSauver,
                 onOuvrirPersonne = onOuvrirPersonne, onOuvrirRecherche = onOuvrirRecherche,
                 onOuvrirSources = onOuvrirSources
-            )
-        }
-    } else
-    if (vueJournal == 8) {
-        // v0.200 : tableau de bord des recherches d'une personne (double entree).
-        Column(Modifier.weight(1f)) {
-            EcranTableauRecherches(
-                pistes = pistes, personnes = personnes, sources = sources, citations = citations,
-                personneInitiale = idChoisie, onAjouter = onAjouterTache, onSauver = onSauver,
-                onOuvrirPersonne = onOuvrirPersonne, negatives = LocalModeleNegatives.current
             )
         }
     } else
@@ -1215,15 +1219,28 @@ fun EcranJournal(
             item {
                 Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
                     Text("Vos 5 du jour", fontWeight = FontWeight.Bold, color = CouleurVertFonce)
-                    Text(
-                        "Renouvel\u00E9es chaque jour \u00E0 minuit, ou avec le bouton \u00AB Autres recherches \u00BB ; une recherche termin\u00E9e dispara\u00EEt. Ni recherche d'ascendants, ni personne sans num\u00E9ro.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                 }
             }
             if (cinq.isEmpty()) {
                 item { Text("Plus de recherche pour aujourd'hui : rendez-vous demain !", Modifier.padding(8.dp)) }
+            }
+            // v0.203 : observations Geneanet du jour (5, en rotation quotidienne), seulement celles qui manquent a la base.
+            if (obsDuJour.isNotEmpty()) item(key = "obsjour") {
+                Card(
+                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    border = BorderStroke(1.dp, CouleurBordVert)
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                        Text("Observations Geneanet", fontWeight = FontWeight.Bold, color = CouleurVertFonce)
+                        obsDuJour.forEach { (id, tx) ->
+                            Text(
+                                tx, style = MaterialTheme.typography.bodySmall, color = CouleurVertFonce,
+                                modifier = Modifier.fillMaxWidth().padding(top = 6.dp).clickable { onOuvrirPersonne(id) }
+                            )
+                        }
+                    }
+                }
             }
             cinq.forEach { ps ->
                 item(key = "jour" + ps.id.toString()) {

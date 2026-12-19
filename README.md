@@ -19,6 +19,7 @@ Périmètre : France uniquement, actes N/B/M/D/S.
 - **Fiches par événements** : N/B/M/D/S regroupés dans l'ordre généalogique NBMDS, éditable par appui long via la saisie d'acte pré-remplie depuis la fiche.
 - **Saisie d'acte** : témoins, coche « Signe » derrière chaque personne citée, prêtre, officier d'état civil, transcription, conjoint survivant ou décédé persisté sur les actes D/S, enfant déclarant sur un décès ; actes enrichis (déclaration, légitimité, contrat de mariage, cérémonie, cimetière…).
 - **Numérotation automatique** : Sosa-Stradonitz et d'Aboville, rien ne se saisit.
+- **v0.203** : Journal : menu « Tableau » supprimé (le tableau est dans la fiche) ; « 5 du jour » sans commentaire, sans recherche d'actes, avec 5 observations Geneanet du jour.
 - **v0.202** : tableau de la fiche : ligne « Militaire » (hommes majeurs), colonne « Acte » à la place des lignes d'actes, « Résultat » en première colonne et premier champ, gris / vert / rouge, lien limité à ce que l'on recherche ; père / mère : seulement des personnes plus âgées ; observations Geneanet (fiche et Journal > Synthèse) : seulement ce qui manque dans la base.
 - **v0.201** : déverrouillage (« Saisir une phrase secrète » sous le pavé, empreinte seule tout en bas) ; fiche : « + Geneanet », « + Source » et « + Note liée » sur une ligne (blocs affichés seulement s'ils contiennent quelque chose, notes liées listées), veuvages dans la chronologie, père = hommes seulement et mère = femmes seulement, date de naissance en tête des lignes « Ajouter un lien », onglet Recherches : tableau de bord « Synthèse » (titres figés, lignes compactes, couleurs noir/vert/rouge), observations Geneanet masquées quand la fiche a son lien et reprises dans Journal > Synthèse.
 - **v0.200** : **Journal > Recherches > Tableau** (tableau de bord à double entrée : une personne, ses recherches en lignes — identité, naissance, actes, baptême, mariages, enfants, décès, sépulture, recensements — et en colonnes — comment, commune, registre, période, lien, consultation, résultat, statut, priorité, notes ; tout est prérempli et synchronisé avec le journal et la fiche) ; doublons et citations Geneanet identifiés par nom + prénoms + naissance ; indicateurs dans l'arbre d'Aboville (dépliage conservé) ; biographie : divorces, veuvages, remariages ; chronologie ordonnée dans l'année ; bloc vert figé ; « + Source » ; empreinte réduite en bas de l'écran de déverrouillage.
@@ -112,7 +113,7 @@ Détails dans [SECURITY.md](SECURITY.md) et [PRIVACY.md](PRIVACY.md) (politique 
 
 ## Installation
 
-**Téléchargement direct de la dernière version (v0.202)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.202-release.apk` (signé) ou `GeneaPoche-v0.202-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
+**Téléchargement direct de la dernière version (v0.203)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.203-release.apk` (signé) ou `GeneaPoche-v0.203-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
 
 Sinon, depuis les sources :
 

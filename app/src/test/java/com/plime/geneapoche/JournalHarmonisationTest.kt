@@ -65,7 +65,8 @@ class JournalHarmonisationTest {
     @Test fun cinqDuJourSansAscendantsNiSansNumero() {
         val ps = listOf(sosa(1, "3"), lateral(2), libre(3))
         assertTrue(eligibleCinqDuJour(piste(1, 1, "naissance_date"), ps))
-        assertTrue(eligibleCinqDuJour(piste(2, 2, "mariage_acte"), ps))
+        assertFalse(eligibleCinqDuJour(piste(2, 2, "mariage_acte"), ps)) // v0.203 : plus d'actes dans les 5 du jour
+        assertTrue(eligibleCinqDuJour(piste(2, 2, "mariage_date"), ps))
         assertFalse(eligibleCinqDuJour(piste(3, 1, "pere"), ps))
         assertFalse(eligibleCinqDuJour(piste(4, 2, "mere"), ps))
         assertFalse(eligibleCinqDuJour(piste(5, 3, "naissance_date"), ps))

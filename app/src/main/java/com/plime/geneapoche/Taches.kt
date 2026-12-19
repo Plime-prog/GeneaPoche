@@ -108,6 +108,8 @@ fun regrouperParGeneration(taches: List<Piste>, personnes: List<Personne>): List
 fun eligibleCinqDuJour(ps: Piste, personnes: List<Personne>): Boolean {
     if (ps.faite) return false
     if (ps.categorie == "pere" || ps.categorie == "mere") return false
+    // v0.203 : plus de recherche d'actes dans les « 5 du jour ».
+    if (ps.categorie.endsWith("_acte")) return false
     val p = personneParId(personnes, ps.personneId) ?: return false
     return p.numeroBrut().isNotEmpty() && !estConjointNumerote(p)
 }
