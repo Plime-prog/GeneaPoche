@@ -73,6 +73,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -295,7 +296,8 @@ fun EcranPersonne(
                             },
                             Modifier.size(36.dp)
                         ) {
-                            if (identiteCertifiee(p)) {
+                            // v0.204 : un acte (citation) enregistre pour la personne determine que l'identite est trouvee.
+                            if (TableauRecherches.identiteTrouvee(p, citations)) {
                                 Icon(
                                     Icons.Filled.Check,
                                     contentDescription = "Identit\u00E9 certifi\u00E9e",
@@ -846,7 +848,8 @@ fun EcranPersonne(
                             onSauver = { enregistrer() },
                             onOuvrirPersonne = onOuvrir,
                             negatives = LocalModeleNegatives.current,
-                            integre = true
+                            integre = true,
+                            onIdentite = { etat -> onValiderIdentite(etat) }
                         )
                     }
                     // G\u00E9n\u00E9aPoche 2 : bloc \u00C9V\u00C9NEMENT encadr\u00E9 sans libell\u00E9
@@ -933,6 +936,13 @@ fun EcranPersonne(
                                     color = if (cible != 0L) CouleurVertFonce else Color.Unspecified,
                                     textDecoration = if (cible != 0L) TextDecoration.Underline else null
                                 )
+                                // v0.204 : une observation Geneanet se convertit en recherche (journal, « 5 du jour »).
+                                if (o.texte.startsWith("Geneanet")) {
+                                    val ctxObs = LocalContext.current
+                                    TextButton(onClick = {
+                                        (pistes as? MutableList<Piste>)?.add(recherchePourObservation(ctxObs, p.id, o.texte)); enregistrer()
+                                    }) { Text("Convertir en recherche", fontSize = 11.sp) }
+                                }
                             }
                         }
                     }

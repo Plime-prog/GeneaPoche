@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -51,6 +52,17 @@ fun couleurStatut(s: String): Color = when (s) {
     "E" -> Color(0xFF1B6E3C)
     "B" -> Color(0xFF6B4EA0)
     else -> Color(0xFF2F6DA8)
+}
+
+// v0.204 : epingle de couleur (statut et priorite), identique partout dans l'application.
+@Composable
+fun Epingle(couleur: Color, taille: androidx.compose.ui.unit.Dp = 12.dp) {
+    androidx.compose.foundation.Canvas(Modifier.size(taille)) {
+        val w = size.width
+        val h = size.height
+        drawLine(couleur, androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.45f), androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.98f), strokeWidth = w * 0.14f)
+        drawCircle(couleur, radius = w * 0.32f, center = androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.32f))
+    }
 }
 
 @Composable
@@ -112,8 +124,8 @@ fun LigneTache(t: Piste, personnes: List<Personne>, version: Int = 0, onToucher:
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    PastilleTache(libelleStatut(t.statut), couleurStatut(t.statut))
-                    PastilleTache(libellePriorite(t.priorite), couleurPriorite(t.priorite))
+                    Epingle(couleurStatut(t.statut))
+                    Epingle(couleurPriorite(t.priorite))
                     if (t.enCours.isNotBlank()) PastilleTache("note", Color(0xFF555555))
                     Text(
                         pers?.titre() ?: "", fontSize = 11.sp, maxLines = 1,
@@ -151,6 +163,7 @@ fun DialogueTache(
                             selected = statut == code,
                             onClick = { statut = code; t.statut = code; onModifie(); onSauver() },
                             label = { Text(nom) },
+                            leadingIcon = { Epingle(couleurStatut(code)) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = couleurStatut(code).copy(alpha = 0.22f)
                             )
@@ -164,6 +177,7 @@ fun DialogueTache(
                             selected = priorite == p,
                             onClick = { priorite = p; t.priorite = p; onModifie(); onSauver() },
                             label = { Text(nom) },
+                            leadingIcon = { Epingle(couleurPriorite(p)) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = couleurPriorite(p).copy(alpha = 0.22f)
                             )
@@ -339,3 +353,32 @@ fun OngletTaches(
         )
     }
 }
+
+// v0.204 : observation Geneanet presentee comme une recherche du jour ; « Recherche » la convertit en recherche.
+@Composable
+fun LigneObservation(texte: String, numero: String, onOuvrir: () -> Unit, onConvertir: () -> Unit) {
+    Surface(Modifier.fillMaxWidth().padding(top = 3.dp), shape = RoundedCornerShape(8.dp), color = Color(0xFFF7F5F1)) {
+        Row(
+            Modifier.fillMaxWidth().height(IntrinsicSize.Min).heightIn(min = 48.dp).clickable { onOuvrir() },
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(Modifier.width(5.dp).fillMaxHeight().background(CouleurVertFonce))
+            if (numero.isNotEmpty()) Text(
+                numero, Modifier.width(44.dp).padding(start = 6.dp),
+                fontSize = 12.sp, fontWeight = FontWeight.Bold, color = CouleurVertFonce
+            ) else Spacer(Modifier.width(8.dp))
+            Column(Modifier.weight(1f).padding(vertical = 4.dp, horizontal = 4.dp)) {
+                Text(texte, fontSize = 13.sp, maxLines = 3)
+                Text("Observation Geneanet", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            TextButton(onClick = onConvertir) { Text("Recherche", fontSize = 12.sp) }
+        }
+    }
+}
+
+// Recherche creee a partir d'une observation Geneanet (categorie « obs: » : conservee par le journal).
+fun recherchePourObservation(ctx: android.content.Context, personneId: Long, texte: String): Piste =
+    Piste(
+        id = Stockage.prochainId(ctx), texte = texte, personneId = personneId,
+        creation = System.currentTimeMillis(), type = "P", categorie = "obs:" + Math.abs(texte.hashCode())
+    )

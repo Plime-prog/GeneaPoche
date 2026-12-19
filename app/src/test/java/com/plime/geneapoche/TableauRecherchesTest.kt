@@ -220,8 +220,7 @@ class TableauRecherchesTest {
         val autre = Source(8L, titre = "Cadastre", commune = "Lannilis")
         val cit = Citation(1L, 7L, 1L)
         val m = TableauRecherches.methodesProposees(p, listOf(s, autre), listOf(cit), "Brest, 29019, Finistère")
-        assertTrue(m.toString(), m.contains("Geneanet : Marie D."))
-        assertTrue(m.contains("Geneanet : n° 2"))
+        assertTrue(m.toString(), m.none { it.startsWith("Geneanet") }) // v0.204 : plus de choix Geneanet
         assertTrue(m.any { it.contains("Registres paroissiaux") })
         assertTrue(m.none { it.contains("Cadastre") })
         assertEquals(listOf("https://exemple.invalid/ad"), TableauRecherches.liensPropose(m.first { it.contains("Registres") }, listOf(s, autre)))
@@ -229,7 +228,7 @@ class TableauRecherchesTest {
 
     @Test
     fun methodeParDefautSansGeneanetNiSource() {
-        assertEquals(listOf("Geneanet"), TableauRecherches.methodesProposees(pers(), emptyList(), emptyList(), ""))
+        assertTrue(TableauRecherches.methodesProposees(pers(), emptyList(), emptyList(), "").isEmpty())
     }
 
     // --- enregistrement et controle ---------------------------------------------------------------
@@ -327,5 +326,35 @@ class TableauRecherchesTest {
         val e = pers(); e.dateNaissance = "1880"
         val v = pers(2L, "1850", "", "Pere"); val j = pers(3L, "1890", "", "Jeune"); val i = pers(4L, "", "", "Inconnu")
         assertTrue(plusAgeQue(v, e)); assertFalse(plusAgeQue(j, e)); assertTrue(plusAgeQue(i, e))
+    }
+
+    @Test
+    fun intitulesAbreges() {
+        val e = pers(5L, "1900", "", "Louis Marie")
+        val p = pers(); p.enfants.add(5L)
+        val l = TableauRecherches.lignes(p, listOf(p, e), emptyList(), ANNEE)
+        fun ab(c: String) = TableauRecherches.abrege(l.first { it.cle == c }, listOf(p, e))
+        assertEquals("Id", ab("identite")); assertEquals("N", ab("naissance")); assertEquals("B", ab("bapteme"))
+        assertEquals("Mil.", ab("militaire")); assertEquals("D", ab("deces")); assertEquals("S", ab("sepulture"))
+        assertEquals("Louis Marie", ab("enfant:5"))
+    }
+
+    @Test
+    fun identiteSynchroniseeAvecLaCocheEtLesActes() {
+        val p = pers()
+        p.identiteVerifiee = "croix"
+        assertEquals("-", TableauRecherches.resultatIdentite(p, emptyList()))
+        p.identiteVerifiee = "coche"
+        assertEquals("+", TableauRecherches.resultatIdentite(p, emptyList()))
+        p.identiteVerifiee = "croix"
+        val c = Citation(1L, 10L, p.id)
+        assertEquals("+", TableauRecherches.resultatIdentite(p, listOf(c)))
+    }
+
+    @Test
+    fun sourceChoisieRemplitRegistrePeriodeEtLien() {
+        val s = Source(10L, titre = "AD Cher", cote = "4E 123", periode = "1792-1862", url = "ad.example.invalid")
+        val c = TableauRecherches.champsDeSource(s)
+        assertEquals("AD Cher – 4E 123", c.registre); assertEquals("1792", c.debut); assertEquals("1862", c.fin); assertEquals("ad.example.invalid", c.lien)
     }
 }

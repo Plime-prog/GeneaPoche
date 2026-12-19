@@ -339,6 +339,8 @@ fun suggestionsPour(p: Personne, personnes: List<Personne>): List<Suggestion> {
     }
 
     fun ajouter(cle: String, titre: String, type: String, lieu: String = "", dept: String = "", debut: String = "", fin: String = "") {
+        // v0.204 : les actes non enregistres ne sont plus des recherches.
+        if (cleActeNonEnregistre(cle)) return
         res.add(Suggestion(cle, titre, type, lieu, dept, debut, fin))
     }
 
@@ -685,16 +687,17 @@ fun EcranJournal(
         }.value
     } else null
     androidx.compose.runtime.LaunchedEffect(vueJournal) { if (vueJournal == 8) onVueJournal(1) }
+    var tirageAutres by remember { mutableStateOf(0) }
+    // v0.204 : UNE observation Geneanet du jour (les autres : 4 recherches) ; convertie en recherche, elle ne revient plus.
     // v0.203 : 5 observations Geneanet pour les « 5 du jour » (calcul hors du fil principal).
     val obsDuJour: List<Pair<Long, String>> = if (vueJournal == 3) {
-        produceState<List<Pair<Long, String>>>(emptyList(), empreinte, rafraichir, jourDiag) {
+        val dejaConverties = remember(pistes.size, tickPistes) { pistes.filter { it.categorie.startsWith("obs:") }.map { it.texte }.toSet() }
+        produceState<List<Pair<Long, String>>>(emptyList(), empreinte, rafraichir, jourDiag, tirageAutres, dejaConverties) {
             value = withContext(Dispatchers.Default) {
                 try {
-                    val toutes = toutesObservationsGeneanet(personnes)
-                    if (toutes.size <= 5) toutes else {
-                        val dep = Math.floorMod(jourDiag.hashCode(), toutes.size)
-                        List(5) { toutes[(dep + it) % toutes.size] }
-                    }
+                    val toutes = toutesObservationsGeneanet(personnes).filter { it.second !in dejaConverties }
+                    if (toutes.isEmpty()) emptyList()
+                    else listOf(toutes[Math.floorMod(jourDiag.hashCode() + tirageAutres, toutes.size)])
                 } catch (e: Exception) { emptyList() }
             }
         }.value
@@ -705,7 +708,7 @@ fun EcranJournal(
     val isolees = diag?.isolees ?: emptyList()
     val nonCertifiees = diag?.nonCertifiees ?: emptyList()
     val anniversaires = diag?.anniversaires ?: emptyList()
-    val obsGeneanet = diag?.obsGeneanet ?: emptyList()
+    val obsGeneanet = (diag?.obsGeneanet ?: emptyList()).filter { o -> pistes.none { it.categorie.startsWith("obs:") && it.texte == o.second } }
     var obsGnToutes by remember { mutableStateOf(false) }
     // GeneaPoche 12 : BUG CORRIGE - les identites non certifiees comptaient
     // AUSSI dans l'encadre : il ne doit pas disparaitre tant qu'il reste
@@ -791,7 +794,6 @@ fun EcranJournal(
     // disparait sans etre remplacee ; renouvellement complet a 00:00. (On ne
     // memorise rien tant que les recherches ne sont pas chargees.)
     val ctxJour = LocalContext.current
-    var tirageAutres by remember { mutableStateOf(0) }
     val selection: List<Long> = if (vueJournal == 3) {
         remember(jourLocal(), ouvertesCinq.isNotEmpty(), tirageAutres) {
             val j = jourLocal()
@@ -972,13 +974,18 @@ fun EcranJournal(
                             fontWeight = FontWeight.Bold, color = CouleurVertFonce
                         )
                         (if (obsGnToutes) obsGeneanet else obsGeneanet.take(8)).forEach { (id, t) ->
-                            Text(
-                                t,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (id != 0L) CouleurVertFonce else Color.Unspecified,
-                                modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
-                                    .then(if (id != 0L) Modifier.clickable { onOuvrirPersonne(id) } else Modifier)
-                            )
+                            Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    t,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (id != 0L) CouleurVertFonce else Color.Unspecified,
+                                    modifier = Modifier.weight(1f)
+                                        .then(if (id != 0L) Modifier.clickable { onOuvrirPersonne(id) } else Modifier)
+                                )
+                                if (id != 0L) TextButton(onClick = {
+                                    onAjouterTache(recherchePourObservation(ctxJour, id, t)); tickPistes++
+                                }) { Text("Recherche", fontSize = 11.sp) }
+                            }
                         }
                         if (obsGeneanet.size > 8) {
                             TextButton(onClick = { obsGnToutes = !obsGnToutes }) {
@@ -1218,27 +1225,18 @@ fun EcranJournal(
             val cinq = ouvertesCinq.filter { it.id in selection }
             item {
                 Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                    Text("Vos 5 du jour", fontWeight = FontWeight.Bold, color = CouleurVertFonce)
+                    Text("Les 5 du jour", fontWeight = FontWeight.Bold, color = CouleurVertFonce)
                 }
             }
             if (cinq.isEmpty()) {
                 item { Text("Plus de recherche pour aujourd'hui : rendez-vous demain !", Modifier.padding(8.dp)) }
             }
-            // v0.203 : observations Geneanet du jour (5, en rotation quotidienne), seulement celles qui manquent a la base.
-            if (obsDuJour.isNotEmpty()) item(key = "obsjour") {
-                Card(
-                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
-                    border = BorderStroke(1.dp, CouleurBordVert)
-                ) {
-                    Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                        Text("Observations Geneanet", fontWeight = FontWeight.Bold, color = CouleurVertFonce)
-                        obsDuJour.forEach { (id, tx) ->
-                            Text(
-                                tx, style = MaterialTheme.typography.bodySmall, color = CouleurVertFonce,
-                                modifier = Modifier.fillMaxWidth().padding(top = 6.dp).clickable { onOuvrirPersonne(id) }
-                            )
-                        }
+            // v0.204 : UNE observation Geneanet, meme presentation que les recherches ; « Recherche » la convertit.
+            obsDuJour.forEach { (id, tx) ->
+                item(key = "obsjour") {
+                    LigneObservation(tx, personneParId(personnes, id)?.numeroAffiche().orEmpty(), { onOuvrirPersonne(id) }) {
+                        onAjouterTache(recherchePourObservation(ctxJour, id, tx))
+                        tickPistes++
                     }
                 }
             }

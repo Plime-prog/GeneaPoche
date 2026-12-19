@@ -1,5 +1,13 @@
 # Historique des versions
 
+## v0.204 — Les 5 du jour, tableau de synthèse compact
+
+- **Les 5 du jour** : 1 observation Geneanet + 4 recherches, même présentation ; l'observation se convertit en recherche (aussi depuis la fiche et Journal > Synthèse) ; les actes non enregistrés ne sont plus des recherches.
+- **Identité** : la ligne « Id » du tableau suit la coche de la fiche (et la modifie) ; un acte enregistré pour la personne détermine que l'identité est trouvée.
+- **Tableau de synthèse** : sans commentaire, toutes les colonnes à l'écran, un symbole (✔ ❌) par cellule remplie, épingles de couleur pour St. et Pr. (aussi dans les recherches et leurs menus), intitulés abrégés (Id, N, B, M, prénoms des enfants, Mil., D, S, années), lien de l'acte de naissance pour chaque enfant.
+- **Comment ?** : plus de choix Geneanet ; une source choisie remplit Registre, Du, Au et Lien.
+- **Formulaire** : tous les champs dans le même cadre (police, hauteur), taille réduite.
+
 ## v0.203 — Journal allégé
 
 - **Journal > Recherches** : menu « Tableau » supprimé (déplacé dans la fiche).

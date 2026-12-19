@@ -309,7 +309,7 @@ fun AppEcran(
             // jusqu'a leur suppression manuelle.
             if (ps.categorie == "controle") return@forEach
             // v0.200 : les lignes du tableau de bord des recherches (categorie « tab:... ») ne sont jamais retirees.
-            if (ps.categorie.startsWith(TableauRecherches.PREFIXE)) return@forEach
+            if (ps.categorie.startsWith(TableauRecherches.PREFIXE) || ps.categorie.startsWith("obs:")) return@forEach
             // G5 : synchronisation limitee aux personnes touchees quand
             // l'appelant le precise (une coche ne rescanne pas toute la base).
             if (personnesTouchees != null && ps.personneId !in personnesTouchees) return@forEach
