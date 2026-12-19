@@ -4,7 +4,7 @@
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (92 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (78 fichiers, 608 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (92 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (78 fichiers, 607 tests).
 
 ## Couches
 
@@ -58,7 +58,7 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 
 ## Ajouts v0.204
 
-- `TachesUi.kt` : `Epingle` (statut et priorité, partout), `LigneObservation` et `recherchePourObservation` (catégorie `obs:`, conservée par `completerJournal`) ; `RecherchesDuJour.kt` : 4 recherches du jour + 1 observation Geneanet (`Journal.kt`) ; `suggestionsPour` n'émet plus de recherche d'actes non enregistrés (`cleActeNonEnregistre`).
+- `TachesUi.kt` : `Epingle` (statut et priorité, partout), `LigneObservation` et `recherchePourObservation` (catégorie `obs:`, conservée par `completerJournal`) ; `Journal.kt` : 4 recherches du jour affichées + 1 observation Geneanet ; `suggestionsPour` n'émet plus de recherche d'actes non enregistrés (`cleActeNonEnregistre`).
 - `TableauRecherches.kt` : `identiteTrouvee` / `resultatIdentite` (coche de la fiche, ou citation enregistrée), `abrege`, `lienEnfant`, `champsDeSource` ; plus de choix Geneanet dans « Comment ? ». `TableauUi.kt` : tableau sans défilement horizontal, un symbole par cellule, formulaire en composants `Champ`.
 
 ## Ajouts v0.203

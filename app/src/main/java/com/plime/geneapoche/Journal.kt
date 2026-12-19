@@ -1222,7 +1222,7 @@ fun EcranJournal(
         } // fin vue "Recherches"
         if (vueJournal == 3) {
             val jour = jourLocal()
-            val cinq = ouvertesCinq.filter { it.id in selection }
+            val cinq = ouvertesCinq.filter { it.id in selection }.take(4) // v0.204 : 4 recherches + 1 observation
             item {
                 Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
                     Text("Les 5 du jour", fontWeight = FontWeight.Bold, color = CouleurVertFonce)

@@ -86,12 +86,12 @@ fun selectionDuJour(
  */
 fun autresRecherches(ouvertes: List<Piste>, jour: Long, actuelles: List<Long>): List<Long> {
     val autres = ouvertes.filter { it.id !in actuelles }
-    val base = if (autres.size >= 4) autres else ouvertes
+    val base = if (autres.size >= 5) autres else ouvertes
     val graine = jour * 31L + actuelles.sum() + 7L
     return cinqDuJour(base, graine).map { it.id }
 }
 
-fun cinqDuJour(ouvertes: List<Piste>, jour: Long, nombre: Int = 4): List<Piste> {
+fun cinqDuJour(ouvertes: List<Piste>, jour: Long, nombre: Int = 5): List<Piste> {
     val rangees = ouvertes.filter { !it.faite }.sortedBy { melange(jour, it.id) }
     val choix = mutableListOf<Piste>()
     val personnes = mutableSetOf<Long>()
