@@ -95,8 +95,8 @@ class EtatFamilialApprofondiTest {
         p.dateNaissance = "12/05/1850"
         p.dateMariage = "12/05/1880"
         val avant = suggestionsPour(p, listOf(p)).firstOrNull { it.cle == "actes_enreg" }
-        assertNotNull(avant)
-        assertTrue(avant!!.titre.contains("mariage"))
+        // v0.204 : les actes non enregistres ne sont plus des recherches
+        assertNull(avant)
         p.sansAlliance = true
         val apres = suggestionsPour(p, listOf(p)).firstOrNull { it.cle.endsWith("_enreg") }
         if (apres != null) assertFalse(apres.titre.contains("mariage"))

@@ -197,8 +197,7 @@ object TableauRecherches {
     // « Comment ? » : Geneanet (un choix par bloc recopie) et sources de la personne ou de la commune.
     fun methodesProposees(p: Personne, sources: List<Source>, citations: List<Citation>, commune: String): List<String> {
         val res = LinkedHashSet<String>()
-        if (p.geneanet.isEmpty()) res.add("Geneanet")
-        p.geneanet.forEachIndexed { i, g -> res.add("Geneanet : " + g.auteur.ifBlank { "n° " + (i + 1) }) }
+        // v0.204 : plus de choix « Geneanet » : seules les sources sont proposees.
         citationsDe(citations, p.id).mapNotNull { sourceParId(sources, it.sourceId) }.forEach { res.add(libelleSource(it)) }
         val c = RegistreNegatif.communeNormalisee(commune)
         if (c.isNotEmpty()) sources.filter { RegistreNegatif.communeNormalisee(it.commune) == c }.forEach { res.add(libelleSource(it)) }
@@ -206,6 +205,13 @@ object TableauRecherches {
     }
 
     // Liens (url ou cote) connus des sources citees dans « Comment ? ».
+    // v0.204 : une source choisie remplit Registre, Du, Au et Lien.
+    fun champsDeSource(s: Source): ValeursSource {
+        val annees = Regex("\\d{4}").findAll(s.periode).map { it.value }.toList()
+        val registre = listOf(s.titre.trim(), s.cote.trim()).filter { it.isNotEmpty() }.joinToString(" – ")
+        return ValeursSource(registre, annees.firstOrNull().orEmpty(), if (annees.size > 1) annees.last() else annees.firstOrNull().orEmpty(), s.url.trim())
+    }
+
     fun liensPropose(methode: String, sources: List<Source>, p: Personne? = null): List<String> {
         val lignes = methode.lines().map { it.trim() }.filter { it.isNotEmpty() }.toSet()
         val gn = if (p != null && lignes.any { it.startsWith("Geneanet") }) p.geneanet.map { it.lien.trim() }.filter { it.isNotEmpty() } else emptyList()
@@ -222,6 +228,35 @@ object TableauRecherches {
         return (citees + sources).firstOrNull { RegistreNegatif.communeNormalisee(it.commune) == c && it.url.isNotBlank() }?.url?.trim().orEmpty()
     }
 
+    // v0.204 : identite synchronisee avec la coche de la fiche ; un acte (citation) enregistre pour la personne
+    // determine OBLIGATOIREMENT que l'identite est trouvee.
+    fun identiteTrouvee(p: Personne, citations: List<Citation>): Boolean =
+        p.identiteVerifiee == "coche" || citationsDe(citations, p.id).isNotEmpty() || (p.identiteVerifiee != "croix" && identiteCertifiee(p))
+
+    fun resultatIdentite(p: Personne, citations: List<Citation>): String = when {
+        identiteTrouvee(p, citations) -> "+"
+        p.identiteVerifiee == "croix" -> "-"
+        else -> ""
+    }
+
+    // Intitule court de la premiere colonne : Id, N, B, M, prenoms de l'enfant, Mil., D, S, annee de recensement.
+    fun abrege(l: LigneTab, personnes: List<Personne>): String = when {
+        l.cle == "identite" -> "Id"
+        l.cle == "naissance" -> "N"
+        l.cle == "bapteme" -> "B"
+        l.cle.startsWith("mariage:") -> if (l.conjointId != 0L) "M " + (personneParId(personnes, l.conjointId)?.prenoms?.trim()?.split(" ")?.firstOrNull().orEmpty()) else "M"
+        l.cle.startsWith("enfant:") -> if (l.enfantId != 0L) personneParId(personnes, l.enfantId)?.prenoms?.trim().orEmpty().ifBlank { "Enfant" } else if (l.ajoutee) "Enfant +" else "Enfants"
+        l.cle == "militaire" -> "Mil."
+        l.cle == "deces" -> "D"
+        l.cle == "sepulture" -> "S"
+        l.groupe == "recensement" -> l.annee.toString()
+        else -> l.libelle
+    }
+
+    // Lien d'un enfant : celui de son acte de naissance (source citee par l'enfant).
+    fun lienEnfant(e: Personne, sources: List<Source>, citations: List<Citation>): String =
+        citationsDe(citations, e.id).mapNotNull { sourceParId(sources, it.sourceId) }.map { it.url.trim() }.firstOrNull { it.isNotEmpty() }.orEmpty()
+
     fun valeurs(l: LigneTab, p: Personne, personnes: List<Personne>, ps: Piste?, sources: List<Source>, citations: List<Citation>): ValeursLigne {
         val commune = ps?.lieu?.ifBlank { null } ?: defautCommune(l, p, personnes)
         val (d0, f0) = defautPeriode(l, p, personnes)
@@ -229,12 +264,15 @@ object TableauRecherches {
         val fin = ps?.fin?.ifBlank { null } ?: f0
         // v0.201 : « Comment ? » est VIDE par defaut (les propositions restent dans la fenetre de saisie).
         val methode = ps?.methode.orEmpty()
-        val lien = ps?.lien?.ifBlank { null } ?: lienParDefaut(l.groupe, p, sources, citations, commune)
+        val lien = ps?.lien?.ifBlank { null }
+            ?: (if (l.cle.startsWith("enfant:") && l.enfantId != 0L) personneParId(personnes, l.enfantId)?.let { lienEnfant(it, sources, citations) }.orEmpty()
+                else lienParDefaut(l.groupe, p, sources, citations, commune))
         return ValeursLigne(
             methode = methode, commune = commune,
             registre = ps?.registre?.ifBlank { null } ?: defautRegistre(l),
             debut = debut, fin = fin, lien = lien,
-            consultation = ps?.consultation ?: 0L, resultat = ps?.resultat.orEmpty(),
+            consultation = ps?.consultation ?: 0L,
+            resultat = if (l.cle == "identite") resultatIdentite(p, citations) else ps?.resultat.orEmpty(),
             statut = ps?.statut ?: "A", priorite = ps?.priorite ?: 2, note = ps?.enCours.orEmpty(),
             propose = ps == null
         )
@@ -270,3 +308,5 @@ object TableauRecherches {
     fun symboleResultat(r: String): String = when (r) { "+" -> "✔"; "-" -> "❌"; else -> "–" }
     fun symbolePriorite(p: Int): String = when (p) { 1 -> "▲ Haute"; 3 -> "▼ Basse"; else -> "● Normale" }
 }
+
+data class ValeursSource(val registre: String, val debut: String, val fin: String, val lien: String)

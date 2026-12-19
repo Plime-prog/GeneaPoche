@@ -43,11 +43,8 @@ import androidx.compose.ui.unit.sp
 // Tout est prerempli (gris italique = deduit de la fiche, pas encore enregistre) ; toute saisie
 // modifie la recherche correspondante du journal : elle est donc partout dans l'application.
 
-private val COLONNES: List<Pair<String, Dp>> = listOf(
-    "Résultat" to 62.dp, "Acte" to 46.dp, "Comment ?" to 150.dp, "Commune" to 130.dp, "Registre" to 120.dp, "Période" to 90.dp,
-    "Lien" to 110.dp, "Consultation" to 100.dp, "Statut" to 80.dp, "Priorité" to 90.dp, "Notes" to 170.dp
-)
-private val LARGEUR_LIBELLE = 120.dp
+private val COLONNES = listOf("Rés.", "Acte", "Com.", "Cne", "Reg.", "Pér.", "Lien", "Cons.", "St.", "Pr.")
+private val LARGEUR_LIBELLE = 74.dp
 private val HAUTEUR_LIGNE = 27.dp
 private val HAUTEUR_TITRE = 24.dp
 
@@ -62,7 +59,8 @@ fun EcranTableauRecherches(
     onSauver: () -> Unit,
     onOuvrirPersonne: (Long) -> Unit,
     negatives: ModeleNegatives?,
-    integre: Boolean = false
+    integre: Boolean = false,
+    onIdentite: (String) -> Unit = {}
 ) {
     val ctx = LocalContext.current
     val anneeCourante = remember { java.time.LocalDate.now().year }
@@ -78,7 +76,6 @@ fun EcranTableauRecherches(
     val lignes = remember(p.id, personnes.size, pistes.size, version) { TableauRecherches.lignes(p, personnes, pistes, anneeCourante) }
 
     val defV = rememberScrollState()
-    val defH = rememberScrollState()
     val hCorps = minOf(HAUTEUR_LIGNE * lignes.size, if (integre) 330.dp else 460.dp)
     val moins15 = TableauRecherches.moinsDe15(p, anneeCourante)
     Column(Modifier.fillMaxWidth().padding(horizontal = if (integre) 0.dp else 8.dp)) {
@@ -89,64 +86,46 @@ fun EcranTableauRecherches(
                 TextButton(onClick = { onOuvrirPersonne(p.id) }) { Text("Fiche") }
             }
         }
-        Text(
-            "Touchez une ligne pour la compléter. Gris : non consulté, vert : trouvé, rouge : rien. Synchronisé avec le journal.",
-            fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        // Titres FIGES : seul le corps defile verticalement (les deux colonnes partagent le meme defilement).
-        Row(Modifier.fillMaxWidth()) {
-            Column(Modifier.width(LARGEUR_LIBELLE)) {
-                Box(Modifier.height(HAUTEUR_TITRE).fillMaxWidth().background(CouleurVertFonce).padding(horizontal = 4.dp), contentAlignment = Alignment.CenterStart) {
-                    Text("Élément", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                }
-                Column(Modifier.height(hCorps).verticalScroll(defV)) {
-                    lignes.forEach { l ->
-                        val ps = TableauRecherches.piste(l, p, pistes)
-                        val r = ps?.resultat.orEmpty()
-                        Box(
-                            Modifier.height(HAUTEUR_LIGNE).fillMaxWidth()
-                                .border(BorderStroke(0.5.dp, CouleurGrisBord))
-                                .background(couleurGroupe(l.groupe))
-                                .clickable { edition = l }.padding(horizontal = 4.dp),
-                            contentAlignment = Alignment.CenterStart
-                        ) {
-                            Text(l.libelle, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = couleurResultat(r))
-                        }
-                    }
+        // v0.204 : une SYNTHESE : un symbole par cellule remplie, toutes les colonnes sur la largeur de l'ecran.
+        Row(Modifier.fillMaxWidth().height(HAUTEUR_TITRE).background(CouleurVertFonce), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.width(LARGEUR_LIBELLE).padding(horizontal = 4.dp)) {
+                Text("Élément", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, maxLines = 1)
+            }
+            COLONNES.forEach { nom ->
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    Text(nom, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 8.sp, maxLines = 1, softWrap = false)
                 }
             }
-            Column(Modifier.weight(1f).horizontalScroll(defH)) {
-                Row(Modifier.height(HAUTEUR_TITRE).background(CouleurVertFonce)) {
-                    COLONNES.forEach { (nom, w) ->
-                        Box(Modifier.width(w).height(HAUTEUR_TITRE).padding(horizontal = 4.dp), contentAlignment = Alignment.CenterStart) {
-                            Text(nom, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1)
+        }
+        Column(Modifier.fillMaxWidth().height(hCorps).verticalScroll(defV)) {
+            lignes.forEach { l ->
+                val ps = TableauRecherches.piste(l, p, pistes)
+                val v = TableauRecherches.valeurs(l, p, personnes, ps, sources, citations)
+                val col = couleurResultat(v.resultat)
+                val la = TableauRecherches.ligneActe(l)
+                val acteR = la?.let { TableauRecherches.piste(it, p, pistes)?.resultat }.orEmpty()
+                Row(
+                    Modifier.fillMaxWidth().height(HAUTEUR_LIGNE).border(BorderStroke(0.5.dp, CouleurGrisBord))
+                        .background(couleurGroupe(l.groupe)).clickable { edition = l },
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(Modifier.width(LARGEUR_LIBELLE).padding(horizontal = 4.dp)) {
+                        Text(TableauRecherches.abrege(l, personnes), fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = col)
+                    }
+                    fun rempli(tx: String) = if (tx.isNotBlank()) "✔" else ""
+                    val symboles = listOf(
+                        if (v.resultat.isEmpty()) "" else TableauRecherches.symboleResultat(v.resultat),
+                        if (acteR.isEmpty()) "" else TableauRecherches.symboleResultat(acteR),
+                        rempli(v.methode), rempli(v.commune), rempli(v.registre), rempli(v.debut + v.fin), rempli(v.lien),
+                        if (v.consultation > 0L) "✔" else ""
+                    )
+                    symboles.forEachIndexed { i, tx ->
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                            Text(tx, fontSize = 10.sp, maxLines = 1, softWrap = false, color = if (i == 1) couleurResultat(acteR) else col)
                         }
                     }
-                }
-                Column(Modifier.height(hCorps).verticalScroll(defV)) {
-                    lignes.forEach { l ->
-                        val ps = TableauRecherches.piste(l, p, pistes)
-                        val v = TableauRecherches.valeurs(l, p, personnes, ps, sources, citations)
-                        val gris = v.propose
-                        val col = couleurResultat(v.resultat)
-                        Row(Modifier.height(HAUTEUR_LIGNE).clickable { edition = l }) {
-                            val la = TableauRecherches.ligneActe(l)
-                            val acteR = la?.let { TableauRecherches.piste(it, p, pistes)?.resultat }.orEmpty()
-                            val textes = listOf(
-                                if (v.resultat.isEmpty()) "" else TableauRecherches.symboleResultat(v.resultat),
-                                if (la == null) "" else if (acteR.isEmpty()) "" else TableauRecherches.symboleResultat(acteR),
-                                v.methode.lines().filter { it.isNotBlank() }.joinToString(" · "),
-                                communeLisible(v.commune), v.registre, periodeTexte(v.debut, v.fin), v.lien,
-                                if (v.consultation > 0L) formaterDateHeure(v.consultation) else "",
-                                if (ps == null) "" else libelleStatut(v.statut),
-                                if (ps == null) "" else TableauRecherches.symbolePriorite(v.priorite),
-                                v.note.trim().replace("\n", " ")
-                            )
-                            textes.forEachIndexed { i, tx ->
-                                Cellule(COLONNES[i].second, tx, gris && i in 3..6, if (i == 1) couleurResultat(acteR) else col)
-                            }
-                        }
-                    }
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { if (ps != null) Epingle(couleurStatut(v.statut), 11.dp) }
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { if (ps != null) Epingle(couleurPriorite(v.priorite), 11.dp) }
                 }
             }
         }
@@ -175,6 +154,7 @@ fun EcranTableauRecherches(
             avecActe = TableauRecherches.ligneActe(l) != null,
             onEnregistrer = { v, ajouterNegative, acteRes ->
                 val maintenant = System.currentTimeMillis()
+                if (l.cle == "identite") onIdentite(when (v.resultat) { "+" -> "coche"; "-" -> "croix"; else -> "auto" })
                 val cible = ps ?: nouvellePiste(ctx, p, l.cle, l.libelle).also { onAjouter(it) }
                 TableauRecherches.appliquer(cible, v, maintenant)
                 if (ajouterNegative && v.resultat == "-" && l.type.isNotEmpty()) {
@@ -229,19 +209,6 @@ private fun couleurGroupe(g: String): Color = when (g) {
 
 private fun couleurResultat(r: String): Color = when (r) { "+" -> CouleurVertFonce; "-" -> CouleurRouge; else -> Color(0xFF757575) }
 
-@Composable
-private fun Cellule(largeur: Dp, texte: String, propose: Boolean, couleur: Color = Color.Unspecified) {
-    Box(
-        Modifier.width(largeur).height(HAUTEUR_LIGNE).border(BorderStroke(0.5.dp, CouleurGrisBord)).padding(horizontal = 4.dp),
-        contentAlignment = Alignment.CenterStart
-    ) {
-        Text(
-            texte, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            color = couleur,
-            fontStyle = if (propose) androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal
-        )
-    }
-}
 
 @Composable
 private fun ChoixPersonneTableau(personnes: List<Personne>, onChoisir: (Personne) -> Unit, onFermer: () -> Unit) {
@@ -301,75 +268,90 @@ private fun DialogueLigneTableau(
     val propositions = remember(commune) { TableauRecherches.methodesProposees(p, sources, citations, commune) }
     val sansCommune = ligne.groupe == "identite"
 
+    // v0.204 : formulaire COMPACT, tous les champs dans le meme cadre (composant Champ : meme police, meme hauteur).
+    val chipsResultat: @Composable (String, (String) -> Unit, Boolean) -> Unit = { valeur, change, avecHorodatage ->
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            FilterChip(selected = valeur == "", onClick = { change("") }, label = { Text("– Non consulté", fontSize = 10.sp, maxLines = 1, softWrap = false) })
+            FilterChip(selected = valeur == "+", onClick = { change("+"); if (avecHorodatage && consultation == 0L) consultation = System.currentTimeMillis() }, label = { Text("✔ Trouvé", fontSize = 10.sp, maxLines = 1, softWrap = false) })
+            FilterChip(selected = valeur == "-", onClick = { change("-"); if (avecHorodatage && consultation == 0L) consultation = System.currentTimeMillis() }, label = { Text("❌ Rien", fontSize = 10.sp, maxLines = 1, softWrap = false) })
+        }
+    }
     AlertDialog(
         onDismissRequest = onFermer,
-        title = { Text(ligne.libelle, fontSize = 16.sp) },
+        title = { Text(ligne.libelle, fontSize = 14.sp, maxLines = 2) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Résultat", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    FilterChip(selected = resultat == "", onClick = { resultat = "" }, label = { Text("– Non consulté", fontSize = 11.sp, maxLines = 1, softWrap = false) })
-                    FilterChip(selected = resultat == "+", onClick = { resultat = "+"; if (consultation == 0L) consultation = System.currentTimeMillis() }, label = { Text("✔ Trouvé", fontSize = 11.sp, maxLines = 1, softWrap = false) })
-                    FilterChip(selected = resultat == "-", onClick = { resultat = "-"; if (consultation == 0L) consultation = System.currentTimeMillis() }, label = { Text("❌ Rien", fontSize = 11.sp, maxLines = 1, softWrap = false) })
-                }
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("Résultat", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                chipsResultat(resultat, { resultat = it }, true)
                 if (resultat == "-" && ligne.type.isNotEmpty() && negatives != null) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = ajouterNegative, onCheckedChange = { ajouterNegative = it })
-                        Text("Ajouter au registre des recherches négatives", fontSize = 12.sp)
+                        Text("Ajouter au registre des recherches négatives", fontSize = 11.sp)
                     }
                 }
                 if (avecActe) {
-                    Text("Acte", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        FilterChip(selected = acteRes == "", onClick = { acteRes = "" }, label = { Text("– Non consulté", fontSize = 11.sp, maxLines = 1, softWrap = false) })
-                        FilterChip(selected = acteRes == "+", onClick = { acteRes = "+" }, label = { Text("✔ Trouvé", fontSize = 11.sp, maxLines = 1, softWrap = false) })
-                        FilterChip(selected = acteRes == "-", onClick = { acteRes = "-" }, label = { Text("❌ Rien", fontSize = 11.sp, maxLines = 1, softWrap = false) })
-                    }
+                    Text("Acte", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    chipsResultat(acteRes, { acteRes = it }, false)
                 }
-                Text("Comment ?", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                OutlinedTextField(methode, { methode = it }, minLines = 2, placeholder = { Text("Une méthode par ligne") }, modifier = Modifier.fillMaxWidth())
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Champ("Comment ? (une méthode par ligne)", methode, { methode = it }, lignes = 2)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     propositions.forEach { pr ->
                         FilterChip(
                             selected = pr in methode.lines().map { it.trim() },
                             onClick = {
                                 val lignesM = methode.lines().map { it.trim() }.filter { it.isNotEmpty() }
-                                methode = if (pr in lignesM) lignesM.filter { it != pr }.joinToString("\n") else (lignesM + pr).joinToString("\n")
-                                if (lien.isBlank()) lien = TableauRecherches.liensPropose(methode, sources, p).firstOrNull().orEmpty()
+                                val retire = pr in lignesM
+                                methode = if (retire) lignesM.filter { it != pr }.joinToString("\n") else (lignesM + pr).joinToString("\n")
+                                // v0.204 : une source choisie remplit Registre, Du, Au et Lien.
+                                if (!retire) sources.firstOrNull { libelleSource(it) == pr }?.let { s ->
+                                    val c = TableauRecherches.champsDeSource(s)
+                                    if (c.registre.isNotEmpty()) registre = c.registre
+                                    if (c.debut.isNotEmpty()) debut = c.debut
+                                    if (c.fin.isNotEmpty()) fin = c.fin
+                                    if (c.lien.isNotEmpty()) lien = c.lien
+                                }
                             },
-                            label = { Text(pr, maxLines = 1, softWrap = false) }
+                            label = { Text(pr, fontSize = 10.sp, maxLines = 1, softWrap = false) }
                         )
                     }
                 }
                 if (!sansCommune) {
                     Champ("Commune", commune, { commune = it; erreur = "" }, communes = true, onDept = {},
                         erreur = communeAVerifier(commune))
-                    if (communeAVerifier(commune)) Text("Commune non reconnue : choisissez-la dans la liste proposée.", fontSize = 11.sp, color = CouleurRouge)
+                    if (communeAVerifier(commune)) Text("Commune non reconnue : choisissez-la dans la liste proposée.", fontSize = 10.sp, color = CouleurRouge)
                 }
-                OutlinedTextField(registre, { registre = it }, label = { Text("Registre (cote, série, tables…)") }, modifier = Modifier.fillMaxWidth())
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(debut, { debut = it.take(4); erreur = "" }, label = { Text("Du (année)") }, singleLine = true, modifier = Modifier.weight(1f))
-                    OutlinedTextField(fin, { fin = it.take(4); erreur = "" }, label = { Text("Au (année)") }, singleLine = true, modifier = Modifier.weight(1f))
+                Champ("Registre (cote, série, tables…)", registre, { registre = it })
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Champ("Du (année)", debut, { debut = it.take(4); erreur = "" }, modifier = Modifier.weight(1f).padding(vertical = 1.dp),
+                        clavier = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
+                    Champ("Au (année)", fin, { fin = it.take(4); erreur = "" }, modifier = Modifier.weight(1f).padding(vertical = 1.dp),
+                        clavier = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
                 }
-                OutlinedTextField(lien, { lien = it }, label = { Text("Lien ou cote (texte)") }, modifier = Modifier.fillMaxWidth())
+                Champ("Lien ou cote (texte)", lien, { lien = it })
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         if (consultation > 0L) "Consulté le " + formaterDateHeure(consultation) else "Jamais consulté",
-                        Modifier.weight(1f), fontSize = 12.sp
+                        Modifier.weight(1f), fontSize = 11.sp
                     )
-                    TextButton(onClick = { consultation = System.currentTimeMillis() }) { Text("Consulté maintenant") }
-                    if (consultation > 0L) TextButton(onClick = { consultation = 0L }) { Text("Effacer") }
+                    TextButton(onClick = { consultation = System.currentTimeMillis() }) { Text("Maintenant", fontSize = 11.sp) }
+                    if (consultation > 0L) TextButton(onClick = { consultation = 0L }) { Text("Effacer", fontSize = 11.sp) }
                 }
-                Text("Statut", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    StatutsTache.forEach { (code, nom) -> FilterChip(selected = statut == code, onClick = { statut = code }, label = { Text(nom, fontSize = 11.sp, maxLines = 1, softWrap = false) }) }
+                Text("Statut", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    StatutsTache.forEach { (code, nom) ->
+                        FilterChip(selected = statut == code, onClick = { statut = code }, leadingIcon = { Epingle(couleurStatut(code), 10.dp) },
+                            label = { Text(nom, fontSize = 10.sp, maxLines = 1, softWrap = false) })
+                    }
                 }
-                Text("Priorité", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    PrioritesTache.forEach { (code, nom) -> FilterChip(selected = priorite == code, onClick = { priorite = code }, label = { Text(nom, fontSize = 11.sp, maxLines = 1, softWrap = false) }) }
+                Text("Priorité", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    PrioritesTache.forEach { (code, nom) ->
+                        FilterChip(selected = priorite == code, onClick = { priorite = code }, leadingIcon = { Epingle(couleurPriorite(code), 10.dp) },
+                            label = { Text(nom, fontSize = 10.sp, maxLines = 1, softWrap = false) })
+                    }
                 }
-                OutlinedTextField(note, { note = it }, label = { Text("Notes (liées à la recherche et à la fiche)") }, minLines = 2, modifier = Modifier.fillMaxWidth())
-                if (erreur.isNotEmpty()) Text(erreur, color = CouleurRouge, fontSize = 12.sp)
+                Champ("Notes (liées à la recherche et à la fiche)", note, { note = it }, lignes = 2)
+                if (erreur.isNotEmpty()) Text(erreur, color = CouleurRouge, fontSize = 11.sp)
                 if (onSupprimerLigne != null) TextButton(onClick = onSupprimerLigne) { Text("Supprimer cette ligne", color = CouleurRouge) }
             }
         },

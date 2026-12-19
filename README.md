@@ -19,6 +19,7 @@ Périmètre : France uniquement, actes N/B/M/D/S.
 - **Fiches par événements** : N/B/M/D/S regroupés dans l'ordre généalogique NBMDS, éditable par appui long via la saisie d'acte pré-remplie depuis la fiche.
 - **Saisie d'acte** : témoins, coche « Signe » derrière chaque personne citée, prêtre, officier d'état civil, transcription, conjoint survivant ou décédé persisté sur les actes D/S, enfant déclarant sur un décès ; actes enrichis (déclaration, légitimité, contrat de mariage, cérémonie, cimetière…).
 - **Numérotation automatique** : Sosa-Stradonitz et d'Aboville, rien ne se saisit.
+- **v0.204** : « Les 5 du jour » = 1 observation Geneanet (convertible en recherche) + 4 recherches de même présentation, plus de recherche d'actes non enregistrés ; identité du tableau synchronisée avec la coche de la fiche (un acte enregistré = identité trouvée) ; tableau de synthèse compact (un symbole par cellule, épingles de couleur pour St. et Pr., intitulés abrégés, lien de l'acte de naissance des enfants) ; source choisie = Registre, Du, Au et Lien remplis ; formulaire harmonisé.
 - **v0.203** : Journal : menu « Tableau » supprimé (le tableau est dans la fiche) ; « 5 du jour » sans commentaire, sans recherche d'actes, avec 5 observations Geneanet du jour.
 - **v0.202** : tableau de la fiche : ligne « Militaire » (hommes majeurs), colonne « Acte » à la place des lignes d'actes, « Résultat » en première colonne et premier champ, gris / vert / rouge, lien limité à ce que l'on recherche ; père / mère : seulement des personnes plus âgées ; observations Geneanet (fiche et Journal > Synthèse) : seulement ce qui manque dans la base.
 - **v0.201** : déverrouillage (« Saisir une phrase secrète » sous le pavé, empreinte seule tout en bas) ; fiche : « + Geneanet », « + Source » et « + Note liée » sur une ligne (blocs affichés seulement s'ils contiennent quelque chose, notes liées listées), veuvages dans la chronologie, père = hommes seulement et mère = femmes seulement, date de naissance en tête des lignes « Ajouter un lien », onglet Recherches : tableau de bord « Synthèse » (titres figés, lignes compactes, couleurs noir/vert/rouge), observations Geneanet masquées quand la fiche a son lien et reprises dans Journal > Synthèse.
@@ -113,7 +114,7 @@ Détails dans [SECURITY.md](SECURITY.md) et [PRIVACY.md](PRIVACY.md) (politique 
 
 ## Installation
 
-**Téléchargement direct de la dernière version (v0.203)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.203-release.apk` (signé) ou `GeneaPoche-v0.203-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
+**Téléchargement direct de la dernière version (v0.204)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.204-release.apk` (signé) ou `GeneaPoche-v0.204-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
 
 Sinon, depuis les sources :
 
@@ -128,7 +129,7 @@ Sinon, depuis les sources :
 
 - Android Kotlin + Jetpack Compose, Material 3 (thème clair/sombre, palette verte).
 - AGP 9.5.3, Kotlin 2.5.0, compileSdk 37.1, targetSdk 36, JDK 17, BOM Compose 2026.11.01.
-- CI GitHub Actions : lint, tests unitaires JVM (605), APK debug et release signé à chaque push.
+- CI GitHub Actions : lint, tests unitaires JVM (607), APK debug et release signé à chaque push.
 - Banc d'essai émulateur : [docs/BANC-EMULATEUR.md](docs/BANC-EMULATEUR.md).
 - Reste à faire et limites connues : [docs/RESTE-A-FAIRE.md](docs/RESTE-A-FAIRE.md).
 - Contribuer : voir [CONTRIBUTING.md](CONTRIBUTING.md). Historique détaillé des versions : [CHANGELOG.md](CHANGELOG.md).
