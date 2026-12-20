@@ -210,7 +210,6 @@ fun EcranSources(
                     }
                 }
     }
-            } // fin de la vue Sources
             }
 }
 
