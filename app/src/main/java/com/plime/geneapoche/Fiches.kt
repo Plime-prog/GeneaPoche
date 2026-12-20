@@ -350,6 +350,13 @@ fun EcranPersonne(
                     Text("Recherches" + (if (nbPistes > 0) " (" + nbPistes.toString() + ")" else ""))
                 }
             )
+            Tab(
+                selected = ongletFiche == 3, onClick = { ongletFiche = 3 },
+                text = {
+                    val nbManques = nombreManques(sectionsManques(p, personnes, sources, citations))
+                    Text("Manques" + (if (nbManques > 0) " (" + nbManques.toString() + ")" else ""), maxLines = 1, softWrap = false)
+                }
+            )
         }
         // v0.200 : bloc recapitulatif vert FIGE en haut (N et D) ; le reste defile dessous.
         if (ongletFiche == 0) Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
@@ -742,6 +749,7 @@ fun EcranPersonne(
                     // G\u00E9n\u00E9aPoche 7 : les \u00E9v\u00E9nements de la famille figurent
                     // d\u00E9sormais DANS la chronologie unique ci-dessus, plus de
                     // bloc s\u00E9par\u00E9.
+                    if (ongletFiche == 3) OngletManques(p, personnes, sources, citations)
                     // v0.201 : tableau de bord des recherches de CETTE personne, sous le bloc Recherches.
                     if (ongletFiche == 2) {
                         EcranTableauRecherches(

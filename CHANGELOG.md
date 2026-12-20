@@ -1,5 +1,12 @@
 # Historique des versions
 
+## v0.207 — Onglet Manques, fonction anti-routine
+
+- **Fiche > Manques** : nouvel onglet qui recense, par rubrique (identité, naissance, filiation, union, enfants, décès, profession, sources), tout ce qui manque sur la personne, avec une jauge de complétude et le nombre de manques dans l'onglet.
+- **Journal > Synthèse** : bloc « Et si vous changiez de branche ? » (branches ascendantes issues des arrière-grands-parents) : branche **peu consultée**, branche avec **beaucoup de données manquantes**, branche **abandonnée depuis longtemps** (plus de 90 jours sans activité).
+- **Journal > 5 du jour** : une recherche ouverte d'une de ces branches passe automatiquement en tête (tournante selon le jour), repérée par « Changer de branche : … ».
+- **Suivi local de l'activité** : ouvertures et modifications de fiches, enregistrées dans le fichier chiffré du registre des recherches négatives (donc dans la sauvegarde `.gpbak`) ; rien ne quitte l'appareil. Les motifs « peu consultée » et « abandonnée » n'apparaissent qu'après au moins 30 jours de suivi.
+
 ## v0.206 — Communes (Étranger, anciennes communes), synthèse repliable, Journal allégé
 
 - **Commune** : « Étranger » sous le champ (choix du pays : « Mons, Belgique ») ; conversion des **anciennes communes** : la saisie propose « Ancienne commune : X → commune actuelle (code) » ; nouvel outil Outils > Communes (table de référence et conversions personnelles, **source obligatoire**). La table de référence ne contient que des fusions vérifiées avec leur source (aujourd'hui : les six communes réunies dans Annecy le 1er janvier 2017) ; rien n'est inventé, le reste se saisit avec sa source officielle.

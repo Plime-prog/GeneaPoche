@@ -109,7 +109,7 @@ object RegistreNegatif {
     private fun cleDoublon(n: RechercheNegative): String =
         listOf(communeNormalisee(n.commune), n.debut.trim(), n.fin.trim(), n.typeActe, sansAccents(n.registre).trim()).joinToString("|")
 
-    fun versJson(liste: List<RechercheNegative>, archives: Map<String, String> = emptyMap(), anciennes: List<ConversionCommune> = emptyList()): String {
+    fun versJson(liste: List<RechercheNegative>, archives: Map<String, String> = emptyMap(), anciennes: List<ConversionCommune> = emptyList(), activite: SuiviActivite = SuiviActivite.VIDE): String {
         val a = JSONArray()
         liste.forEach {
             val o = JSONObject()
@@ -124,6 +124,7 @@ object RegistreNegatif {
         if (ar.length() > 0) res.put("archives", ar)
         val an = AnciennesCommunes.versJson(anciennes)
         if (an.length() > 0) res.put("anciennes", an)
+        if (activite.depuis > 0L) res.put("activite", activite.versJson())
         return res.toString()
     }
 
@@ -136,6 +137,11 @@ object RegistreNegatif {
         } catch (e: Exception) {
             emptyMap()
         }
+    }
+
+    fun activiteDepuisJson(json: String?): SuiviActivite {
+        if (json.isNullOrBlank()) return SuiviActivite.VIDE
+        return try { SuiviActivite.depuisJson(JSONObject(json).optJSONObject("activite")) } catch (e: Exception) { SuiviActivite.VIDE }
     }
 
     fun anciennesDepuisJson(json: String?): List<ConversionCommune> {

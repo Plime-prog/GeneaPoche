@@ -718,6 +718,11 @@ fun EcranJournal(
     val anniversaires = diag?.anniversaires ?: emptyList()
     // v0.206 : les observations Geneanet se calculent a part (le diagnostic s'affiche sans les attendre) ;
     // la Synthese n'en donne que le TOTAL (le detail est dans la fiche et dans « 5 du jour »).
+    // v0.207 : fonction ANTI-ROUTINE : branches peu consultees, tres incompletes ou abandonnees.
+    val suiviBranches = LocalModeleNegatives.current?.activite ?: SuiviActivite.VIDE
+    val suggBranches: List<SuggestionBranche> = if (vueSynthese || vueJournal == 3) remember(empreinte, jourLocal()) {
+        try { suggererBranches(personnes, suiviBranches, System.currentTimeMillis()) } catch (e: Exception) { emptyList() }
+    } else emptyList()
     val obsGeneanet: List<Pair<Long, String>> = if (vueSynthese) {
         produceState<List<Pair<Long, String>>>(emptyList(), empreinte, rafraichir, jourDiag) {
             value = withContext(Dispatchers.Default) { try { toutesObservationsGeneanet(personnes) } catch (e: Exception) { emptyList() } }
@@ -950,6 +955,29 @@ fun EcranJournal(
                     Modifier.padding(8.dp), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+        }
+        if (vueSynthese && suggBranches.isNotEmpty()) {
+            item(key = "anti-routine") {
+                Card(
+                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E9)),
+                    border = BorderStroke(1.dp, CouleurBordVert)
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                        Text("Et si vous changiez de branche ?", fontWeight = FontWeight.Bold, color = CouleurVertFonce)
+                        Text("Pour éviter la routine, une de ces branches est proposée chaque jour dans « 5 du jour ».", fontSize = 11.sp, color = GrisManquant)
+                        suggBranches.forEach { s ->
+                            Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(s.branche.nom, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                    Text(s.motif.libelle.replaceFirstChar { it.uppercase() } + " : " + s.detail, fontSize = 12.sp)
+                                }
+                                TextButton(onClick = { onOuvrirPersonne(s.cible.id) }) { Text("Ouvrir " + s.cible.prenoms.trim().substringBefore(' ').ifEmpty { s.cible.nom }, fontSize = 12.sp, maxLines = 1) }
+                            }
+                        }
+                    }
+                }
             }
         }
         if (vueSynthese && obsGeneanet.isNotEmpty()) {
@@ -1197,7 +1225,9 @@ fun EcranJournal(
         } // fin vue "Recherches"
         if (vueJournal == 3) {
             val jour = jourLocal()
-            val cinq = ouvertesCinq.filter { it.id in selection }.take(4) // v0.204 : 4 recherches + 1 observation
+            // v0.207 : une recherche d'une branche a secouer (peu consultee, incomplete, abandonnee) passe en tete.
+            val brancheJour = rechercheDeBranchePourLeJour(suggBranches, ouvertesCinq, personnes, jour)
+            val cinq = (listOfNotNull(brancheJour?.second) + ouvertesCinq.filter { it.id in selection && it.id != brancheJour?.second?.id }).take(4) // 4 recherches + 1 observation
             item {
                 Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
                     Text("Les 5 du jour", fontWeight = FontWeight.Bold, color = CouleurVertFonce)
@@ -1219,7 +1249,7 @@ fun EcranJournal(
                 item(key = "jour" + ps.id.toString()) {
                     Column(Modifier.fillMaxWidth()) {
                         Text(
-                            accrocheRecherche(ps),
+                            if (brancheJour != null && ps.id == brancheJour.second.id) "Changer de branche : " + brancheJour.first.branche.nom + " (" + brancheJour.first.motif.libelle + ")" else accrocheRecherche(ps),
                             Modifier.padding(top = 6.dp),
                             fontSize = 12.sp, color = CouleurVertFonce, fontWeight = FontWeight.Bold
                         )

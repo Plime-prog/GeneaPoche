@@ -14,6 +14,10 @@ class ModeleNegatives(private val ctx: Context?) {
     val archives = mutableStateMapOf<String, String>()
     // v0.206 : conversions d'anciennes communes saisies par l'utilisateur (avec leur source).
     val anciennes = mutableStateListOf<ConversionCommune>()
+    // v0.207 : suivi local des ouvertures et modifications de fiches (fonction anti-routine du Journal).
+    var activite: SuiviActivite = SuiviActivite.VIDE
+        private set
+    private var derniereEcritureActivite = 0L
     private var pret = false
 
     // Appele apres tout changement : l'application resynchronise le journal (recherches reproposees ou retirees).
@@ -25,12 +29,13 @@ class ModeleNegatives(private val ctx: Context?) {
         liste.clear(); liste.addAll(RegistreNegatif.depuisJson(json))
         archives.clear(); archives.putAll(RegistreNegatif.archivesDepuisJson(json))
         anciennes.clear(); anciennes.addAll(RegistreNegatif.anciennesDepuisJson(json))
+        activite = RegistreNegatif.activiteDepuisJson(json)
         pret = true
     }
 
-    fun vider() { pret = false; liste.clear(); archives.clear(); anciennes.clear() }
+    fun vider() { pret = false; liste.clear(); archives.clear(); anciennes.clear(); activite = SuiviActivite.VIDE }
 
-    fun versJson(): String = RegistreNegatif.versJson(liste.toList(), archives.toMap(), anciennes.toList())
+    fun versJson(): String = RegistreNegatif.versJson(liste.toList(), archives.toMap(), anciennes.toList(), activite)
 
     private fun sauver() {
         if (ctx != null && pret) Stockage.sauverNegatives(ctx, versJson())
@@ -67,6 +72,16 @@ class ModeleNegatives(private val ctx: Context?) {
         if (anciennes.remove(c) && ctx != null && pret) Stockage.sauverNegatives(ctx, versJson())
     }
 
+    // Note une ouverture (consultation = true) ou une modification de fiche ; ecriture au plus toutes les 20 s.
+    fun noterActivite(id: Long, consultation: Boolean, maintenant: Long = System.currentTimeMillis()) {
+        if (id == 0L || !pret) return
+        activite = activite.avec(id, maintenant, consultation)
+        if (ctx != null && maintenant - derniereEcritureActivite > 20_000L) {
+            derniereEcritureActivite = maintenant
+            Stockage.sauverNegatives(ctx, versJson())
+        }
+    }
+
     fun supprimer(id: Long) {
         if (liste.removeAll { it.id == id }) sauver()
     }
@@ -79,6 +94,7 @@ class ModeleNegatives(private val ctx: Context?) {
         archives.clear(); archives.putAll(a)
         val ac = AnciennesCommunes.fusionner(anciennes.toList(), RegistreNegatif.anciennesDepuisJson(json))
         anciennes.clear(); anciennes.addAll(ac)
+        activite = activite.fusionner(RegistreNegatif.activiteDepuisJson(json))
         sauver()
     }
 }

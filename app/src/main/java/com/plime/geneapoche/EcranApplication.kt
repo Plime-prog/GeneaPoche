@@ -405,6 +405,9 @@ fun EcranApplication(
     BackHandler(enabled = peutRetourner) { retourArriere() }
 
     val ouverte = personneParId(personnes, idOuvert)
+    // v0.207 : ouverture d'une fiche = consultation (suivi local pour la fonction anti-routine du Journal).
+    val suiviActivite = LocalModeleNegatives.current
+    LaunchedEffect(idOuvert) { if (idOuvert != 0L) suiviActivite?.noterActivite(idOuvert, true) }
     var menuGedcom by remember { mutableStateOf(false) }
     var exclureVivants by remember { mutableStateOf(false) }
     // G\u00E9n\u00E9aPoche 3 : double export GEDCOM (5.5.1 pour Heredis, ou
@@ -1748,7 +1751,7 @@ fun EcranApplication(
                 EcranPersonne(
             personnes = personnes,
             p = p,
-            enregistrer = enregistrer,
+            enregistrer = { enregistrer(); suiviActivite?.noterActivite(p.id, false) },
             onOuvrir = { onIdOuvert(it) },
             onRetour = { retourArriere() },
             actionInitiale = actionFicheEnAttente,
