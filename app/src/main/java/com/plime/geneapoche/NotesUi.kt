@@ -636,7 +636,7 @@ fun BlocNotesLiees(type: String, id: Long, modifier: Modifier = Modifier, avantO
                 Text(n.carnet, fontSize = 11.sp, color = couleurCarnet(n.carnet), fontWeight = FontWeight.Bold)
             }
         }
-        if (liees.size > 6) Text("… et " + (liees.size - 6) + " autres dans Journal > Notes", fontSize = 11.sp, color = Color.Gray)
+        if (liees.size > 6) Text("… et " + (liees.size - 6) + " autres dans Sources > Notes", fontSize = 11.sp, color = Color.Gray)
     }
 }
 

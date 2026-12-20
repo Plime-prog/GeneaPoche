@@ -254,8 +254,38 @@ object TableauRecherches {
     }
 
     // Lien d'un enfant : celui de son acte de naissance (source citee par l'enfant).
+    // v0.205 : le lien d'un enfant est celui de son ACTE DE NAISSANCE (citation d'une source de type « naissance »).
     fun lienEnfant(e: Personne, sources: List<Source>, citations: List<Citation>): String =
-        citationsDe(citations, e.id).mapNotNull { sourceParId(sources, it.sourceId) }.map { it.url.trim() }.firstOrNull { it.isNotEmpty() }.orEmpty()
+        citationsDe(citations, e.id).mapNotNull { sourceParId(sources, it.sourceId) }
+            .filter { it.type == "naissance" }.map { it.url.trim() }.firstOrNull { it.isNotEmpty() }.orEmpty()
+
+    // v0.205 : une croix rouge correspond a une recherche negative enregistree pour cette personne et ce type d'acte.
+    fun negativeConfirmee(negatives: List<RechercheNegative>, personneId: Long, type: String): Boolean =
+        type.isNotEmpty() && negatives.any { it.personneId == personneId && it.typeActe == type }
+
+    // v0.205 : symbole d'un resultat ; une croix n'apparait que si elle est confirmee (identite ou recherche negative),
+    // une coche que si le resultat « trouve » a ete saisi. Rien si rien n'est saisi.
+    fun symboleConfirme(resultat: String, type: String, negatives: List<RechercheNegative>, personneId: Long): String = when {
+        resultat == "+" -> "✔"
+        resultat == "-" && (type.isEmpty() || negativeConfirmee(negatives, personneId, type)) -> "❌"
+        else -> ""
+    }
+
+    // v0.205 : symboles des 8 premieres colonnes (Res., Acte, Com., Cne, Reg., Per., Lien, Cons.),
+    // calcules UNIQUEMENT sur ce qui a ete saisi (jamais sur les valeurs deduites de la fiche).
+    fun symboles(l: LigneTab, p: Personne, personnes: List<Personne>, ps: Piste?, ligneActe: Piste?,
+                 resultatIdentite: String, negatives: List<RechercheNegative>, sources: List<Source>, citations: List<Citation>): List<String> {
+        fun rempli(tx: String?) = if (!tx.isNullOrBlank()) "✔" else ""
+        val res = if (l.cle == "identite") (if (resultatIdentite == "+") "✔" else if (resultatIdentite == "-") "❌" else "")
+                  else symboleConfirme(ps?.resultat.orEmpty(), l.type, negatives, p.id)
+        val la = ligneActe(l)
+        val acte = if (la == null) "" else symboleConfirme(ligneActe?.resultat.orEmpty(), la.type, negatives, p.id)
+        val lien = if (l.cle.startsWith("enfant:") && l.enfantId != 0L)
+            rempli(personneParId(personnes, l.enfantId)?.let { lienEnfant(it, sources, citations) })
+        else rempli(ps?.lien)
+        return listOf(res, acte, rempli(ps?.methode), rempli(ps?.lieu), rempli(ps?.registre),
+            rempli((ps?.debut.orEmpty()) + (ps?.fin.orEmpty())), lien, if ((ps?.consultation ?: 0L) > 0L) "✔" else "")
+    }
 
     fun valeurs(l: LigneTab, p: Personne, personnes: List<Personne>, ps: Piste?, sources: List<Source>, citations: List<Citation>): ValeursLigne {
         val commune = ps?.lieu?.ifBlank { null } ?: defautCommune(l, p, personnes)

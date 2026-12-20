@@ -109,7 +109,7 @@ object RegistreNegatif {
     private fun cleDoublon(n: RechercheNegative): String =
         listOf(communeNormalisee(n.commune), n.debut.trim(), n.fin.trim(), n.typeActe, sansAccents(n.registre).trim()).joinToString("|")
 
-    fun versJson(liste: List<RechercheNegative>): String {
+    fun versJson(liste: List<RechercheNegative>, archives: Map<String, String> = emptyMap()): String {
         val a = JSONArray()
         liste.forEach {
             val o = JSONObject()
@@ -118,7 +118,29 @@ object RegistreNegatif {
             o.put("registre", it.registre); o.put("personneId", it.personneId); o.put("note", it.note)
             a.put(o)
         }
-        return JSONObject().put("v", 1).put("negatives", a).toString()
+        val ar = JSONObject()
+        archives.toSortedMap().forEach { (k, v) -> if (v.isNotBlank()) ar.put(k, v.trim()) }
+        val res = JSONObject().put("v", 1).put("negatives", a)
+        if (ar.length() > 0) res.put("archives", ar)
+        return res.toString()
+    }
+
+    // v0.205 : liens des archives departementales (texte simple, jamais ouvert), cle = code du departement.
+    fun archivesDepuisJson(json: String?): Map<String, String> {
+        if (json.isNullOrBlank()) return emptyMap()
+        return try {
+            val o = JSONObject(json).optJSONObject("archives") ?: return emptyMap()
+            o.keys().asSequence().mapNotNull { k -> o.optString(k, "").trim().let { v -> if (v.isEmpty()) null else k to v } }.toMap()
+        } catch (e: Exception) {
+            emptyMap()
+        }
+    }
+
+    // Fusion sans rien perdre : le lien deja present est conserve, les autres sont ajoutes.
+    fun fusionnerArchives(base: Map<String, String>, importees: Map<String, String>): Map<String, String> {
+        val res = base.toMutableMap()
+        importees.forEach { (k, v) -> if (res[k].isNullOrBlank()) res[k] = v }
+        return res
     }
 
     fun depuisJson(json: String?): List<RechercheNegative> {

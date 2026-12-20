@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 18 décembre 2026 (v0.204). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 20 décembre 2026 (v0.205). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (92 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (78 fichiers, 607 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (94 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (79 fichiers, 614 tests).
 
 ## Couches
 
@@ -55,6 +55,12 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.205
+
+- `MenuDeuxLignes.kt` : menu de pastilles sur deux lignes (Outils, Arbre). `ArchivesUi.kt` : `OutilArchives`, grille des départements ; liens stockés dans `ModeleNegatives.archives` (clé `archives` du fichier `negatives.bin`, donc dans le `.gpbak`), jamais ouverts.
+- `TableauRecherches.symboles` / `symboleConfirme` / `negativeConfirmee` : coches calculées sur la saisie uniquement ; `lienEnfant` = acte de naissance (source de type `naissance`). `TableauUi.kt` : titre « Synthèse » avec + Mariage / + Enfant. `Fiches.kt` : liste des recherches supprimée.
+- `SourcesUi.kt` : paramètre `notes` (menu Sources | Notes) ; le Journal n'a plus de vue Notes (6 → 1).
 
 ## Ajouts v0.204
 
