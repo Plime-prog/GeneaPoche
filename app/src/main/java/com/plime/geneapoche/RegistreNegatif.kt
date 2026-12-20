@@ -109,7 +109,7 @@ object RegistreNegatif {
     private fun cleDoublon(n: RechercheNegative): String =
         listOf(communeNormalisee(n.commune), n.debut.trim(), n.fin.trim(), n.typeActe, sansAccents(n.registre).trim()).joinToString("|")
 
-    fun versJson(liste: List<RechercheNegative>, archives: Map<String, String> = emptyMap()): String {
+    fun versJson(liste: List<RechercheNegative>, archives: Map<String, String> = emptyMap(), anciennes: List<ConversionCommune> = emptyList()): String {
         val a = JSONArray()
         liste.forEach {
             val o = JSONObject()
@@ -122,6 +122,8 @@ object RegistreNegatif {
         archives.toSortedMap().forEach { (k, v) -> if (v.isNotBlank()) ar.put(k, v.trim()) }
         val res = JSONObject().put("v", 1).put("negatives", a)
         if (ar.length() > 0) res.put("archives", ar)
+        val an = AnciennesCommunes.versJson(anciennes)
+        if (an.length() > 0) res.put("anciennes", an)
         return res.toString()
     }
 
@@ -134,6 +136,11 @@ object RegistreNegatif {
         } catch (e: Exception) {
             emptyMap()
         }
+    }
+
+    fun anciennesDepuisJson(json: String?): List<ConversionCommune> {
+        if (json.isNullOrBlank()) return emptyList()
+        return try { AnciennesCommunes.depuisJson(JSONObject(json).optJSONArray("anciennes")) } catch (e: Exception) { emptyList() }
     }
 
     // Fusion sans rien perdre : le lien deja present est conserve, les autres sont ajoutes.

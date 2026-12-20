@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -75,8 +77,8 @@ fun EcranTableauRecherches(
     }
     val lignes = remember(p.id, personnes.size, pistes.size, version) { TableauRecherches.lignes(p, personnes, pistes, anneeCourante) }
 
-    val defV = rememberScrollState()
-    val hCorps = minOf(HAUTEUR_LIGNE * lignes.size, if (integre) 330.dp else 460.dp)
+    var ouvrirRec by remember(p.id) { mutableStateOf(false) }
+    var ouvrirBS by remember(p.id) { mutableStateOf(false) }
     val moins15 = TableauRecherches.moinsDe15(p, anneeCourante)
     Column(Modifier.fillMaxWidth().padding(horizontal = if (integre) 0.dp else 8.dp)) {
         if (!integre) {
@@ -102,7 +104,8 @@ fun EcranTableauRecherches(
                 }) { Text("+ Enfant", fontSize = 12.sp) }
             }
         }
-        // v0.204 : une SYNTHESE : un symbole par cellule remplie, toutes les colonnes sur la largeur de l'ecran.
+        // v0.206 : tableau encadre aux coins arrondis, sans hauteur imposee (plus de bloc qui coupe le developpement).
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).border(BorderStroke(1.dp, CouleurBordVert), RoundedCornerShape(8.dp))) {
         Row(Modifier.fillMaxWidth().height(HAUTEUR_TITRE).background(CouleurVertFonce), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(LARGEUR_LIBELLE).padding(horizontal = 4.dp)) {
                 Text("Élément", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, maxLines = 1)
@@ -113,9 +116,31 @@ fun EcranTableauRecherches(
                 }
             }
         }
-        Column(Modifier.fillMaxWidth().height(hCorps).verticalScroll(defV)) {
-            lignes.forEach { l ->
-                val ps = TableauRecherches.piste(l, p, pistes)
+        // v0.206 : recensements, bapteme (B) et sepulture (S) sans aucune saisie : une seule ligne les signale.
+        val vides = lignes.filter { TableauRecherches.piste(it, p, pistes) == null }
+        val nbRec = vides.count { TableauRecherches.genreRepliable(it) == "R" }
+        val nbBS = vides.count { TableauRecherches.genreRepliable(it) == "BS" }
+        var resumeRecVu = false
+        var resumeBSVu = false
+        lignes.forEach { l ->
+            val ps = TableauRecherches.piste(l, p, pistes)
+            val genre = TableauRecherches.genreRepliable(l)
+            if (genre != null && ps == null) {
+                val ouvert = if (genre == "R") ouvrirRec else ouvrirBS
+                val vu = if (genre == "R") resumeRecVu else resumeBSVu
+                if (!vu) {
+                    if (genre == "R") resumeRecVu = true else resumeBSVu = true
+                    val texte = TableauRecherches.texteResume(genre, if (genre == "R") nbRec else nbBS) + (if (ouvert) "" else " : toucher pour afficher")
+                    Row(
+                        Modifier.fillMaxWidth().height(HAUTEUR_LIGNE).border(BorderStroke(0.5.dp, CouleurGrisBord)).background(Color(0xFFF5F5F5))
+                            .clickable { if (genre == "R") ouvrirRec = !ouvrirRec else ouvrirBS = !ouvrirBS }.padding(horizontal = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text((if (ouvert) "▾ " else "▸ ") + texte, fontSize = 10.sp, color = Color.Gray, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+                if (!ouvert) return@forEach
+            }
                 val v = TableauRecherches.valeurs(l, p, personnes, ps, sources, citations)
                 val col = couleurResultat(v.resultat)
                 val la = TableauRecherches.ligneActe(l)
@@ -129,8 +154,8 @@ fun EcranTableauRecherches(
                         Text(TableauRecherches.abrege(l, personnes), fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = col)
                     }
                     val symboles = TableauRecherches.symboles(
-                        l, p, personnes, ps, la?.let { TableauRecherches.piste(it, p, pistes) },
-                        TableauRecherches.resultatIdentite(p, citations), negatives?.liste?.toList().orEmpty(), sources, citations
+                        l, p, personnes, v, la?.let { TableauRecherches.piste(it, p, pistes) },
+                        negatives?.liste?.toList().orEmpty(), sources, citations
                     )
                     symboles.forEachIndexed { i, tx ->
                         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {

@@ -621,11 +621,9 @@ fun BlocNotesLiees(type: String, id: Long, modifier: Modifier = Modifier, avantO
                 "Notes liées" + (if (liees.isEmpty()) "" else " (" + liees.size + ")"),
                 Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 13.sp, color = CouleurVertFonce
             )
-            TextButton(onClick = {
-                val n = modele.creer(liens = listOf(LienNote(type, id)))
-                avantOuverture()
-                ouvrir("N:" + n.id)
-            }) { Text("+ Note liée") }
+            var choix by remember { mutableStateOf(false) }
+            TextButton(onClick = { choix = true }) { Text("+ Note liée") }
+            if (choix) DialogueRattacherNote(type, id) { choix = false }
         }
         liees.take(6).forEach { n ->
             Row(
@@ -658,4 +656,40 @@ fun BlocNotesLieesFiche(id: Long) {
             }
         }
     }
+}
+
+
+// v0.206 : « + Note liee » ne cree plus de note : elle propose la liste des notes DEJA existantes
+// (pas encore rattachees a cet element) pour en rattacher une.
+fun notesRattachables(notes: List<Note>, type: String, id: Long): List<Note> =
+    notes.filter { n -> n.liens.none { it.type == type && it.id == id } }
+        .sortedByDescending { it.modification }
+
+@Composable
+fun DialogueRattacherNote(type: String, id: Long, onFermer: () -> Unit) {
+    val modele = LocalModeleNotes.current
+    if (modele == null) { onFermer(); return }
+    val dispo = notesRattachables(modele.notes.toList(), type, id)
+    AlertDialog(
+        onDismissRequest = onFermer,
+        title = { Text("Rattacher une note existante") },
+        text = {
+            if (dispo.isEmpty()) Text("Aucune note disponible : créez-la d'abord dans Sources > Notes.")
+            else Column(Modifier.verticalScroll(rememberScrollState())) {
+                dispo.forEach { n ->
+                    Row(
+                        Modifier.fillMaxWidth().clickable {
+                            modele.modifier(n.id) { it.copy(liens = it.liens + LienNote(type, id)) }
+                            onFermer()
+                        }.padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(titreAffiche(n), Modifier.weight(1f), fontSize = 14.sp, maxLines = 2)
+                        Text(n.carnet, fontSize = 11.sp, color = couleurCarnet(n.carnet), fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onFermer) { Text("Annuler") } }
+    )
 }

@@ -1,6 +1,7 @@
 package com.plime.geneapoche
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -382,3 +383,19 @@ fun recherchePourObservation(ctx: android.content.Context, personneId: Long, tex
         id = Stockage.prochainId(ctx), texte = texte, personneId = personneId,
         creation = System.currentTimeMillis(), type = "P", categorie = "obs:" + Math.abs(texte.hashCode())
     )
+
+
+// v0.206 : filtre des recherches ouvertes par statut et/ou priorite (null = pas de filtre).
+fun filtrerParEpingles(pistes: List<Piste>, statut: String?, priorite: Int?): List<Piste> =
+    pistes.filter { (statut == null || it.statut == statut) && (priorite == null || it.priorite == priorite) }
+
+// Epingle cliquable servant de filtre : cadre de sa couleur quand elle est active.
+@Composable
+fun PuceEpingle(couleur: Color, nom: String, active: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier.size(40.dp).clickable(onClickLabel = nom) { onClick() }
+            .background(if (active) couleur.copy(alpha = 0.22f) else Color.Transparent, RoundedCornerShape(8.dp))
+            .border(if (active) 2.dp else 1.dp, if (active) couleur else Color.Gray.copy(alpha = 0.4f), RoundedCornerShape(8.dp)),
+        contentAlignment = Alignment.Center
+    ) { Epingle(couleur, 18.dp) }
+}

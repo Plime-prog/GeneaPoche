@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 20 décembre 2026 (v0.205). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 20 décembre 2026 (v0.206). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (94 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (79 fichiers, 614 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (95 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (80 fichiers, 622 tests).
 
 ## Couches
 
@@ -55,6 +55,12 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.206
+
+- `AnciennesCommunes.kt` : `ConversionCommune`, table de référence vérifiée (source et date par entrée), conversions personnelles (clé `anciennes` de `negatives.bin`, donc dans le `.gpbak`), `PaysEtrangers`, `lieuEtranger`, `insererLieuEtranger` ; `Edition.kt` : suggestions « Ancienne commune » et « Étranger » ; `ArchivesUi.kt` : `OutilCommunes`.
+- `GeneanetObservations.kt` : `MemoObsGn` (calcul global sans répétition) ; `Journal.kt` : diagnostic en parallèle, observations Geneanet à part (total seul), filtre par épingles (`filtrerParEpingles`, `PuceEpingle`), vue Tâches supprimée.
+- `TableauUi.kt` / `TableauRecherches.kt` : `genreRepliable` / `texteResume` (lignes vides repliées), coches sur valeurs déduites. `NotesUi.kt` : `DialogueRattacherNote`.
 
 ## Ajouts v0.205
 

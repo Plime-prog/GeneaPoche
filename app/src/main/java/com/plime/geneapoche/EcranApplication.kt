@@ -729,7 +729,7 @@ fun EcranApplication(
                                 FilterChip(
                                     selected = triPersonnes == 3,
                                     onClick = { triPersonnes = 3 },
-                                    label = { Text("Aboville (" + personnes.count { estSosa(it) } + ")") }
+                                    label = { Text("Sosa (" + personnes.count { estSosa(it) } + ")") }
                                 )
                                 Spacer(Modifier.width(6.dp))
                                 FilterChip(
@@ -771,14 +771,6 @@ fun EcranApplication(
                                     }
                                 }
                             }
-                        if (triPersonnes == 3) {
-                            Text(
-                                entrees.size.toString() + " anc\u00EAtre(s) Sosa \u2014 touchez une personne pour d\u00E9plier ses conjoints et enfants, re-touchez pour replier",
-                                Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
                         if (deuxColonnes && triPersonnes != 3) {
                             // G3-17 : tablette ou paysage, grille a deux
                             // colonnes avec les memes cles stables.

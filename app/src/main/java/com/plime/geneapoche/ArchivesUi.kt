@@ -90,3 +90,62 @@ fun OutilArchives() {
         )
     }
 }
+
+// v0.206 : Outils > Communes : conversion des anciennes communes vers la commune actuelle.
+// Table de reference (entrees verifiees, source indiquee) + conversions de l'utilisateur (source obligatoire).
+@Composable
+fun OutilCommunes() {
+    val modele = LocalModeleNegatives.current
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(Unit) { BaseCommunes.charger(ctx) }
+    var ancien by remember { mutableStateOf("") }
+    var actuelle by remember { mutableStateOf<Commune?>(null) }
+    var recherche by remember { mutableStateOf("") }
+    var date by remember { mutableStateOf("") }
+    var source by remember { mutableStateOf("") }
+    var erreur by remember { mutableStateOf("") }
+    Column(Modifier.fillMaxWidth()) {
+        Text("Anciennes communes", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        Text(
+            "Saisissez une ancienne commune dans un lieu : sa commune actuelle est proposée. " +
+                "La table de référence ne contient que des fusions vérifiées (source indiquée) ; ajoutez les vôtres avec leur source officielle " +
+                "(INSEE, code officiel géographique, Journal officiel, archives départementales).",
+            fontSize = 12.sp, color = GrisManquant, modifier = Modifier.padding(bottom = 8.dp)
+        )
+        val toutes = (modele?.anciennes?.toList().orEmpty()) + AnciennesCommunes.reference
+        toutes.forEach { c ->
+            Column(Modifier.fillMaxWidth().padding(vertical = 3.dp).border(BorderStroke(1.dp, CouleurGrisBord)).padding(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(c.ancien + " \u2192 " + c.actuel + " (" + c.code + ")", Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    if (!c.deReference && modele != null) TextButton(onClick = { modele.supprimerConversion(c) }) { Text("Supprimer", fontSize = 11.sp) }
+                }
+                if (c.date.isNotBlank()) Text(c.date, fontSize = 11.sp)
+                Text("Source : " + c.source, fontSize = 11.sp, color = GrisManquant)
+            }
+        }
+        Text("Ajouter une conversion", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp))
+        Champ("Ancienne commune", ancien, { ancien = it; erreur = "" })
+        Champ("Commune actuelle (nom ou code INSEE)", recherche, { recherche = it; actuelle = null; erreur = "" })
+        if (actuelle == null) {
+            BaseCommunes.suggestions(recherche, 5).forEach { s ->
+                Text(
+                    s.nom + " (" + s.code + ")",
+                    Modifier.fillMaxWidth().clickable { actuelle = s; recherche = s.nom + " (" + s.code + ")" }.padding(horizontal = 8.dp, vertical = 6.dp),
+                    fontSize = 12.sp, color = CouleurVertFonce
+                )
+            }
+        }
+        Champ("Date de la fusion", date, { date = it })
+        Champ("Source officielle (obligatoire)", source, { source = it; erreur = "" })
+        if (erreur.isNotEmpty()) Text(erreur, color = CouleurRouge, fontSize = 12.sp)
+        TextButton(onClick = {
+            val a = actuelle
+            val m = modele
+            if (m == null) { erreur = "Disponible une fois l'application déverrouillée." }
+            else {
+                val e = m.ajouterConversion(ConversionCommune(ancien.trim(), a?.nom.orEmpty(), a?.code.orEmpty(), date.trim(), source.trim()))
+                if (e != null) erreur = e else { ancien = ""; actuelle = null; recherche = ""; date = ""; source = "" }
+            }
+        }) { Text("Enregistrer la conversion") }
+    }
+}

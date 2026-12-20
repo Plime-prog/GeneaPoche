@@ -109,7 +109,8 @@ fun EcranOutils(
                         EntreeMenu("Ann\u00e9e", outil == 4) { onOutil(4) },
                         EntreeMenu("Famille", outil == 5) { onOutil(5) },
                         EntreeMenu("PDF", outil == 6) { onOutil(6) },
-                        EntreeMenu("Archives", outil == 7) { onOutil(7) }
+                        EntreeMenu("Archives", outil == 7) { onOutil(7) },
+                        EntreeMenu("Communes", outil == 8) { onOutil(8) }
                     )
                 )
                 Spacer(Modifier.height(8.dp))
@@ -126,6 +127,7 @@ fun EcranOutils(
                         5 -> OutilFamille(personnes, demanderNote)
                         6 -> OutilPdf(personnes, onPicker)
                         7 -> OutilArchives()
+                        8 -> OutilCommunes()
                         else -> OutilParente(personnes, demanderNote)
                     }
                     Spacer(Modifier.height(24.dp))

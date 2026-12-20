@@ -458,7 +458,12 @@ fun Champ(
             }
             if (charge && champActif && !lieuComplet) {
                 val sugg = remember(valeur) { BaseCommunes.suggestions(partieSaisie(valeur)) }
-                if (sugg.isNotEmpty()) {
+                // v0.206 : anciennes communes (table de reference + conversions de l'utilisateur) et lieux a l'etranger.
+                val modeleConv = LocalModeleNegatives.current
+                val anciennes = AnciennesCommunes.chercher(partieSaisie(valeur), modeleConv?.anciennes?.toList().orEmpty())
+                var etrangerOuvert by remember { mutableStateOf(false) }
+                val saisieCommune = partieSaisie(valeur)
+                if (sugg.isNotEmpty() || anciennes.isNotEmpty() || saisieCommune.length >= 2) {
                     Column(
                         Modifier
                             .fillMaxWidth()
@@ -476,6 +481,35 @@ fun Champ(
                                     .padding(horizontal = 8.dp, vertical = 4.dp),
                                 fontSize = 11.sp
                             )
+                        }
+                        anciennes.forEach { a ->
+                            Text(
+                                "Ancienne commune : " + a.ancien + " \u2192 " + a.actuel + " (" + a.code + ")",
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        onChange(insererLieu(valeur, Commune(a.code, a.ancien, a.dept, "")))
+                                        onDept?.invoke(BaseCommunes.numeroDept(a.dept))
+                                    }
+                                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                                fontSize = 11.sp, color = CouleurVertFonce
+                            )
+                        }
+                        if (saisieCommune.length >= 2) {
+                            Text(
+                                (if (etrangerOuvert) "\u25BE " else "\u25B8 ") + "\u00C9tranger : \u00AB " + saisieCommune + " \u00BB hors de France",
+                                Modifier.fillMaxWidth().clickable { etrangerOuvert = !etrangerOuvert }.padding(horizontal = 8.dp, vertical = 4.dp),
+                                fontSize = 11.sp, fontWeight = FontWeight.Bold, color = CouleurVertFonce
+                            )
+                            if (etrangerOuvert) PaysEtrangers.forEach { pays ->
+                                Text(
+                                    pays,
+                                    Modifier.fillMaxWidth().clickable {
+                                        onChange(insererLieuEtranger(valeur, pays)); onDept?.invoke("")
+                                    }.padding(start = 24.dp, top = 3.dp, bottom = 3.dp),
+                                    fontSize = 11.sp
+                                )
+                            }
                         }
                     }
                 }

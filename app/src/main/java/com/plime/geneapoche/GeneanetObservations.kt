@@ -50,7 +50,16 @@ private class ObsGn(val lieu: String, val corps: String, val ficheId: Long) {
     val auteurs = LinkedHashSet<String>()
 }
 
-fun observationsGeneanet(p: Personne, personnes: List<Personne>): List<Observation> {
+// v0.206 : `memo` (facultatif) partage entre les personnes d'un meme calcul global : candidats d'une citation,
+// candidats lies et phrases normalisees ne dependent pas de la personne examinee ; le calcul passe de
+// quadratique a quasi lineaire (Journal > Synthese : 10 s pour 182 personnes).
+class MemoObsGn {
+    val candidats = HashMap<CitationGn, List<Personne>>()
+    val lies = HashMap<Pair<CitationGn, Long>, List<Personne>>()
+    val phrases = HashMap<String, List<Pair<String, String>>>()
+}
+
+fun observationsGeneanet(p: Personne, personnes: List<Personne>, memo: MemoObsGn? = null): List<Observation> {
     val groupes = LinkedHashMap<String, ObsGn>()
     fun ajouter(auteur: String, lieu: String, corps: String, ficheId: Long) {
         groupes.getOrPut(lieu + "\u0001" + corps + "\u0001" + ficheId) { ObsGn(lieu, corps, ficheId) }.auteurs.add(auteur)
@@ -94,11 +103,11 @@ fun observationsGeneanet(p: Personne, personnes: List<Personne>): List<Observati
                 }
             }
             for (c in citationsGeneanet(e.texte)) {
-                val brutes = candidatsGn(c, personnes, index.value)
+                val brutes = if (memo != null) memo.candidats.getOrPut(c) { candidatsGn(c, personnes, index.value) } else candidatsGn(c, personnes, index.value)
                 // La fratrie Geneanet liste aussi la personne elle-meme : on l'ignore.
                 if (c.relation == RelGn.FRATRIE && brutes.any { it.id == o.id }) continue
                 // v0.194 : une personne deja liee dans la base par cette relation l'emporte (nom souple, annee libre).
-                val lies = candidatsLiesGn(c, o, personnes)
+                val lies = if (memo != null) memo.lies.getOrPut(Pair(c, o.id)) { candidatsLiesGn(c, o, personnes) } else candidatsLiesGn(c, o, personnes)
                 val cands = if (lies.isNotEmpty()) lies else brutes.filter { it.id != o.id }
                 if (o.id == p.id) {
                     // Cote proprietaire : personnes citees ABSENTES de la base, ou dont le lien manque.
@@ -145,10 +154,12 @@ fun observationsGeneanet(p: Personne, personnes: List<Personne>): List<Observati
             }
             if (o.id == p.id || dejaGeneanet) continue
             var n = 0
-            for (phrase in phrasesGeneanet(e.texte)) {
+            val phrasesN = if (memo != null) memo.phrases.getOrPut(e.texte) { phrasesGeneanet(e.texte).map { Pair(it, normaliserGn(it)) } }
+                           else phrasesGeneanet(e.texte).map { Pair(it, normaliserGn(it)) }
+            for ((phrase, phraseN) in phrasesN) {
                 if (n >= 5) break
                 if (phrase in lignesRelations) continue
-                if (!citePersonne(normaliserGn(phrase), p, identiteUnique.value)) continue
+                if (!citePersonne(phraseN, p, identiteUnique.value)) continue
                 val extrait = if (phrase.length > 220) phrase.take(217).trimEnd() + "\u2026" else phrase
                 val dates = RX_DATE_GN.findAll(phrase).map { it.value }.toList()
                 val annees = RX_ANNEE_GN.findAll(phrase).map { it.value.toInt() }.toSet()
@@ -179,11 +190,12 @@ fun toutesObservationsGeneanet(personnes: List<Personne>): List<Pair<Long, Strin
     val gros = nn(textes.joinToString(" "))
     val res = ArrayList<Pair<Long, String>>()
     val vus = HashSet<String>()
+    val memo = MemoObsGn()
     for (q in personnes) {
         // Une personne n'est examinee que si son nom figure quelque part dans les textes recopies (calcul borne).
         val nom = nn(q.nom).trim()
         if (nom.isEmpty() || !gros.contains(nom)) continue
-        for (ob in observationsGeneanet(q, personnes)) {
+        for (ob in observationsGeneanet(q, personnes, memo)) {
             val ligne = q.titre() + " : " + ob.texte
             if (vus.add(ligne)) res.add(Pair(if (ob.ficheId != 0L) ob.ficheId else q.id, ligne))
         }
