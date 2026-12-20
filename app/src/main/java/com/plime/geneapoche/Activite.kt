@@ -144,9 +144,9 @@ fun suggererBranches(personnes: List<Personne>, suivi: SuiviActivite, maintenant
 
 // Choix automatique, repete chaque jour : une suggestion qui a au moins une recherche ouverte
 // (tournante selon le jour), et la recherche la plus prioritaire de cette branche.
-fun rechercheDeBranchePourLeJour(suggestions: List<SuggestionBranche>, ouvertes: List<Piste>, personnes: List<Personne>, jour: String): Pair<SuggestionBranche, Piste>? {
+fun rechercheDeBranchePourLeJour(suggestions: List<SuggestionBranche>, ouvertes: List<Piste>, personnes: List<Personne>, jour: Any): Pair<SuggestionBranche, Piste>? {
     if (suggestions.isEmpty()) return null
-    val debut = Math.floorMod(jour.hashCode(), suggestions.size)
+    val debut = Math.floorMod(jour.toString().hashCode(), suggestions.size)
     for (k in suggestions.indices) {
         val s = suggestions[(debut + k) % suggestions.size]
         val ids = s.branche.membres.map { it.id }.toSet()
