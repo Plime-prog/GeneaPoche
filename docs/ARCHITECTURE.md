@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 20 décembre 2026 (v0.206). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 20 décembre 2026 (v0.207). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (95 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (80 fichiers, 622 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (97 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (81 fichiers, 632 tests).
 
 ## Couches
 
@@ -55,6 +55,11 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.207
+
+- `ManquesFiche.kt` : `sectionsManques` (calcul pur) et `OngletManques` (onglet 3 de la fiche). `Activite.kt` : `SuiviActivite` (ouvertures, modifications ; clé `activite` de `negatives.bin`), `branchesAscendantes`, `suggererBranches`, `rechercheDeBranchePourLeJour` (fonction anti-routine, bloc du Journal et tête des « 5 du jour »).
+- `ModeleNegatives.noterActivite` (écriture au plus toutes les 20 s), appelée depuis `EcranApplication` (ouverture de fiche, enregistrement).
 
 ## Ajouts v0.206
 
