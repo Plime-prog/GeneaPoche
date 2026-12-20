@@ -12,6 +12,8 @@ class ModeleNegatives(private val ctx: Context?) {
     val liste = mutableStateListOf<RechercheNegative>()
     // v0.205 : liens des archives departementales (code du departement -> lien, simple texte).
     val archives = mutableStateMapOf<String, String>()
+    // v0.206 : conversions d'anciennes communes saisies par l'utilisateur (avec leur source).
+    val anciennes = mutableStateListOf<ConversionCommune>()
     private var pret = false
 
     // Appele apres tout changement : l'application resynchronise le journal (recherches reproposees ou retirees).
@@ -22,12 +24,13 @@ class ModeleNegatives(private val ctx: Context?) {
     fun appliquer(json: String) {
         liste.clear(); liste.addAll(RegistreNegatif.depuisJson(json))
         archives.clear(); archives.putAll(RegistreNegatif.archivesDepuisJson(json))
+        anciennes.clear(); anciennes.addAll(RegistreNegatif.anciennesDepuisJson(json))
         pret = true
     }
 
-    fun vider() { pret = false; liste.clear(); archives.clear() }
+    fun vider() { pret = false; liste.clear(); archives.clear(); anciennes.clear() }
 
-    fun versJson(): String = RegistreNegatif.versJson(liste.toList(), archives.toMap())
+    fun versJson(): String = RegistreNegatif.versJson(liste.toList(), archives.toMap(), anciennes.toList())
 
     private fun sauver() {
         if (ctx != null && pret) Stockage.sauverNegatives(ctx, versJson())
@@ -50,6 +53,20 @@ class ModeleNegatives(private val ctx: Context?) {
         if (ctx != null && pret) Stockage.sauverNegatives(ctx, versJson())
     }
 
+    // Ajoute une conversion (message d'erreur si incomplete) ; la suppression se fait par nom + code.
+    fun ajouterConversion(c: ConversionCommune): String? {
+        val e = AnciennesCommunes.valider(c.ancien, c.code, c.source)
+        if (e != null) return e
+        anciennes.removeAll { nn(it.ancien) == nn(c.ancien) && it.code == c.code }
+        anciennes.add(c)
+        if (ctx != null && pret) Stockage.sauverNegatives(ctx, versJson())
+        return null
+    }
+
+    fun supprimerConversion(c: ConversionCommune) {
+        if (anciennes.remove(c) && ctx != null && pret) Stockage.sauverNegatives(ctx, versJson())
+    }
+
     fun supprimer(id: Long) {
         if (liste.removeAll { it.id == id }) sauver()
     }
@@ -60,6 +77,8 @@ class ModeleNegatives(private val ctx: Context?) {
         liste.clear(); liste.addAll(f)
         val a = RegistreNegatif.fusionnerArchives(archives.toMap(), RegistreNegatif.archivesDepuisJson(json))
         archives.clear(); archives.putAll(a)
+        val ac = AnciennesCommunes.fusionner(anciennes.toList(), RegistreNegatif.anciennesDepuisJson(json))
+        anciennes.clear(); anciennes.addAll(ac)
         sauver()
     }
 }

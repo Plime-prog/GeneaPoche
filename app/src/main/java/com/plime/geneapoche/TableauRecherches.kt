@@ -271,20 +271,33 @@ object TableauRecherches {
         else -> ""
     }
 
-    // v0.205 : symboles des 8 premieres colonnes (Res., Acte, Com., Cne, Reg., Per., Lien, Cons.),
-    // calcules UNIQUEMENT sur ce qui a ete saisi (jamais sur les valeurs deduites de la fiche).
-    fun symboles(l: LigneTab, p: Personne, personnes: List<Personne>, ps: Piste?, ligneActe: Piste?,
-                 resultatIdentite: String, negatives: List<RechercheNegative>, sources: List<Source>, citations: List<Citation>): List<String> {
+    // v0.206 : lignes repliables quand rien n'est saisi : « R » (recensements), « BS » (bapteme et sepulture).
+    fun genreRepliable(l: LigneTab): String? = when {
+        l.cle.startsWith("recensement:") -> "R"
+        l.cle == "bapteme" || l.cle == "sepulture" -> "BS"
+        else -> null
+    }
+
+    fun texteResume(genre: String, n: Int): String = when (genre) {
+        "R" -> if (n > 1) "Recensements : $n lignes vides" else "Recensement : 1 ligne vide"
+        else -> if (n > 1) "B, S : $n lignes vides" else "B ou S : 1 ligne vide"
+    }
+
+    // v0.206 : symboles des 8 premieres colonnes (Res., Acte, Com., Cne, Reg., Per., Lien, Cons.) : les coches
+    // reprennent les valeurs de la ligne, SAISIES OU DEDUITES de la fiche (`v`) ; seules les croix restent
+    // reservees aux recherches negatives enregistrees et le lien d'un enfant a son acte de naissance.
+    fun symboles(l: LigneTab, p: Personne, personnes: List<Personne>, v: ValeursLigne, ligneActe: Piste?,
+                 negatives: List<RechercheNegative>, sources: List<Source>, citations: List<Citation>): List<String> {
         fun rempli(tx: String?) = if (!tx.isNullOrBlank()) "✔" else ""
-        val res = if (l.cle == "identite") (if (resultatIdentite == "+") "✔" else if (resultatIdentite == "-") "❌" else "")
-                  else symboleConfirme(ps?.resultat.orEmpty(), l.type, negatives, p.id)
+        val res = if (l.cle == "identite") (if (v.resultat == "+") "✔" else if (v.resultat == "-") "❌" else "")
+                  else symboleConfirme(v.resultat, l.type, negatives, p.id)
         val la = ligneActe(l)
         val acte = if (la == null) "" else symboleConfirme(ligneActe?.resultat.orEmpty(), la.type, negatives, p.id)
         val lien = if (l.cle.startsWith("enfant:") && l.enfantId != 0L)
             rempli(personneParId(personnes, l.enfantId)?.let { lienEnfant(it, sources, citations) })
-        else rempli(ps?.lien)
-        return listOf(res, acte, rempli(ps?.methode), rempli(ps?.lieu), rempli(ps?.registre),
-            rempli((ps?.debut.orEmpty()) + (ps?.fin.orEmpty())), lien, if ((ps?.consultation ?: 0L) > 0L) "✔" else "")
+        else rempli(v.lien)
+        return listOf(res, acte, rempli(v.methode), rempli(v.commune), rempli(v.registre),
+            rempli(v.debut + v.fin), lien, if (v.consultation > 0L) "✔" else "")
     }
 
     fun valeurs(l: LigneTab, p: Personne, personnes: List<Personne>, ps: Piste?, sources: List<Source>, citations: List<Citation>): ValeursLigne {

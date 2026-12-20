@@ -122,4 +122,4 @@ fun insererLieu(v: String, c: Commune): String {
 // v0.105 : le lieu porte deja une commune CHOISIE (format interne
 // "Commune, code INSEE, Departement") : la liste de suggestions se replie.
 fun lieuDejaChoisi(v: String): Boolean =
-    RX18.containsMatchIn(v.trim())
+    RX18.containsMatchIn(v.trim()) || lieuEtranger(v)

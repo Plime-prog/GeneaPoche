@@ -42,6 +42,8 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.key
 import androidx.compose.runtime.LaunchedEffect
@@ -648,12 +650,16 @@ fun EcranJournal(
     val groupesOuverts = remember { mutableStateMapOf<String, Boolean>() }
     // v0.187 : la recherche avancee filtre AUSSI la liste ci-dessous (memes personnes).
     var filtreIds by remember { mutableStateOf<Set<Long>?>(null) }
-    val parCategorie: Map<Int, List<Piste>> = if (vueJournal == 1) remember(empreinte, empreintePistes, filtreIds) {
+    // v0.206 : filtre direct par epingles (statut et priorite) sous les sous-menus de « Toutes ».
+    var filtreStatutJ by remember { mutableStateOf<String?>(null) }
+    var filtrePrioriteJ by remember { mutableStateOf<Int?>(null) }
+    val parCategorie: Map<Int, List<Piste>> = if (vueJournal == 1) remember(empreinte, empreintePistes, filtreIds, filtreStatutJ, filtrePrioriteJ) {
         val parId = personnes.associateBy { it.id }
         val f = filtreIds
-        ordonnerTaches(if (f == null) ouvertes else ouvertes.filter { it.personneId in f }, personnes).groupBy { categorieRecherche(parId[it.personneId]) }
+        val base = filtrerParEpingles(ouvertes, filtreStatutJ, filtrePrioriteJ)
+        ordonnerTaches(if (f == null) base else base.filter { it.personneId in f }, personnes).groupBy { categorieRecherche(parId[it.personneId]) }
     } else emptyMap()
-    val groupesToutes: List<GroupeGeneration> = if (vueJournal == 1) remember(empreinte, empreintePistes, sousToutes, filtreIds) {
+    val groupesToutes: List<GroupeGeneration> = if (vueJournal == 1) remember(empreinte, empreintePistes, sousToutes, filtreIds, filtreStatutJ, filtrePrioriteJ) {
         sousGroupes(sousToutes, parCategorie[sousToutes].orEmpty(), personnes)
     } else emptyList()
     val nbToutes = parCategorie.values.sumOf { it.size }
@@ -670,23 +676,25 @@ fun EcranJournal(
         produceState<DiagnosticJournal?>(null, empreinte, rafraichir, anomaliesIgnorees, gardes, jourDiag) {
             value = withContext(Dispatchers.Default) {
                 try {
-                    DiagnosticJournal(
-                        anomaliesDeLArbre(personnes, anomaliesIgnorees),
-                        erreursSaisie(personnes),
-                        doublonsPotentiels(personnes, gardes),
-                        personnesIsolees(personnes),
-                        personnes.filterNot { identiteCertifiee(it) },
-                        alertesDuJour(personnes),
-                        trousGenealogiques(personnes),
-                        toutesObservationsGeneanet(personnes)
-                    )
+                    // v0.206 : les sept calculs independants tournent en parallele.
+                    coroutineScope {
+                        val dAnomalies = async { anomaliesDeLArbre(personnes, anomaliesIgnorees) }
+                        val dErreurs = async { erreursSaisie(personnes) }
+                        val dDoublons = async { doublonsPotentiels(personnes, gardes) }
+                        val dIsolees = async { personnesIsolees(personnes) }
+                        val dNonCert = async { personnes.filterNot { identiteCertifiee(it) } }
+                        val dAlertes = async { alertesDuJour(personnes) }
+                        val dTrous = async { trousGenealogiques(personnes) }
+                        DiagnosticJournal(dAnomalies.await(), dErreurs.await(), dDoublons.await(), dIsolees.await(),
+                            dNonCert.await(), dAlertes.await(), dTrous.await())
+                    }
                 } catch (e: Exception) {
                     DiagnosticJournal(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), Pair(0, 0))
                 }
             }
         }.value
     } else null
-    androidx.compose.runtime.LaunchedEffect(vueJournal) { if (vueJournal == 8 || vueJournal == 6) onVueJournal(1) } // v0.205 : les Notes sont dans Sources
+    androidx.compose.runtime.LaunchedEffect(vueJournal) { if (vueJournal == 8 || vueJournal == 6 || vueJournal == 5) onVueJournal(1) } // v0.205 : les Notes sont dans Sources
     var tirageAutres by remember { mutableStateOf(0) }
     // v0.204 : UNE observation Geneanet du jour (les autres : 4 recherches) ; convertie en recherche, elle ne revient plus.
     // v0.203 : 5 observations Geneanet pour les « 5 du jour » (calcul hors du fil principal).
@@ -708,8 +716,13 @@ fun EcranJournal(
     val isolees = diag?.isolees ?: emptyList()
     val nonCertifiees = diag?.nonCertifiees ?: emptyList()
     val anniversaires = diag?.anniversaires ?: emptyList()
-    val obsGeneanet = (diag?.obsGeneanet ?: emptyList()).filter { o -> pistes.none { it.categorie.startsWith("obs:") && it.texte == o.second } }
-    var obsGnToutes by remember { mutableStateOf(false) }
+    // v0.206 : les observations Geneanet se calculent a part (le diagnostic s'affiche sans les attendre) ;
+    // la Synthese n'en donne que le TOTAL (le detail est dans la fiche et dans « 5 du jour »).
+    val obsGeneanet: List<Pair<Long, String>> = if (vueSynthese) {
+        produceState<List<Pair<Long, String>>>(emptyList(), empreinte, rafraichir, jourDiag) {
+            value = withContext(Dispatchers.Default) { try { toutesObservationsGeneanet(personnes) } catch (e: Exception) { emptyList() } }
+        }.value.filter { o -> pistes.none { it.categorie.startsWith("obs:") && it.texte == o.second } }
+    } else emptyList()
     // GeneaPoche 12 : BUG CORRIGE - les identites non certifiees comptaient
     // AUSSI dans l'encadre : il ne doit pas disparaitre tant qu'il reste
     // quelque chose a examiner (anomalie, doublon, branche isolee, identite).
@@ -728,19 +741,18 @@ fun EcranJournal(
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         FilterChip(selected = vueJournal == 0, onClick = { onVueJournal(0) }, label = { Text("Synth\u00E8se") })
-        FilterChip(selected = vueJournal == 1 || vueJournal == 3 || vueJournal == 4 || vueJournal == 5 || vueJournal == 7, onClick = { onVueJournal(1) }, label = { Text("Recherches") })
+        FilterChip(selected = vueJournal == 1 || vueJournal == 3 || vueJournal == 4 || vueJournal == 7, onClick = { onVueJournal(3) }, label = { Text("Recherches") })
         FilterChip(selected = vueJournal == 2, onClick = { onVueJournal(2) }, label = { Text("Stat.") })
     }
     // v0.156 : "5 du jour" et "Manques" sont des sous-vues de Recherches.
-    if (vueJournal == 1 || vueJournal == 3 || vueJournal == 4 || vueJournal == 5 || vueJournal == 7) {
+    if (vueJournal == 1 || vueJournal == 3 || vueJournal == 4 || vueJournal == 7) {
         // v0.200 : rangee defilable (la puce « N\u00E9gatives » ne passe plus a la verticale).
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            FilterChip(selected = vueJournal == 1, onClick = { onVueJournal(1) }, label = { Text("Toutes", maxLines = 1, softWrap = false) })
             FilterChip(selected = vueJournal == 3, onClick = { onVueJournal(3) }, label = { Text("5 du jour", maxLines = 1, softWrap = false) })
-            FilterChip(selected = vueJournal == 5, onClick = { onVueJournal(5) }, label = { Text("T\u00E2ches", maxLines = 1, softWrap = false) })
+            FilterChip(selected = vueJournal == 1, onClick = { onVueJournal(1) }, label = { Text("Toutes", maxLines = 1, softWrap = false) })
             FilterChip(selected = vueJournal == 4, onClick = { onVueJournal(4) }, label = { Text("Manques", maxLines = 1, softWrap = false) })
             FilterChip(selected = vueJournal == 7, onClick = { onVueJournal(7) }, label = { Text("N\u00E9gatives", maxLines = 1, softWrap = false) })
         }
@@ -749,15 +761,6 @@ fun EcranJournal(
         val modeleNeg = LocalModeleNegatives.current
         Column(Modifier.weight(1f)) {
             if (modeleNeg != null) EcranNegatives(modeleNeg, personnes)
-        }
-    } else
-    if (vueJournal == 5) {
-        Column(Modifier.weight(1f)) {
-            OngletTaches(
-                pistes = pistes, personnes = personnes,
-                onOuvrirPersonne = onOuvrirPersonne, onOuvrirRecherche = onOuvrirRecherche,
-                onSauver = onSauver, onSupprimer = onSupprimer, onAjouter = onAjouterTache
-            )
         }
     } else
     if (vueJournal == 4) {
@@ -951,37 +954,10 @@ fun EcranJournal(
         }
         if (vueSynthese && obsGeneanet.isNotEmpty()) {
             item {
-                Card(
-                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
-                    border = BorderStroke(1.dp, CouleurBordVert)
-                ) {
-                    Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                        Text(
-                            "Observations Geneanet (" + obsGeneanet.size + ")",
-                            fontWeight = FontWeight.Bold, color = CouleurVertFonce
-                        )
-                        (if (obsGnToutes) obsGeneanet else obsGeneanet.take(8)).forEach { (id, t) ->
-                            Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    t,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = if (id != 0L) CouleurVertFonce else Color.Unspecified,
-                                    modifier = Modifier.weight(1f)
-                                        .then(if (id != 0L) Modifier.clickable { onOuvrirPersonne(id) } else Modifier)
-                                )
-                                if (id != 0L) TextButton(onClick = {
-                                    onAjouterTache(recherchePourObservation(ctxJour, id, t)); tickPistes++
-                                }) { Text("Recherche", fontSize = 11.sp) }
-                            }
-                        }
-                        if (obsGeneanet.size > 8) {
-                            TextButton(onClick = { obsGnToutes = !obsGnToutes }) {
-                                Text(if (obsGnToutes) "Réduire" else "Voir les " + obsGeneanet.size + " observations")
-                            }
-                        }
-                    }
-                }
+                Text(
+                    "Observations Geneanet : " + obsGeneanet.size + (if (obsGeneanet.size > 1) " (dans les fiches et « 5 du jour »)" else " (dans la fiche et « 5 du jour »)"),
+                    Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.Bold, color = CouleurVertFonce
+                )
             }
         }
         if (diagnostic) {
@@ -1181,7 +1157,18 @@ fun EcranJournal(
                 )
             }
         }
-        if (nbToutes > 0) item(key = "sousmenus") {
+        if (ouvertes.isNotEmpty()) item(key = "epinglesfiltre") {
+            Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                StatutsTache.forEach { (code, nom) ->
+                    PuceEpingle(couleurStatut(code), nom, filtreStatutJ == code) { filtreStatutJ = if (filtreStatutJ == code) null else code }
+                }
+                Text("|", color = Color.Gray)
+                PrioritesTache.forEach { (p, nom) ->
+                    PuceEpingle(couleurPriorite(p), nom, filtrePrioriteJ == p) { filtrePrioriteJ = if (filtrePrioriteJ == p) null else p }
+                }
+            }
+        }
+        if (ouvertes.isNotEmpty()) item(key = "sousmenus") {
             Row(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)

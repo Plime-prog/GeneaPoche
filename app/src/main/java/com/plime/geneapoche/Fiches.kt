@@ -788,7 +788,6 @@ fun EcranPersonne(
                     // n'est affich\u00E9 que s'il contient une information.
                     if (ongletFiche == 0) {
                         val modeleNotesF = LocalModeleNotes.current
-                        val ouvrirNoteF = LocalOuvrirNote.current
                         val aSources = citationsDe(citations, p.id).any { sourceParId(sources, it.sourceId) != null }
                         val aNotes = modeleNotesF != null && Carnets.notesLiees(modeleNotesF.notes, LIEN_FICHE, p.id).isNotEmpty()
                         if (p.geneanet.isEmpty() || !aSources || !aNotes) {
@@ -801,10 +800,9 @@ fun EcranPersonne(
                                 if (!aSources) TextButton(onClick = { demandeSource++ }) {
                                     Text("+ Source", color = CouleurVertFonce, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                 }
-                                if (!aNotes && modeleNotesF != null) TextButton(onClick = {
-                                    val nn = modeleNotesF.creer(liens = listOf(LienNote(LIEN_FICHE, p.id)))
-                                    ouvrirNoteF("N:" + nn.id)
-                                }) { Text("+ Note li\u00E9e", color = CouleurVertFonce, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+                                var rattacher by remember { mutableStateOf(false) }
+                                if (rattacher) DialogueRattacherNote(LIEN_FICHE, p.id) { rattacher = false }
+                                if (!aNotes && modeleNotesF != null) TextButton(onClick = { rattacher = true }) { Text("+ Note li\u00E9e", color = CouleurVertFonce, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
                             }
                         }
                     }

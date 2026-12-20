@@ -1,5 +1,14 @@
 # Historique des versions
 
+## v0.206 — Communes (Étranger, anciennes communes), synthèse repliable, Journal allégé
+
+- **Commune** : « Étranger » sous le champ (choix du pays : « Mons, Belgique ») ; conversion des **anciennes communes** : la saisie propose « Ancienne commune : X → commune actuelle (code) » ; nouvel outil Outils > Communes (table de référence et conversions personnelles, **source obligatoire**). La table de référence ne contient que des fusions vérifiées avec leur source (aujourd'hui : les six communes réunies dans Annecy le 1er janvier 2017) ; rien n'est inventé, le reste se saisit avec sa source officielle.
+- **Personnes** : le menu Aboville devient « Sosa » ; commentaire supprimé.
+- **Fiche** : « + Note liée » propose les notes déjà existantes pour en rattacher une (plus de création).
+- **Fiche > Recherches** : coches déduites de la fiche rétablies ; tableau encadré, sans bloc qui coupe le développement ; recensements, B et S sans saisie repliés en une ligne qui les signale.
+- **Journal > Synthèse** : diagnostic accéléré (calculs en parallèle, observations Geneanet calculées à part et sans recalcul inutile) ; les observations Geneanet ne sont plus listées, seulement leur total.
+- **Journal > Recherches** : « 5 du jour » en premier ; onglet Tâches et « Nouvelle tâche » supprimés ; dans « Toutes », six épingles (statut, priorité) filtrent directement.
+
 ## v0.205 — Synthèse sans recherches, Archives, menus sur deux lignes
 
 - **Fiche > Recherches** : la liste des recherches n'est plus affichée ; seul le tableau « Synthèse » reste, avec « + Mariage » et « + Enfant » sur la ligne du titre.

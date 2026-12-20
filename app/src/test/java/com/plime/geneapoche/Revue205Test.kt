@@ -17,11 +17,42 @@ class Revue205Test {
     private fun symboles(ps: Piste?, acte: Piste? = null, negs: List<RechercheNegative> = emptyList(),
                          l: LigneTab = ligneN, personnes: List<Personne> = listOf(pers(1)),
                          sources: List<Source> = emptyList(), citations: List<Citation> = emptyList()) =
-        TableauRecherches.symboles(l, personnes[0], personnes, ps, acte, "", negs, sources, citations)
+        TableauRecherches.symboles(l, personnes[0], personnes,
+            TableauRecherches.valeurs(l, personnes[0], personnes, ps, sources, citations), acte, negs, sources, citations)
 
     @Test
-    fun rienSiRienNEstSaisi() {
-        assertEquals(List(8) { "" }, symboles(null))
+    fun cochesDeduitesDeLaFicheEtRienPourLeReste() {
+        val p = pers(1).apply { lieuNaissance = "Roubaix, 59512, Nord" }
+        val sy = symboles(null, personnes = listOf(p))
+        assertEquals("✔", sy[2 + 1]) // commune deduite de la fiche
+        assertEquals("", sy[0]) // aucun resultat saisi
+        assertEquals("", sy[1]) // pas d'acte
+        assertEquals("", sy[7]) // jamais consulte
+    }
+
+    @Test
+    fun lignesVidesRepliables() {
+        assertEquals("R", TableauRecherches.genreRepliable(LigneTab("recensement:1851", "1851", "recensement")))
+        assertEquals("BS", TableauRecherches.genreRepliable(LigneTab("bapteme", "B", "bapteme")))
+        assertEquals("BS", TableauRecherches.genreRepliable(LigneTab("sepulture", "S", "sepulture")))
+        assertEquals(null, TableauRecherches.genreRepliable(ligneN))
+        assertEquals("Recensements : 13 lignes vides", TableauRecherches.texteResume("R", 13))
+    }
+
+    @Test
+    fun filtreParEpingles() {
+        val l = listOf(Piste(id = 1L, statut = "A", priorite = 1), Piste(id = 2L, statut = "E", priorite = 1), Piste(id = 3L, statut = "E", priorite = 3))
+        assertEquals(3, filtrerParEpingles(l, null, null).size)
+        assertEquals(listOf(2L, 3L), filtrerParEpingles(l, "E", null).map { it.id })
+        assertEquals(listOf(2L), filtrerParEpingles(l, "E", 1).map { it.id })
+    }
+
+    @Test
+    fun noteRattachableSeulementSiPasDejaLiee() {
+        val a = Note(id = 1L, liens = listOf(LienNote(LIEN_FICHE, 5L)))
+        val b = Note(id = 2L)
+        assertEquals(listOf(2L), notesRattachables(listOf(a, b), LIEN_FICHE, 5L).map { it.id })
+        assertEquals(2, notesRattachables(listOf(a, b), LIEN_FICHE, 6L).size)
     }
 
     @Test

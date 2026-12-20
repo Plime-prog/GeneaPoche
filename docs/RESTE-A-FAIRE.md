@@ -1,10 +1,10 @@
-# Reste à faire — état au 20 décembre 2026 (v0.205 : synthèse, Archives, menus)
+# Reste à faire — état au 20 décembre 2026 (v0.206 : communes, synthèse repliable, Journal)
 
 *Récapitulatif honnête : ce qui est fait, ce qui reste, ce qui n'est pas vérifié. Mis à jour à chaque version. Révision complète du 10 décembre 2026 (code, CHANGELOG, documents, dépôt comparés un à un).*
 
 ## État en une phrase
 
-**Versions stabilisées : v0.181 (Journal harmonisé), v0.182 (changement de PIN sans gel) et v0.183 (dépendances à jour), confirmées sur le téléphone (10 et 11 décembre 2026). Les v0.184 à v0.186 sont à essayer (v0.184 : mot recopié après « Entrée » confirmé corrigé ; v0.185 : bases > 1 000 personnes confirmées), puis les v0.190 à v0.198 (blocs Geneanet et Observations, PDF hors réseau, alerte d’erreur, états « Sans alliance » / « Sans postérité » fiabilisés), puis les v0.199 et v0.200 (registre des recherches négatives, tableau de bord des recherches), **testées et approuvées sur le téléphone (18 décembre 2026)**. Le système de recherche reste **à affiner** (retour utilisateur du 18 décembre : « toujours pas optimal ») ; retouches et nouvelles idées à lister ensemble. En cours : **v0.201** (retouches du système de recherche, annonce du 18 décembre).** Tout nouveau chantier part de la v0.182 ; la v0.181 est la version de repli. 614 tests JVM (79 fichiers), CI verte, aucune permission INTERNET (seule permission : `USE_BIOMETRIC`).
+**Versions stabilisées : v0.181 (Journal harmonisé), v0.182 (changement de PIN sans gel) et v0.183 (dépendances à jour), confirmées sur le téléphone (10 et 11 décembre 2026). Les v0.184 à v0.186 sont à essayer (v0.184 : mot recopié après « Entrée » confirmé corrigé ; v0.185 : bases > 1 000 personnes confirmées), puis les v0.190 à v0.198 (blocs Geneanet et Observations, PDF hors réseau, alerte d’erreur, états « Sans alliance » / « Sans postérité » fiabilisés), puis les v0.199 et v0.200 (registre des recherches négatives, tableau de bord des recherches), **testées et approuvées sur le téléphone (18 décembre 2026)**. Le système de recherche reste **à affiner** (retour utilisateur du 18 décembre : « toujours pas optimal ») ; retouches et nouvelles idées à lister ensemble. En cours : **v0.201** (retouches du système de recherche, annonce du 18 décembre).** Tout nouveau chantier part de la v0.182 ; la v0.181 est la version de repli. 622 tests JVM (80 fichiers), CI verte, aucune permission INTERNET (seule permission : `USE_BIOMETRIC`).
 
 ## 1. Confirmé sur le téléphone (Samsung SM-A325F)
 
