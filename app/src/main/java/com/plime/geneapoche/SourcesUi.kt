@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -88,7 +89,8 @@ fun EcranSources(
     onEnregistrerCitation: (Citation) -> Unit,
     onSupprimerCitation: (Long) -> Unit,
     onOuvrirPersonne: (Long) -> Unit,
-    onFermer: (() -> Unit)? = null
+    onFermer: (() -> Unit)? = null,
+    notes: (@Composable () -> Unit)? = null
 ) {
     var recherche by rememberMemo("src_recherche", "")
     // 0 = liste ; -1 = nouvelle source ; sinon identifiant de la source ouverte.
@@ -96,6 +98,17 @@ fun EcranSources(
     // v0.95 (12) : plus de Dialog plein ecran : l'ecran s'affiche comme
     // les autres onglets, la barre de navigation reste visible.
     Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp)) {
+    // v0.205 : menu Sources | Notes (les Notes ont quitté le Journal).
+    var vueSrc by rememberMemo("src_vue", 0)
+    if (notes != null) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FilterChip(selected = vueSrc == 0, onClick = { vueSrc = 0 }, label = { Text("Sources") })
+            FilterChip(selected = vueSrc == 1, onClick = { vueSrc = 1 }, label = { Text("Notes") })
+        }
+    }
+    if (vueSrc == 1 && notes != null) {
+        Box(Modifier.weight(1f).fillMaxWidth()) { notes() }
+    } else {
                 Row(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -196,6 +209,7 @@ fun EcranSources(
                         )
                     }
                 }
+    }
             }
 }
 

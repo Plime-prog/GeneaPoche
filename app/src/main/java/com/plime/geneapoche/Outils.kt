@@ -100,22 +100,18 @@ fun EcranOutils(
                         TextButton(onClick = onFermer) { Text("Fermer") }
                     }
                 }
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
-                    FilterChip(selected = outil == 0, onClick = { onOutil(0) }, label = { Text("Calendrier") })
-                    Spacer(Modifier.width(8.dp))
-                    FilterChip(selected = outil == 1, onClick = { onOutil(1) }, label = { Text("Dates") })
-                    Spacer(Modifier.width(8.dp))
-                    FilterChip(selected = outil == 2, onClick = { onOutil(2) }, label = { Text("Parent\u00e9") })
-                    // v0.101 : outils historiques.
-                    Spacer(Modifier.width(8.dp))
-                    FilterChip(selected = outil == 3, onClick = { onOutil(3) }, label = { Text("Histoire") })
-                    Spacer(Modifier.width(8.dp))
-                    FilterChip(selected = outil == 4, onClick = { onOutil(4) }, label = { Text("Ann\u00e9e") })
-                    Spacer(Modifier.width(8.dp))
-                    FilterChip(selected = outil == 5, onClick = { onOutil(5) }, label = { Text("Famille") })
-                    Spacer(Modifier.width(8.dp))
-                    FilterChip(selected = outil == 6, onClick = { onOutil(6) }, label = { Text("PDF") })
-                }
+                MenuDeuxLignes(
+                    listOf(
+                        EntreeMenu("Calendrier", outil == 0) { onOutil(0) },
+                        EntreeMenu("Dates", outil == 1) { onOutil(1) },
+                        EntreeMenu("Parent\u00e9", outil == 2) { onOutil(2) },
+                        EntreeMenu("Histoire", outil == 3) { onOutil(3) },
+                        EntreeMenu("Ann\u00e9e", outil == 4) { onOutil(4) },
+                        EntreeMenu("Famille", outil == 5) { onOutil(5) },
+                        EntreeMenu("PDF", outil == 6) { onOutil(6) },
+                        EntreeMenu("Archives", outil == 7) { onOutil(7) }
+                    )
+                )
                 Spacer(Modifier.height(8.dp))
                 if (confirmation.isNotEmpty()) {
                     Text(confirmation, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium)
@@ -129,6 +125,7 @@ fun EcranOutils(
                         4 -> OutilAnnee(personnes, onOuvrirPersonne, demanderNote)
                         5 -> OutilFamille(personnes, demanderNote)
                         6 -> OutilPdf(personnes, onPicker)
+                        7 -> OutilArchives()
                         else -> OutilParente(personnes, demanderNote)
                     }
                     Spacer(Modifier.height(24.dp))

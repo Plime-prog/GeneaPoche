@@ -338,15 +338,15 @@ fun EcranApplication(
     // v0.181 : le menu par defaut du Journal est « 5 du jour » (vue 3), a l'ouverture comme a chaque appui sur Journal.
     var vueJournal by remember { mutableStateOf(3) }
     var vueStat by remember { mutableStateOf(0) }
-    // v0.185 : une note demandee depuis une fiche ou une recherche ouvre Journal > Notes.
+    // v0.185 : une note demandee depuis une fiche ou une recherche ouvre Sources > Notes (v0.205).
     val modeleNotesApp = LocalModeleNotes.current
     val noteDemandee = modeleNotesApp?.demande
     LaunchedEffect(noteDemandee) {
         if (noteDemandee != null) {
-            vueJournal = 6
+            MemoireEcrans.valeurs["src_vue"] = 1 // v0.205 : les Notes sont dans Sources
             ficheHorsListe = false
             onIdOuvert(0L)
-            choisirOnglet(1)
+            choisirOnglet(4)
         }
     }
     var outilOuvert by remember { mutableStateOf(0) }
@@ -856,38 +856,22 @@ fun EcranApplication(
                 // appliquees aussi a ces onglets.
                 Column(Modifier.fillMaxSize().padding(marges)) {
                     // v0.95 (12) : menu en haut, comme le menu Personnes.
-                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 2.dp)) {
-                        FilterChip(
-                            selected = vueArbre == 0 || vueArbre == 8,
-                            onClick = { vueArbre = 0 },
-                            label = { Text("Arbre") }
-                        )
-                        // v0.186 : bascule arbre ascendant <-> arbre descendant.
-                        if (vueArbre == 0 || vueArbre == 8) {
-                            Spacer(Modifier.width(6.dp))
-                            FilterChip(
-                                selected = vueArbre == 8,
-                                onClick = { vueArbre = if (vueArbre == 8) 0 else 8 },
-                                label = { Text(if (vueArbre == 8) "\u21C5 Descendant" else "\u21C5 Ascendant") }
-                            )
-                        }
-                        Spacer(Modifier.width(6.dp))
-                        FilterChip(
-                            selected = vueArbre == 2,
-                            onClick = { vueArbre = 2 },
-                            label = { Text("\u00C9ventail") }
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        FilterChip(selected = vueArbre == 3, onClick = { vueArbre = 3 }, label = { Text("Sablier") })
-                        Spacer(Modifier.width(6.dp))
-                        FilterChip(selected = vueArbre == 4, onClick = { vueArbre = 4 }, label = { Text("Parent\u00E9") })
-                        Spacer(Modifier.width(6.dp))
-                        FilterChip(selected = vueArbre == 5, onClick = { vueArbre = 5 }, label = { Text("Frise historique") })
-                        Spacer(Modifier.width(6.dp))
-                        FilterChip(selected = vueArbre == 6, onClick = { vueArbre = 6 }, label = { Text("Descendance") })
-                        Spacer(Modifier.width(6.dp))
-                        FilterChip(selected = vueArbre == 7, onClick = { vueArbre = 7 }, label = { Text("Compl\u00E9tude") })
-                    }
+                    MenuDeuxLignes(
+                        buildList {
+                            add(EntreeMenu("Arbre", vueArbre == 0 || vueArbre == 8) { vueArbre = 0 })
+                            // v0.186 : bascule arbre ascendant <-> arbre descendant.
+                            if (vueArbre == 0 || vueArbre == 8) {
+                                add(EntreeMenu(if (vueArbre == 8) "\u21C5 Descendant" else "\u21C5 Ascendant", vueArbre == 8) { vueArbre = if (vueArbre == 8) 0 else 8 })
+                            }
+                            add(EntreeMenu("\u00C9ventail", vueArbre == 2) { vueArbre = 2 })
+                            add(EntreeMenu("Sablier", vueArbre == 3) { vueArbre = 3 })
+                            add(EntreeMenu("Parent\u00E9", vueArbre == 4) { vueArbre = 4 })
+                            add(EntreeMenu("Frise historique", vueArbre == 5) { vueArbre = 5 })
+                            add(EntreeMenu("Descendance", vueArbre == 6) { vueArbre = 6 })
+                            add(EntreeMenu("Compl\u00E9tude", vueArbre == 7) { vueArbre = 7 })
+                        },
+                        Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                    )
                     Box(Modifier.weight(1f).fillMaxWidth()) {
                         if (vueArbre == 0) {
                             EcranArbre(
@@ -988,7 +972,20 @@ fun EcranApplication(
                     onSupprimerSource = supprimerSource,
                     onEnregistrerCitation = enregistrerCitation,
                     onSupprimerCitation = supprimerCitation,
-                    onOuvrirPersonne = { id -> ficheHorsListe = true; onIdOuvert(id) }
+                    onOuvrirPersonne = { id -> ficheHorsListe = true; onIdOuvert(id) },
+                    notes = {
+                        val modeleNotes = LocalModeleNotes.current
+                        if (modeleNotes != null) EcranNotes(
+                            modele = modeleNotes, personnes = personnes, pistes = pistes, sources = sources,
+                            notesLibres = notesLibres, onNotesLibres = { sauverNotesLibres(it) }, onSauver = enregistrer,
+                            onOuvrirPersonne = { id -> ficheHorsListe = true; onIdOuvert(id) },
+                            onOuvrirRecherche = { ps ->
+                                actionFicheEnAttente = actionPourCategorie(ps.categorie)
+                                onIdOuvert(ps.personneId)
+                            },
+                            onOuvrirSources = { }
+                        )
+                    }
                 )
                 }
             } else {

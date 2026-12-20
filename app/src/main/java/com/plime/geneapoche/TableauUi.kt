@@ -86,6 +86,22 @@ fun EcranTableauRecherches(
                 TextButton(onClick = { onOuvrirPersonne(p.id) }) { Text("Fiche") }
             }
         }
+        // v0.205 : titre « Synthèse » avec +Mariage et +Enfant sur la même ligne (pas avant 15 ans).
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("Synthèse", Modifier.weight(1f), fontWeight = FontWeight.Bold, color = CouleurVertFonce, style = MaterialTheme.typography.titleSmall)
+            if (!moins15) {
+                TextButton(onClick = {
+                    val cle = "mariage:x" + System.currentTimeMillis()
+                    onAjouter(nouvellePiste(ctx, p, cle, "Mariage supplémentaire"))
+                    version++; edition = LigneTab(cle, "Mariage supplémentaire", "mariage", "M", ajoutee = true)
+                }) { Text("+ Mariage", fontSize = 12.sp) }
+                TextButton(onClick = {
+                    val cle = "enfant:x" + System.currentTimeMillis()
+                    onAjouter(nouvellePiste(ctx, p, cle, "Enfant supplémentaire"))
+                    version++; edition = LigneTab(cle, "Enfant supplémentaire", "enfant", ajoutee = true)
+                }) { Text("+ Enfant", fontSize = 12.sp) }
+            }
+        }
         // v0.204 : une SYNTHESE : un symbole par cellule remplie, toutes les colonnes sur la largeur de l'ecran.
         Row(Modifier.fillMaxWidth().height(HAUTEUR_TITRE).background(CouleurVertFonce), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(LARGEUR_LIBELLE).padding(horizontal = 4.dp)) {
@@ -112,12 +128,9 @@ fun EcranTableauRecherches(
                     Box(Modifier.width(LARGEUR_LIBELLE).padding(horizontal = 4.dp)) {
                         Text(TableauRecherches.abrege(l, personnes), fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = col)
                     }
-                    fun rempli(tx: String) = if (tx.isNotBlank()) "✔" else ""
-                    val symboles = listOf(
-                        if (v.resultat.isEmpty()) "" else TableauRecherches.symboleResultat(v.resultat),
-                        if (acteR.isEmpty()) "" else TableauRecherches.symboleResultat(acteR),
-                        rempli(v.methode), rempli(v.commune), rempli(v.registre), rempli(v.debut + v.fin), rempli(v.lien),
-                        if (v.consultation > 0L) "✔" else ""
+                    val symboles = TableauRecherches.symboles(
+                        l, p, personnes, ps, la?.let { TableauRecherches.piste(it, p, pistes) },
+                        TableauRecherches.resultatIdentite(p, citations), negatives?.liste?.toList().orEmpty(), sources, citations
                     )
                     symboles.forEachIndexed { i, tx ->
                         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
@@ -128,19 +141,6 @@ fun EcranTableauRecherches(
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { if (ps != null) Epingle(couleurPriorite(v.priorite), 11.dp) }
                 }
             }
-        }
-        // Lignes ajoutables : mariages et enfants (pas avant 15 ans).
-        if (!moins15) Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = {
-                val cle = "mariage:x" + System.currentTimeMillis()
-                onAjouter(nouvellePiste(ctx, p, cle, "Mariage supplémentaire"))
-                version++; edition = LigneTab(cle, "Mariage supplémentaire", "mariage", "M", ajoutee = true)
-            }) { Text("+ Mariage", fontSize = 12.sp) }
-            TextButton(onClick = {
-                val cle = "enfant:x" + System.currentTimeMillis()
-                onAjouter(nouvellePiste(ctx, p, cle, "Enfant supplémentaire"))
-                version++; edition = LigneTab(cle, "Enfant supplémentaire", "enfant", ajoutee = true)
-            }) { Text("+ Enfant", fontSize = 12.sp) }
         }
     }
 
@@ -162,6 +162,7 @@ fun EcranTableauRecherches(
                 }
                 TableauRecherches.ligneActe(l)?.let { la ->
                     val pa = TableauRecherches.piste(la, p, pistes)
+                    if (ajouterNegative && acteRes == "-") negatives?.ajouter(v.commune, v.debut, v.fin, la.type, v.registre, p.id, v.note)
                     if (pa != null || acteRes.isNotEmpty()) {
                         val ca = pa ?: nouvellePiste(ctx, p, la.cle, la.libelle).also { onAjouter(it) }
                         if (ca.resultat != acteRes) {

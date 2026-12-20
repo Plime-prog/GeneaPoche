@@ -2,6 +2,7 @@ package com.plime.geneapoche
 
 import android.content.Context
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.staticCompositionLocalOf
 
 // v0.199 : etat observable du registre des recherches negatives (voir RegistreNegatif.kt). Comme les
@@ -9,6 +10,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 // et rien n'est ecrit tant qu'il n'est pas charge.
 class ModeleNegatives(private val ctx: Context?) {
     val liste = mutableStateListOf<RechercheNegative>()
+    // v0.205 : liens des archives departementales (code du departement -> lien, simple texte).
+    val archives = mutableStateMapOf<String, String>()
     private var pret = false
 
     // Appele apres tout changement : l'application resynchronise le journal (recherches reproposees ou retirees).
@@ -18,12 +21,13 @@ class ModeleNegatives(private val ctx: Context?) {
 
     fun appliquer(json: String) {
         liste.clear(); liste.addAll(RegistreNegatif.depuisJson(json))
+        archives.clear(); archives.putAll(RegistreNegatif.archivesDepuisJson(json))
         pret = true
     }
 
-    fun vider() { pret = false; liste.clear() }
+    fun vider() { pret = false; liste.clear(); archives.clear() }
 
-    fun versJson(): String = RegistreNegatif.versJson(liste.toList())
+    fun versJson(): String = RegistreNegatif.versJson(liste.toList(), archives.toMap())
 
     private fun sauver() {
         if (ctx != null && pret) Stockage.sauverNegatives(ctx, versJson())
@@ -40,6 +44,12 @@ class ModeleNegatives(private val ctx: Context?) {
         return null
     }
 
+    // Enregistre (ou efface si vide) le lien d'un departement ; ne touche pas au journal.
+    fun definirArchive(code: String, lien: String) {
+        if (lien.isBlank()) archives.remove(code) else archives[code] = lien.trim()
+        if (ctx != null && pret) Stockage.sauverNegatives(ctx, versJson())
+    }
+
     fun supprimer(id: Long) {
         if (liste.removeAll { it.id == id }) sauver()
     }
@@ -48,6 +58,8 @@ class ModeleNegatives(private val ctx: Context?) {
         if (json.isNullOrBlank()) return
         val f = RegistreNegatif.fusionner(liste.toList(), RegistreNegatif.depuisJson(json))
         liste.clear(); liste.addAll(f)
+        val a = RegistreNegatif.fusionnerArchives(archives.toMap(), RegistreNegatif.archivesDepuisJson(json))
+        archives.clear(); archives.putAll(a)
         sauver()
     }
 }

@@ -686,7 +686,7 @@ fun EcranJournal(
             }
         }.value
     } else null
-    androidx.compose.runtime.LaunchedEffect(vueJournal) { if (vueJournal == 8) onVueJournal(1) }
+    androidx.compose.runtime.LaunchedEffect(vueJournal) { if (vueJournal == 8 || vueJournal == 6) onVueJournal(1) } // v0.205 : les Notes sont dans Sources
     var tirageAutres by remember { mutableStateOf(0) }
     // v0.204 : UNE observation Geneanet du jour (les autres : 4 recherches) ; convertie en recherche, elle ne revient plus.
     // v0.203 : 5 observations Geneanet pour les « 5 du jour » (calcul hors du fil principal).
@@ -729,7 +729,6 @@ fun EcranJournal(
     ) {
         FilterChip(selected = vueJournal == 0, onClick = { onVueJournal(0) }, label = { Text("Synth\u00E8se") })
         FilterChip(selected = vueJournal == 1 || vueJournal == 3 || vueJournal == 4 || vueJournal == 5 || vueJournal == 7, onClick = { onVueJournal(1) }, label = { Text("Recherches") })
-        FilterChip(selected = vueJournal == 6, onClick = { onVueJournal(6) }, label = { Text("Notes") })
         FilterChip(selected = vueJournal == 2, onClick = { onVueJournal(2) }, label = { Text("Stat.") })
     }
     // v0.156 : "5 du jour" et "Manques" sont des sous-vues de Recherches.
@@ -746,17 +745,6 @@ fun EcranJournal(
             FilterChip(selected = vueJournal == 7, onClick = { onVueJournal(7) }, label = { Text("N\u00E9gatives", maxLines = 1, softWrap = false) })
         }
     }
-    if (vueJournal == 6) {
-        val modeleNotes = LocalModeleNotes.current
-        Column(Modifier.weight(1f)) {
-            if (modeleNotes != null) EcranNotes(
-                modele = modeleNotes, personnes = personnes, pistes = pistes, sources = sources,
-                notesLibres = notesLibres, onNotesLibres = onNotesLibres, onSauver = onSauver,
-                onOuvrirPersonne = onOuvrirPersonne, onOuvrirRecherche = onOuvrirRecherche,
-                onOuvrirSources = onOuvrirSources
-            )
-        }
-    } else
     if (vueJournal == 7) {
         val modeleNeg = LocalModeleNegatives.current
         Column(Modifier.weight(1f)) {

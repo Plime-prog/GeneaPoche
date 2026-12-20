@@ -1,5 +1,14 @@
 # Historique des versions
 
+## v0.205 — Synthèse sans recherches, Archives, menus sur deux lignes
+
+- **Fiche > Recherches** : la liste des recherches n'est plus affichée ; seul le tableau « Synthèse » reste, avec « + Mariage » et « + Enfant » sur la ligne du titre.
+- **Synthèse** : une coche pour toute saisie, rien si rien n'est saisi (plus de coche d'après les valeurs déduites de la fiche) ; le lien d'un enfant est celui de son acte de naissance ; une croix rouge ne s'affiche que pour une recherche négative enregistrée (ou une identité refusée) ; un acte « rien trouvé » enregistre aussi sa recherche négative.
+- **Outils > Archives** : grille de tous les départements pour noter un lien par département (texte simple, jamais ouvert ; conservé chiffré dans la sauvegarde `.gpbak`).
+- **Menus sur deux lignes** : Outils et Arbre (plus de défilement horizontal).
+- **Notes** : le menu Notes quitte le Journal pour Sources (Sources | Notes).
+- **Les 5 du jour** : l'actualisation renouvelle ensemble les 4 recherches et l'observation Geneanet.
+
 ## v0.204 — Les 5 du jour, tableau de synthèse compact
 
 - **Les 5 du jour** : 1 observation Geneanet + 4 recherches, même présentation ; l'observation se convertit en recherche (aussi depuis la fiche et Journal > Synthèse) ; les actes non enregistrés ne sont plus des recherches.
