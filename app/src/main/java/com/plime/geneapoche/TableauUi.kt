@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -104,66 +106,75 @@ fun EcranTableauRecherches(
                 }) { Text("+ Enfant", fontSize = 12.sp) }
             }
         }
-        // v0.206 : tableau encadre aux coins arrondis, sans hauteur imposee (plus de bloc qui coupe le developpement).
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).border(BorderStroke(1.dp, CouleurBordVert), RoundedCornerShape(8.dp))) {
-        Row(Modifier.fillMaxWidth().height(HAUTEUR_TITRE).background(CouleurVertFonce), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.width(LARGEUR_LIBELLE).padding(horizontal = 4.dp)) {
-                Text("Élément", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, maxLines = 1)
-            }
-            COLONNES.forEach { nom ->
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    Text(nom, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 8.sp, maxLines = 1, softWrap = false)
+        // v0.210 : plus de tableau en colonnes : une carte par element, avec sa PROVENANCE (voir Provenance.kt).
+        val preuves = lignes.map { l -> l to Provenance.preuve(l, p, personnes, sources, citations, TableauRecherches.piste(l, p, pistes)) }
+        val bilan = Provenance.bilan(preuves.map { it.second })
+        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(
+                Triple("✔ Prouvé", bilan.prouvees, couleurPreuve(Preuve.PROUVE)),
+                Triple("⚠ À prouver", bilan.aProuver, couleurPreuve(Preuve.A_PROUVER)),
+                Triple("○ Manquant", bilan.manquantes, couleurPreuve(Preuve.MANQUANT))
+            ).forEach { (nom, n, c) ->
+                Column(Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).background(c.copy(alpha = 0.12f)).padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(n.toString(), fontWeight = FontWeight.Bold, fontSize = 18.sp, color = c)
+                    Text(nom, fontSize = 11.sp, color = c)
                 }
             }
         }
-        // v0.206 : recensements, bapteme (B) et sepulture (S) sans aucune saisie : une seule ligne les signale.
-        val vides = lignes.filter { TableauRecherches.piste(it, p, pistes) == null }
-        val nbRec = vides.count { TableauRecherches.genreRepliable(it) == "R" }
-        val nbBS = vides.count { TableauRecherches.genreRepliable(it) == "BS" }
+        Text(
+            "Rien n'est certifié tant qu'aucun acte ni aucune source n'est cité. Toute information déduite, recopiée de Geneanet ou sans source reste provisoire : à prouver. Touchez une ligne pour noter la recherche.",
+            fontSize = 11.sp, color = Color(0xFF616161), modifier = Modifier.padding(bottom = 6.dp)
+        )
+        val memeId = remember(p.id, personnes.size) { Identifiant.memeIdentifiant(p, personnes) }
+        Text(
+            "Identifiant interne : " + Identifiant.cle(p) + (if (memeId.isNotEmpty()) " — ⚠ même identifiant que " + memeId.take(3).joinToString(", ") { it.titre() + " (fiche " + it.id + ")" } + " : doublon possible" else ""),
+            fontSize = 11.sp, color = if (memeId.isNotEmpty()) Color(0xFFE65100) else Color(0xFF616161), modifier = Modifier.padding(bottom = 6.dp)
+        )
+        // Recensements, bapteme (B) et sepulture (S) sans aucune information ni saisie : une seule ligne les signale.
+        val vides = preuves.filter { it.second.etat == Preuve.MANQUANT && TableauRecherches.piste(it.first, p, pistes) == null }
+        val nbRec = vides.count { TableauRecherches.genreRepliable(it.first) == "R" }
+        val nbBS = vides.count { TableauRecherches.genreRepliable(it.first) == "BS" }
         var resumeRecVu = false
         var resumeBSVu = false
-        lignes.forEach { l ->
+        preuves.forEach { (l, pr) ->
             val ps = TableauRecherches.piste(l, p, pistes)
             val genre = TableauRecherches.genreRepliable(l)
-            if (genre != null && ps == null) {
+            if (genre != null && ps == null && pr.etat == Preuve.MANQUANT) {
                 val ouvert = if (genre == "R") ouvrirRec else ouvrirBS
                 val vu = if (genre == "R") resumeRecVu else resumeBSVu
                 if (!vu) {
                     if (genre == "R") resumeRecVu = true else resumeBSVu = true
                     val texte = TableauRecherches.texteResume(genre, if (genre == "R") nbRec else nbBS) + (if (ouvert) "" else " : toucher pour afficher")
-                    Row(
-                        Modifier.fillMaxWidth().height(HAUTEUR_LIGNE).border(BorderStroke(0.5.dp, CouleurGrisBord)).background(Color(0xFFF5F5F5))
-                            .clickable { if (genre == "R") ouvrirRec = !ouvrirRec else ouvrirBS = !ouvrirBS }.padding(horizontal = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text((if (ouvert) "▾ " else "▸ ") + texte, fontSize = 10.sp, color = Color.Gray, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
+                    Text(
+                        (if (ouvert) "▾ " else "▸ ") + texte, Modifier.fillMaxWidth().padding(vertical = 2.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFFF5F5F5))
+                            .clickable { if (genre == "R") ouvrirRec = !ouvrirRec else ouvrirBS = !ouvrirBS }.padding(10.dp),
+                        fontSize = 12.sp, color = Color.Gray
+                    )
                 }
                 if (!ouvert) return@forEach
             }
-                val v = TableauRecherches.valeurs(l, p, personnes, ps, sources, citations)
-                val col = couleurResultat(v.resultat)
-                val la = TableauRecherches.ligneActe(l)
-                val acteR = la?.let { TableauRecherches.piste(it, p, pistes)?.resultat }.orEmpty()
-                Row(
-                    Modifier.fillMaxWidth().height(HAUTEUR_LIGNE).border(BorderStroke(0.5.dp, CouleurGrisBord))
-                        .background(couleurGroupe(l.groupe)).clickable { edition = l },
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(Modifier.width(LARGEUR_LIBELLE).padding(horizontal = 4.dp)) {
-                        Text(TableauRecherches.abrege(l, personnes), fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = col)
+            val coul = couleurPreuve(pr.etat)
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 2.dp).clip(RoundedCornerShape(8.dp))
+                    .border(BorderStroke(1.dp, CouleurBordVert), RoundedCornerShape(8.dp)).background(Color.White)
+                    .clickable { edition = l }.height(IntrinsicSize.Min),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(Modifier.width(5.dp).fillMaxHeight().background(coul))
+                Column(Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 6.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(l.libelle, Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(libellePreuve(pr.etat), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = coul)
                     }
-                    val symboles = TableauRecherches.symboles(
-                        l, p, personnes, v, la?.let { TableauRecherches.piste(it, p, pistes) },
-                        negatives?.liste?.toList().orEmpty(), sources, citations
+                    if (pr.valeur.isNotEmpty()) Text(pr.valeur, fontSize = 13.sp)
+                    Text(
+                        (if (pr.etat == Preuve.PROUVE) "Preuve : " else if (pr.etat == Preuve.A_PROUVER) "Provenance : " else "") + pr.origine,
+                        fontSize = 11.sp, color = Color(0xFF616161)
                     )
-                    symboles.forEachIndexed { i, tx ->
-                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                            Text(tx, fontSize = 10.sp, maxLines = 1, softWrap = false, color = if (i == 1) couleurResultat(acteR) else col)
-                        }
-                    }
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { if (ps != null) Epingle(couleurStatut(v.statut), 11.dp) }
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { if (ps != null) Epingle(couleurPriorite(v.priorite), 11.dp) }
+                }
+                if (ps != null) Row(Modifier.padding(end = 8.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Epingle(couleurStatut(ps.statut), 12.dp)
+                    Epingle(couleurPriorite(ps.priorite), 12.dp)
                 }
             }
         }
@@ -231,6 +242,18 @@ private fun couleurGroupe(g: String): Color = when (g) {
     "enfant" -> Color(0xFFFFF8E1)
     "deces", "sepulture" -> Color(0xFFECEFF1)
     else -> Color(0xFFF1F8E9)
+}
+
+private fun couleurPreuve(etat: Int): Color = when (etat) {
+    Preuve.PROUVE -> CouleurVertFonce
+    Preuve.A_PROUVER -> Color(0xFFE65100)
+    else -> Color(0xFF757575)
+}
+
+private fun libellePreuve(etat: Int): String = when (etat) {
+    Preuve.PROUVE -> "✔ Prouvé"
+    Preuve.A_PROUVER -> "⚠ À prouver"
+    else -> "○ Manquant"
 }
 
 private fun couleurResultat(r: String): Color = when (r) { "+" -> CouleurVertFonce; "-" -> CouleurRouge; else -> Color(0xFF757575) }

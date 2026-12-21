@@ -78,7 +78,7 @@ fun OngletManques(p: Personne, personnes: List<Personne>, sources: List<Source>,
     val (n, total) = indicateurPersonne(p)
     val pourcent = if (total == 0) 100 else (n * 100) / total
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        Text("Ce qu'il manque", fontWeight = FontWeight.Bold, color = CouleurVertFonce, fontSize = 16.sp)
+        Text("À compléter", fontWeight = FontWeight.Bold, color = CouleurVertFonce, fontSize = 16.sp)
         Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             LinearProgressIndicator(progress = { pourcent / 100f }, modifier = Modifier.weight(1f), color = CouleurVertFonce, trackColor = Color(0xFFE0E0E0))
             Text("$pourcent % renseigné", fontSize = 12.sp, color = GrisManquant)

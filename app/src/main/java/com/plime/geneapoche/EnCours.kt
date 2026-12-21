@@ -1,7 +1,9 @@
 package com.plime.geneapoche
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -39,14 +41,14 @@ import org.json.JSONObject
 //  - des blocs de saisie LIBRES (texte + une ou plusieurs personnes existantes, dont le nom ouvre la fiche).
 // Les blocs libres sont conserves dans le fichier chiffre du registre (cle `encours`), donc dans le .gpbak.
 
-class BlocEnCours(val id: Long, val texte: String, val personnes: List<Long>)
+class BlocEnCours(val id: Long, val texte: String, val personnes: List<Long>, val titre: String = "")
 
 object BlocsEnCours {
     fun versJson(l: Collection<BlocEnCours>): JSONArray {
         val a = JSONArray()
         l.forEach { b ->
             val p = JSONArray(); b.personnes.forEach { p.put(it) }
-            a.put(JSONObject().put("id", b.id).put("texte", b.texte).put("personnes", p))
+            a.put(JSONObject().put("id", b.id).put("texte", b.texte).put("personnes", p).put("titre", b.titre))
         }
         return a
     }
@@ -59,7 +61,7 @@ object BlocsEnCours {
             val ids = ArrayList<Long>()
             val p = o.optJSONArray("personnes")
             if (p != null) for (k in 0 until p.length()) ids.add(p.optLong(k))
-            res.add(BlocEnCours(o.optLong("id"), o.optString("texte"), ids.distinct()))
+            res.add(BlocEnCours(o.optLong("id"), o.optString("texte"), ids.distinct(), o.optString("titre")))
         }
         return res
     }
@@ -99,12 +101,12 @@ fun EcranEnCours(
         enCours.forEach { ps -> LigneTache(ps, personnes, tickPistes) { onModifier(it) } }
         TextButton(onClick = { ajoutRecherche = true }) { Text("+ Recherche existante") }
 
-        Text("Blocs libres", fontWeight = FontWeight.Bold, color = CouleurVertFonce, modifier = Modifier.padding(top = 12.dp))
+        Text("Notes", fontWeight = FontWeight.Bold, color = CouleurVertFonce, modifier = Modifier.padding(top = 12.dp))
         if (modele == null) {
             Text("Disponibles une fois l'application déverrouillée.", color = GrisManquant)
         } else {
             modele.blocsEnCours.toList().forEach { b -> key(b.id) { BlocLibre(b, personnes, modele, onOuvrirPersonne) } }
-            TextButton(onClick = { modele.definirBloc(BlocEnCours(BlocsEnCours.nouvelId(modele.blocsEnCours), "", emptyList())) }) { Text("+ Bloc libre") }
+            TextButton(onClick = { modele.definirBloc(BlocEnCours(BlocsEnCours.nouvelId(modele.blocsEnCours), "", emptyList())) }) { Text("+ Note") }
         }
         androidx.compose.foundation.layout.Spacer(Modifier.heightIn(min = 24.dp))
     }
@@ -131,20 +133,28 @@ fun EcranEnCours(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun BlocLibre(b: BlocEnCours, personnes: List<Personne>, modele: ModeleNegatives, onOuvrirPersonne: (Long) -> Unit) {
     var texte by remember(b.id) { mutableStateOf(b.texte) }
     var choix by remember { mutableStateOf(false) }
+    var titreEdite by remember { mutableStateOf<String?>(null) }
     // Enregistrement differe : pas d'ecriture a chaque lettre.
     LaunchedEffect(texte) {
-        if (texte != b.texte) { delay(700); modele.definirBloc(BlocEnCours(b.id, texte, b.personnes)) }
+        if (texte != b.texte) { delay(700); modele.definirBloc(BlocEnCours(b.id, texte, b.personnes, b.titre)) }
     }
     Card(
         Modifier.fillMaxWidth().padding(vertical = 4.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, CouleurBordVert)
     ) {
         Column(Modifier.fillMaxWidth().padding(10.dp)) {
-            OutlinedTextField(texte, { texte = it }, modifier = Modifier.fillMaxWidth(), minLines = 2, label = { Text("Saisie libre") })
+            // v0.210 : le titre se modifie par appui long.
+            Text(
+                b.titre.ifBlank { "Saisie libre" } + (if (b.titre.isBlank()) "  (appui long : titre)" else ""),
+                Modifier.fillMaxWidth().combinedClickable(onClick = {}, onLongClick = { titreEdite = b.titre }).padding(bottom = 4.dp),
+                fontWeight = FontWeight.Bold, color = CouleurVertFonce, fontSize = 13.sp
+            )
+            OutlinedTextField(texte, { texte = it }, modifier = Modifier.fillMaxWidth(), minLines = 2, label = { Text("Note") })
             b.personnes.forEach { id ->
                 val p = personneParId(personnes, id)
                 Text(
@@ -156,12 +166,22 @@ private fun BlocLibre(b: BlocEnCours, personnes: List<Personne>, modele: ModeleN
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextButton(onClick = { choix = true }) { Text("+ Personne existante", fontSize = 12.sp) }
-                TextButton(onClick = { modele.supprimerBloc(b.id) }) { Text("Supprimer le bloc", fontSize = 12.sp) }
+                TextButton(onClick = { modele.supprimerBloc(b.id) }) { Text("Supprimer la note", fontSize = 12.sp) }
             }
         }
     }
     if (choix) ChoixPersonneTableau(personnes, { x ->
-        if (x.id !in b.personnes) modele.definirBloc(BlocEnCours(b.id, texte, b.personnes + x.id))
+        if (x.id !in b.personnes) modele.definirBloc(BlocEnCours(b.id, texte, b.personnes + x.id, b.titre))
         choix = false
     }) { choix = false }
+    titreEdite?.let { t ->
+        var saisie by remember(t) { mutableStateOf(t) }
+        AlertDialog(
+            onDismissRequest = { titreEdite = null },
+            title = { Text("Titre de la note") },
+            text = { OutlinedTextField(saisie, { saisie = it }, singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text("Titre") }) },
+            confirmButton = { TextButton(onClick = { modele.definirBloc(BlocEnCours(b.id, texte, b.personnes, saisie.trim())); titreEdite = null }) { Text("Enregistrer") } },
+            dismissButton = { TextButton(onClick = { titreEdite = null }) { Text("Annuler") } }
+        )
+    }
 }

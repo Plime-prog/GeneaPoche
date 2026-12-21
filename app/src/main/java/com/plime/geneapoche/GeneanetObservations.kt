@@ -191,13 +191,15 @@ fun toutesObservationsGeneanet(personnes: List<Personne>): List<Pair<Long, Strin
     val res = ArrayList<Pair<Long, String>>()
     val vus = HashSet<String>()
     val memo = MemoObsGn()
+    // v0.210 : deux homonymes ne doivent jamais etre confondus : leur ligne porte une precision et la deduplication est PAR PERSONNE.
+    val homo = Identifiant.homonymes(personnes)
     for (q in personnes) {
         // Une personne n'est examinee que si son nom figure quelque part dans les textes recopies (calcul borne).
         val nom = nn(q.nom).trim()
         if (nom.isEmpty() || !gros.contains(nom)) continue
         for (ob in observationsGeneanet(q, personnes, memo)) {
-            val ligne = q.titre() + " : " + ob.texte
-            if (vus.add(ligne)) res.add(Pair(if (ob.ficheId != 0L) ob.ficheId else q.id, ligne))
+            val ligne = q.titre() + (if (Identifiant.cleHomonyme(q) in homo) " (" + Identifiant.precision(q) + ")" else "") + " : " + ob.texte
+            if (vus.add(q.id.toString() + "|" + ligne)) res.add(Pair(if (ob.ficheId != 0L) ob.ficheId else q.id, ligne))
         }
     }
     return res

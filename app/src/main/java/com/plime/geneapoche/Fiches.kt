@@ -347,14 +347,7 @@ fun EcranPersonne(
                 selected = ongletFiche == 2, onClick = { ongletFiche = 2 },
                 text = {
                     val nbPistes = pistes.count { it.personneId == p.id && !it.faite }
-                    Text("Synth\u00E8se" + (if (nbPistes > 0) " (" + nbPistes.toString() + ")" else ""))
-                }
-            )
-            Tab(
-                selected = ongletFiche == 3, onClick = { ongletFiche = 3 },
-                text = {
-                    val nbManques = nombreManques(sectionsManques(p, personnes, sources, citations))
-                    Text("Manques" + (if (nbManques > 0) " (" + nbManques.toString() + ")" else ""), maxLines = 1, softWrap = false)
+                    Text("Recherches" + (if (nbPistes > 0) " (" + nbPistes.toString() + ")" else ""))
                 }
             )
         }
@@ -749,7 +742,6 @@ fun EcranPersonne(
                     // G\u00E9n\u00E9aPoche 7 : les \u00E9v\u00E9nements de la famille figurent
                     // d\u00E9sormais DANS la chronologie unique ci-dessus, plus de
                     // bloc s\u00E9par\u00E9.
-                    if (ongletFiche == 3) OngletManques(p, personnes, sources, citations)
                     // v0.201 : tableau de bord des recherches de CETTE personne, sous le bloc Recherches.
                     if (ongletFiche == 2) {
                         EcranTableauRecherches(
@@ -762,6 +754,8 @@ fun EcranPersonne(
                             integre = true,
                             onIdentite = { etat -> onValiderIdentite(etat) }
                         )
+                        // v0.210 : recherches et manques sur le meme onglet.
+                        OngletManques(p, personnes, sources, citations)
                     }
                     // G\u00E9n\u00E9aPoche 2 : bloc \u00C9V\u00C9NEMENT encadr\u00E9 sans libell\u00E9
                     // (remplace les deux rang\u00E9es de boutons) : il ouvre la
