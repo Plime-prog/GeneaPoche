@@ -5,7 +5,9 @@ package com.plime.geneapoche
 // v0.181 : echeance et duree estimee supprimees (les champs restent lisibles dans les anciens
 // fichiers mais ne sont plus ni affiches ni utilises). Logique PURE, testee en JVM.
 
-val StatutsTache = listOf("A" to "À faire", "E" to "En cours", "B" to "En attente")
+// v0.209 : « Suspendue » (S) : une recherche supprimee peut etre recreee tant que la donnee manque ; suspendue,
+// elle reste en place, ne se recree pas et n'est jamais proposee dans les « 5 du jour ».
+val StatutsTache = listOf("A" to "À faire", "E" to "En cours", "B" to "En attente", "S" to "Suspendue")
 val PrioritesTache = listOf(1 to "Haute", 2 to "Normale", 3 to "Basse")
 
 fun libelleStatut(code: String): String = StatutsTache.firstOrNull { it.first == code }?.second ?: "À faire"
@@ -47,8 +49,41 @@ fun cleActeNonEnregistre(cle: String): Boolean = cle.endsWith("_acte") || cle.en
 // Priorite attribuee a la CREATION d'une recherche : HAUTE (1) pour tout acte non enregistre
 // et pour toute recherche concernant un Sosa, quelle que soit l'information cherchee ;
 // NORMALE (2) sinon. Le choix de l'utilisateur n'est jamais ecrase ensuite.
-fun prioriteParDefaut(p: Personne?, cle: String): Int =
-    if (cleActeNonEnregistre(cle) || (p != null && estSosa(p))) 1 else 2
+// v0.209 : priorite selon le rang de la personne : haute pour les Sosa, normale pour les lateraux
+// (numero d'Aboville sans Sosa), basse pour les autres.
+fun prioriteSelonRang(p: Personne?): Int = when {
+    p == null -> 3
+    estSosa(p) -> 1
+    p.numeroBrut().isNotEmpty() -> 2
+    else -> 3
+}
+
+fun prioriteParDefaut(p: Personne?, cle: String): Int = prioriteSelonRang(p)
+
+// Bascule UNIQUE (v0.209) de toutes les recherches ouvertes sur la priorite selon le rang. Renvoie le nombre de changements.
+fun appliquerPrioritesSelonRang(pistes: List<Piste>, personnes: List<Personne>): Int {
+    var n = 0
+    val parId = personnes.associateBy { it.id }
+    pistes.forEach { ps ->
+        if (ps.faite) return@forEach
+        val cible = prioriteSelonRang(parId[ps.personneId])
+        if (ps.priorite != cible) { ps.priorite = cible; n++ }
+    }
+    return n
+}
+
+// v0.209 : « 5 du jour » : on ne propose que les recherches des trois premieres generations (G0 a G2 :
+// de cujus, parents, grands-parents) tant qu'il en reste ; une generation sans recherche ouverte est
+// complete et on monte d'une generation. Sans aucun Sosa, la liste est rendue telle quelle.
+fun limiterParGeneration(pistes: List<Piste>, personnes: List<Personne>, depart: Int = 2): List<Piste> {
+    val parId = personnes.associateBy { it.id }
+    val avecGen = pistes.mapNotNull { ps -> generationDe(parId[ps.personneId])?.let { ps to it } }
+    if (avecGen.isEmpty()) return pistes
+    val maxG = avecGen.maxOf { it.second }
+    var g = depart
+    while (g < maxG && avecGen.none { it.second <= g }) g++
+    return avecGen.filter { it.second <= g }.map { it.first }
+}
 
 // Mise a niveau UNIQUE des recherches deja creees (type « A », encore a la priorite normale,
 // jamais modifiees : statut « a faire » et sans note). Renvoie le nombre de recherches changees.
@@ -106,7 +141,7 @@ fun regrouperParGeneration(taches: List<Piste>, personnes: List<Personne>): List
 // Recherches admises dans les « 5 du jour » : ni recherche d'ascendants (« Rechercher son père /
 // sa mère »), ni personne sans numero.
 fun eligibleCinqDuJour(ps: Piste, personnes: List<Personne>): Boolean {
-    if (ps.faite) return false
+    if (ps.faite || ps.statut == "S") return false
     if (ps.categorie == "pere" || ps.categorie == "mere") return false
     // v0.203 : plus de recherche d'actes dans les « 5 du jour ».
     if (ps.categorie.endsWith("_acte")) return false

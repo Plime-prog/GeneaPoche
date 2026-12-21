@@ -71,6 +71,13 @@ object Stockage {
         prefs(ctx).edit().putBoolean("priorites_v181", true).apply()
     }
 
+    // v0.209 : bascule unique des priorites selon le rang (Sosa haute, lateraux normale, autres basse).
+    fun prioritesRangMigrees(ctx: Context): Boolean = prefs(ctx).getBoolean("priorites_rang_v209", false)
+
+    fun marquerPrioritesRangMigrees(ctx: Context) {
+        prefs(ctx).edit().putBoolean("priorites_rang_v209", true).apply()
+    }
+
     // v0.141 : selection "Autres recherches" du jour (identifiants seulement).
     fun lireAutresRecherches(ctx: Context): Pair<Long, List<Long>> {
         val p = prefs(ctx)

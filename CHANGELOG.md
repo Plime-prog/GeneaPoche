@@ -1,5 +1,14 @@
 # Historique des versions
 
+## v0.209 — Menu « En cours », statut « Suspendue », priorités selon le rang
+
+- **Journal > En cours** (nouveau menu, après Synthèse et Recherches) : les recherches au statut « En cours » y figurent automatiquement, et toute recherche passée « En cours » (ici ou dans sa fenêtre de modification) s'y affiche ; **« + Recherche existante »** en ajoute une (statut « En cours » aussitôt). **Blocs libres** de saisie : texte libre, **« + Personne existante »** (plusieurs possibles), toucher un nom ouvre la fiche. Les blocs sont conservés avec le registre chiffré et la sauvegarde `.gpbak`.
+- **Statut « Suspendue »** ajouté partout (fenêtre de recherche, tableau, épingles et filtres du Journal) ; une recherche suspendue n'est jamais proposée dans le 5 du jour.
+- **Suppression d'une recherche** : elle est définitive (sa note est recopiée dans les notes de la personne), mais la même recherche peut être recréée automatiquement tant que la donnée manque ; « Suspendue » permet de la garder sans qu'elle revienne.
+- **5 du jour** : seules les recherches des trois premières générations (vous, parents, grands-parents, Sosa 1 à 7) tant qu'il en reste ; on monte d'une génération dès qu'elles sont terminées.
+- **Priorités** : haute pour les Sosa, normale pour les latéraux, basse pour les autres (bascule unique au premier lancement, valeur par défaut des nouvelles recherches ; vos changements ultérieurs sont respectés).
+- Épingles de couleur : couleur dans la tête uniquement. Fiche : onglet intitulé « Synthèse ».
+
 ## v0.208 — Correctif : arrêt au démarrage de la v0.207 (version de diagnostic)
 
 - **Arrêt au démarrage de la v0.207** (APK release, certains téléphones) : le suivi local des ouvertures de fiches, ajouté en v0.207 et seul changement exécuté dès le démarrage, est **suspendu** (`SUIVI_ACTIVITE_ACTIF = false`) pour écarter cette piste. Le bloc « changer de branche » ne signale plus que les branches incomplètes tant que le suivi est suspendu ; l'onglet Manques est conservé.

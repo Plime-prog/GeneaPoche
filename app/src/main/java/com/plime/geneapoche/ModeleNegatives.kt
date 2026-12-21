@@ -15,6 +15,8 @@ class ModeleNegatives(private val ctx: Context?) {
     // v0.206 : conversions d'anciennes communes saisies par l'utilisateur (avec leur source).
     val anciennes = mutableStateListOf<ConversionCommune>()
     // v0.207 : suivi local des ouvertures et modifications de fiches (fonction anti-routine du Journal).
+    // v0.209 : blocs libres du menu Journal > En cours.
+    val blocsEnCours = mutableStateListOf<BlocEnCours>()
     private var suivi: SuiviActivite? = null
     val activite: SuiviActivite get() = suivi ?: SuiviActivite.VIDE
     private var derniereEcritureActivite = 0L
@@ -29,13 +31,14 @@ class ModeleNegatives(private val ctx: Context?) {
         liste.clear(); liste.addAll(RegistreNegatif.depuisJson(json))
         archives.clear(); archives.putAll(RegistreNegatif.archivesDepuisJson(json))
         anciennes.clear(); anciennes.addAll(RegistreNegatif.anciennesDepuisJson(json))
+        blocsEnCours.clear(); blocsEnCours.addAll(RegistreNegatif.blocsDepuisJson(json))
         if (SUIVI_ACTIVITE_ACTIF) suivi = RegistreNegatif.activiteDepuisJson(json)
         pret = true
     }
 
-    fun vider() { pret = false; liste.clear(); archives.clear(); anciennes.clear(); suivi = null }
+    fun vider() { pret = false; liste.clear(); archives.clear(); anciennes.clear(); blocsEnCours.clear(); suivi = null }
 
-    fun versJson(): String = RegistreNegatif.versJson(liste.toList(), archives.toMap(), anciennes.toList(), if (SUIVI_ACTIVITE_ACTIF) activite else SuiviActivite.VIDE)
+    fun versJson(): String = RegistreNegatif.versJson(liste.toList(), archives.toMap(), anciennes.toList(), if (SUIVI_ACTIVITE_ACTIF) activite else SuiviActivite.VIDE, blocsEnCours.toList())
 
     private fun sauver() {
         if (ctx != null && pret) Stockage.sauverNegatives(ctx, versJson())
@@ -82,6 +85,17 @@ class ModeleNegatives(private val ctx: Context?) {
         }
     }
 
+    // Cree ou remplace un bloc libre (meme identifiant) et enregistre.
+    fun definirBloc(b: BlocEnCours) {
+        val i = blocsEnCours.indexOfFirst { it.id == b.id }
+        if (i >= 0) blocsEnCours[i] = b else blocsEnCours.add(b)
+        sauver()
+    }
+
+    fun supprimerBloc(id: Long) {
+        if (blocsEnCours.removeAll { it.id == id }) sauver()
+    }
+
     fun supprimer(id: Long) {
         if (liste.removeAll { it.id == id }) sauver()
     }
@@ -94,6 +108,8 @@ class ModeleNegatives(private val ctx: Context?) {
         archives.clear(); archives.putAll(a)
         val ac = AnciennesCommunes.fusionner(anciennes.toList(), RegistreNegatif.anciennesDepuisJson(json))
         anciennes.clear(); anciennes.addAll(ac)
+        val bf = BlocsEnCours.fusionner(blocsEnCours.toList(), RegistreNegatif.blocsDepuisJson(json))
+        blocsEnCours.clear(); blocsEnCours.addAll(bf)
         if (SUIVI_ACTIVITE_ACTIF) suivi = activite.fusionner(RegistreNegatif.activiteDepuisJson(json))
         sauver()
     }

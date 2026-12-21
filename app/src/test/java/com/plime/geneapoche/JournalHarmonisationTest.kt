@@ -39,14 +39,14 @@ class JournalHarmonisationTest {
         assertEquals(listOf(10L), g[4].taches.map { it.id })
     }
 
-    @Test fun prioriteParDefautActesEtSosas() {
-        assertEquals(1, prioriteParDefaut(libre(1), "naissance_acte"))
-        assertEquals(1, prioriteParDefaut(libre(1), "deces_enreg"))
+    @Test fun prioriteParDefautSelonLeRang() {
+        // v0.209 : Sosa haute, lateraux normale, autres basse (quelle que soit la recherche).
+        assertEquals(3, prioriteParDefaut(libre(1), "naissance_acte"))
         assertEquals(1, prioriteParDefaut(sosa(2, "6"), "pere"))
         assertEquals(1, prioriteParDefaut(sosa(2, "6"), "naissance_date"))
-        assertEquals(2, prioriteParDefaut(libre(3), "pere"))
+        assertEquals(3, prioriteParDefaut(libre(3), "pere"))
         assertEquals(2, prioriteParDefaut(lateral(4), "mariage_lieu"))
-        assertEquals(2, prioriteParDefaut(null, "conjoint"))
+        assertEquals(3, prioriteParDefaut(null, "conjoint"))
     }
 
     @Test fun miseANiveauUniqueNeTouchePasLesChoix() {
@@ -57,8 +57,8 @@ class JournalHarmonisationTest {
         val d = piste(4, 1, "mere").also { it.priorite = 3 }
         val e = piste(5, 1, "enfants").also { it.enCours = "note" }
         val n = appliquerPrioritesParDefaut(listOf(a, b, c, d, e), ps)
-        assertEquals(2, n)
-        assertEquals(1, a.priorite); assertEquals(1, b.priorite)
+        assertEquals(1, n)
+        assertEquals(1, a.priorite); assertEquals(2, b.priorite)
         assertEquals(2, c.priorite); assertEquals(3, d.priorite); assertEquals(2, e.priorite)
     }
 

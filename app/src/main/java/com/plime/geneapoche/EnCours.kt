@@ -1,0 +1,167 @@
+package com.plime.geneapoche
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+import org.json.JSONArray
+import org.json.JSONObject
+
+// v0.209 : Journal > « En cours ». Deux sortes de blocs :
+//  - les recherches dont le statut est « En cours » (leur statut et leur presence ici sont une seule et meme chose) ;
+//  - des blocs de saisie LIBRES (texte + une ou plusieurs personnes existantes, dont le nom ouvre la fiche).
+// Les blocs libres sont conserves dans le fichier chiffre du registre (cle `encours`), donc dans le .gpbak.
+
+class BlocEnCours(val id: Long, val texte: String, val personnes: List<Long>)
+
+object BlocsEnCours {
+    fun versJson(l: Collection<BlocEnCours>): JSONArray {
+        val a = JSONArray()
+        l.forEach { b ->
+            val p = JSONArray(); b.personnes.forEach { p.put(it) }
+            a.put(JSONObject().put("id", b.id).put("texte", b.texte).put("personnes", p))
+        }
+        return a
+    }
+
+    fun depuisJson(a: JSONArray?): List<BlocEnCours> {
+        if (a == null) return emptyList()
+        val res = ArrayList<BlocEnCours>()
+        for (i in 0 until a.length()) {
+            val o = a.optJSONObject(i) ?: continue
+            val ids = ArrayList<Long>()
+            val p = o.optJSONArray("personnes")
+            if (p != null) for (k in 0 until p.length()) ids.add(p.optLong(k))
+            res.add(BlocEnCours(o.optLong("id"), o.optString("texte"), ids.distinct()))
+        }
+        return res
+    }
+
+    fun fusionner(base: List<BlocEnCours>, importes: List<BlocEnCours>): List<BlocEnCours> {
+        val res = base.toMutableList()
+        importes.forEach { b -> if (res.none { it.id == b.id }) res.add(b) }
+        return res
+    }
+
+    fun nouvelId(l: Collection<BlocEnCours>): Long = (l.maxOfOrNull { it.id } ?: 0L) + 1L
+}
+
+// Recherches affichees dans « En cours » : ouvertes et au statut « E ».
+fun recherchesEnCours(pistes: List<Piste>): List<Piste> = pistes.filter { !it.faite && it.statut == "E" }
+
+// Recherches que l'on peut ajouter a « En cours » : ouvertes, ni deja en cours, ni suspendues.
+fun recherchesAjoutables(pistes: List<Piste>): List<Piste> = pistes.filter { !it.faite && it.statut != "E" && it.statut != "S" }
+
+@Composable
+fun EcranEnCours(
+    pistes: List<Piste>,
+    personnes: List<Personne>,
+    tickPistes: Int,
+    onOuvrirPersonne: (Long) -> Unit,
+    onModifier: (Piste) -> Unit,
+    onSauver: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val modele = LocalModeleNegatives.current
+    var ajoutRecherche by remember { mutableStateOf(false) }
+    Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
+        val enCours = recherchesEnCours(pistes)
+        Text("Recherches en cours (" + enCours.size + ")", fontWeight = FontWeight.Bold, color = CouleurVertFonce, modifier = Modifier.padding(top = 6.dp))
+        Text("Toute recherche au statut « En cours » figure ici, et toute recherche ajoutée ici passe au statut « En cours ».", fontSize = 11.sp, color = GrisManquant)
+        if (enCours.isEmpty()) Text("Aucune recherche en cours.", Modifier.padding(vertical = 6.dp), color = GrisManquant)
+        enCours.forEach { ps -> LigneTache(ps, personnes, tickPistes) { onModifier(it) } }
+        TextButton(onClick = { ajoutRecherche = true }) { Text("+ Recherche existante") }
+
+        Text("Blocs libres", fontWeight = FontWeight.Bold, color = CouleurVertFonce, modifier = Modifier.padding(top = 12.dp))
+        if (modele == null) {
+            Text("Disponibles une fois l'application déverrouillée.", color = GrisManquant)
+        } else {
+            modele.blocsEnCours.toList().forEach { b -> key(b.id) { BlocLibre(b, personnes, modele, onOuvrirPersonne) } }
+            TextButton(onClick = { modele.definirBloc(BlocEnCours(BlocsEnCours.nouvelId(modele.blocsEnCours), "", emptyList())) }) { Text("+ Bloc libre") }
+        }
+        androidx.compose.foundation.layout.Spacer(Modifier.heightIn(min = 24.dp))
+    }
+    if (ajoutRecherche) {
+        val dispo = recherchesAjoutables(pistes)
+        AlertDialog(
+            onDismissRequest = { ajoutRecherche = false },
+            title = { Text("Mettre une recherche « En cours »") },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    if (dispo.isEmpty()) Text("Aucune autre recherche ouverte.")
+                    dispo.take(60).forEach { ps ->
+                        val p = personneParId(personnes, ps.personneId)
+                        Text(
+                            (p?.titre() ?: "?") + " — " + textePisteActuel(ps, personnes),
+                            Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { ps.statut = "E"; onSauver(); ajoutRecherche = false }.padding(vertical = 8.dp),
+                            fontSize = 13.sp
+                        )
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { ajoutRecherche = false }) { Text("Fermer") } }
+        )
+    }
+}
+
+@Composable
+private fun BlocLibre(b: BlocEnCours, personnes: List<Personne>, modele: ModeleNegatives, onOuvrirPersonne: (Long) -> Unit) {
+    var texte by remember(b.id) { mutableStateOf(b.texte) }
+    var choix by remember { mutableStateOf(false) }
+    // Enregistrement differe : pas d'ecriture a chaque lettre.
+    LaunchedEffect(texte) {
+        if (texte != b.texte) { delay(700); modele.definirBloc(BlocEnCours(b.id, texte, b.personnes)) }
+    }
+    Card(
+        Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, CouleurBordVert)
+    ) {
+        Column(Modifier.fillMaxWidth().padding(10.dp)) {
+            OutlinedTextField(texte, { texte = it }, modifier = Modifier.fillMaxWidth(), minLines = 2, label = { Text("Saisie libre") })
+            b.personnes.forEach { id ->
+                val p = personneParId(personnes, id)
+                Text(
+                    if (p != null) (p.numeroAffiche().let { if (it.isNotEmpty()) "$it · " else "" }) + p.titre() else "Personne supprimée",
+                    Modifier.fillMaxWidth().heightIn(min = 40.dp).clickable(enabled = p != null) { onOuvrirPersonne(id) }.padding(vertical = 8.dp),
+                    color = if (p != null) CouleurVertFonce else GrisManquant,
+                    textDecoration = if (p != null) TextDecoration.Underline else null, fontSize = 14.sp
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(onClick = { choix = true }) { Text("+ Personne existante", fontSize = 12.sp) }
+                TextButton(onClick = { modele.supprimerBloc(b.id) }) { Text("Supprimer le bloc", fontSize = 12.sp) }
+            }
+        }
+    }
+    if (choix) ChoixPersonneTableau(personnes, { x ->
+        if (x.id !in b.personnes) modele.definirBloc(BlocEnCours(b.id, texte, b.personnes + x.id))
+        choix = false
+    }) { choix = false }
+}

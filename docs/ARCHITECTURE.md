@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 21 décembre 2026 (v0.208). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 21 décembre 2026 (v0.209). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (97 fichiers, ~28 000 lignes) ; tests JVM dans `app/src/test/…` (81 fichiers, 632 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (98 fichiers, ~28 300 lignes) ; tests JVM dans `app/src/test/…` (82 fichiers, 637 tests).
 
 ## Couches
 
@@ -55,6 +55,11 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.209
+
+- `EnCours.kt` : `BlocEnCours`, `BlocsEnCours` (JSON, fusion), `recherchesEnCours`, `recherchesAjoutables`, écran `EcranEnCours` (vue 9 du Journal). Blocs stockés dans `ModeleNegatives.blocsEnCours` (clé JSON `encours` du registre, donc dans `.gpbak`).
+- `Taches.kt` : statut « S » (Suspendue), `prioriteSelonRang`, `appliquerPrioritesSelonRang` (bascule unique, drapeau `prioritesRangMigrees`), `limiterParGeneration` (5 du jour).
 
 ## Ajouts v0.208
 
