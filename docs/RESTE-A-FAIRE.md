@@ -4,7 +4,7 @@
 
 ## État en une phrase
 
-**Versions stabilisées : v0.181 (Journal harmonisé), v0.182 (changement de PIN sans gel) et v0.183 (dépendances à jour), confirmées sur le téléphone (10 et 11 décembre 2026). Les v0.184 à v0.186 sont à essayer (v0.184 : mot recopié après « Entrée » confirmé corrigé ; v0.185 : bases > 1 000 personnes confirmées), puis les v0.190 à v0.198 (blocs Geneanet et Observations, PDF hors réseau, alerte d’erreur, états « Sans alliance » / « Sans postérité » fiabilisés), puis les v0.199 et v0.200 (registre des recherches négatives, tableau de bord des recherches), **testées et approuvées sur le téléphone (18 décembre 2026)**, puis les v0.201 à v0.207 (les retouches du système de recherche annoncées le 18 décembre : tableau de synthèse et 5 du jour refondues, Notes passées dans Sources, Outils > Archives, communes anciennes et « Étranger », onglet Manques, « changer de branche »), **à essayer sur le téléphone** ; la v0.208 (correctif de diagnostic de l’arrêt au démarrage de la v0.207 : suivi d’activité suspendu, trace affichée au lancement suivant) **est la version à installer**. En cours : **v0.209**.** Tout nouveau chantier part de la v0.182 ; la v0.181 est la version de repli. 637 tests JVM (82 fichiers), CI verte, aucune permission INTERNET (seule permission : `USE_BIOMETRIC`).
+**Versions stabilisées : v0.181 (Journal harmonisé), v0.182 (changement de PIN sans gel) et v0.183 (dépendances à jour), confirmées sur le téléphone (10 et 11 décembre 2026). Les v0.184 à v0.186 sont à essayer (v0.184 : mot recopié après « Entrée » confirmé corrigé ; v0.185 : bases > 1 000 personnes confirmées), puis les v0.190 à v0.198 (blocs Geneanet et Observations, PDF hors réseau, alerte d’erreur, états « Sans alliance » / « Sans postérité » fiabilisés), puis les v0.199 et v0.200 (registre des recherches négatives, tableau de bord des recherches), **testées et approuvées sur le téléphone (18 décembre 2026)**, puis les v0.201 à v0.207 (les retouches du système de recherche annoncées le 18 décembre : tableau de synthèse et 5 du jour refondues, Notes passées dans Sources, Outils > Archives, communes anciennes et « Étranger », onglet Manques, « changer de branche »), **à essayer sur le téléphone** ; la v0.208 (correctif de diagnostic de l’arrêt au démarrage de la v0.207 : suivi d’activité suspendu, trace affichée au lancement suivant), **testée, approuvée et stabilisée (21 décembre 2026)**. En cours : **v0.209**.** Tout nouveau chantier part de la v0.182 ; la v0.181 est la version de repli. 637 tests JVM (82 fichiers), CI verte, aucune permission INTERNET (seule permission : `USE_BIOMETRIC`).
 
 ## 1. Confirmé sur le téléphone (Samsung SM-A325F)
 
@@ -17,6 +17,7 @@
 | 10 décembre | **Journal harmonisé (v0.181)** : « Recherches harmonisées, OK » ; version stabilisée |
 | 10 décembre | **changement de PIN sans gel (v0.182)** : « La correction du code PIN fonctionne » |
 | 11 décembre | **v0.183 (dépendances à jour)** : stabilisée |
+| 21 décembre | **v0.208** (correctif de démarrage) : testée, approuvée et **stabilisée** |
 | 18 décembre | **v0.199 et v0.200** (registre des recherches négatives, tableau de bord) : testées et approuvées |
 
 Tout le reste (performances, gels de la v0.160 à la v0.174) reste **vérifié par la CI et l'émulateur seulement**, pas mesuré sur le téléphone (voir 5).
