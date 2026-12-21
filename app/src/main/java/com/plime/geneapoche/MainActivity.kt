@@ -119,6 +119,7 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         Incidents.installer(this)
+        Incidents.afficherAuDemarrage(this) // v0.208 : trace de l'arret precedent
         DiagnosticBlocage.lireHistoriqueAnr(this)
         DiagnosticBlocage.demarrerSentinelle(this)
         // G3-03 : affichage bord a bord ; les ecrans gerent les marges

@@ -1,4 +1,4 @@
-# Reste à faire — état au 20 décembre 2026 (v0.207 : Manques, anti-routine)
+# Reste à faire — état au 20 décembre 2026 (v0.208 : correctif de démarrage)
 
 *Récapitulatif honnête : ce qui est fait, ce qui reste, ce qui n'est pas vérifié. Mis à jour à chaque version. Révision complète du 10 décembre 2026 (code, CHANGELOG, documents, dépôt comparés un à un).*
 

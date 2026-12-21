@@ -57,6 +57,31 @@ object Incidents {
         }
     }
 
+    // v0.208 : si l'application s'est arretee brutalement la fois precedente, la trace locale (sans aucune
+    // donnee genealogique) s'affiche des le demarrage, avec un bouton pour la COPIER et la transmettre.
+    fun afficherAuDemarrage(activite: android.app.Activity) {
+        try {
+            val trace = lire(activite) ?: return
+            val texte = android.widget.TextView(activite).apply {
+                text = trace.take(3500)
+                textSize = 10f
+                setTextIsSelectable(true)
+                setPadding(32, 16, 32, 16)
+            }
+            val defile = android.widget.ScrollView(activite).apply { addView(texte) }
+            android.app.AlertDialog.Builder(activite)
+                .setTitle("L'application s'est arrêtée la dernière fois")
+                .setView(defile)
+                .setPositiveButton("Copier la trace") { _, _ ->
+                    val cm = activite.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("trace", trace))
+                }
+                .setNegativeButton("Fermer et effacer") { _, _ -> effacer(activite) }
+                .show()
+        } catch (e: Throwable) {
+        }
+    }
+
     fun lire(ctx: Context): String? = try {
         val f = java.io.File(ctx.filesDir, NOM)
         if (f.exists()) f.readText() else null

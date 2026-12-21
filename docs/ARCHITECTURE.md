@@ -1,6 +1,6 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 20 décembre 2026 (v0.207). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 20 décembre 2026 (v0.208). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
@@ -55,6 +55,10 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.208
+
+- `Activite.kt` : drapeau `SUIVI_ACTIVITE_ACTIF` (désactivé) ; `ModeleNegatives.suivi` nul tant qu'il est désactivé ; `Incidents.afficherAuDemarrage` (boîte de dialogue native avec la trace de l'arrêt précédent, appelée au début de `MainActivity.onCreate`).
 
 ## Ajouts v0.207
 
