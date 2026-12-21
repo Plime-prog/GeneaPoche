@@ -27,7 +27,7 @@ class Revue209Test {
         val ps = listOf(sosa(1, "3"), lateral(2), libre(3))
         assertEquals(1, prioriteSelonRang(ps[0])); assertEquals(2, prioriteSelonRang(ps[1])); assertEquals(3, prioriteSelonRang(ps[2]))
         val l = listOf(piste(1, 1), piste(2, 2), piste(3, 3), piste(4, 1).also { it.faite = true })
-        assertEquals(3, appliquerPrioritesSelonRang(l, ps)) // la recherche faite n'est pas touchee
+        assertEquals(2, appliquerPrioritesSelonRang(l, ps)) // seules les priorites changees sont comptees ; la recherche faite n est pas touchee
         assertEquals(listOf(1, 2, 3, 2), l.map { it.priorite })
         assertEquals(0, appliquerPrioritesSelonRang(l, ps))
     }
