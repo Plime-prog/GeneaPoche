@@ -1,5 +1,10 @@
 # Historique des versions
 
+## v0.208 — Correctif : arrêt au démarrage de la v0.207 (version de diagnostic)
+
+- **Arrêt au démarrage de la v0.207** (APK release, certains téléphones) : le suivi local des ouvertures de fiches, ajouté en v0.207 et seul changement exécuté dès le démarrage, est **suspendu** (`SUIVI_ACTIVITE_ACTIF = false`) pour écarter cette piste. Le bloc « changer de branche » ne signale plus que les branches incomplètes tant que le suivi est suspendu ; l'onglet Manques est conservé.
+- **Trace au démarrage** : si l'application s'est arrêtée brutalement, la trace locale (sans aucune donnée généalogique) s'affiche au lancement suivant avec un bouton « Copier la trace », pour identifier la cause exacte.
+
 ## v0.207 — Onglet Manques, fonction anti-routine
 
 - **Fiche > Manques** : nouvel onglet qui recense, par rubrique (identité, naissance, filiation, union, enfants, décès, profession, sources), tout ce qui manque sur la personne, avec une jauge de complétude et le nombre de manques dans l'onglet.

@@ -7,6 +7,10 @@ import org.json.JSONObject
 // le Journal propose de changer de branche (peu consultee, beaucoup de manques, abandonnee).
 // Rien ne quitte l'appareil ; le suivi est conserve dans le fichier chiffre `negatives.bin` (donc dans le .gpbak).
 
+// v0.208 : le suivi des ouvertures est SUSPENDU (arret au demarrage de la v0.207 sur certains telephones, cause en cours
+// d'identification) ; les branches ne signalent alors que les manques. Remettre a true une fois la cause corrigee.
+const val SUIVI_ACTIVITE_ACTIF = false
+
 class ActivitePersonne(val derniere: Long, val nb: Int)
 
 class SuiviActivite(val depuis: Long, val parPersonne: Map<Long, ActivitePersonne>) {
