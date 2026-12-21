@@ -665,7 +665,7 @@ fun EcranJournal(
     val nbToutes = parCategorie.values.sumOf { it.size }
     // v0.181 : les « 5 du jour » ne retiennent ni recherche d'ascendants ni personne sans numero.
     val ouvertesCinq = if (vueJournal == 3) remember(empreinte, empreintePistes) {
-        ouvertes.filter { eligibleCinqDuJour(it, personnes) }
+        limiterParGeneration(ouvertes.filter { eligibleCinqDuJour(it, personnes) }, personnes)
     } else emptyList()
     // v0.167 : meme memorise, mais calcule HORS du fil principal (premier calcul de plusieurs
     // secondes sur un telephone avec 5 000 personnes) ; la synthese affiche « Calcul en cours »
@@ -747,6 +747,7 @@ fun EcranJournal(
     ) {
         FilterChip(selected = vueJournal == 0, onClick = { onVueJournal(0) }, label = { Text("Synth\u00E8se") })
         FilterChip(selected = vueJournal == 1 || vueJournal == 3 || vueJournal == 4 || vueJournal == 7, onClick = { onVueJournal(3) }, label = { Text("Recherches") })
+        FilterChip(selected = vueJournal == 9, onClick = { onVueJournal(9) }, label = { Text("En cours") })
         FilterChip(selected = vueJournal == 2, onClick = { onVueJournal(2) }, label = { Text("Stat.") })
     }
     // v0.156 : "5 du jour" et "Manques" sont des sous-vues de Recherches.
@@ -762,6 +763,13 @@ fun EcranJournal(
             FilterChip(selected = vueJournal == 7, onClick = { onVueJournal(7) }, label = { Text("N\u00E9gatives", maxLines = 1, softWrap = false) })
         }
     }
+    if (vueJournal == 9) {
+        EcranEnCours(
+            pistes = pistes, personnes = personnes, tickPistes = tickPistes,
+            onOuvrirPersonne = onOuvrirPersonne, onModifier = { tacheEditee = it }, onSauver = onSauver,
+            modifier = Modifier.weight(1f)
+        )
+    } else
     if (vueJournal == 7) {
         val modeleNeg = LocalModeleNegatives.current
         Column(Modifier.weight(1f)) {

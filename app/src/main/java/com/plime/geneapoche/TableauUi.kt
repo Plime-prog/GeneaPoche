@@ -237,7 +237,7 @@ private fun couleurResultat(r: String): Color = when (r) { "+" -> CouleurVertFon
 
 
 @Composable
-private fun ChoixPersonneTableau(personnes: List<Personne>, onChoisir: (Personne) -> Unit, onFermer: () -> Unit) {
+fun ChoixPersonneTableau(personnes: List<Personne>, onChoisir: (Personne) -> Unit, onFermer: () -> Unit) {
     var q by remember { mutableStateOf("") }
     val cles = remember(personnes.size) { personnes.map { it to RegistreNegatif.communeNormalisee(it.titre()) } }
     val t = RegistreNegatif.communeNormalisee(q)

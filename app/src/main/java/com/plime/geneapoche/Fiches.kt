@@ -347,7 +347,7 @@ fun EcranPersonne(
                 selected = ongletFiche == 2, onClick = { ongletFiche = 2 },
                 text = {
                     val nbPistes = pistes.count { it.personneId == p.id && !it.faite }
-                    Text("Recherches" + (if (nbPistes > 0) " (" + nbPistes.toString() + ")" else ""))
+                    Text("Synth\u00E8se" + (if (nbPistes > 0) " (" + nbPistes.toString() + ")" else ""))
                 }
             )
             Tab(

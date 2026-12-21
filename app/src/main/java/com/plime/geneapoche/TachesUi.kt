@@ -52,6 +52,7 @@ fun couleurPriorite(p: Int): Color = when (p) {
 fun couleurStatut(s: String): Color = when (s) {
     "E" -> Color(0xFF1B6E3C)
     "B" -> Color(0xFF6B4EA0)
+    "S" -> Color(0xFF757575)
     else -> Color(0xFF2F6DA8)
 }
 
@@ -61,7 +62,8 @@ fun Epingle(couleur: Color, taille: androidx.compose.ui.unit.Dp = 12.dp) {
     androidx.compose.foundation.Canvas(Modifier.size(taille)) {
         val w = size.width
         val h = size.height
-        drawLine(couleur, androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.45f), androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.98f), strokeWidth = w * 0.14f)
+        // v0.209 : la couleur n'est que dans la TETE ; l'aiguille est gris fonce.
+        drawLine(Color(0xFF616161), androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.45f), androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.98f), strokeWidth = w * 0.14f)
         drawCircle(couleur, radius = w * 0.32f, center = androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.32f))
     }
 }

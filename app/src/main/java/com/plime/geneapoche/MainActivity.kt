@@ -366,6 +366,11 @@ fun AppEcran(
             appliquerPrioritesParDefaut(pistes, personnes)
             Stockage.marquerPrioritesMigrees(ctx)
         }
+        // v0.209 : bascule unique de toutes les priorites selon le rang (Sosa haute, lateraux normale, autres basse).
+        if (personnesTouchees == null && !Stockage.prioritesRangMigrees(ctx)) {
+            appliquerPrioritesSelonRang(pistes, personnes)
+            Stockage.marquerPrioritesRangMigrees(ctx)
+        }
     }
 
     // G\u00E9n\u00E9aPoche 12 (12.1) : sauvegarde automatique. La copie .gpbak
