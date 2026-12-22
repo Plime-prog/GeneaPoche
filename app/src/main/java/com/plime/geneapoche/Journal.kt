@@ -664,9 +664,11 @@ fun EcranJournal(
     } else emptyList()
     val nbToutes = parCategorie.values.sumOf { it.size }
     // v0.181 : les « 5 du jour » ne retiennent ni recherche d'ascendants ni personne sans numero.
-    val ouvertesCinq = if (vueJournal == 3) remember(empreinte, empreintePistes) {
-        limiterParGeneration(ouvertes.filter { eligibleCinqDuJour(it, personnes) }, personnes)
+    // v0.210 : generations 1 a 3 tant qu'elles fournissent au moins 4 recherches, sinon on monte (4 + 1 observation = 5).
+    val eligiblesCinq = if (vueJournal == 3) remember(empreinte, empreintePistes) {
+        ouvertes.filter { eligibleCinqDuJour(it, personnes) }
     } else emptyList()
+    val ouvertesCinq = if (vueJournal == 3) remember(eligiblesCinq) { limiterParGeneration(eligiblesCinq, personnes, 2, 4) } else emptyList()
     // v0.167 : meme memorise, mais calcule HORS du fil principal (premier calcul de plusieurs
     // secondes sur un telephone avec 5 000 personnes) ; la synthese affiche « Calcul en cours »
     // jusqu'au resultat. Une erreur de concurrence (fiche modifiee pendant le calcul) donne un
@@ -699,11 +701,11 @@ fun EcranJournal(
     // v0.204 : UNE observation Geneanet du jour (les autres : 4 recherches) ; convertie en recherche, elle ne revient plus.
     // v0.203 : 5 observations Geneanet pour les « 5 du jour » (calcul hors du fil principal).
     val obsDuJour: List<Pair<Long, String>> = if (vueJournal == 3) {
-        val dejaConverties = remember(pistes.size, tickPistes) { pistes.filter { it.categorie.startsWith("obs:") }.map { it.texte }.toSet() }
+        val dejaConverties = remember(pistes.size, tickPistes) { pistes.filter { it.categorie.startsWith("obs:") }.map { it.personneId to it.texte }.toSet() }
         produceState<List<Pair<Long, String>>>(emptyList(), empreinte, rafraichir, jourDiag, tirageAutres, dejaConverties) {
             value = withContext(Dispatchers.Default) {
                 try {
-                    val toutes = toutesObservationsGeneanet(personnes).filter { it.second !in dejaConverties }
+                    val toutes = toutesObservationsGeneanet(personnes).filter { (it.first to it.second) !in dejaConverties }
                     if (toutes.isEmpty()) emptyList()
                     else listOf(toutes[Math.floorMod(jourDiag.hashCode() + tirageAutres, toutes.size)])
                 } catch (e: Exception) { emptyList() }
@@ -726,7 +728,7 @@ fun EcranJournal(
     val obsGeneanet: List<Pair<Long, String>> = if (vueSynthese) {
         produceState<List<Pair<Long, String>>>(emptyList(), empreinte, rafraichir, jourDiag) {
             value = withContext(Dispatchers.Default) { try { toutesObservationsGeneanet(personnes) } catch (e: Exception) { emptyList() } }
-        }.value.filter { o -> pistes.none { it.categorie.startsWith("obs:") && it.texte == o.second } }
+        }.value.filter { o -> pistes.none { it.categorie.startsWith("obs:") && it.texte == o.second && it.personneId == o.first } }
     } else emptyList()
     // GeneaPoche 12 : BUG CORRIGE - les identites non certifiees comptaient
     // AUSSI dans l'encadre : il ne doit pas disparaitre tant qu'il reste
@@ -819,7 +821,9 @@ fun EcranJournal(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = {
                     val j = jourLocal()
-                    val n = autresRecherches(ouvertesCinq, j, selection)
+                    // v0.210 : 5 NOUVELLES recherches : la generation s'elargit si les autres manquent.
+                    val reserve = limiterParGeneration(eligiblesCinq, personnes, 2, 4, selection.toSet())
+                    val n = autresRecherches(reserve, j, selection)
                     Stockage.sauverAutresRecherches(ctxJour, j, n)
                     tirageAutres++
                 }, Modifier.size(30.dp)) {
@@ -973,8 +977,7 @@ fun EcranJournal(
                     border = BorderStroke(1.dp, CouleurBordVert)
                 ) {
                     Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                        Text("Et si vous changiez de branche ?", fontWeight = FontWeight.Bold, color = CouleurVertFonce)
-                        Text("Pour éviter la routine, une de ces branches est proposée chaque jour dans « 5 du jour ».", fontSize = 11.sp, color = GrisManquant)
+                        Text("Changement de branche", fontWeight = FontWeight.Bold, color = CouleurVertFonce)
                         suggBranches.forEach { s ->
                             Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
@@ -989,11 +992,28 @@ fun EcranJournal(
             }
         }
         if (vueSynthese && obsGeneanet.isNotEmpty()) {
-            item {
-                Text(
-                    "Observations Geneanet : " + obsGeneanet.size + (if (obsGeneanet.size > 1) " (dans les fiches et « 5 du jour »)" else " (dans la fiche et « 5 du jour »)"),
-                    Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.Bold, color = CouleurVertFonce
-                )
+            item(key = "obs-geneanet") {
+                // v0.210 : un bloc, avec le nombre d'observations et le nombre de personnes concernees.
+                val nbPers = obsGeneanet.map { it.first }.distinct().size
+                Card(
+                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    border = BorderStroke(1.dp, CouleurBordVert)
+                ) {
+                    Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Observations Geneanet", fontWeight = FontWeight.Bold, color = CouleurVertFonce)
+                            Text(
+                                nbPers.toString() + (if (nbPers > 1) " personnes concernées" else " personne concernée"),
+                                fontSize = 12.sp, color = GrisManquant
+                            )
+                        }
+                        Text(
+                            obsGeneanet.size.toString(), fontSize = 12.sp, color = Color.White, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.background(CouleurVertFonce, RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 1.dp)
+                        )
+                    }
+                }
             }
         }
         if (diagnostic) {
@@ -1235,7 +1255,7 @@ fun EcranJournal(
             val jour = jourLocal()
             // v0.207 : une recherche d'une branche a secouer (peu consultee, incomplete, abandonnee) passe en tete.
             val brancheJour = rechercheDeBranchePourLeJour(suggBranches, ouvertesCinq, personnes, jour)
-            val cinq = (listOfNotNull(brancheJour?.second) + ouvertesCinq.filter { it.id in selection && it.id != brancheJour?.second?.id }).take(4) // 4 recherches + 1 observation
+            val cinq = (listOfNotNull(brancheJour?.second) + eligiblesCinq.filter { it.id in selection && it.id != brancheJour?.second?.id }).take(4) // 4 recherches + 1 observation
             item {
                 Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
                     Text("Les 5 du jour", fontWeight = FontWeight.Bold, color = CouleurVertFonce)

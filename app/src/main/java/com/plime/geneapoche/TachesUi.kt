@@ -59,12 +59,13 @@ fun couleurStatut(s: String): Color = when (s) {
 // v0.204 : epingle de couleur (statut et priorite), identique partout dans l'application.
 @Composable
 fun Epingle(couleur: Color, taille: androidx.compose.ui.unit.Dp = 12.dp) {
-    androidx.compose.foundation.Canvas(Modifier.size(taille)) {
+    // v0.210 : epingle plus haute et plus fine ; la couleur n'est que dans la TETE (fin contour gris).
+    androidx.compose.foundation.Canvas(Modifier.size(width = taille * 0.7f, height = taille * 1.3f)) {
         val w = size.width
         val h = size.height
-        // v0.209 : la couleur n'est que dans la TETE ; l'aiguille est gris fonce.
-        drawLine(Color(0xFF616161), androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.45f), androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.98f), strokeWidth = w * 0.14f)
-        drawCircle(couleur, radius = w * 0.32f, center = androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.32f))
+        drawLine(Color(0xFF616161), androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.3f), androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.98f), strokeWidth = w * 0.09f)
+        drawCircle(couleur, radius = w * 0.4f, center = androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.2f))
+        drawCircle(Color(0xFF616161), radius = w * 0.4f, center = androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.2f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = w * 0.05f))
     }
 }
 

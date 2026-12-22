@@ -86,7 +86,7 @@ fun selectionDuJour(
  */
 fun autresRecherches(ouvertes: List<Piste>, jour: Long, actuelles: List<Long>): List<Long> {
     val autres = ouvertes.filter { it.id !in actuelles }
-    val base = if (autres.size >= 5) autres else ouvertes
+    val base = if (autres.size >= 4) autres else ouvertes
     val graine = jour * 31L + actuelles.sum() + 7L
     return cinqDuJour(base, graine).map { it.id }
 }

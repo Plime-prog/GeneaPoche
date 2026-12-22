@@ -1,5 +1,16 @@
 # Historique des versions
 
+## v0.210 — Fiche « Recherches » avec provenance, identifiant unique, 5 du jour complété
+
+- **Fiche > Recherches** (remplace « Synthèse » et « Manques », réunis sur un seul onglet) : le tableau en colonnes est supprimé. Chaque élément (identité, naissance, baptême, mariages, enfants, décès, sépulture…) est une carte indiquant sa **provenance** : **✔ Prouvé** dès qu'un acte ou une source est cité (ou qu'un acte est « enregistré »), **⚠ À prouver** pour toute information déduite, recopiée de Geneanet, créée depuis un autre acte ou saisie sans source, **○ Manquant** sinon. Les dates approximatives ou incomplètes sont signalées « à corriger ». Toucher une carte ouvre la saisie de la recherche (inchangée). Le bloc « À compléter » (ex-Manques) est dessous.
+- **Identifiant interne unique** (NOM-PRÉNOMS-ANNÉE DE NAISSANCE) affiché sur l'onglet, avec alerte si une autre fiche porte le même (doublon possible). Il se déduit de la fiche et n'est pas exporté.
+- **Homonymes** : les observations Geneanet de deux homonymes ne sont plus confondues (déduplication et conversion en recherche par personne ; précision « né(e) en … » ajoutée).
+- **Personnes > Sosa** : regroupement par génération (en-têtes avec le nombre d'ancêtres connus sur le nombre possible).
+- **Journal > Synthèse** : « Changement de branche » (commentaire supprimé) ; « Observations Geneanet » dans un bloc avec le nombre d'observations et de personnes concernées.
+- **5 du jour** : générations 1 à 3 tant qu'elles fournissent 4 recherches, sinon on monte (4 recherches + 1 observation Geneanet = 5) ; l'actualisation donne de nouveau 5 nouvelles recherches (elle élargit la génération si besoin).
+- **En cours** : « Bloc libre » devient « Note » ; le titre (« Saisie libre ») se modifie par appui long.
+- **Épingles** : plus hautes, aiguille fine, couleur dans la tête seulement.
+
 ## v0.209 — Menu « En cours », statut « Suspendue », priorités selon le rang
 
 - **Journal > En cours** (nouveau menu, après Synthèse et Recherches) : les recherches au statut « En cours » y figurent automatiquement, et toute recherche passée « En cours » (ici ou dans sa fenêtre de modification) s'y affiche ; **« + Recherche existante »** en ajoute une (statut « En cours » aussitôt). **Blocs libres** de saisie : texte libre, **« + Personne existante »** (plusieurs possibles), toucher un nom ouvre la fiche. Les blocs sont conservés avec le registre chiffré et la sauvegarde `.gpbak`.

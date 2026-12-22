@@ -705,6 +705,21 @@ fun EcranApplication(
                             resultat.add(pers)
                         }
                         resultat
+                    } else if (triPersonnes == 3 && recherche.isBlank()) {
+                        // v0.210 : Sosa regroupes par GENERATION (en-tete = texte, personnes dessous).
+                        val resultat = mutableListOf<Any>()
+                        val effectifs = entreesFiltrees.map { generationDe(it as Personne) }.groupingBy { it }.eachCount()
+                        var derniere: Int? = -1
+                        entreesFiltrees.forEach { entree ->
+                            val pers = entree as Personne
+                            val g = generationDe(pers)
+                            if (g != derniere && g != null) {
+                                resultat.add(titreGeneration(g) + " : " + (effectifs[g] ?: 0) + " / " + (1L shl g))
+                                derniere = g
+                            }
+                            resultat.add(pers)
+                        }
+                        resultat
                     } else {
                         entreesFiltrees
                     }
@@ -809,6 +824,18 @@ fun EcranApplication(
                                                 .background(MaterialTheme.colorScheme.surfaceVariant)
                                                 .padding(horizontal = 12.dp, vertical = 2.dp),
                                             fontWeight = FontWeight.Bold,
+                                            style = MaterialTheme.typography.titleSmall
+                                        )
+                                    }
+                                    is String -> stickyHeader(key = "gen_" + entree, contentType = "generation") {
+                                        Text(
+                                            entree,
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                                                .padding(horizontal = 12.dp, vertical = 4.dp),
+                                            fontWeight = FontWeight.Bold,
+                                            color = CouleurVertFonce,
                                             style = MaterialTheme.typography.titleSmall
                                         )
                                     }

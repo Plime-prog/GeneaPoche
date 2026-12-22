@@ -75,13 +75,15 @@ fun appliquerPrioritesSelonRang(pistes: List<Piste>, personnes: List<Personne>):
 // v0.209 : « 5 du jour » : on ne propose que les recherches des trois premieres generations (G0 a G2 :
 // de cujus, parents, grands-parents) tant qu'il en reste ; une generation sans recherche ouverte est
 // complete et on monte d'une generation. Sans aucun Sosa, la liste est rendue telle quelle.
-fun limiterParGeneration(pistes: List<Piste>, personnes: List<Personne>, depart: Int = 2): List<Piste> {
+// v0.210 : `minimum` = nombre de recherches (hors `exclure`) qu'il faut pouvoir proposer ; tant qu'il n'est pas
+// atteint on monte d'une generation (les 4 recherches du jour sont ainsi toujours completees).
+fun limiterParGeneration(pistes: List<Piste>, personnes: List<Personne>, depart: Int = 2, minimum: Int = 1, exclure: Set<Long> = emptySet()): List<Piste> {
     val parId = personnes.associateBy { it.id }
     val avecGen = pistes.mapNotNull { ps -> generationDe(parId[ps.personneId])?.let { ps to it } }
     if (avecGen.isEmpty()) return pistes
     val maxG = avecGen.maxOf { it.second }
     var g = depart
-    while (g < maxG && avecGen.none { it.second <= g }) g++
+    while (g < maxG && avecGen.count { it.second <= g && it.first.id !in exclure } < maxOf(1, minimum)) g++
     return avecGen.filter { it.second <= g }.map { it.first }
 }
 
