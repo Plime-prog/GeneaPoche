@@ -1,5 +1,12 @@
 # Historique des versions
 
+## v0.211 — Cercle des Sosa 1 à 15, changement de branche lié, actualisation corrigée
+
+- **Fiche > Recherches > À compléter** : « Acte de naissance non rattaché » n'apparaît plus quand l'acte de naissance est coché « Enregistré » ou quand une citation vise la naissance (avant, seul le type de la source comptait, pas la coche ni la cible de la citation).
+- **Cercle des Sosa 1 à 15** : tant qu'une de ces personnes n'a pas toutes ses informations prouvées (identité, naissance, décès attendu, unions : acte ou source cités), le **changement de branche** et les **5 du jour** restent dans ce cercle.
+- **Changement de branche** : la personne proposée est un Sosa lié du cercle (plus de descendant homonyme, par exemple Sosa 24 pour la branche du Sosa 12) ; le bouton indique le numéro Sosa (« Ouvrir Jean (Sosa 12) »).
+- **5 du jour** : recherches des Sosa 1 à 15 tant que le cercle n'est pas entièrement prouvé ; ensuite on reprend les générations 1 à 4 puis on monte. **Actualisation** : la recherche de branche change maintenant aussi (elle ne restait jamais la même), en plus des autres recherches et de l'observation Geneanet.
+
 ## v0.210 — Fiche « Recherches » avec provenance, identifiant unique, 5 du jour complété
 
 - **Fiche > Recherches** (remplace « Synthèse » et « Manques », réunis sur un seul onglet) : le tableau en colonnes est supprimé. Chaque élément (identité, naissance, baptême, mariages, enfants, décès, sépulture…) est une carte indiquant sa **provenance** : **✔ Prouvé** dès qu'un acte ou une source est cité (ou qu'un acte est « enregistré »), **⚠ À prouver** pour toute information déduite, recopiée de Geneanet, créée depuis un autre acte ou saisie sans source, **○ Manquant** sinon. Les dates approximatives ou incomplètes sont signalées « à corriger ». Toucher une carte ouvre la saisie de la recherche (inchangée). Le bloc « À compléter » (ex-Manques) est dessous.

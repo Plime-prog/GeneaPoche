@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 22 décembre 2026 (v0.210). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 22 décembre 2026 (v0.211). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (100 fichiers, ~28 300 lignes) ; tests JVM dans `app/src/test/…` (83 fichiers, 645 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (101 fichiers, ~28 300 lignes) ; tests JVM dans `app/src/test/…` (84 fichiers, 649 tests).
 
 ## Couches
 
@@ -55,6 +55,10 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.211
+
+- `Cercle.kt` : cercle des Sosa 1 à 15 (`personneProuvee`, `cercleSosaOuvert`, `pistesDuCercle`) ; `Activite.kt` : `suggererBranches(…, sosaMax)` et `rechercheDeBranchePourLeJour(…, tirage, sosaMax)` ; `ManquesFiche.kt` : « Acte de naissance non rattaché » tient compte de la coche « Enregistré » et de la cible des citations.
 
 ## Ajouts v0.210
 

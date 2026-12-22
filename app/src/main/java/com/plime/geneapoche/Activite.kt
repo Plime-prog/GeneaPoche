@@ -100,13 +100,23 @@ fun pourcentManquesBranche(b: Branche): Int {
     return if (attendu == 0) 0 else (manque * 100) / attendu
 }
 
-private fun cibleDeBranche(b: Branche): Personne =
+// v0.211 : avec `sosaMax`, la cible est un Sosa lie du cercle (jamais un descendant lointain homonyme).
+private fun membresDuCercle(b: Branche, sosaMax: Long?): List<Personne> =
+    if (sosaMax == null) b.membres
+    else b.membres.filter { numeroSosa(it)?.let { n -> n <= sosaMax } == true }.ifEmpty { listOf(b.racine) }
+
+private fun cibleDeBranche(b0: Branche, sosaMax: Long? = null): Personne {
+    val b = if (sosaMax == null) b0 else Branche(b0.racine, membresDuCercle(b0, sosaMax))
+    return cibleDeBrancheComplete(b)
+}
+
+private fun cibleDeBrancheComplete(b: Branche): Personne =
     b.membres.maxWithOrNull(compareBy<Personne>({ val (n, t) = indicateurPersonne(it); t - n }, { -(it.sosa.trim().toLongOrNull() ?: Long.MAX_VALUE) }))
         ?: b.racine
 
 // Jusqu'a trois suggestions (une par motif au plus), sans jamais inventer : un motif n'apparait que si les
 // donnees le justifient (suivi demarre depuis assez longtemps, comptes comparables).
-fun suggererBranches(personnes: List<Personne>, suivi: SuiviActivite, maintenant: Long): List<SuggestionBranche> {
+fun suggererBranches(personnes: List<Personne>, suivi: SuiviActivite, maintenant: Long, sosaMax: Long? = null): List<SuggestionBranche> {
     val branches = branchesAscendantes(personnes)
     if (branches.size < 2) return emptyList()
     val res = ArrayList<SuggestionBranche>()
@@ -125,7 +135,7 @@ fun suggererBranches(personnes: List<Personne>, suivi: SuiviActivite, maintenant
             val d = derniere(b)
             val jours = ((maintenant - (if (d > 0L) d else suivi.depuis)) / JOUR_MS).toInt()
             res.add(SuggestionBranche(MotifBranche.ABANDONNEE, b,
-                if (d > 0L) "aucune activité depuis $jours jours" else "jamais ouverte depuis le début du suivi ($jours jours)", cibleDeBranche(b)))
+                if (d > 0L) "aucune activité depuis $jours jours" else "jamais ouverte depuis le début du suivi ($jours jours)", cibleDeBranche(b, sosaMax)))
         }
     }
     // 2. peu consultee : parmi les branches, la moins ouverte, si les comptes sont significatifs.
@@ -134,28 +144,30 @@ fun suggererBranches(personnes: List<Personne>, suivi: SuiviActivite, maintenant
         val moyenne = total.toDouble() / branches.size
         branches.filter { nb(it) <= moyenne * 0.25 }.minByOrNull { nb(it) }?.let { b ->
             if (res.none { it.branche === b })
-                res.add(SuggestionBranche(MotifBranche.PEU_CONSULTEE, b, nb(b).toString() + " ouverture(s) de fiche contre " + Math.round(moyenne) + " en moyenne par branche", cibleDeBranche(b)))
+                res.add(SuggestionBranche(MotifBranche.PEU_CONSULTEE, b, nb(b).toString() + " ouverture(s) de fiche contre " + Math.round(moyenne) + " en moyenne par branche", cibleDeBranche(b, sosaMax)))
         }
     }
     // 3. donnees manquantes : la branche la plus incomplete (au moins 3 personnes, au moins la moitie manquante).
     branches.filter { it.membres.size >= 3 }.maxByOrNull { pourcentManquesBranche(it) }?.let { b ->
         val pc = pourcentManquesBranche(b)
         if (pc >= 50 && res.none { it.branche === b })
-            res.add(SuggestionBranche(MotifBranche.MANQUES, b, "$pc % des renseignements attendus manquent", cibleDeBranche(b)))
+            res.add(SuggestionBranche(MotifBranche.MANQUES, b, "$pc % des renseignements attendus manquent", cibleDeBranche(b, sosaMax)))
     }
     return res
 }
 
 // Choix automatique, repete chaque jour : une suggestion qui a au moins une recherche ouverte
 // (tournante selon le jour), et la recherche la plus prioritaire de cette branche.
-fun rechercheDeBranchePourLeJour(suggestions: List<SuggestionBranche>, ouvertes: List<Piste>, personnes: List<Personne>, jour: Any): Pair<SuggestionBranche, Piste>? {
+fun rechercheDeBranchePourLeJour(
+    suggestions: List<SuggestionBranche>, ouvertes: List<Piste>, personnes: List<Personne>, jour: Any,
+    tirage: Int = 0, sosaMax: Long? = null
+): Pair<SuggestionBranche, Piste>? {
     if (suggestions.isEmpty()) return null
-    val debut = Math.floorMod(jour.toString().hashCode(), suggestions.size)
-    for (k in suggestions.indices) {
-        val s = suggestions[(debut + k) % suggestions.size]
-        val ids = s.branche.membres.map { it.id }.toSet()
-        val p = ordonnerTaches(ouvertes.filter { it.personneId in ids }, personnes).firstOrNull()
-        if (p != null) return s to p
+    // v0.211 : le choix change a chaque actualisation (`tirage`) ; dans le cercle, seules les personnes Sosa <= sosaMax.
+    val candidates = suggestions.flatMap { s ->
+        val ids = membresDuCercle(s.branche, sosaMax).map { it.id }.toSet()
+        ordonnerTaches(ouvertes.filter { it.personneId in ids }, personnes).take(3).map { s to it }
     }
-    return null
+    if (candidates.isEmpty()) return null
+    return candidates[Math.floorMod(jour.toString().hashCode() + tirage, candidates.size)]
 }

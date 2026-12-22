@@ -60,8 +60,10 @@ fun sectionsManques(p: Personne, personnes: List<Personne>, sources: List<Source
     ajouter("Profession", if (p.profession.isBlank() && adulte) listOf("Profession") else emptyList())
     val cites = citationsDe(citations, p.id)
     ajouter("Sources", if (cites.isEmpty()) listOf("Aucune source rattachée à cette personne") else emptyList())
-    if (cites.isNotEmpty() && p.dateNaissance.isNotBlank() &&
-        cites.none { c -> sourceParId(sources, c.sourceId)?.type == "naissance" }) {
+    // v0.211 : l'acte de naissance est rattache des qu'il est coche « enregistre », qu'une citation vise la naissance
+    // ou que la source citee est de type « naissance » (avant : seul le type de la source comptait).
+    if (cites.isNotEmpty() && p.dateNaissance.isNotBlank() && !p.enregistreN &&
+        cites.none { c -> c.cible == "N" || sourceParId(sources, c.sourceId)?.type == "naissance" }) {
         ajouter("Sources", listOf("Acte de naissance non rattaché"))
     }
     // Rubriques regroupees : un seul bloc « Sources ».
