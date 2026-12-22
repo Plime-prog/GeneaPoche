@@ -197,8 +197,10 @@ fun toutesObservationsGeneanet(personnes: List<Personne>): List<Pair<Long, Strin
         // Une personne n'est examinee que si son nom figure quelque part dans les textes recopies (calcul borne).
         val nom = nn(q.nom).trim()
         if (nom.isEmpty() || !gros.contains(nom)) continue
+        // Calcule UNE fois par personne (et non par observation) : ce calcul tourne des le demarrage.
+        val titreQ = q.titre() + (if (homo.isNotEmpty() && Identifiant.cleHomonyme(q) in homo) " (" + Identifiant.precision(q) + ")" else "")
         for (ob in observationsGeneanet(q, personnes, memo)) {
-            val ligne = q.titre() + (if (Identifiant.cleHomonyme(q) in homo) " (" + Identifiant.precision(q) + ")" else "") + " : " + ob.texte
+            val ligne = titreQ + " : " + ob.texte
             if (vus.add(q.id.toString() + "|" + ligne)) res.add(Pair(if (ob.ficheId != 0L) ob.ficheId else q.id, ligne))
         }
     }
