@@ -6,7 +6,7 @@ Application Android de généalogie de poche : recherches généalogiques en Fra
 
 Un outil léger, complet et **autonome** pour :
 - **saisir vite** : au fil de l'eau (père, mère, époux/épouse, **tous** les enfants) ou par acte d'état civil, en mode **saisie rapide** puis « Compléter » pour les détails ;
-- **savoir quoi chercher ensuite** : journal de recherches intelligent (5 du jour, Toutes, Manques, Tâches, Statistiques, Négatives, Tableau), où chaque recherche est une tâche avec statut, priorité et note ;
+- **savoir quoi chercher ensuite** : journal de recherches intelligent (5 du jour, En cours, Toutes, Négatives, Statistiques), où chaque recherche est une tâche avec statut, priorité et note ;
 - **conserver les preuves** : captures d'écran et photos d'actes dans chaque bloc d'événement (chiffrées sur l'appareil), carnet de sources citées acte par acte ;
 - **suivre ce qui est sûr** : pastilles vertes (vérifié) ou rouge doux (à vérifier) ;
 - **échanger** : export/import **GEDCOM 5.5.1 compatible Heredis**, sans perte des champs propres à GénéaPoche.

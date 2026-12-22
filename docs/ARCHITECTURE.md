@@ -1,6 +1,6 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 21 décembre 2026 (v0.211). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 22 décembre 2026 (v0.211). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
