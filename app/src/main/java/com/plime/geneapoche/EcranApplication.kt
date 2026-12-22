@@ -405,6 +405,9 @@ fun EcranApplication(
     BackHandler(enabled = peutRetourner) { retourArriere() }
 
     val ouverte = personneParId(personnes, idOuvert)
+    // v0.212 : derniere personne ouverte (periode par defaut de Outils > En meme temps).
+    var derniereOuverte by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0L) }
+    LaunchedEffect(idOuvert) { if (idOuvert != 0L) derniereOuverte = idOuvert }
     // v0.207 : ouverture d'une fiche = consultation (suivi local pour la fonction anti-routine du Journal).
     val suiviActivite = if (SUIVI_ACTIVITE_ACTIF) LocalModeleNegatives.current else null
     if (SUIVI_ACTIVITE_ACTIF) LaunchedEffect(idOuvert) { if (idOuvert != 0L) suiviActivite?.noterActivite(idOuvert, true) }
@@ -975,7 +978,8 @@ fun EcranApplication(
                     onOuvrirPersonne = { ficheHorsListe = true; onIdOuvert(it) },
                     outil = outilOuvert,
                     onOutil = { outilOuvert = it },
-                    onPicker = { picker(it) }
+                    onPicker = { picker(it) },
+                    personneDefautId = if (idOuvert != 0L) idOuvert else derniereOuverte
                 )
                 }
             } else if (onglet == 5) {

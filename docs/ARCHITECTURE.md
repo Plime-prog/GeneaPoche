@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 22 décembre 2026 (v0.211). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 22 décembre 2026 (v0.212). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (101 fichiers, ~28 300 lignes) ; tests JVM dans `app/src/test/…` (84 fichiers, 649 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (102 fichiers, ~28 300 lignes) ; tests JVM dans `app/src/test/…` (85 fichiers, 655 tests).
 
 ## Couches
 
@@ -15,7 +15,7 @@ Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3).
 | Logique pure (testée) | `LogiqueActe.kt`, `Coherence.kt`, `Numerotation.kt`, `Parente.kt`, `CalculDates.kt`, `CalendrierRepublicain.kt`, `Histoire.kt`, `Statistiques.kt`, `RechercheAvancee.kt`, `Biographie.kt`, `ListesPersonnes.kt`, `ActionsFiches.kt`, `ImportBase.kt`, `Chronologie.kt` (ordre de la chronologie), `RecherchesDuJour.kt` (les 5 du jour) | Règles métier sans dépendance Android : à privilégier pour tout nouveau code |
 | Échange | `Export.kt`, `SourcesGedcom.kt` | GEDCOM 5.5.1 (compatible Heredis), balises `_GP*` pour ne rien perdre |
 | Interface | `MainActivity.kt`, `DialoguesApp.kt`, `EcranApplication.kt`, `Fiches.kt`, `SaisieActe.kt`, `Journal.kt`, `SourcesUi.kt`, `Edition.kt`, `Outils*.kt`, `Arbre.kt`, `Frise.kt`, … | Écrans Compose ; 6 onglets Personnes / Journal / Arbre / Outils / Sources / Saisie |
-| Données embarquées | `app/src/main/assets/communes/` (101 fichiers) | Communes et codes INSEE, hors ligne |
+| Données embarquées | `app/src/main/assets/communes/` (102 fichiers) | Communes et codes INSEE, hors ligne |
 
 ## Format des fichiers chiffrés
 
@@ -55,6 +55,10 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.212
+
+- `EnMemeTemps.kt` : logique pure de l'outil « En même temps » (`presenceDe`, `vivantEntre`, `groupeAutour`, `groupeSosa`, `periodeParDefaut`, `domaineAnnees`, `evenementsPeriode`, `abscisseAscendant`). `OutilsHistoire.kt` : `OutilEnMemeTemps` (RangeSlider + schéma Canvas/offsets) remplace `OutilAnnee` ; `EcranOutils` reçoit `personneDefautId` (dernière fiche ouverte).
 
 ## Ajouts v0.211
 
