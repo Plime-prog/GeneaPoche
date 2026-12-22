@@ -665,10 +665,16 @@ fun EcranJournal(
     val nbToutes = parCategorie.values.sumOf { it.size }
     // v0.181 : les « 5 du jour » ne retiennent ni recherche d'ascendants ni personne sans numero.
     // v0.210 : generations 1 a 3 tant qu'elles fournissent au moins 4 recherches, sinon on monte (4 + 1 observation = 5).
-    val eligiblesCinq = if (vueJournal == 3) remember(empreinte, empreintePistes) {
-        ouvertes.filter { eligibleCinqDuJour(it, personnes) }
+    // v0.211 : tant qu'un Sosa de 1 a 15 n'est pas entierement PROUVE, tout reste dans ce cercle (3 premieres generations).
+    val cercleSosa: Set<Long>? = if (vueSynthese || vueJournal == 3) remember(empreinte, citations.size, sources.size) {
+        try { cercleSosaOuvert(personnes, sources, citations) } catch (e: Exception) { null }
+    } else null
+    val eligiblesCinq = if (vueJournal == 3) remember(empreinte, empreintePistes, cercleSosa) {
+        pistesDuCercle(ouvertes.filter { eligibleCinqDuJour(it, personnes) }, cercleSosa)
     } else emptyList()
-    val ouvertesCinq = if (vueJournal == 3) remember(eligiblesCinq) { limiterParGeneration(eligiblesCinq, personnes, 2, 4) } else emptyList()
+    val ouvertesCinq = if (vueJournal == 3) remember(eligiblesCinq, cercleSosa) {
+        if (cercleSosa != null) eligiblesCinq else limiterParGeneration(eligiblesCinq, personnes, 3, 4)
+    } else emptyList()
     // v0.167 : meme memorise, mais calcule HORS du fil principal (premier calcul de plusieurs
     // secondes sur un telephone avec 5 000 personnes) ; la synthese affiche « Calcul en cours »
     // jusqu'au resultat. Une erreur de concurrence (fiche modifiee pendant le calcul) donne un
@@ -722,8 +728,8 @@ fun EcranJournal(
     // la Synthese n'en donne que le TOTAL (le detail est dans la fiche et dans « 5 du jour »).
     // v0.207 : fonction ANTI-ROUTINE : branches peu consultees, tres incompletes ou abandonnees.
     val suiviBranches = LocalModeleNegatives.current?.activite ?: SuiviActivite.VIDE
-    val suggBranches: List<SuggestionBranche> = if (vueSynthese || vueJournal == 3) remember(empreinte, jourLocal()) {
-        try { suggererBranches(personnes, suiviBranches, System.currentTimeMillis()) } catch (e: Exception) { emptyList() }
+    val suggBranches: List<SuggestionBranche> = if (vueSynthese || vueJournal == 3) remember(empreinte, jourLocal(), cercleSosa) {
+        try { suggererBranches(personnes, suiviBranches, System.currentTimeMillis(), if (cercleSosa != null) SOSA_CERCLE else null) } catch (e: Exception) { emptyList() }
     } else emptyList()
     val obsGeneanet: List<Pair<Long, String>> = if (vueSynthese) {
         produceState<List<Pair<Long, String>>>(emptyList(), empreinte, rafraichir, jourDiag) {
@@ -822,7 +828,7 @@ fun EcranJournal(
                 IconButton(onClick = {
                     val j = jourLocal()
                     // v0.210 : 5 NOUVELLES recherches : la generation s'elargit si les autres manquent.
-                    val reserve = limiterParGeneration(eligiblesCinq, personnes, 2, 4, selection.toSet())
+                    val reserve = if (cercleSosa != null) eligiblesCinq else limiterParGeneration(eligiblesCinq, personnes, 3, 4, selection.toSet())
                     val n = autresRecherches(reserve, j, selection)
                     Stockage.sauverAutresRecherches(ctxJour, j, n)
                     tirageAutres++
@@ -984,7 +990,7 @@ fun EcranJournal(
                                     Text(s.branche.nom, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                     Text(s.motif.libelle.replaceFirstChar { it.uppercase() } + " : " + s.detail, fontSize = 12.sp)
                                 }
-                                TextButton(onClick = { onOuvrirPersonne(s.cible.id) }) { Text("Ouvrir " + s.cible.prenoms.trim().substringBefore(' ').ifEmpty { s.cible.nom }, fontSize = 12.sp, maxLines = 1) }
+                                TextButton(onClick = { onOuvrirPersonne(s.cible.id) }) { Text("Ouvrir " + s.cible.prenoms.trim().substringBefore(' ').ifEmpty { s.cible.nom } + (if (s.cible.sosa.isNotBlank()) " (Sosa " + s.cible.sosa.trim() + ")" else ""), fontSize = 12.sp, maxLines = 1) }
                             }
                         }
                     }
@@ -1254,7 +1260,7 @@ fun EcranJournal(
         if (vueJournal == 3) {
             val jour = jourLocal()
             // v0.207 : une recherche d'une branche a secouer (peu consultee, incomplete, abandonnee) passe en tete.
-            val brancheJour = rechercheDeBranchePourLeJour(suggBranches, ouvertesCinq, personnes, jour)
+            val brancheJour = rechercheDeBranchePourLeJour(suggBranches, ouvertesCinq, personnes, jour, tirageAutres, if (cercleSosa != null) SOSA_CERCLE else null)
             val cinq = (listOfNotNull(brancheJour?.second) + eligiblesCinq.filter { it.id in selection && it.id != brancheJour?.second?.id }).take(4) // 4 recherches + 1 observation
             item {
                 Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
