@@ -6,9 +6,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -142,65 +148,217 @@ fun OutilHistoire(personnes: List<Personne>, demanderNote: (String, Long) -> Uni
     )
 }
 
-// ---------------------------------------------------------------- 3. Que s'est-il passe cette annee ?
+// ---------------------------------------------------------------- 3. En même temps (v0.212, ex-« Année »)
+private val LARG_CASE = 100f
+private val LARG_CARTE = 92f
+private val HAUT_CARTE = 46f
+private val HAUT_RANG = 90f
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-fun OutilAnnee(personnes: List<Personne>, onOuvrir: (Long) -> Unit, demanderNote: (String, Long) -> Unit) {
-    var texte by remember { mutableStateOf("1850") }
-    val annee = texte.trim().toIntOrNull()
+fun OutilEnMemeTemps(
+    personnes: List<Personne>,
+    personneDefautId: Long,
+    onOuvrir: (Long) -> Unit,
+    demanderNote: (String, Long) -> Unit
+) {
+    var baseId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(personneDefautId) }
+    var mode by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
+    var proches by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(true) }
+    var choix by remember { mutableStateOf(false) }
     TitreOutilH(
-        "Que s'est-il pass\u00E9 cette ann\u00E9e ?",
-        "Pour une ann\u00E9e : naissances, mariages, d\u00E9c\u00E8s, \u00E2ge des anc\u00EAtres, histoire et changements de r\u00E9gime."
+        "En même temps",
+        "Qui vivait pendant une période ? Les ascendants (trois générations) sont reliés entre eux ; déplacez la barre du temps. Seules les personnes ayant au moins une date sont affichées."
     )
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = { if (annee != null) texte = (annee - 1).toString() }) { Text("\u25C0") }
-        OutlinedTextField(
-            value = texte, onValueChange = { texte = it.filter { c -> c.isDigit() }.take(4) },
-            label = { Text("Ann\u00E9e") }, singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            modifier = Modifier.weight(1f)
+    val base = personneParId(personnes, baseId)
+    OutlinedButton(onClick = { choix = true }, Modifier.fillMaxWidth()) {
+        Text("Personne : " + (base?.titre() ?: "choisir…"))
+    }
+    if (choix) DialogueChoixPersonne("Personne choisie", personnes, { sel -> baseId = sel.id; choix = false }, { choix = false })
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        androidx.compose.material3.FilterChip(selected = mode == 0, onClick = { mode = 0 }, label = { Text("Autour de la personne") })
+        androidx.compose.material3.FilterChip(selected = mode == 1, onClick = { mode = 1 }, label = { Text("Sosa 1 à 15") })
+    }
+    if (mode == 0) {
+        androidx.compose.material3.FilterChip(selected = proches, onClick = { proches = !proches }, label = { Text("Avec frères, sœurs et conjoints") })
+    }
+    val groupe = remember(personnes.size, baseId, mode, proches) {
+        if (mode == 1) groupeSosa(personnes) else if (base != null) groupeAutour(base, personnes, proches) else emptyList()
+    }
+    if (groupe.isEmpty()) {
+        Text(
+            if (mode == 1) "Aucune personne n'a le numéro Sosa 1." else "Choisissez une personne.",
+            style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp)
         )
-        TextButton(onClick = { if (annee != null) texte = (annee + 1).toString() }) { Text("\u25B6") }
+        return
     }
-    if (annee == null) return
-    Spacer(Modifier.height(6.dp))
-    val depts = remember(personnes.size) { personnes.map { deptDePersonne(it) }.filter { it.isNotEmpty() }.toSet() }
-    val histoire = EvenementsHistoriques.filter {
-        it.annee == annee && (it.depts.isEmpty() || it.depts.any { d -> d in depts })
+    val domaine = domaineAnnees(groupe.map { it.personne })
+    if (domaine == null) {
+        Text("Aucune de ces personnes n'a de date de naissance ou de décès.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
+        return
     }
-    val regimes = regimesDeLAnnee(annee)
-    val lignes = remember(personnes.size, annee) { ligneAnnee(personnes, annee) }
-    if (histoire.isNotEmpty() || regimes.isNotEmpty()) {
-        CarteH("Histoire") {
-            regimes.forEach { Text("\u25CF Changement de r\u00E9gime : " + it.nom + " (" + dateCourte(it.debut) + ")", fontSize = 13.sp, color = couleurGenre("regime")) }
-            histoire.forEach { e ->
-                Text("\u25CF " + dateEvenement(e) + "  " + e.titre + (if (e.depts.isNotEmpty()) " (local)" else ""), fontSize = 13.sp, color = couleurGenre(e.genre))
-            }
-        }
-    } else {
-        Text("Aucun rep\u00E8re historique embarqu\u00E9 pour " + annee.toString() + ".", style = MaterialTheme.typography.bodySmall)
-    }
-    val sections = listOf(
-        "N" to "Naissances", "M" to "Mariages", "D" to "D\u00E9c\u00E8s", "E" to "\u00C9v\u00E9nements", "A" to "\u00C2ge des anc\u00EAtres"
+    val reference = if (mode == 1) groupe.firstOrNull { it.n == 1 }?.personne else base
+    val defaut = reference?.let { periodeParDefaut(it) }
+    val lo = minOf(domaine.first, defaut?.first ?: domaine.first)
+    val hi = maxOf(domaine.second, defaut?.second ?: domaine.second)
+    var debut by androidx.compose.runtime.saveable.rememberSaveable(baseId, mode) { mutableStateOf(defaut?.first ?: lo) }
+    var fin by androidx.compose.runtime.saveable.rememberSaveable(baseId, mode) { mutableStateOf(defaut?.second ?: hi) }
+    val a = debut.coerceIn(lo, hi)
+    val b = fin.coerceIn(a, hi)
+    Spacer(Modifier.height(4.dp))
+    Text("Période : $a – $b", fontWeight = FontWeight.Bold, color = CouleurVertFonce)
+    androidx.compose.material3.RangeSlider(
+        value = a.toFloat()..b.toFloat(),
+        onValueChange = { r -> debut = Math.round(r.start); fin = Math.round(r.endInclusive) },
+        valueRange = lo.toFloat()..hi.toFloat()
     )
-    var note = "Ann\u00E9e " + annee.toString() + " :"
-    sections.forEach { (g, titre) ->
-        val l = lignes.filter { it.genre == g }
-        if (l.isNotEmpty()) {
-            CarteH(titre + " (" + l.size.toString() + ")") {
-                l.take(40).forEach { ln ->
-                    Text(ln.texte, fontSize = 13.sp, modifier = Modifier.fillMaxWidth().clickable { onOuvrir(ln.personneId) }.padding(vertical = 3.dp))
-                }
-                if (l.size > 40) Text("\u2026 et " + (l.size - 40).toString() + " autres", fontSize = 12.sp)
-            }
-            note += "\n" + titre + " : " + l.size.toString()
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(lo.toString(), fontSize = 11.sp, color = Color.Gray)
+        Text(hi.toString(), fontSize = 11.sp, color = Color.Gray)
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (defaut != null) TextButton(onClick = { debut = defaut.first; fin = defaut.second }) { Text("Sa vie", fontSize = 12.sp) }
+        reference?.let { presenceDe(it).naissance }?.let { n -> TextButton(onClick = { debut = n; fin = n }) { Text("Naissance", fontSize = 12.sp) } }
+        TextButton(onClick = { debut = lo; fin = hi }) { Text("Tout", fontSize = 12.sp) }
+    }
+    if (mode == 0 && reference != null && decesInconnu(reference) && defaut != null) {
+        Text("Décès inconnu : la période par défaut s'arrête 80 ans après la naissance (modifiable).", fontSize = 11.sp, color = Color(0xFFE65100))
+    }
+    // Présents : au moins une date et vivants pendant la période.
+    val verdicts = groupe.map { it to vivantEntre(presenceDe(it.personne), a, b) }
+    val presents = verdicts.filter { it.second == true }.map { it.first }
+    val sansDate = verdicts.count { it.second == null }
+    Text(
+        presents.size.toString() + " personne" + (if (presents.size > 1) "s" else "") + " en vie entre $a et $b" +
+            (if (sansDate > 0) " (" + sansDate + " sans aucune date, non affichée" + (if (sansDate > 1) "s" else "") + ")" else ""),
+        fontSize = 12.sp, modifier = Modifier.padding(vertical = 4.dp)
+    )
+    SchemaEnMemeTemps(groupe, presents.map { it.personne.id }.toSet(), reference?.id ?: 0L, onOuvrir)
+    Text(
+        "Une seule date connue : la vie est supposée d'au plus $DUREE_MAX_VIE ans. « ~ » : année calculée, non saisie ; « ? » : inconnue.",
+        fontSize = 11.sp, color = Color(0xFF616161), modifier = Modifier.padding(top = 4.dp)
+    )
+    if (presents.isNotEmpty()) CarteH("Présents (" + presents.size + ")") {
+        presents.sortedBy { presenceDe(it.personne).naissance ?: Int.MAX_VALUE }.forEach { m ->
+            val pr = presenceDe(m.personne)
+            val age = pr.naissance?.let { n -> if (n <= a) " · " + (a - n).toString() + " ans en $a" else " · naît en $n" } ?: ""
+            Text(
+                m.personne.titre() + " (" + libelleDates(m.personne) + ") – " + m.relation + age,
+                fontSize = 13.sp, modifier = Modifier.fillMaxWidth().clickable { onOuvrir(m.personne.id) }.padding(vertical = 3.dp)
+            )
         }
     }
-    if (lignes.isEmpty()) Text("Rien dans votre arbre pour cette ann\u00E9e.", style = MaterialTheme.typography.bodySmall)
+    val evts = evenementsPeriode(groupe.map { it.personne }, a, b)
+    if (evts.isNotEmpty()) CarteH("Événements dans la période (" + evts.size + ")") {
+        Text("Touchez un événement pour régler la période sur son année.", fontSize = 11.sp, color = Color(0xFF616161))
+        evts.take(40).forEach { e ->
+            Text(
+                e.annee.toString() + "  " + e.texte, fontSize = 13.sp,
+                modifier = Modifier.fillMaxWidth().clickable { debut = e.annee; fin = e.annee }.padding(vertical = 3.dp)
+            )
+        }
+    }
+    val depts = remember(personnes.size) { personnes.map { deptDePersonne(it) }.filter { it.isNotEmpty() }.toSet() }
+    val histoire = EvenementsHistoriques.filter { it.annee in a..b && (it.depts.isEmpty() || it.depts.any { d -> d in depts }) }
+    val regimes = PeriodesHistoriques.filter { it.debut.year in a..b }
+    if (histoire.isNotEmpty() || regimes.isNotEmpty()) CarteH("Histoire") {
+        regimes.forEach { Text("\u25CF Changement de régime : " + it.nom + " (" + dateCourte(it.debut) + ")", fontSize = 13.sp, color = couleurGenre("regime")) }
+        histoire.take(30).forEach { e ->
+            Text("\u25CF " + dateEvenement(e) + "  " + e.titre + (if (e.depts.isNotEmpty()) " (local)" else ""), fontSize = 13.sp, color = couleurGenre(e.genre))
+        }
+        if (histoire.size > 30) Text("… et " + (histoire.size - 30) + " autres", fontSize = 12.sp)
+    }
     Spacer(Modifier.height(6.dp))
-    Button(
-        onClick = { demanderNote(note + (if (histoire.isNotEmpty()) "\n" + histoire.joinToString("\n") { it.titre } else ""), 0L) },
-        Modifier.fillMaxWidth()
-    ) { Text("Ajouter ce r\u00E9sultat \u00E0 la note de recherche") }
+    val note = "En même temps, $a–$b : " + presents.joinToString(" ; ") { it.personne.titre() + " (" + libelleDates(it.personne) + ")" }
+    Button(onClick = { demanderNote(note, 0L) }, Modifier.fillMaxWidth()) { Text("Ajouter ce résultat à la note de recherche") }
+}
+
+// Schéma : ascendants en pyramide (père à gauche, mère à droite) reliés à leurs enfants, unions marquées ⚭.
+@Composable
+private fun SchemaEnMemeTemps(groupe: List<Participant>, visibles: Set<Long>, centreId: Long, onOuvrir: (Long) -> Unit) {
+    val maxRang = groupe.maxOf { it.rang }
+    val ligne0 = groupe.filter { it.rang == 0 }.sortedBy { if (it.genreExtra == "fratrie") 0 else if (it.genreExtra == "") 1 else 2 }
+    val places = maxOf(1 shl maxRang, ligne0.size)
+    val largeur = places * LARG_CASE
+    val hauteur = (maxRang + 1) * HAUT_RANG + 14f
+    fun x(m: Participant): Float =
+        if (m.rang == 0) {
+            val i = ligne0.indexOf(m)
+            largeur / 2f + (i - (ligne0.size - 1) / 2f) * LARG_CASE
+        } else abscisseAscendant(m.n, largeur)
+    fun y(m: Participant): Float = (maxRang - m.rang) * HAUT_RANG
+    val parN = groupe.filter { it.n > 0 }.associateBy { it.n }
+    val dessinees = groupe.filter { it.personne.id in visibles }
+    val gris = Color(0xFF8D8D8D)
+    androidx.compose.foundation.layout.Box(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+    ) {
+        androidx.compose.foundation.layout.Box(Modifier.width(largeur.dp).height(hauteur.dp)) {
+            androidx.compose.foundation.Canvas(Modifier.width(largeur.dp).height(hauteur.dp)) {
+                val d = density
+                fun trait(x1: Float, y1: Float, x2: Float, y2: Float) =
+                    drawLine(gris, androidx.compose.ui.geometry.Offset(x1 * d, y1 * d), androidx.compose.ui.geometry.Offset(x2 * d, y2 * d), strokeWidth = 1.6f * d)
+                val ecart = HAUT_RANG - HAUT_CARTE
+                // filiation : enfants (rang 0 = choisie et fratrie, ou ascendants) vers le couple parental
+                groupe.filter { (it.rang == 0 && it.genreExtra != "conjoint") || (it.n in 1..7) }.forEach { c ->
+                    if (c.personne.id !in visibles) return@forEach
+                    val nParent = if (c.rang == 0) 1 else c.n
+                    val pere = parN[2 * nParent]?.takeIf { it.personne.id in visibles }
+                    val mere = parN[2 * nParent + 1]?.takeIf { it.personne.id in visibles }
+                    if (pere == null && mere == null) return@forEach
+                    val xc = x(c)
+                    val hautEnfant = y(c)
+                    val basParent = (pere ?: mere)!!.let { y(it) + HAUT_CARTE }
+                    val jy = basParent + ecart * 0.35f
+                    val my = basParent + ecart * 0.7f
+                    val xs = listOfNotNull(pere, mere).map { x(it) }
+                    xs.forEach { trait(it, basParent, it, jy) }
+                    if (xs.size == 2) trait(xs[0], jy, xs[1], jy)
+                    val xm = xs.sum() / xs.size
+                    trait(xm, jy, xm, my)
+                    trait(xm, my, xc, my)
+                    trait(xc, my, xc, hautEnfant)
+                }
+                // unions : la personne choisie et ses conjoints (crochet sous les cartes)
+                val centre = groupe.firstOrNull { it.rang == 0 && it.genreExtra == "" && it.personne.id == centreId }
+                if (centre != null && centre.personne.id in visibles) {
+                    groupe.filter { it.genreExtra == "conjoint" && it.personne.id in visibles }.forEach { c ->
+                        val bas = y(centre) + HAUT_CARTE
+                        trait(x(centre), bas, x(centre), bas + 7f)
+                        trait(x(centre), bas + 7f, x(c), bas + 7f)
+                        trait(x(c), bas + 7f, x(c), bas)
+                    }
+                }
+            }
+            // ⚭ au centre de chaque couple parental dont les deux membres sont présents
+            parN.keys.filter { it % 2 == 0 && it in 2..14 }.forEach { nPere ->
+                val pere = parN[nPere]; val mere = parN[nPere + 1]
+                if (pere != null && mere != null && pere.personne.id in visibles && mere.personne.id in visibles) {
+                    Text(
+                        "⚭", fontSize = 12.sp, color = Color(0xFF616161),
+                        modifier = Modifier.offset(x = ((x(pere) + x(mere)) / 2f - 6f).dp, y = (y(pere) + HAUT_CARTE + (HAUT_RANG - HAUT_CARTE) * 0.35f - 9f).dp)
+                    )
+                }
+            }
+            dessinees.forEach { m ->
+                val estCentre = m.personne.id == centreId && m.rang == 0 && m.genreExtra == ""
+                Column(
+                    Modifier
+                        .offset(x = (x(m) - LARG_CARTE / 2f).dp, y = y(m).dp)
+                        .width(LARG_CARTE.dp).height(HAUT_CARTE.dp)
+                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+                        .background(if (estCentre) Color(0xFFC8E6C9) else Color.White)
+                        .border(BorderStroke(1.dp, if (estCentre) CouleurVertFonce else CouleurGrisBord), androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+                        .clickable { onOuvrir(m.personne.id) }
+                        .padding(horizontal = 4.dp, vertical = 2.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(m.personne.titre(), fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, lineHeight = 11.sp)
+                    Text(libelleDates(m.personne), fontSize = 10.sp, color = Color(0xFF616161), maxLines = 1)
+                }
+            }
+        }
+    }
 }
 
 // ---------------------------------------------------------------- 4. Chronologie d'une famille

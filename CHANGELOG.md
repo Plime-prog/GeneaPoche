@@ -1,5 +1,11 @@
 # Historique des versions
 
+## v0.212 — Outils > « En même temps » (période et population reliée)
+
+- **Outils > Année devient « En même temps »** : au lieu d'une année, une **période** réglée par une barre du temps à deux curseurs (de la naissance au décès de la personne choisie par défaut : la dernière fiche ouverte ; décès inconnu : 80 ans après la naissance, signalé et modifiable). Boutons « Sa vie », « Naissance », « Tout ».
+- **Schéma relié** : seules les personnes en vie pendant la période sont affichées, avec leurs liens (filiation en pyramide, père à gauche et mère à droite, union ⚭, conjoints sous la personne choisie). Population : la personne choisie + 3 générations d'ascendants (+ option frères, sœurs et conjoints), ou les Sosa 1 à 15. Toucher une carte ouvre la fiche. Une personne sans aucune date n'est jamais affichée (elle est comptée) ; avec une seule date, la vie est supposée d'au plus 100 ans (signalé) ; les années calculées portent « ~ ».
+- Listes sous le schéma : **Présents** (relation, âge au début de la période), **Événements** (naissances, mariages, décès ; toucher un événement règle la période sur son année : « qui pouvait être témoin ? »), **Histoire** de la période (repères et changements de régime embarqués), et note de recherche.
+
 ## v0.211 — Cercle des Sosa 1 à 15, changement de branche lié, actualisation corrigée
 
 - **Fiche > Recherches > À compléter** : « Acte de naissance non rattaché » n'apparaît plus quand l'acte de naissance est coché « Enregistré » ou quand une citation vise la naissance (avant, seul le type de la source comptait, pas la coche ni la cible de la citation).

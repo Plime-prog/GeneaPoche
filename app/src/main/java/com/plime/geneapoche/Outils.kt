@@ -76,7 +76,9 @@ fun EcranOutils(
     // v0.143 : outil affiche pilote par l'application (pile de retour).
     outil: Int = 0,
     onOutil: (Int) -> Unit = {},
-    onPicker: (Boolean) -> Unit = {}
+    onPicker: (Boolean) -> Unit = {},
+    // v0.212 : personne ouverte en dernier (periode par defaut de « En meme temps »).
+    personneDefautId: Long = 0L
 ) {
     var noteTexte by remember { mutableStateOf("") }
     var noteDefaut by remember { mutableStateOf(0L) }
@@ -106,7 +108,7 @@ fun EcranOutils(
                         EntreeMenu("Dates", outil == 1) { onOutil(1) },
                         EntreeMenu("Parent\u00e9", outil == 2) { onOutil(2) },
                         EntreeMenu("Histoire", outil == 3) { onOutil(3) },
-                        EntreeMenu("Ann\u00e9e", outil == 4) { onOutil(4) },
+                        EntreeMenu("En même temps", outil == 4) { onOutil(4) },
                         EntreeMenu("Famille", outil == 5) { onOutil(5) },
                         EntreeMenu("PDF", outil == 6) { onOutil(6) },
                         EntreeMenu("Archives", outil == 7) { onOutil(7) },
@@ -123,7 +125,7 @@ fun EcranOutils(
                         0 -> OutilCalendrier(demanderNote)
                         1 -> OutilDates(personnes, demanderNote)
                         3 -> OutilHistoire(personnes, demanderNote)
-                        4 -> OutilAnnee(personnes, onOuvrirPersonne, demanderNote)
+                        4 -> OutilEnMemeTemps(personnes, personneDefautId, onOuvrirPersonne, demanderNote)
                         5 -> OutilFamille(personnes, demanderNote)
                         6 -> OutilPdf(personnes, onPicker)
                         7 -> OutilArchives()
