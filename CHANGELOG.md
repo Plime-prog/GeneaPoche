@@ -1,5 +1,17 @@
 # Historique des versions
 
+## v0.213 — 5 du jour recomposés, Personnes, corrections
+
+- **5 du jour** : exactement 1 observation Geneanet + 1 changement de branche + 3 autres recherches ; l'actualisation remplace les cinq. Les textes longs se **déplient** (aussi dans les listes de recherches).
+- **G4 Trisaïeux, G5 Quadrisaïeux** (titres de génération).
+- **Épingles** : fin anneau blanc entre le contour et la couleur ; plus d'épingles une fois la recherche terminée (preuve apportée).
+- **Chronologie** : ordre logique au sein d'une même année (décès d'un conjoint avant le décès, etc.).
+- **Saisie d'un enfant** : seules les fiches d'âge réaliste sont proposées (parent né 13 à 55 ans, mère, ou 80 ans, père, avant l'enfant).
+- **Personnes** : recherche par date ; Sosa regroupés par génération (dépliés par défaut, repliables) avec nombre de personnes et de recherches ouvertes ; toucher « Personnes » depuis un autre menu montre la fiche sélectionnée, le retoucher rouvre la liste Sosa.
+- **Geneanet** : « Homme » et « Femme » ne sont plus pris pour des prénoms.
+- **Recherche sans résultat** : la commune est contrôlée (suggestions de la base, refus d'une commune inconnue).
+- **Choisir la personne** : date de naissance affichée partout. **En cours** : notes repliables. **Statut** modifié : tous les écrans se mettent à jour immédiatement.
+
 ## v0.212 — Outils > « En même temps » (période et population reliée)
 
 - **Outils > Année devient « En même temps »** : au lieu d'une année, une **période** réglée par une barre du temps à deux curseurs (de la naissance au décès de la personne choisie par défaut : la dernière fiche ouverte ; décès inconnu : 80 ans après la naissance, signalé et modifiable). Boutons « Sa vie », « Naissance », « Tout ».

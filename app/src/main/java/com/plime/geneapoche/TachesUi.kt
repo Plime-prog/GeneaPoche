@@ -64,9 +64,40 @@ fun Epingle(couleur: Color, taille: androidx.compose.ui.unit.Dp = 12.dp) {
         val w = size.width
         val h = size.height
         drawLine(Color(0xFF616161), androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.3f), androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.98f), strokeWidth = w * 0.09f)
-        drawCircle(couleur, radius = w * 0.4f, center = androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.2f))
-        drawCircle(Color(0xFF616161), radius = w * 0.4f, center = androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.2f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = w * 0.05f))
+        // v0.213 : contour fin, puis trait tres fin BLANC, puis la couleur dans la tete.
+        val centre = androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.2f)
+        drawCircle(Color(0xFF616161), radius = w * 0.4f, center = centre)
+        drawCircle(Color.White, radius = w * 0.35f, center = centre)
+        drawCircle(couleur, radius = w * 0.31f, center = centre)
     }
+}
+
+// v0.213 : signal GLOBAL : tout changement de statut, de priorite ou de fin d'une recherche l'incremente ;
+// les ecrans qui affichent des recherches le lisent et se redessinent immediatement.
+object SignalPistes {
+    var version by mutableStateOf(0)
+    fun bump() { version++ }
+}
+
+// v0.213 : une recherche terminee (preuve apportee) ne porte plus d'epingles.
+fun epinglesVisibles(t: Piste): Boolean = !t.faite
+
+// v0.213 : texte long lisible en entier : tronque au depart, « Déplier » / « Replier » si besoin.
+@Composable
+fun TexteDeployable(texte: String, lignes: Int, taille: androidx.compose.ui.unit.TextUnit = 13.sp) {
+    var deplie by remember(texte) { mutableStateOf(false) }
+    var tronque by remember(texte) { mutableStateOf(false) }
+    Text(
+        texte, fontSize = taille,
+        maxLines = if (deplie) Int.MAX_VALUE else lignes,
+        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        onTextLayout = { if (it.hasVisualOverflow) tronque = true }
+    )
+    if (tronque || deplie) Text(
+        if (deplie) "\u25B4 Replier" else "\u25BE D\u00E9plier",
+        Modifier.clickable { deplie = !deplie }.padding(vertical = 2.dp),
+        fontSize = 11.sp, fontWeight = FontWeight.Bold, color = CouleurVertFonce
+    )
 }
 
 @Composable
@@ -104,6 +135,7 @@ fun EnteteGeneration(titre: String, nombre: Int) {
 // priorite n'etaient mis a jour qu'apres un changement d'ecran.
 @Composable
 fun LigneTache(t: Piste, personnes: List<Personne>, version: Int = 0, onToucher: (Piste) -> Unit) {
+    @Suppress("UNUSED_VARIABLE") val signal = SignalPistes.version // lu pour se redessiner a chaque changement
     val pers = personneParId(personnes, t.personneId)
     // v0.188 : pas de point d'interrogation pour une personne sans numero.
     val numero = pers?.numeroAffiche().orEmpty()
@@ -122,14 +154,17 @@ fun LigneTache(t: Piste, personnes: List<Personne>, version: Int = 0, onToucher:
                 fontSize = 12.sp, fontWeight = FontWeight.Bold, color = CouleurVertFonce
             ) else Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f).padding(vertical = 4.dp, horizontal = 4.dp)) {
-                Text(textePisteActuel(t, personnes), fontSize = 13.sp, maxLines = 2)
+                TexteDeployable(textePisteActuel(t, personnes), 2)
                 Row(
                     Modifier.padding(top = 2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    Epingle(couleurStatut(t.statut))
-                    Epingle(couleurPriorite(t.priorite))
+                    // v0.213 : plus d'epingles une fois la recherche terminee (preuve apportee).
+                    if (epinglesVisibles(t)) {
+                        Epingle(couleurStatut(t.statut))
+                        Epingle(couleurPriorite(t.priorite))
+                    }
                     if (t.enCours.isNotBlank()) PastilleTache("note", Color(0xFF555555))
                     Text(
                         pers?.titre() ?: "", fontSize = 11.sp, maxLines = 1,
@@ -165,7 +200,7 @@ fun DialogueTache(
                     StatutsTache.forEach { (code, nom) ->
                         FilterChip(
                             selected = statut == code,
-                            onClick = { statut = code; t.statut = code; onModifie(); onSauver() },
+                            onClick = { statut = code; t.statut = code; SignalPistes.bump(); onModifie(); onSauver() },
                             label = { Text(nom) },
                             leadingIcon = { Epingle(couleurStatut(code)) },
                             colors = FilterChipDefaults.filterChipColors(
@@ -179,7 +214,7 @@ fun DialogueTache(
                     PrioritesTache.forEach { (p, nom) ->
                         FilterChip(
                             selected = priorite == p,
-                            onClick = { priorite = p; t.priorite = p; onModifie(); onSauver() },
+                            onClick = { priorite = p; t.priorite = p; SignalPistes.bump(); onModifie(); onSauver() },
                             label = { Text(nom) },
                             leadingIcon = { Epingle(couleurPriorite(p)) },
                             colors = FilterChipDefaults.filterChipColors(
@@ -207,7 +242,7 @@ fun DialogueTache(
                     if (t.type == "A") {
                         TextButton(onClick = { onFermer(); onOuvrirRecherche(t) }) { Text("Faire la recherche") }
                     } else {
-                        TextButton(onClick = { terminerTache(t, System.currentTimeMillis()); onFermer(); onModifie(); onSauver() }) { Text("Terminer") }
+                        TextButton(onClick = { terminerTache(t, System.currentTimeMillis()); SignalPistes.bump(); onFermer(); onModifie(); onSauver() }) { Text("Terminer") }
                     }
                     TextButton(onClick = { onFermer(); onSupprimer(t); onModifie() }) { Text("Supprimer") }
                 }
@@ -372,7 +407,7 @@ fun LigneObservation(texte: String, numero: String, onOuvrir: () -> Unit, onConv
                 fontSize = 12.sp, fontWeight = FontWeight.Bold, color = CouleurVertFonce
             ) else Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f).padding(vertical = 4.dp, horizontal = 4.dp)) {
-                Text(texte, fontSize = 13.sp, maxLines = 3)
+                TexteDeployable(texte, 3)
                 Text("Observation Geneanet", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             TextButton(onClick = onConvertir) { Text("Recherche", fontSize = 12.sp) }

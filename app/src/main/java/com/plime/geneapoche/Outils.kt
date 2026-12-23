@@ -420,11 +420,11 @@ private fun OutilParente(personnes: List<Personne>, demanderNote: (String, Long)
     val px = personneParId(personnes, idX)
     val py = personneParId(personnes, idY)
     OutlinedButton(onClick = { choixX = true }, Modifier.fillMaxWidth()) {
-        Text("Personne 1 : " + (if (px != null) px.titre() else "choisir..."))
+        Text("Personne 1 : " + (if (px != null) libelleUnique(px) else "choisir..."))
     }
     Spacer(Modifier.height(8.dp))
     OutlinedButton(onClick = { choixY = true }, Modifier.fillMaxWidth()) {
-        Text("Personne 2 : " + (if (py != null) py.titre() else "choisir..."))
+        Text("Personne 2 : " + (if (py != null) libelleUnique(py) else "choisir..."))
     }
     Spacer(Modifier.height(12.dp))
     if (choixX) {
@@ -543,7 +543,7 @@ private fun DialogueNoteOutil(
                 )
                 Spacer(Modifier.height(8.dp))
                 OutlinedButton(onClick = { choix = true }, Modifier.fillMaxWidth()) {
-                    Text("Fiche : " + (if (p != null) p.titre() else "choisir..."))
+                    Text("Fiche : " + (if (p != null) libelleUnique(p) else "choisir..."))
                 }
             }
         },

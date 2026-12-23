@@ -39,7 +39,7 @@ internal fun extraireNomGn(brut: String, deuxMotsMini: Boolean = true): NomAnnee
     var i = 0
     var sexe = ""
     while (i < tokens.size) {
-        val t = tokens[i].lowercase().trimEnd('\'', '’', ',')
+        val t = tokens[i].lowercase().trimEnd('\'', '’', ',', ':', ';', '.')
         if (t == "homme") sexe = "M" else if (t == "femme") sexe = "F"
         else if (t !in MOTS_VIDES) break
         i++
@@ -51,6 +51,13 @@ internal fun extraireNomGn(brut: String, deuxMotsMini: Boolean = true): NomAnnee
         val enParen = RX_PART_PAREN.matches(t)
         val bas = t.trimEnd(',').lowercase()
         if (!enParen && !t[0].isUpperCase() && bas !in PARTICULES) break
+        // v0.213 : « Homme » / « Femme » (indication de sexe) n'est JAMAIS un prenom ni un nom.
+        val mot = bas.trimEnd(':', ';', '.')
+        if (mot == "homme" || mot == "femme") {
+            if (sexe.isEmpty()) sexe = if (mot == "homme") "M" else "F"
+            i++
+            continue
+        }
         nom.add(t.trimEnd(','))
         i++
         if (t.endsWith(",")) break

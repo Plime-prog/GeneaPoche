@@ -47,6 +47,17 @@ object RegistreNegatif {
         return sansAccents(t).replace(Regex("[^a-z0-9]+"), " ").trim()
     }
 
+    // v0.213 : la commune saisie doit etre une commune CONNUE (ou etrangere / ancienne commune declaree) ;
+    // `connues` = noms de communes proposes pour cette saisie. Renvoie un message, ou null si correcte.
+    fun controleCommune(saisie: String, connues: List<String>, anciennes: List<String>, baseChargee: Boolean): String? {
+        val n = communeNormalisee(saisie)
+        if (n.isEmpty() || !baseChargee) return null
+        if (lieuEtranger(saisie)) return null
+        if (connues.any { communeNormalisee(it) == n }) return null
+        if (anciennes.any { communeNormalisee(it) == n }) return null
+        return "Commune inconnue : choisissez-la dans la liste proposée (ou vérifiez l'orthographe)."
+    }
+
     private fun annee(s: String): Int? = s.trim().takeIf { Regex("^\\d{4}$").matches(it) }?.toInt()
 
     // Message d'erreur en francais, ou null si l'entree est valide.

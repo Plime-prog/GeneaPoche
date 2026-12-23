@@ -66,6 +66,7 @@ fun EcranTableauRecherches(
     integre: Boolean = false,
     onIdentite: (String) -> Unit = {}
 ) {
+    @Suppress("UNUSED_VARIABLE") val signalPistes = SignalPistes.version // v0.213 : se redessine des qu'une recherche change de statut
     val ctx = LocalContext.current
     val anneeCourante = remember { java.time.LocalDate.now().year }
     var choisieId by remember(personneInitiale) { mutableStateOf(personneInitiale) }
@@ -172,7 +173,7 @@ fun EcranTableauRecherches(
                         fontSize = 11.sp, color = Color(0xFF616161)
                     )
                 }
-                if (ps != null) Row(Modifier.padding(end = 8.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                if (ps != null && pr.etat != Preuve.PROUVE && epinglesVisibles(ps)) Row(Modifier.padding(end = 8.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                     Epingle(couleurStatut(ps.statut), 12.dp)
                     Epingle(couleurPriorite(ps.priorite), 12.dp)
                 }
@@ -193,6 +194,7 @@ fun EcranTableauRecherches(
                 if (l.cle == "identite") onIdentite(when (v.resultat) { "+" -> "coche"; "-" -> "croix"; else -> "auto" })
                 val cible = ps ?: nouvellePiste(ctx, p, l.cle, l.libelle).also { onAjouter(it) }
                 TableauRecherches.appliquer(cible, v, maintenant)
+                SignalPistes.bump()
                 if (ajouterNegative && v.resultat == "-" && l.type.isNotEmpty()) {
                     negatives?.ajouter(v.commune, v.debut, v.fin, l.type, v.registre, p.id, v.note)
                 }
@@ -273,7 +275,7 @@ fun ChoixPersonneTableau(personnes: List<Personne>, onChoisir: (Personne) -> Uni
                 OutlinedTextField(q, { q = it }, label = { Text("Nom ou prénom") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 trouvees.forEach { x ->
                     Text(
-                        (x.numeroAffiche().let { if (it.isNotEmpty()) "$it · " else "" }) + x.titre(),
+                        (x.numeroAffiche().let { if (it.isNotEmpty()) "$it · " else "" }) + libelleUnique(x),
                         Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { onChoisir(x) }.padding(vertical = 10.dp)
                     )
                 }

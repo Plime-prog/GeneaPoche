@@ -94,6 +94,7 @@ fun EcranEnCours(
     val modele = LocalModeleNegatives.current
     var ajoutRecherche by remember { mutableStateOf(false) }
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
+        @Suppress("UNUSED_VARIABLE") val signal = SignalPistes.version + tickPistes
         val enCours = recherchesEnCours(pistes)
         Text("Recherches en cours (" + enCours.size + ")", fontWeight = FontWeight.Bold, color = CouleurVertFonce, modifier = Modifier.padding(top = 6.dp))
         Text("Toute recherche au statut « En cours » figure ici, et toute recherche ajoutée ici passe au statut « En cours ».", fontSize = 11.sp, color = GrisManquant)
@@ -121,8 +122,8 @@ fun EcranEnCours(
                     dispo.take(60).forEach { ps ->
                         val p = personneParId(personnes, ps.personneId)
                         Text(
-                            (p?.titre() ?: "?") + " — " + textePisteActuel(ps, personnes),
-                            Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { ps.statut = "E"; onSauver(); ajoutRecherche = false }.padding(vertical = 8.dp),
+                            (if (p != null) libelleUnique(p) else "?") + " — " + textePisteActuel(ps, personnes),
+                            Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { ps.statut = "E"; SignalPistes.bump(); onSauver(); ajoutRecherche = false }.padding(vertical = 8.dp),
                             fontSize = 13.sp
                         )
                     }
@@ -139,6 +140,8 @@ private fun BlocLibre(b: BlocEnCours, personnes: List<Personne>, modele: ModeleN
     var texte by remember(b.id) { mutableStateOf(b.texte) }
     var choix by remember { mutableStateOf(false) }
     var titreEdite by remember { mutableStateOf<String?>(null) }
+    // v0.213 : note repliable ; repliee au depart si elle contient deja du texte (titre + 1re ligne).
+    var replie by remember(b.id) { mutableStateOf(b.texte.isNotBlank()) }
     // Enregistrement differe : pas d'ecriture a chaque lettre.
     LaunchedEffect(texte) {
         if (texte != b.texte) { delay(700); modele.definirBloc(BlocEnCours(b.id, texte, b.personnes, b.titre)) }
@@ -150,15 +153,19 @@ private fun BlocLibre(b: BlocEnCours, personnes: List<Personne>, modele: ModeleN
         Column(Modifier.fillMaxWidth().padding(10.dp)) {
             // v0.210 : le titre se modifie par appui long.
             Text(
-                b.titre.ifBlank { "Saisie libre" } + (if (b.titre.isBlank()) "  (appui long : titre)" else ""),
-                Modifier.fillMaxWidth().combinedClickable(onClick = {}, onLongClick = { titreEdite = b.titre }).padding(bottom = 4.dp),
+                (if (replie) "\u25B8 " else "\u25BE ") + b.titre.ifBlank { "Saisie libre" } + (if (b.titre.isBlank()) "  (appui long : titre)" else ""),
+                Modifier.fillMaxWidth().combinedClickable(onClick = { replie = !replie }, onLongClick = { titreEdite = b.titre }).padding(bottom = 4.dp),
                 fontWeight = FontWeight.Bold, color = CouleurVertFonce, fontSize = 13.sp
             )
+            if (replie) {
+                if (texte.isNotBlank()) Text(texte, fontSize = 12.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, color = Color(0xFF616161))
+                if (b.personnes.isNotEmpty()) Text(b.personnes.size.toString() + " personne(s)", fontSize = 11.sp, color = Color(0xFF616161))
+            } else {
             OutlinedTextField(texte, { texte = it }, modifier = Modifier.fillMaxWidth(), minLines = 2, label = { Text("Note") })
             b.personnes.forEach { id ->
                 val p = personneParId(personnes, id)
                 Text(
-                    if (p != null) (p.numeroAffiche().let { if (it.isNotEmpty()) "$it · " else "" }) + p.titre() else "Personne supprimée",
+                    if (p != null) (p.numeroAffiche().let { if (it.isNotEmpty()) "$it · " else "" }) + libelleUnique(p) else "Personne supprimée",
                     Modifier.fillMaxWidth().heightIn(min = 40.dp).clickable(enabled = p != null) { onOuvrirPersonne(id) }.padding(vertical = 8.dp),
                     color = if (p != null) CouleurVertFonce else GrisManquant,
                     textDecoration = if (p != null) TextDecoration.Underline else null, fontSize = 14.sp
@@ -167,6 +174,7 @@ private fun BlocLibre(b: BlocEnCours, personnes: List<Personne>, modele: ModeleN
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextButton(onClick = { choix = true }) { Text("+ Personne existante", fontSize = 12.sp) }
                 TextButton(onClick = { modele.supprimerBloc(b.id) }) { Text("Supprimer la note", fontSize = 12.sp) }
+            }
             }
         }
     }

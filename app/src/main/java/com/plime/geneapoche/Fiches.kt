@@ -973,7 +973,8 @@ fun EcranPersonne(
                 enfantSaisie = false
             },
             onAnnuler = { enfantSaisie = false },
-            personnes = personnes
+            personnes = personnes,
+            parent = p
         )
     }
 

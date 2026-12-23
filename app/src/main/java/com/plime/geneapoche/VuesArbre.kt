@@ -140,7 +140,7 @@ fun EcranParenteVue(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         OutlinedButton(onClick = { choix = true }, Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-            Text(if (y == null) "Choisir la personne à relier" else "Arrivée : " + y.titre())
+            Text(if (y == null) "Choisir la personne à relier" else "Arrivée : " + libelleUnique(y))
         }
         if (y != null) {
             val noeuds = remember(personnes, x.id, y.id) {

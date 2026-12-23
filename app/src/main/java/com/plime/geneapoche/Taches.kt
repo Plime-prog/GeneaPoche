@@ -109,8 +109,15 @@ fun generationDe(p: Personne?): Int? {
     return 63 - java.lang.Long.numberOfLeadingZeros(s)
 }
 
+// v0.213 : G4 = trisaïeux, G5 = quadrisaïeux ; au-delà, « Ancêtres ».
+fun nomAncetres(g: Int): String = when (g) {
+    4 -> "Trisaïeux"
+    5 -> "Quadrisaïeux"
+    else -> "Ancêtres"
+}
+
 fun titreGeneration(g: Int): String =
-    "G" + g.toString() + " – " + (if (g <= 3) nomGenerationManques(g) else "Ancêtres")
+    "G" + g.toString() + " – " + (if (g <= 3) nomGenerationManques(g) else nomAncetres(g))
 
 class GroupeGeneration(val titre: String, val taches: List<Piste>)
 
@@ -185,7 +192,9 @@ fun titreGenerationLaterale(g: Int): String = when {
     g == 1 -> "G1 – Génération des parents"
     g == 2 -> "G2 – Génération des grands-parents"
     g == 3 -> "G3 – Génération des arrière-grands-parents"
-    g > 3 -> "G" + g.toString() + " – Génération des ancêtres"
+    g == 4 -> "G4 – Génération des trisaïeux"
+    g == 5 -> "G5 – Génération des quadrisaïeux"
+    g > 5 -> "G" + g.toString() + " – Génération des ancêtres"
     g == -1 -> "G-1 – Génération des enfants du de cujus"
     g == -2 -> "G-2 – Génération des petits-enfants du de cujus"
     else -> "G" + g.toString() + " – Descendants du de cujus"
