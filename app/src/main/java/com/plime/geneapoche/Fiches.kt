@@ -422,19 +422,20 @@ fun EcranPersonne(
                         entrees.add(cleDate(u.date) to ("um:" + u.conjoint.id.toString()))
                     }
                     p.evenementsLibres.forEach { ev ->
-                        entrees.add((anneeDe(ev.date)?.toLong() ?: -1L) * 10000L to ("evl:" + ev.id.toString()))
+                        // v0.214 : date COMPLETE (mois, jour) et non la seule annee : l'ordre dans l'annee est respecte.
+                        entrees.add(cleDate(ev.date) to ("evl:" + ev.id.toString()))
                     }
                     p.enfants.forEach { idE ->
                         val eE = personneParId(personnes, idE)
-                        entrees.add(((eE?.let { anneeDe(it.dateNaissance) } ?: -1).toLong() * 10000L) to ("enf:" + idE.toString()))
+                        entrees.add((eE?.let { cleDate(it.dateNaissance) } ?: -10000L) to ("enf:" + idE.toString()))
                     }
                     personnes.filter { it.temoinsB.contains(p.id) }.forEach { b ->
                         entrees.add(
-                            ((anneeDe(b.dateBapteme) ?: anneeDe(b.dateNaissance)) ?: -1).toLong() * 10000L to ("par:" + b.id.toString())
+                            cleDate(b.dateBapteme.ifBlank { b.dateNaissance }) to ("par:" + b.id.toString())
                         )
                     }
                     evsFamille.forEachIndexed { iFam, ef ->
-                        entrees.add(ef.first.toLong() * 10000L to ("fam:" + iFam.toString()))
+                        entrees.add(cleDepuisLigne(ef.second, ef.first) to ("fam:" + iFam.toString()))
                     }
                     // v0.103 : repaires historiques dans la chronologie.
                     val histo = if (avecHistoire) friseBiographie(p, personnes).filter { it.genre == "histoire" || it.genre == "regime" } else emptyList()
@@ -464,6 +465,7 @@ fun EcranPersonne(
                                         colors = CardDefaults.cardColors(containerColor = Color.White),
                                         border = BorderStroke(1.dp, CouleurOrange)
                                     ) {
+                                        Column {
                                         Row(
                                             Modifier.fillMaxWidth().combinedClickable(
                                                 onClick = { evLibreEdite = ev.id.toString() },
@@ -488,6 +490,16 @@ fun EcranPersonne(
                                                 color = if (ev.date.trim().isEmpty() && ev.lieu.trim().isEmpty()) GrisManquant else Color.Unspecified
                                             )
                                             Icon(Icons.Filled.Create, contentDescription = null, Modifier.size(14.dp), tint = GrisManquant)
+                                        }
+                                        // v0.214 : rappel de la CITATION (source) de l'evenement (recensement, acte...).
+                                        citations.filter { it.personneId == p.id && it.cible == "E" + ev.id.toString() }.forEach { c ->
+                                            val so = sourceParId(sources, c.sourceId)
+                                            if (so != null) Text(
+                                                "Source : " + libelleSource(so) + (detailCitation(c).let { if (it.isEmpty()) "" else ", " + it }),
+                                                Modifier.fillMaxWidth().padding(start = 26.dp, end = 8.dp, bottom = 4.dp),
+                                                style = MaterialTheme.typography.bodySmall, color = GrisManquant
+                                            )
+                                        }
                                         }
                                     }
                                 }
@@ -1834,3 +1846,9 @@ fun Ligne(libelle: String, valeur: String) {
 
 
 
+
+// v0.214 : cle de tri d'une ligne d'evenement de famille : jour complet si la ligne commence par jj/mm/aaaa.
+fun cleDepuisLigne(texte: String, annee: Int): Long {
+    val k = cleDate(texte.trimStart().substringBefore(' '))
+    return if (k >= 10000L && k % 10000L != 0L) k else annee * 10000L
+}

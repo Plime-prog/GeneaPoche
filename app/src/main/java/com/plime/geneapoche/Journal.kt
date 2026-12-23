@@ -1263,8 +1263,8 @@ fun EcranJournal(
             val brancheJour = rechercheDeBranchePourLeJour(suggBranches, ouvertesCinq, personnes, jour, tirageAutres, if (cercleSosa != null) SOSA_CERCLE else null)
             // v0.213 : EXACTEMENT 1 observation Geneanet + 1 changement de branche + 3 AUTRES recherches
             // (ni Geneanet ni branche) ; si la selection figee en compte moins de 3, on complete.
-            val autresPool = eligiblesCinq.filter { !it.categorie.startsWith("obs:") && it.id != brancheJour?.second?.id }
-            val autresTrois = (autresPool.filter { it.id in selection } + autresPool.filter { it.id !in selection }).take(3)
+            val idBranche = brancheJour?.second?.id
+            val autresTrois = autresDuJour(eligiblesCinq, ouvertes, personnes, selection, idBranche, jour, tirageAutres, if (brancheJour == null) 4 else 3)
             val cinq = listOfNotNull(brancheJour?.second) + autresTrois
             item {
                 Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {

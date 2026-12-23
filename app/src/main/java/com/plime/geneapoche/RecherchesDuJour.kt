@@ -116,3 +116,35 @@ fun cinqDuJour(ouvertes: List<Piste>, jour: Long, nombre: Int = 5): List<Piste> 
     }
     return choix
 }
+
+// v0.214 : les « autres » recherches du jour (ni Geneanet ni changement de branche), TOUJOURS au nombre voulu
+// quand il existe assez de recherches ouvertes. Niveaux, du plus au moins souhaitable :
+// 1. recherches eligibles (cercle / 3 premieres generations), 2. toute autre recherche ouverte d'un Sosa (hors actes),
+// 3. observations Geneanet deja converties, 4. recherches d'actes, 5. toute recherche ouverte.
+// A l'interieur d'un niveau : la selection du jour d'abord, puis un ordre pseudo-aleatoire qui change a chaque
+// actualisation (tirage), de sorte que l'actualisation remplace bien l'ensemble.
+fun autresDuJour(
+    eligibles: List<Piste>, ouvertes: List<Piste>, personnes: List<Personne>, selection: List<Long>,
+    idBranche: Long?, jour: Long, tirage: Int, nombre: Int
+): List<Piste> {
+    val utilisables = ouvertes.filter { !it.faite && it.statut != "S" && it.id != idBranche }
+    val vus = HashSet<Long>()
+    fun sosa(it: Piste) = personneParId(personnes, it.personneId)?.numeroBrut().orEmpty().isNotEmpty()
+    val niveaux = listOf(
+        eligibles.filter { !it.categorie.startsWith("obs:") },
+        utilisables.filter { !it.categorie.startsWith("obs:") && !it.categorie.endsWith("_acte") && sosa(it) },
+        eligibles,
+        utilisables.filter { !it.categorie.endsWith("_acte") && sosa(it) },
+        utilisables.filter { sosa(it) },
+        utilisables
+    )
+    val res = ArrayList<Piste>()
+    for (n in niveaux) {
+        val ordre = n.filter { it.id != idBranche && it.id !in vus }.sortedWith(
+            compareBy<Piste>({ if (it.id in selection) 0 else 1 }, { (it.id * 2654435761L + jour * 31L + tirage * 7919L) % 100003L })
+        )
+        for (ps in ordre) { if (res.size < nombre && vus.add(ps.id)) res.add(ps) }
+        if (res.size >= nombre) break
+    }
+    return res
+}

@@ -322,6 +322,11 @@ fun EcranApplication(
     var derniereOuverte by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0L) }
     // v0.213 : Sosa regroupes par generation (deplie par defaut) ; generations repliees.
     var sosaRegroupe by remember { mutableStateOf(true) }
+    // v0.214 : nombre de recherches ouvertes par personne (remplace l'ancien indicateur n/6 de chaque ligne).
+    val signalPersonnes = SignalPistes.version
+    val recParPersonne = remember(pistes.size, signalPersonnes, pistes.count { it.faite }) {
+        pistes.filter { !it.faite }.groupingBy { it.personneId }.eachCount()
+    }
     var gensRepliees by remember { mutableStateOf(setOf<Int>()) }
     var ouvertsAboville by remember { mutableStateOf<Set<String>>(emptySet()) }
     // v0.96 : changer d'onglet ferme l'ecran scinde (l'image ne doit
@@ -777,19 +782,12 @@ fun EcranApplication(
                             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+                                // v0.214 : un seul bouton « Sosa (n) » : les Sosa regroupes par generation.
                                 FilterChip(
                                     selected = triPersonnes == 3,
-                                    onClick = { triPersonnes = 3 },
+                                    onClick = { triPersonnes = 3; sosaRegroupe = true },
                                     label = { Text("Sosa (" + personnes.count { estSosa(it) } + ")") }
                                 )
-                                if (triPersonnes == 3) {
-                                    Spacer(Modifier.width(6.dp))
-                                    FilterChip(
-                                        selected = sosaRegroupe,
-                                        onClick = { sosaRegroupe = !sosaRegroupe },
-                                        label = { Text("Par g\u00E9n\u00E9ration") }
-                                    )
-                                }
                                 Spacer(Modifier.width(6.dp))
                                 FilterChip(
                                     selected = triPersonnes == 0,
@@ -843,7 +841,8 @@ fun EcranApplication(
                                         CartePersonne(
                                             p,
                                             onOuvrir = { ficheHorsListe = false; onIdOuvert(p.id) },
-                                            onSupprimer = { onConfirmSuppression(p) }
+                                            onSupprimer = { onConfirmSuppression(p) },
+                                            recherchesOuvertes = recParPersonne[p.id] ?: 0
                                         )
                                     }
                                 }
@@ -872,7 +871,7 @@ fun EcranApplication(
                                         val ouvertG = entree.g !in gensRepliees
                                         Text(
                                             (if (ouvertG) "\u25BE " else "\u25B8 ") + entree.titre + " : " + entree.nb + " / " + (1L shl entree.g) +
-                                                " \u00B7 " + entree.indicateurs + " recherche" + (if (entree.indicateurs > 1) "s" else "") + " ouverte" + (if (entree.indicateurs > 1) "s" else ""),
+                                                (if (entree.indicateurs > 0) " \u00B7 " + entree.indicateurs + " recherche" + (if (entree.indicateurs > 1) "s" else "") + " ouverte" + (if (entree.indicateurs > 1) "s" else "") else ""),
                                             Modifier
                                                 .fillMaxWidth()
                                                 .background(MaterialTheme.colorScheme.surfaceVariant)
@@ -909,7 +908,8 @@ fun EcranApplication(
                                         CartePersonne(
                                             p,
                                             onOuvrir = { ficheHorsListe = false; onIdOuvert(p.id) },
-                                            onSupprimer = { onConfirmSuppression(p) }
+                                            onSupprimer = { onConfirmSuppression(p) },
+                                            recherchesOuvertes = recParPersonne[p.id] ?: 0
                                         )
                                     }
                                 }
@@ -2042,7 +2042,7 @@ fun racineBranche(p: Personne, personnes: List<Personne>): Personne {
 }
 
 @Composable
-fun CartePersonne(p: Personne, onOuvrir: () -> Unit, onSupprimer: () -> Unit) {
+fun CartePersonne(p: Personne, onOuvrir: () -> Unit, onSupprimer: () -> Unit, recherchesOuvertes: Int = 0) {
     // Tout l'encadre rose pale (femme) ou bleu pale (homme), neutre sinon.
     val couleurCarte = when (p.sexe) {
         "F" -> CouleurRosePale
@@ -2130,13 +2130,13 @@ fun CartePersonne(p: Personne, onOuvrir: () -> Unit, onSupprimer: () -> Unit) {
             // v0.84 : indicateur IDENTIQUE \u00E0 la fiche - sur 6 (N, M, D)
             // pour tous, sur 4 (N, D) pour un d\u00E9c\u00E9d\u00E9 avant 25 ans,
             // sur 2 (N) pour un vivant de moins de 30 ans.
-            val (nInd, totalInd) = indicateurPersonne(p)
-            Surface(
+            // v0.214 : nombre de RECHERCHES OUVERTES de la personne (rien d'affiche s'il n'y en a pas).
+            if (recherchesOuvertes > 0) Surface(
                 shape = RoundedCornerShape(50),
-                color = couleurCompteur(nInd, totalInd)
+                color = Color(0xFF1565C0)
             ) {
                 Text(
-                    "  " + nInd.toString() + "/" + totalInd.toString() + "  ",
+                    "  " + recherchesOuvertes.toString() + (if (recherchesOuvertes > 1) " recherches" else " recherche") + "  ",
                     color = Color.White,
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold
