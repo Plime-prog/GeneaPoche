@@ -75,6 +75,16 @@ fun plusAgeQue(parent: Personne, enfant: Personne): Boolean {
     return ap < ae
 }
 
+// v0.213 : un enfant propose doit avoir un age realiste pour ce parent : ne de 13 a 55 ans (mere)
+// ou de 13 a 80 ans (pere) apres lui ; sans annee connue d'un cote ou de l'autre, on ne l'exclut pas a tort.
+fun ageRealisteEnfant(parent: Personne, enfant: Personne): Boolean {
+    val ap = anneeDe(parent.dateNaissance.ifBlank { parent.naissanceCalculee }) ?: return true
+    val ae = anneeDe(enfant.dateNaissance.ifBlank { enfant.naissanceCalculee }) ?: return true
+    val ecart = ae - ap
+    val max = if (parent.sexe == "F") 55 else 80
+    return ecart in 13..max
+}
+
 fun candidatsPourRole(personnes: List<Personne>, p: Personne, role: String): List<Personne> =
     personnes.filter { q ->
         q.id != p.id && when (role) {
@@ -84,7 +94,7 @@ fun candidatsPourRole(personnes: List<Personne>, p: Personne, role: String): Lis
             "conjointsupp" -> q.id != p.conjoint && !p.conjointsSupp.contains(q.id) &&
                 q.id != p.pere && q.id != p.mere
             "enfant" -> q.id != p.pere && q.id != p.mere && q.id != p.conjoint &&
-                !p.conjointsSupp.contains(q.id) && !p.enfants.contains(q.id)
+                !p.conjointsSupp.contains(q.id) && !p.enfants.contains(q.id) && ageRealisteEnfant(p, q)
             else -> false
         }
     }.sortedBy { it.titre() }

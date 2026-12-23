@@ -638,7 +638,7 @@ fun EcranJournal(
     // v0.181 : `tickPistes` force le recalcul apres une modification (statut, priorite, note) depuis le menu commun.
     var tickPistes by remember { mutableStateOf(0) }
     var tacheEditee by remember { mutableStateOf<Piste?>(null) }
-    val empreintePistes = pistes.fold(pistes.size) { h, ps -> h * 31 + (if (ps.faite) 1 else 0) + ps.id.toInt() } + tickPistes * 7919
+    val empreintePistes = pistes.fold(pistes.size) { h, ps -> h * 31 + (if (ps.faite) 1 else 0) + ps.id.toInt() } + (tickPistes + SignalPistes.version) * 7919
     val ouvertes = remember(empreintePistes) { pistes.filter { !it.faite } }
     val vueSynthese = vueJournal == 0
     val vueRecherches = vueJournal == 1 || vueJournal == 3
@@ -829,7 +829,7 @@ fun EcranJournal(
                     val j = jourLocal()
                     // v0.210 : 5 NOUVELLES recherches : la generation s'elargit si les autres manquent.
                     val reserve = if (cercleSosa != null) eligiblesCinq else limiterParGeneration(eligiblesCinq, personnes, 3, 4, selection.toSet())
-                    val n = autresRecherches(reserve, j, selection)
+                    val n = autresRecherches(reserve.filter { !it.categorie.startsWith("obs:") }, j, selection)
                     Stockage.sauverAutresRecherches(ctxJour, j, n)
                     tirageAutres++
                 }, Modifier.size(30.dp)) {
@@ -1261,7 +1261,11 @@ fun EcranJournal(
             val jour = jourLocal()
             // v0.207 : une recherche d'une branche a secouer (peu consultee, incomplete, abandonnee) passe en tete.
             val brancheJour = rechercheDeBranchePourLeJour(suggBranches, ouvertesCinq, personnes, jour, tirageAutres, if (cercleSosa != null) SOSA_CERCLE else null)
-            val cinq = (listOfNotNull(brancheJour?.second) + eligiblesCinq.filter { it.id in selection && it.id != brancheJour?.second?.id }).take(4) // 4 recherches + 1 observation
+            // v0.213 : EXACTEMENT 1 observation Geneanet + 1 changement de branche + 3 AUTRES recherches
+            // (ni Geneanet ni branche) ; si la selection figee en compte moins de 3, on complete.
+            val autresPool = eligiblesCinq.filter { !it.categorie.startsWith("obs:") && it.id != brancheJour?.second?.id }
+            val autresTrois = (autresPool.filter { it.id in selection } + autresPool.filter { it.id !in selection }).take(3)
+            val cinq = listOfNotNull(brancheJour?.second) + autresTrois
             item {
                 Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
                     Text("Les 5 du jour", fontWeight = FontWeight.Bold, color = CouleurVertFonce)

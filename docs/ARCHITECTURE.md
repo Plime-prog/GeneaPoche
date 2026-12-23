@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 22 décembre 2026 (v0.212). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 22 décembre 2026 (v0.213). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (102 fichiers, ~28 300 lignes) ; tests JVM dans `app/src/test/…` (85 fichiers, 655 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (102 fichiers, ~28 300 lignes) ; tests JVM dans `app/src/test/…` (86 fichiers, 661 tests).
 
 ## Couches
 
@@ -55,6 +55,11 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.213
+
+- `TachesUi.kt` : `TexteDeployable` (texte long dépliable), `SignalPistes` (signal global : un changement de statut ou de priorité redessine tous les écrans), `epinglesVisibles`, épingle à anneau blanc.
+- `Taches.kt` : `nomAncetres` (G4 trisaïeux, G5 quadrisaïeux). `ListesPersonnes.kt` : `ageRealisteEnfant`. `RegistreNegatif.controleCommune`. `EcranApplication.kt` : `EnteteGen`, barre du bas (fiche puis liste Sosa).
 
 ## Ajouts v0.212
 

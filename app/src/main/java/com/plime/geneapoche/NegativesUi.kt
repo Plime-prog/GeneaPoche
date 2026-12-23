@@ -2,6 +2,7 @@ package com.plime.geneapoche
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -53,6 +54,10 @@ fun DialogueNegative(
     var registre by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
     var erreur by remember { mutableStateOf("") }
+    val ctxN = androidx.compose.ui.platform.LocalContext.current
+    var baseOk by remember { mutableStateOf(BaseCommunes.pret()) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { BaseCommunes.charger(ctxN); baseOk = true }
+    val sugg = remember(commune, baseOk) { if (baseOk) BaseCommunes.suggestions(partieSaisie(commune), 6) else emptyList() }
     AlertDialog(
         onDismissRequest = onFermer,
         title = { Text("Recherche sans résultat") },
@@ -63,6 +68,14 @@ fun DialogueNegative(
                     fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 OutlinedTextField(commune, { commune = it; erreur = "" }, label = { Text("Commune consultée") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                // v0.213 : suggestions de la base des communes (toucher pour choisir).
+                if (!lieuDejaChoisi(commune)) sugg.forEach { c ->
+                    Text(
+                        c.nom + " (" + BaseCommunes.nomDept(c.dept) + ")",
+                        Modifier.fillMaxWidth().clickable { commune = c.nom + ", " + c.code + ", " + BaseCommunes.nomDept(c.dept); erreur = "" }.padding(vertical = 6.dp),
+                        fontSize = 13.sp, color = CouleurVertFonce
+                    )
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(debut, { debut = it.take(4); erreur = "" }, label = { Text("De (année)") }, singleLine = true, modifier = Modifier.weight(1f))
                     OutlinedTextField(fin, { fin = it.take(4); erreur = "" }, label = { Text("À (année)") }, singleLine = true, modifier = Modifier.weight(1f))
@@ -79,7 +92,11 @@ fun DialogueNegative(
         },
         confirmButton = {
             TextButton(onClick = {
-                val e = modele.ajouter(commune, debut, fin, type, registre, initial.personneId, note)
+                val ec = RegistreNegatif.controleCommune(
+                    commune, BaseCommunes.suggestions(partieSaisie(commune), 50).map { it.nom },
+                    modele.anciennes.map { it.ancien }, baseOk
+                )
+                val e = ec ?: modele.ajouter(commune, debut, fin, type, registre, initial.personneId, note)
                 if (e == null) onFermer() else erreur = e
             }) { Text("Enregistrer") }
         },

@@ -92,7 +92,7 @@ class SousMenusRecherchesTest {
         val t = ps.map { tache(it.id, it.id) }
         assertEquals(3, sousGroupes(CAT_CONJOINTS, t, ps).sumOf { it.taches.size })
         assertEquals(
-            listOf("G0 – Génération du de cujus", "G4 – Génération des ancêtres", "G6 – Génération des ancêtres"),
+            listOf("G0 – Génération du de cujus", "G4 – Génération des trisaïeux", "G6 – Génération des ancêtres"),
             sousGroupes(CAT_CONJOINTS, t, ps).map { it.titre }
         )
     }

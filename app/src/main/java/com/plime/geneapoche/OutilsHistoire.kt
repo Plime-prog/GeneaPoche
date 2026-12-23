@@ -90,7 +90,7 @@ fun OutilHistoire(personnes: List<Personne>, demanderNote: (String, Long) -> Uni
     // Rapprochement pour une personne.
     val p = personneParId(personnes, idP)
     OutlinedButton(onClick = { choix = true }, Modifier.fillMaxWidth()) {
-        Text("Personne : " + (if (p != null) p.titre() else "choisir..."))
+        Text("Personne : " + (if (p != null) libelleUnique(p) else "choisir..."))
     }
     if (choix) {
         DialogueChoixPersonne("Personne", personnes, { idP = it.id; choix = false }, { choix = false })
@@ -172,7 +172,7 @@ fun OutilEnMemeTemps(
     )
     val base = personneParId(personnes, baseId)
     OutlinedButton(onClick = { choix = true }, Modifier.fillMaxWidth()) {
-        Text("Personne : " + (base?.titre() ?: "choisir…"))
+        Text("Personne : " + (base?.let { libelleUnique(it) } ?: "choisir…"))
     }
     if (choix) DialogueChoixPersonne("Personne choisie", personnes, { sel -> baseId = sel.id; choix = false }, { choix = false })
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -373,7 +373,7 @@ fun OutilFamille(personnes: List<Personne>, demanderNote: (String, Long) -> Unit
     for (i in 0..2) {
         val p = personneParId(personnes, ids[i])
         OutlinedButton(onClick = { choix = i }, Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-            Text("Personne " + (i + 1).toString() + (if (i > 0) " (facultative)" else "") + " : " + (if (p != null) p.titre() else "choisir..."))
+            Text("Personne " + (i + 1).toString() + (if (i > 0) " (facultative)" else "") + " : " + (if (p != null) libelleUnique(p) else "choisir..."))
         }
     }
     if (choix >= 0) {

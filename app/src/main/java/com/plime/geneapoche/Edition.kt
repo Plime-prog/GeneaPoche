@@ -311,13 +311,16 @@ fun DialogueNouvelEnfant(
     onValider: (String, String, String, String) -> Unit,
     onAnnuler: () -> Unit,
     // v0.107 : fiches existantes proposees systematiquement (nom + DATES).
-    personnes: List<Personne> = emptyList()
+    personnes: List<Personne> = emptyList(),
+    // v0.213 : le parent : seules les fiches d'age realiste sont proposees.
+    parent: Personne? = null
 ) {
     var nom by remember { mutableStateOf("") }
     var prenoms by remember { mutableStateOf("") }
     var sexe by remember { mutableStateOf("") }
     var date by remember { mutableStateOf("") }
     val candidatsEnfant = candidatsCorrespondants(personnes, nom, prenoms, date)
+        .filter { parent == null || (it.id != parent.id && ageRealisteEnfant(parent, it)) }
 
     AlertDialog(
         onDismissRequest = onAnnuler,

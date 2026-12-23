@@ -108,6 +108,9 @@ import androidx.compose.ui.unit.sp
 
 // ------------------------------------------------------------ Application deverrouillee
 
+// v0.213 : en-tete de generation du menu Sosa (nombre de personnes, recherches ouvertes = indicateurs).
+class EnteteGen(val g: Int, val titre: String, val nb: Int, val indicateurs: Int)
+
 // Barre d'onglets de l'application : TOUJOURS visible en bas, fiche ouverte
 // ou non (dans ce cas, choisir un onglet ferme aussi la fiche).
 @Composable
@@ -314,6 +317,12 @@ fun EcranApplication(
     // v0.200 : tri et noeuds deplies d'Aboville remontes ici : ils survivent a l'ouverture d'une fiche
     // (au retour, les noms sont toujours deployes).
     var triPersonnes by remember { mutableStateOf(3) }
+    // v0.212 : derniere personne ouverte (periode par defaut de Outils > En meme temps) ;
+    // v0.213 : c'est aussi la fiche affichee quand on touche « Personnes » depuis un autre menu.
+    var derniereOuverte by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0L) }
+    // v0.213 : Sosa regroupes par generation (deplie par defaut) ; generations repliees.
+    var sosaRegroupe by remember { mutableStateOf(true) }
+    var gensRepliees by remember { mutableStateOf(setOf<Int>()) }
     var ouvertsAboville by remember { mutableStateOf<Set<String>>(emptySet()) }
     // v0.96 : changer d'onglet ferme l'ecran scinde (l'image ne doit
     // jamais rester affichee sur un autre ecran).
@@ -331,6 +340,19 @@ fun EcranApplication(
             idToucheArbre = 0L
         }
         onOnglet(o)
+    }
+    // v0.213 : comportement de la BARRE du bas (la pile de retour utilise choisirOnglet tel quel).
+    val toucherOngletBarre: (Int) -> Unit = { o ->
+        if (o == 0 && onglet != 0 && idOuvert == 0L && derniereOuverte != 0L && personneParId(personnes, derniereOuverte) != null) {
+            // Depuis un autre menu, « Personnes » montre la fiche de la personne selectionnee.
+            choisirOnglet(0)
+            ficheHorsListe = false
+            onIdOuvert(derniereOuverte)
+        } else if (o == 0 && onglet == 0 && idOuvert != 0L) {
+            // Retoucher « Personnes » rouvre la liste (menu Sosa).
+            triPersonnes = 3
+            onIdOuvert(0L)
+        } else choisirOnglet(o)
     }
     // v0.95 (12) : menu interne de l'onglet Arbre (0 = arbre, 1 = ligne de vie).
     var vueArbre by remember { mutableStateOf(0) }
@@ -405,8 +427,6 @@ fun EcranApplication(
     BackHandler(enabled = peutRetourner) { retourArriere() }
 
     val ouverte = personneParId(personnes, idOuvert)
-    // v0.212 : derniere personne ouverte (periode par defaut de Outils > En meme temps).
-    var derniereOuverte by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0L) }
     LaunchedEffect(idOuvert) { if (idOuvert != 0L) derniereOuverte = idOuvert }
     // v0.207 : ouverture d'une fiche = consultation (suivi local pour la fonction anti-routine du Journal).
     val suiviActivite = if (SUIVI_ACTIVITE_ACTIF) LocalModeleNegatives.current else null
@@ -568,7 +588,7 @@ fun EcranApplication(
                     }
                 }
             },
-            bottomBar = { BarreOnglets(onglet, choisirOnglet) }
+            bottomBar = { BarreOnglets(onglet, toucherOngletBarre) }
         ) { marges ->
             var exportDialogue by remember { mutableStateOf(false) }
             var exportBrancheId by remember { mutableStateOf(0L) }
@@ -691,7 +711,10 @@ fun EcranApplication(
                     val entreesFiltrees: List<Any> = if (recherche.isBlank()) entrees else entrees.filter { entree ->
                         val pers = entree as Personne
                         // v0.124 : insensible aux accents ("lefevre" trouve "Lef\u00E8vre").
-                        contientSansAccents(pers.nom + " " + pers.prenoms + " " + pers.lieuNaissance + " " + pers.lieuMariage + " " + pers.lieuDeces, recherche.trim())
+                        contientSansAccents(pers.nom + " " + pers.prenoms + " " + pers.lieuNaissance + " " + pers.lieuMariage + " " + pers.lieuDeces + " " +
+                            // v0.213 : recherche par DATE (saisie telle quelle ou affichee).
+                            listOf(pers.dateNaissance, pers.dateBapteme, pers.dateMariage, pers.dateDeces, pers.dateSepulture).filter { it.isNotBlank() }
+                                .joinToString(" ") { it + " " + dateAffichee(it.trim()) }, recherche.trim())
                     }
                     // G3-14 : en tri A-Z, sans filtre ni recherche, un
                     // en-tete collant par lettre guide le defilement.
@@ -708,19 +731,26 @@ fun EcranApplication(
                             resultat.add(pers)
                         }
                         resultat
-                    } else if (triPersonnes == 3 && recherche.isBlank()) {
-                        // v0.210 : Sosa regroupes par GENERATION (en-tete = texte, personnes dessous).
+                    } else if (triPersonnes == 3 && recherche.isBlank() && sosaRegroupe) {
+                        // v0.210 : Sosa regroupes par GENERATION ; v0.213 : en-tetes repliables, nombre de personnes et d'indicateurs.
                         val resultat = mutableListOf<Any>()
                         val effectifs = entreesFiltrees.map { generationDe(it as Personne) }.groupingBy { it }.eachCount()
+                        val recherchesParPers = pistes.filter { !it.faite }.groupingBy { it.personneId }.eachCount()
+                        val indicParGen = HashMap<Int, Int>()
+                        entreesFiltrees.forEach { e ->
+                            val q = e as Personne
+                            val gq = generationDe(q)
+                            if (gq != null) indicParGen[gq] = (indicParGen[gq] ?: 0) + (recherchesParPers[q.id] ?: 0)
+                        }
                         var derniere: Int? = -1
                         entreesFiltrees.forEach { entree ->
                             val pers = entree as Personne
                             val g = generationDe(pers)
                             if (g != derniere && g != null) {
-                                resultat.add(titreGeneration(g) + " : " + (effectifs[g] ?: 0) + " / " + (1L shl g))
+                                resultat.add(EnteteGen(g, titreGeneration(g), effectifs[g] ?: 0, indicParGen[g] ?: 0))
                                 derniere = g
                             }
-                            resultat.add(pers)
+                            if (g == null || g !in gensRepliees) resultat.add(pers)
                         }
                         resultat
                     } else {
@@ -752,6 +782,14 @@ fun EcranApplication(
                                     onClick = { triPersonnes = 3 },
                                     label = { Text("Sosa (" + personnes.count { estSosa(it) } + ")") }
                                 )
+                                if (triPersonnes == 3) {
+                                    Spacer(Modifier.width(6.dp))
+                                    FilterChip(
+                                        selected = sosaRegroupe,
+                                        onClick = { sosaRegroupe = !sosaRegroupe },
+                                        label = { Text("Par g\u00E9n\u00E9ration") }
+                                    )
+                                }
                                 Spacer(Modifier.width(6.dp))
                                 FilterChip(
                                     selected = triPersonnes == 0,
@@ -827,6 +865,21 @@ fun EcranApplication(
                                                 .background(MaterialTheme.colorScheme.surfaceVariant)
                                                 .padding(horizontal = 12.dp, vertical = 2.dp),
                                             fontWeight = FontWeight.Bold,
+                                            style = MaterialTheme.typography.titleSmall
+                                        )
+                                    }
+                                    is EnteteGen -> stickyHeader(key = "gen_" + entree.g, contentType = "generation") {
+                                        val ouvertG = entree.g !in gensRepliees
+                                        Text(
+                                            (if (ouvertG) "\u25BE " else "\u25B8 ") + entree.titre + " : " + entree.nb + " / " + (1L shl entree.g) +
+                                                " \u00B7 " + entree.indicateurs + " recherche" + (if (entree.indicateurs > 1) "s" else "") + " ouverte" + (if (entree.indicateurs > 1) "s" else ""),
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                                                .clickable { gensRepliees = if (entree.g in gensRepliees) gensRepliees - entree.g else gensRepliees + entree.g }
+                                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                                            fontWeight = FontWeight.Bold,
+                                            color = CouleurVertFonce,
                                             style = MaterialTheme.typography.titleSmall
                                         )
                                     }
@@ -1075,7 +1128,7 @@ fun EcranApplication(
                             if (!exportTout) {
                                 val c = personneParId(personnes, exportBrancheId)
                                 OutlinedButton(onClick = { pickerBranche = true }, Modifier.padding(top = 8.dp)) {
-                                    Text(if (c == null) "Choisir la personne centrale" else "Branche de " + c.titre())
+                                    Text(if (c == null) "Choisir la personne centrale" else "Branche de " + libelleUnique(c))
                                 }
                             }
                             Text(

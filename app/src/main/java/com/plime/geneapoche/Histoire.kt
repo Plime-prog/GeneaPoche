@@ -298,7 +298,8 @@ fun rangChrono(libelle: String): Int = when {
     libelle.startsWith("Naissance ") -> 4
     libelle.startsWith("Divorce") || libelle.startsWith("Annulation") -> 5
     libelle.startsWith("D\u00E9c\u00E8s de la fille") || libelle.startsWith("D\u00E9c\u00E8s du fils") || libelle.startsWith("D\u00E9c\u00E8s de l'enfant") -> 6
-    libelle.startsWith("Veuvage") -> 7
+    libelle.startsWith("Veuvage") || libelle.startsWith("D\u00E9c\u00E8s de l'\u00E9p") -> 7 // v0.213 : deces d'un conjoint
+    libelle.startsWith("Bapt\u00EAme ") -> 2
     libelle == "D\u00E9c\u00E8s" -> 9
     libelle == "S\u00E9pulture" -> 10
     else -> 5
@@ -309,6 +310,7 @@ fun rangChrono(libelle: String): Int = when {
 fun ordonnerEvenements(liste: List<EvtFamille>): List<EvtFamille> {
     val res = ArrayList<EvtFamille>(liste.size)
     liste.groupBy { it.annee }.toSortedMap().values.forEach { an ->
+        // v0.213 : meme jour (ou jour inconnu) : rang logique ; le jour connu prime sur le jour inconnu seulement s'il est different.
         val dates = an.filter { it.mois > 0 }.sortedWith(compareBy({ it.mois }, { it.jour }, { rangChrono(it.libelle) }, { it.libelle }))
         val sans = an.filter { it.mois <= 0 }.sortedWith(compareBy({ rangChrono(it.libelle) }, { it.libelle }))
         val out = dates.toMutableList()
