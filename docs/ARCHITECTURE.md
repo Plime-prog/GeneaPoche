@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 22 décembre 2026 (v0.213). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 22 décembre 2026 (v0.214). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (102 fichiers, ~28 300 lignes) ; tests JVM dans `app/src/test/…` (86 fichiers, 661 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (102 fichiers, ~28 300 lignes) ; tests JVM dans `app/src/test/…` (87 fichiers, 668 tests).
 
 ## Couches
 
@@ -55,6 +55,11 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.214
+
+- `RecherchesDuJour.kt` : `autresDuJour` (les trois « autres » recherches, en niveaux de repli). `EnMemeTemps.kt` : `Repere`, `reperesPersonnels`, `genreRepere`, `fractionCommune` ; `OutilsHistoire.kt` : frise de repères, période modifiable, remplissage des cases.
+- `GeneanetObservations.kt` : `incoherencesAnneesGeneanet` (années Geneanet / base). `Chronologie.kt` : année seule placée après les événements datés ; `Fiches.kt` : `cleDepuisLigne`, citation sous un événement libre.
 
 ## Ajouts v0.213
 
