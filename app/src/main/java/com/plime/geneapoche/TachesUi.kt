@@ -134,7 +134,7 @@ fun EnteteGeneration(titre: String, nombre: Int) {
 // redessinait pas la ligne (meme objet Piste, champs modifies en place) et le statut ou la
 // priorite n'etaient mis a jour qu'apres un changement d'ecran.
 @Composable
-fun LigneTache(t: Piste, personnes: List<Personne>, version: Int = 0, onToucher: (Piste) -> Unit) {
+fun LigneTache(t: Piste, personnes: List<Personne>, version: Int = 0, titreSeul: Boolean = false, onToucher: (Piste) -> Unit) {
     @Suppress("UNUSED_VARIABLE") val signal = SignalPistes.version // lu pour se redessiner a chaque changement
     val pers = personneParId(personnes, t.personneId)
     // v0.188 : pas de point d'interrogation pour une personne sans numero.
@@ -155,7 +155,7 @@ fun LigneTache(t: Piste, personnes: List<Personne>, version: Int = 0, onToucher:
             ) else Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f).padding(vertical = 4.dp, horizontal = 4.dp)) {
                 TexteDeployable(textePisteActuel(t, personnes), 2)
-                Row(
+                if (!titreSeul) Row(
                     Modifier.padding(top = 2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(5.dp)
@@ -410,7 +410,6 @@ fun LigneObservation(texte: String, numero: String, onOuvrir: () -> Unit, onConv
                 TexteDeployable(texte, 3)
                 Text("Observation Geneanet", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            TextButton(onClick = onConvertir) { Text("Recherche", fontSize = 12.sp) }
         }
     }
 }

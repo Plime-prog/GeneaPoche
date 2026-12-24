@@ -39,22 +39,34 @@ object RegistreNegatif {
         Normalizer.normalize(s, Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").lowercase()
 
     // « Plouguerneau (29) », « plouguerneau », « PLOUGUERNEAU, Finistère » -> « plouguerneau ».
+    // v0.215 : « Paris 10e, Paris » -> « paris » ; « Ferme du Bois, Plouguerneau, Finistère » -> « plouguerneau ».
     fun communeNormalisee(s: String): String {
-        var t = s.trim()
-        val v = t.indexOf(',')
-        if (v >= 0) t = t.substring(0, v)
-        t = t.replace(Regex("\\(.*?\\)"), " ")
-        return sansAccents(t).replace(Regex("[^a-z0-9]+"), " ").trim()
+        val segs = segmentsCommune(s)
+        return segs.firstOrNull().orEmpty()
+    }
+
+    private val RX_ARRONDISSEMENT = Regex(" (\\d{1,2}) ?(er|e|eme|ème)$")
+
+    // Segments d'une saisie, normalises : sans code, sans nom de departement ; la commune d'abord (le dernier
+    // segment restant), puis les autres (precision), pour que chacun puisse etre compare aux communes connues.
+    fun segmentsCommune(s: String): List<String> {
+        val brut = s.split(",").map { sansAccents(it.replace(Regex("\\(.*?\\)"), " ")).replace(Regex("[^a-z0-9]+"), " ").trim() }
+            .filter { it.isNotEmpty() && it.toIntOrNull() == null && !Regex("^(\\d{5}|2[ab]\\d{3})$").matches(it) }
+        if (brut.isEmpty()) return emptyList()
+        val sansDept = brut.filter { numeroParNomExact(it) == null }
+        val ordre = if (sansDept.isEmpty()) brut else sansDept.reversed() + brut.filter { it !in sansDept }
+        return ordre.map { it.replace(RX_ARRONDISSEMENT, "").trim() }.filter { it.isNotEmpty() }
     }
 
     // v0.213 : la commune saisie doit etre une commune CONNUE (ou etrangere / ancienne commune declaree) ;
     // `connues` = noms de communes proposes pour cette saisie. Renvoie un message, ou null si correcte.
     fun controleCommune(saisie: String, connues: List<String>, anciennes: List<String>, baseChargee: Boolean): String? {
-        val n = communeNormalisee(saisie)
-        if (n.isEmpty() || !baseChargee) return null
+        val segs = segmentsCommune(saisie)
+        if (segs.isEmpty() || !baseChargee) return null
         if (lieuEtranger(saisie)) return null
-        if (connues.any { communeNormalisee(it) == n }) return null
-        if (anciennes.any { communeNormalisee(it) == n }) return null
+        val kn = connues.map { communeNormalisee(it) }.toSet()
+        val an = anciennes.map { communeNormalisee(it) }.toSet()
+        if (segs.any { it in kn || it in an }) return null
         return "Commune inconnue : choisissez-la dans la liste proposée (ou vérifiez l'orthographe)."
     }
 
