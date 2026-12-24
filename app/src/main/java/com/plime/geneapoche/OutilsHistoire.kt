@@ -2,6 +2,10 @@ package com.plime.geneapoche
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -175,19 +179,14 @@ fun OutilEnMemeTemps(
         Text("Personne : " + (base?.let { libelleUnique(it) } ?: "choisir…"))
     }
     if (choix) DialogueChoixPersonne("Personne choisie", personnes, { sel -> baseId = sel.id; choix = false }, { choix = false })
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        androidx.compose.material3.FilterChip(selected = mode == 0, onClick = { mode = 0 }, label = { Text("Autour de la personne") })
-        androidx.compose.material3.FilterChip(selected = mode == 1, onClick = { mode = 1 }, label = { Text("Sosa 1 à 15") })
-    }
-    if (mode == 0) {
-        androidx.compose.material3.FilterChip(selected = proches, onClick = { proches = !proches }, label = { Text("Avec frères, sœurs et conjoints") })
-    }
+    // v0.214 : plus de menu « Sosa 1 a 15 » : toujours « autour de la personne » ; les generations sont celles de la personne choisie.
+    androidx.compose.material3.FilterChip(selected = proches, onClick = { proches = !proches }, label = { Text("Avec frères, sœurs et conjoints") })
     val groupe = remember(personnes.size, baseId, mode, proches) {
-        if (mode == 1) groupeSosa(personnes) else if (base != null) groupeAutour(base, personnes, proches) else emptyList()
+        if (base != null) groupeAutour(base, personnes, proches) else emptyList()
     }
     if (groupe.isEmpty()) {
         Text(
-            if (mode == 1) "Aucune personne n'a le numéro Sosa 1." else "Choisissez une personne.",
+            "Choisissez une personne.",
             style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp)
         )
         return
@@ -197,7 +196,7 @@ fun OutilEnMemeTemps(
         Text("Aucune de ces personnes n'a de date de naissance ou de décès.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
         return
     }
-    val reference = if (mode == 1) groupe.firstOrNull { it.n == 1 }?.personne else base
+    val reference = base
     val defaut = reference?.let { periodeParDefaut(it) }
     val lo = minOf(domaine.first, defaut?.first ?: domaine.first)
     val hi = maxOf(domaine.second, defaut?.second ?: domaine.second)
@@ -216,6 +215,62 @@ fun OutilEnMemeTemps(
         Text(lo.toString(), fontSize = 11.sp, color = Color.Gray)
         Text(hi.toString(), fontSize = 11.sp, color = Color.Gray)
     }
+    // v0.214 : periode modifiable A LA MAIN (annees), en plus de la barre du temps.
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        OutlinedTextField(
+            value = a.toString(), singleLine = true, label = { Text("Début") }, modifier = Modifier.weight(1f),
+            keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+            onValueChange = { t -> t.filter { it.isDigit() }.take(4).toIntOrNull()?.let { debut = it; if (it > fin) fin = it } }
+        )
+        OutlinedTextField(
+            value = b.toString(), singleLine = true, label = { Text("Fin") }, modifier = Modifier.weight(1f),
+            keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+            onValueChange = { t -> t.filter { it.isDigit() }.take(4).toIntOrNull()?.let { fin = it; if (it < debut) debut = it } }
+        )
+    }
+    // v0.214 : frise de reperes (tous les evenements, pas seulement la naissance).
+    var histoireAffichee by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    val deptsFrise = remember(personnes.size) { personnes.map { deptDePersonne(it) }.filter { it.isNotEmpty() }.toSet() }
+    val reperes = remember(baseId, personnes.size, histoireAffichee) {
+        val l = ArrayList<Repere>()
+        reference?.let { l.addAll(reperesPersonnels(it, personnes)) }
+        if (histoireAffichee) {
+            EvenementsHistoriques.filter { it.depts.isEmpty() || it.depts.any { d -> d in deptsFrise } }
+                .forEach { l.add(Repere(it.annee, it.annee * 10000L + it.mois * 100L + it.jour, dateEvenement(it) + "  " + it.titre, "H")) }
+            PeriodesHistoriques.forEach { l.add(Repere(it.debut.year, it.debut.year * 10000L + it.debut.monthValue * 100L + it.debut.dayOfMonth, "Changement de régime : " + it.nom + " (" + dateCourte(it.debut) + ")", "H")) }
+        }
+        l.sortedBy { it.cle }
+    }
+    var repereChoisi by remember(baseId) { mutableStateOf<Repere?>(null) }
+    var zoomCentre by remember(baseId) { mutableStateOf<Int?>(null) }
+    var zoomPeriode by remember(baseId) { mutableStateOf(false) }
+    val fenetre = when {
+        zoomCentre != null -> (zoomCentre!! - 10)..(zoomCentre!! + 10)
+        zoomPeriode -> (a - 5)..(b + 5)
+        else -> lo..hi
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        androidx.compose.material3.FilterChip(selected = histoireAffichee, onClick = { histoireAffichee = !histoireAffichee }, label = { Text("Histoire") })
+        androidx.compose.material3.FilterChip(selected = zoomPeriode || zoomCentre != null, onClick = { if (zoomCentre != null) zoomCentre = null else zoomPeriode = !zoomPeriode }, label = { Text("Zoom") })
+    }
+    FriseReperes(reperes, fenetre.first, fenetre.last, a, b, repereChoisi) { repereChoisi = it }
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("\u25CF personnel", fontSize = 10.sp, color = COULEUR_REPERE_P)
+        Text("\u25CF d\u00E9duit", fontSize = 10.sp, color = COULEUR_REPERE_D)
+        if (histoireAffichee) Text("\u25CF histoire", fontSize = 10.sp, color = COULEUR_REPERE_H)
+    }
+    repereChoisi?.let { rc ->
+        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp).border(BorderStroke(1.dp, CouleurGrisBord)).padding(6.dp)) {
+            Text(
+                (if (rc.genre == "D") "Événement déduit : " else if (rc.genre == "H") "Histoire : " else "") + rc.texte,
+                fontSize = 13.sp
+            )
+            Row {
+                TextButton(onClick = { zoomCentre = rc.annee }) { Text("Zoom sur ce repère", fontSize = 12.sp) }
+                TextButton(onClick = { debut = rc.annee; fin = rc.annee }) { Text("Période = cette année", fontSize = 12.sp) }
+            }
+        }
+    }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         if (defaut != null) TextButton(onClick = { debut = defaut.first; fin = defaut.second }) { Text("Sa vie", fontSize = 12.sp) }
         reference?.let { presenceDe(it).naissance }?.let { n -> TextButton(onClick = { debut = n; fin = n }) { Text("Naissance", fontSize = 12.sp) } }
@@ -233,7 +288,7 @@ fun OutilEnMemeTemps(
             (if (sansDate > 0) " (" + sansDate + " sans aucune date, non affichée" + (if (sansDate > 1) "s" else "") + ")" else ""),
         fontSize = 12.sp, modifier = Modifier.padding(vertical = 4.dp)
     )
-    SchemaEnMemeTemps(groupe, presents.map { it.personne.id }.toSet(), reference?.id ?: 0L, onOuvrir)
+    SchemaEnMemeTemps(groupe, presents.map { it.personne.id }.toSet(), reference?.id ?: 0L, a, b, { baseId = it }, onOuvrir)
     Text(
         "Une seule date connue : la vie est supposée d'au plus $DUREE_MAX_VIE ans. « ~ » : année calculée, non saisie ; « ? » : inconnue.",
         fontSize = 11.sp, color = Color(0xFF616161), modifier = Modifier.padding(top = 4.dp)
@@ -275,7 +330,8 @@ fun OutilEnMemeTemps(
 
 // Schéma : ascendants en pyramide (père à gauche, mère à droite) reliés à leurs enfants, unions marquées ⚭.
 @Composable
-private fun SchemaEnMemeTemps(groupe: List<Participant>, visibles: Set<Long>, centreId: Long, onOuvrir: (Long) -> Unit) {
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+private fun SchemaEnMemeTemps(groupe: List<Participant>, visibles: Set<Long>, centreId: Long, a: Int, b: Int, onChoisir: (Long) -> Unit, onOuvrir: (Long) -> Unit) {
     val maxRang = groupe.maxOf { it.rang }
     val ligne0 = groupe.filter { it.rang == 0 }.sortedBy { if (it.genreExtra == "fratrie") 0 else if (it.genreExtra == "") 1 else 2 }
     val places = maxOf(1 shl maxRang, ligne0.size)
@@ -347,9 +403,15 @@ private fun SchemaEnMemeTemps(groupe: List<Participant>, visibles: Set<Long>, ce
                         .offset(x = (x(m) - LARG_CARTE / 2f).dp, y = y(m).dp)
                         .width(LARG_CARTE.dp).height(HAUT_CARTE.dp)
                         .clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
-                        .background(if (estCentre) Color(0xFFC8E6C9) else Color.White)
-                        .border(BorderStroke(1.dp, if (estCentre) CouleurVertFonce else CouleurGrisBord), androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
-                        .clickable { onOuvrir(m.personne.id) }
+                        .background(Color.White)
+                        // v0.214 : remplissage = part de la periode [a, b] vecue par la personne (suit les curseurs).
+                        .drawBehind {
+                            val f = fractionCommune(presenceDe(m.personne), a, b)
+                            if (f > 0f) drawRect(if (estCentre) Color(0xFF81C784) else Color(0xFFC8E6C9), size = androidx.compose.ui.geometry.Size(size.width * f, size.height))
+                        }
+                        .border(BorderStroke(if (estCentre) 2.dp else 1.dp, if (estCentre) CouleurVertFonce else CouleurGrisBord), androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+                        // toucher = choisir cette personne ; appui long = ouvrir sa fiche
+                        .combinedClickable(onClick = { onChoisir(m.personne.id) }, onLongClick = { onOuvrir(m.personne.id) })
                         .padding(horizontal = 4.dp, vertical = 2.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -477,3 +539,43 @@ fun CheminParenteArbre(personnes: List<Personne>, x: Long, y: Long, communs: Lis
         }
     }
 }
+
+// v0.214 : couleurs des reperes.
+private val COULEUR_REPERE_P = Color(0xFF2E7D32)
+private val COULEUR_REPERE_D = Color(0xFFEF6C00)
+private val COULEUR_REPERE_H = Color(0xFF6A1B9A)
+
+// Frise : un petit repere par evenement ; la periode [a, b] est ombree ; toucher le plus proche le selectionne.
+@Composable
+private fun FriseReperes(reperes: List<Repere>, debut: Int, fin: Int, a: Int, b: Int, choisi: Repere?, onChoisir: (Repere?) -> Unit) {
+    val etendue = maxOf(1, fin - debut).toFloat()
+    val visibles = reperes.filter { it.annee in debut..fin }
+    androidx.compose.foundation.Canvas(
+        Modifier.fillMaxWidth().height(40.dp)
+            .androidx_pointerTap { x, largeur ->
+                val cible = visibles.minByOrNull { Math.abs(((it.annee - debut) / etendue) * largeur - x) }
+                if (cible != null && Math.abs(((cible.annee - debut) / etendue) * largeur - x) <= 28f) onChoisir(cible) else onChoisir(null)
+            }
+    ) {
+        val w = size.width
+        val h = size.height
+        fun px(an: Int) = ((an - debut) / etendue).coerceIn(0f, 1f) * w
+        drawRect(Color(0xFFE0E0E0), androidx.compose.ui.geometry.Offset(0f, h / 2f - 1f), androidx.compose.ui.geometry.Size(w, 2f))
+        drawRect(Color(0x3381C784), androidx.compose.ui.geometry.Offset(px(a), 4f), androidx.compose.ui.geometry.Size(maxOf(2f, px(b) - px(a)), h - 8f))
+        visibles.forEach { r ->
+            val col = when (r.genre) { "H" -> COULEUR_REPERE_H; "D" -> COULEUR_REPERE_D; else -> COULEUR_REPERE_P }
+            val y = if (r.genre == "H") h * 0.75f else h * 0.35f
+            val sel = choisi != null && choisi.cle == r.cle && choisi.texte == r.texte
+            drawCircle(col, radius = if (sel) 9f else 4f, center = androidx.compose.ui.geometry.Offset(px(r.annee), y))
+        }
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(debut.toString(), fontSize = 10.sp, color = Color.Gray)
+        Text(fin.toString(), fontSize = 10.sp, color = Color.Gray)
+    }
+}
+
+private fun Modifier.androidx_pointerTap(onTap: (Float, Float) -> Unit): Modifier =
+    this.pointerInput(Unit) {
+        detectTapGestures { o -> onTap(o.x, size.width.toFloat()) }
+    }

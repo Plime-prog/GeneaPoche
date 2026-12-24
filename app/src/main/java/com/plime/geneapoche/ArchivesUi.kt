@@ -2,6 +2,8 @@ package com.plime.geneapoche
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -93,6 +95,7 @@ fun OutilArchives() {
 
 // v0.206 : Outils > Communes : conversion des anciennes communes vers la commune actuelle.
 // Table de reference (entrees verifiees, source indiquee) + conversions de l'utilisateur (source obligatoire).
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun OutilCommunes() {
     val modele = LocalModeleNegatives.current
@@ -104,6 +107,7 @@ fun OutilCommunes() {
     var date by remember { mutableStateOf("") }
     var source by remember { mutableStateOf("") }
     var erreur by remember { mutableStateOf("") }
+    var edite by remember { mutableStateOf<ConversionCommune?>(null) }
     Column(Modifier.fillMaxWidth()) {
         Text("Anciennes communes", fontWeight = FontWeight.Bold, fontSize = 16.sp)
         Text(
@@ -113,17 +117,44 @@ fun OutilCommunes() {
             fontSize = 12.sp, color = GrisManquant, modifier = Modifier.padding(bottom = 8.dp)
         )
         val toutes = (modele?.anciennes?.toList().orEmpty()) + AnciennesCommunes.reference
-        toutes.forEach { c ->
-            Column(Modifier.fillMaxWidth().padding(vertical = 3.dp).border(BorderStroke(1.dp, CouleurGrisBord)).padding(6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(c.ancien + " \u2192 " + c.actuel + " (" + c.code + ")", Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    if (!c.deReference && modele != null) TextButton(onClick = { modele.supprimerConversion(c) }) { Text("Supprimer", fontSize = 11.sp) }
+        // v0.214 : classement ALPHABETIQUE et regroupement par commune actuelle (groupes depliables) ;
+        // appui long sur une conversion saisie par vous : modification.
+        val groupes = remember(toutes.size, modele?.anciennes?.size) {
+            toutes.groupBy { it.actuel + " (" + it.code + ")" }
+                .toSortedMap(compareBy { sansAccents(it).lowercase() })
+                .mapValues { (_, l) -> l.sortedBy { sansAccents(it.ancien).lowercase() } }
+        }
+        var ouverts by remember { mutableStateOf(setOf<String>()) }
+        Text(toutes.size.toString() + " conversion(s) dans " + groupes.size + " commune(s) actuelle(s)", fontSize = 11.sp, color = GrisManquant)
+        groupes.forEach { (titre, liste) ->
+            val ouvert = titre in ouverts
+            Text(
+                (if (ouvert) "\u25BE " else "\u25B8 ") + titre + " : " + liste.size,
+                Modifier.fillMaxWidth().clickable { ouverts = if (ouvert) ouverts - titre else ouverts + titre }.padding(vertical = 6.dp),
+                fontWeight = FontWeight.Bold, fontSize = 13.sp, color = CouleurVertFonce
+            )
+            if (ouvert) liste.forEach { c ->
+                Column(
+                    Modifier.fillMaxWidth().padding(vertical = 3.dp).border(BorderStroke(1.dp, CouleurGrisBord))
+                        .combinedClickable(onClick = {}, onLongClick = {
+                            if (!c.deReference) {
+                                edite = c; ancien = c.ancien; date = c.date; source = c.source; erreur = ""
+                                actuelle = BaseCommunes.suggestions(c.code, 3).firstOrNull { it.code == c.code }
+                                recherche = c.actuel + " (" + c.code + ")"
+                            }
+                        })
+                        .padding(6.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(c.ancien + " \u2192 " + c.actuel + " (" + c.code + ")", Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        if (!c.deReference && modele != null) TextButton(onClick = { modele.supprimerConversion(c) }) { Text("Supprimer", fontSize = 11.sp) }
+                    }
+                    if (c.date.isNotBlank()) Text(c.date, fontSize = 11.sp)
+                    Text("Source : " + c.source + (if (!c.deReference) "  (appui long : modifier)" else ""), fontSize = 11.sp, color = GrisManquant)
                 }
-                if (c.date.isNotBlank()) Text(c.date, fontSize = 11.sp)
-                Text("Source : " + c.source, fontSize = 11.sp, color = GrisManquant)
             }
         }
-        Text("Ajouter une conversion", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp))
+        Text(if (edite != null) "Modifier la conversion" else "Ajouter une conversion", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp))
         Champ("Ancienne commune", ancien, { ancien = it; erreur = "" })
         Champ("Commune actuelle (nom ou code INSEE)", recherche, { recherche = it; actuelle = null; erreur = "" })
         if (actuelle == null) {
@@ -143,8 +174,11 @@ fun OutilCommunes() {
             val m = modele
             if (m == null) { erreur = "Disponible une fois l'application déverrouillée." }
             else {
+                val avant = edite
+                if (avant != null) m.supprimerConversion(avant)
                 val e = m.ajouterConversion(ConversionCommune(ancien.trim(), a?.nom.orEmpty(), a?.code.orEmpty(), date.trim(), source.trim()))
-                if (e != null) erreur = e else { ancien = ""; actuelle = null; recherche = ""; date = ""; source = "" }
+                if (e != null) { erreur = e; if (avant != null) m.ajouterConversion(avant) }
+                else { ancien = ""; actuelle = null; recherche = ""; date = ""; source = ""; edite = null }
             }
         }) { Text("Enregistrer la conversion") }
     }

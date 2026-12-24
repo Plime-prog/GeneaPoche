@@ -1,5 +1,14 @@
 # Historique des versions
 
+## v0.214 — 5 du jour garantis, chronologie, Communes, « En même temps » refondu
+
+- **5 du jour** : les trois « autres » recherches sont toujours trouvées (repli par niveaux) ; l'actualisation remplace les cinq.
+- **Personnes** : un seul bouton « Sosa (n) » (regroupement par génération) ; chaque ligne affiche son nombre de recherches ouvertes (rien s'il n'y en a pas).
+- **Geneanet** : un numéro ou des années après « Homme » / « Femme » ne sont plus pris pour un prénom ; nouvelles observations « Années à vérifier » quand les années de Geneanet et celles de la base diffèrent de plus de 2 ans (jamais de correction automatique).
+- **Chronologie** : date complète (jour, mois) pour les événements libres, enfants, parrainages et événements de famille ; un événement d'année seule vient après les événements datés de l'année. Un **recensement** (ou tout événement avec source) rappelle sa **citation**.
+- **Outils > Communes** : classées par ordre alphabétique, regroupées par commune actuelle (dépliables) ; appui long pour modifier une conversion saisie.
+- **En même temps** : menu « Sosa 1 à 15 » supprimé ; période modifiable à la main ; frise de repères (personnels, déduits, histoire) avec zoom et détail ; cases remplies selon la part de la période vécue ; toucher une case choisit la personne (appui long : fiche).
+
 ## v0.213 — 5 du jour recomposés, Personnes, corrections
 
 - **5 du jour** : exactement 1 observation Geneanet + 1 changement de branche + 3 autres recherches ; l'actualisation remplace les cinq. Les textes longs se **déplient** (aussi dans les listes de recherches).

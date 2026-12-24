@@ -26,6 +26,7 @@ private val MOTS_VIDES = setOf(
 private val PARTICULES = setOf("de", "du", "des", "la", "le", "les", "d", "di", "van", "von", "del")
 private val RX_DEBUT_DATE = Regex("^[?~]?(\\d{3,4}|ca|vers|av|ap|avant|après|dont)([-–].*)?$|^[?~]$|^\\(\\d")
 private val RX_PART_PAREN = Regex("(?i)^\\((le|la|les|de|du|des|d')\\)$")
+private val RX_NOMBRE_SEUL_GN = Regex("^[?~]?\\d+([-–]\\d+)?$")
 private val RX_QUATRE_CHIFFRES_GN = Regex("\\d{4}")
 
 // Geneanet : « Homme sosa Pierre Henri BRUNO ?1727-1774 », « Jeanne Francoise Gall (Le) 1662-1714 ».
@@ -41,6 +42,7 @@ internal fun extraireNomGn(brut: String, deuxMotsMini: Boolean = true): NomAnnee
     while (i < tokens.size) {
         val t = tokens[i].lowercase().trimEnd('\'', '’', ',', ':', ';', '.')
         if (t == "homme") sexe = "M" else if (t == "femme") sexe = "F"
+        else if (RX_NOMBRE_SEUL_GN.matches(t) && (sexe.isNotEmpty() || i > 0)) { /* v0.214 : numero (Sosa) ou annees apres « Homme/Femme » : jamais un prenom */ }
         else if (t !in MOTS_VIDES) break
         i++
     }

@@ -25,6 +25,26 @@ fun ordonnerChronologie(entrees: List<Pair<Long, String>>): List<Pair<Long, Stri
     val res = entrees.filter { it.first >= 0L }
         .sortedWith(compareBy<Pair<Long, String>>({ it.first }, { if (it.second.startsWith("ev:")) rangActe(it.second) else 9 }))
         .toMutableList()
+    // v0.214 : un evenement (non acte N/B/M/D/S) dont SEULE L'ANNEE est connue ne passe plus avant tous les
+    // evenements dates de la meme annee : il se place apres eux, avant un deces ou une sepulture de cette annee.
+    run {
+        val anneeSeule = res.filter { !it.second.startsWith("ev:") && it.first % 10000L == 0L && it.first > 0L }
+        for (e in anneeSeule) {
+            val an = e.first / 10000L
+            res.remove(e)
+            var pos = -1
+            for ((i, x) in res.withIndex()) {
+                if (x.first / 10000L != an || x.first % 10000L == 0L) continue
+                if (x.second == "ev:D" || x.second == "ev:S") continue
+                pos = i
+            }
+            if (pos >= 0) res.add(pos + 1, e) else {
+                val dernier = res.indexOfLast { it.first / 10000L == an && it.second != "ev:D" && it.second != "ev:S" }
+                var i0 = if (dernier >= 0) dernier + 1 else res.indexOfFirst { it.first / 10000L > an }
+                if (i0 < 0) res.add(e) else res.add(i0, e)
+            }
+        }
+    }
     fun indice(t: String): Int = res.indexOfFirst { it.second == "ev:" + t }
     fun sansDate(t: String): Pair<Long, String>? = actesSansDate.firstOrNull { it.second == "ev:" + t }
 

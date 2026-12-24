@@ -154,3 +154,33 @@ fun abscisseAscendant(n: Int, largeur: Float): Float {
     val places = 1 shl r
     return largeur * ((n - places) + 0.5f) / places
 }
+
+// v0.214 : repere d'une frise : un evenement de la personne choisie.
+// genre : "P" = evenement personnel (saisi), "D" = evenement deduit (date calculee, ou evenement tire d'un proche :
+// enfant, conjoint), "H" = fait ou periode historique (ajoute par l'ecran).
+class Repere(val annee: Int, val cle: Long, val texte: String, val genre: String)
+
+fun genreRepere(libelle: String): String = when {
+    libelle.contains("calcul") -> "D"
+    libelle.startsWith("Naissance ") || libelle.startsWith("Veuvage") -> "D"
+    libelle.startsWith("D\u00E9c\u00E8s ") -> "D"
+    else -> "P"
+}
+
+fun reperesPersonnels(p: Personne, personnes: List<Personne>): List<Repere> =
+    chronologieFamille(p, personnes, true).map { e ->
+        Repere(e.annee, e.cle, e.libelle + (if (e.alerte.isNotEmpty()) " (" + e.alerte + ")" else ""), genreRepere(e.libelle))
+    }
+
+// Part de la periode [a, b] passee en vie : 0 a 1. Sert a REMPLIR la case d'une personne selon les curseurs :
+// vie de 1850 a 1880 sur une periode 1850-1910 = 30 ans sur 60 = 0,5. Une seule date connue : vie d'au plus 100 ans.
+// Aucune date : 0 (la case n'est de toute facon pas affichee).
+fun fractionCommune(pr: Presence, a: Int, b: Int): Float {
+    val n = pr.naissance
+    val d = pr.deces
+    val debut = n ?: d?.minus(DUREE_MAX_VIE) ?: return 0f
+    val fin = d ?: n?.plus(DUREE_MAX_VIE) ?: return 0f
+    if (b <= a) return if (debut <= a && fin >= a) 1f else 0f
+    val commun = minOf(fin, b) - maxOf(debut, a)
+    return if (commun <= 0) 0f else minOf(1f, commun.toFloat() / (b - a).toFloat())
+}

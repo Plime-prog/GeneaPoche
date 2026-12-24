@@ -204,5 +204,37 @@ fun toutesObservationsGeneanet(personnes: List<Personne>): List<Pair<Long, Strin
             if (vus.add(q.id.toString() + "|" + ligne)) res.add(Pair(if (ob.ficheId != 0L) ob.ficheId else q.id, ligne))
         }
     }
+    // v0.214 : nouvelles recherches : annees de naissance / de deces ecrites dans Geneanet et annees de la base incoherentes.
+    for ((id, ligne) in incoherencesAnneesGeneanet(personnes)) if (vus.add("an|" + id + "|" + ligne)) res.add(Pair(id, ligne))
+    return res
+}
+
+// v0.214 : pour chaque citation Geneanet qui designe SANS AMBIGUITE une fiche de la base (meme premier prenom,
+// tous les mots du nom et tous les prenoms), compare les annees ecrites dans Geneanet a celles de la fiche.
+// Un ecart de plus de 2 ans donne une recherche : « Années à vérifier ». Jamais de correction automatique.
+fun incoherencesAnneesGeneanet(personnes: List<Personne>): List<Pair<Long, String>> {
+    val sources = personnes.filter { o -> o.geneanet.any { it.texte.isNotBlank() } }
+    if (sources.isEmpty()) return emptyList()
+    val index = indexNomsGnMemo(personnes)
+    val res = ArrayList<Pair<Long, String>>()
+    val vus = HashSet<String>()
+    for (o in sources) for (e in o.geneanet) {
+        if (e.texte.isBlank()) continue
+        for (c in citationsGeneanet(e.texte)) {
+            if (c.annee == null && c.anneeDeces == null) continue
+            val mots = nn(c.nom).split(' ').toSet()
+            val premier = nn(c.nom).substringBefore(' ')
+            val tous = index.filter { x -> x.prenom == premier && x.nomMots.all { it in mots } && x.prenoms.all { it in mots } }
+            if (tous.size != 1) continue
+            val q = tous[0].p
+            val nq = anneeDe(q.dateNaissance); val dq = anneeDe(q.dateDeces)
+            val morceaux = ArrayList<String>()
+            if (c.annee != null && nq != null && Math.abs(nq - c.annee) > 2) morceaux.add("naissance : Geneanet " + c.annee + ", base " + nq)
+            if (c.anneeDeces != null && dq != null && Math.abs(dq - c.anneeDeces) > 2) morceaux.add("d\u00E9c\u00E8s : Geneanet " + c.anneeDeces + ", base " + dq)
+            if (morceaux.isEmpty()) continue
+            val ligne = q.titre() + " : Ann\u00E9es \u00E0 v\u00E9rifier (" + morceaux.joinToString(" ; ") + ") d'apr\u00E8s la fiche de " + o.titre() + "."
+            if (vus.add(q.id.toString() + "|" + ligne)) res.add(Pair(q.id, ligne))
+        }
+    }
     return res
 }
