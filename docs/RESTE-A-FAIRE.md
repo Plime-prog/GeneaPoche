@@ -1,10 +1,10 @@
-# Reste à faire — état au 22 décembre 2026 (v0.214 : 5 du jour, chronologie, En même temps)
+# Reste à faire — état au 22 décembre 2026 (v0.215 : lieux, verrouillage, Recherches, En même temps, Boîte à outils)
 
 *Récapitulatif honnête : ce qui est fait, ce qui reste, ce qui n'est pas vérifié. Mis à jour à chaque version. Révision complète du 10 décembre 2026 (code, CHANGELOG, documents, dépôt comparés un à un).*
 
 ## État en une phrase
 
-**Versions stabilisées : v0.181 (Journal harmonisé), v0.182 (changement de PIN sans gel) et v0.183 (dépendances à jour), confirmées sur le téléphone (10 et 11 décembre 2026). Les v0.184 à v0.186 sont à essayer (v0.184 : mot recopié après « Entrée » confirmé corrigé ; v0.185 : bases > 1 000 personnes confirmées), puis les v0.190 à v0.198 (blocs Geneanet et Observations, PDF hors réseau, alerte d’erreur, états « Sans alliance » / « Sans postérité » fiabilisés), puis les v0.199 et v0.200 (registre des recherches négatives, tableau de bord des recherches), **testées et approuvées sur le téléphone (18 décembre 2026)**, puis les v0.201 à v0.207 (les retouches du système de recherche annoncées le 18 décembre : tableau de synthèse et 5 du jour refondues, Notes passées dans Sources, Outils > Archives, communes anciennes et « Étranger », onglet Manques, « changer de branche »), **à essayer sur le téléphone** ; la v0.208 (correctif de diagnostic de l’arrêt au démarrage de la v0.207 : suivi d’activité suspendu, trace affichée au lancement suivant), **testée, approuvée et stabilisée (21 décembre 2026)**. puis les v0.209 et v0.210 (menu Journal « En cours » et statut « Suspendue », fiche « Recherches » avec provenance prouvé / à prouver / manquant et identifiant unique), **à essayer sur le téléphone**. En cours : aucune nouvelle version annoncée.** Tout nouveau chantier part de la v0.182 ; la v0.181 est la version de repli. 668 tests JVM (87 fichiers), CI verte, aucune permission INTERNET (seule permission : `USE_BIOMETRIC`).
+**Versions stabilisées : v0.181 (Journal harmonisé), v0.182 (changement de PIN sans gel) et v0.183 (dépendances à jour), confirmées sur le téléphone (10 et 11 décembre 2026). Les v0.184 à v0.186 sont à essayer (v0.184 : mot recopié après « Entrée » confirmé corrigé ; v0.185 : bases > 1 000 personnes confirmées), puis les v0.190 à v0.198 (blocs Geneanet et Observations, PDF hors réseau, alerte d’erreur, états « Sans alliance » / « Sans postérité » fiabilisés), puis les v0.199 et v0.200 (registre des recherches négatives, tableau de bord des recherches), **testées et approuvées sur le téléphone (18 décembre 2026)**, puis les v0.201 à v0.207 (les retouches du système de recherche annoncées le 18 décembre : tableau de synthèse et 5 du jour refondues, Notes passées dans Sources, Outils > Archives, communes anciennes et « Étranger », onglet Manques, « changer de branche »), **à essayer sur le téléphone** ; la v0.208 (correctif de diagnostic de l’arrêt au démarrage de la v0.207 : suivi d’activité suspendu, trace affichée au lancement suivant), **testée, approuvée et stabilisée (21 décembre 2026)**. puis les v0.209 et v0.210 (menu Journal « En cours » et statut « Suspendue », fiche « Recherches » avec provenance prouvé / à prouver / manquant et identifiant unique), **à essayer sur le téléphone**. En cours : aucune nouvelle version annoncée.** Tout nouveau chantier part de la v0.182 ; la v0.181 est la version de repli. 674 tests JVM (88 fichiers), CI verte, aucune permission INTERNET (seule permission : `USE_BIOMETRIC`).
 
 ## 1. Confirmé sur le téléphone (Samsung SM-A325F)
 
@@ -25,16 +25,13 @@ Tout le reste (performances, gels de la v0.160 à la v0.174) reste **vérifié p
 ## 1 bis. Idées à venir (liste du propriétaire)
 
 - ~~« En même temps »~~ : fait en v0.212 (Outils > En même temps, période et schéma relié).
-- **Liste priorisée (v0.214)** — 1 = le plus urgent :
+- **Liste priorisée (v0.215)** — 1 = le plus urgent :
   1. Comparateur GEDCOM avant import (nouvelles personnes, reconnues, modifications, unions, sources, conflits ; validation ensuite) : protège la base.
   2. Opération nettoyage (doublons, lieux, dates, orphelins), avec aperçu avant toute modification.
-  3. Révision du tableau de synthèse et de la complétude de la fiche.
-  4. Révision des recherches négatives.
-  5. Boucle Heredis avec calendrier julien (cas réel jamais essayé).
-  6. Implexe et consanguinité (analyse de la base).
-  7. Évolution du patronyme (variantes d'orthographe par lieu et époque, sources à l'appui).
-  8. « En même temps » : suite (pincer pour zoomer, repères de plusieurs personnes à la fois).
-  9. Étape Skill puis Assistant IA.
+  3. Boucle Heredis avec calendrier julien (cas réel jamais essayé).
+  4. Implexe et consanguinité (analyse de la base).
+  5. Évolution du patronyme (variantes d'orthographe par lieu et époque, sources à l'appui).
+  6. Étape Skill puis Assistant IA.
 
 ## 2. À faire par vous (personne d'autre ne peut le faire)
 

@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 22 décembre 2026 (v0.214). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 22 décembre 2026 (v0.215). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (102 fichiers, ~28 300 lignes) ; tests JVM dans `app/src/test/…` (87 fichiers, 668 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (102 fichiers, ~28 300 lignes) ; tests JVM dans `app/src/test/…` (88 fichiers, 674 tests).
 
 ## Couches
 
@@ -55,6 +55,11 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.215
+
+- `Export.kt` : `lieuGedcom` exporte « [précision, ] commune, département » (ni code INSEE ni « France ») ; `couperLieu` et `numeroParNomExact` relisent ce format. `RegistreNegatif.kt` : `segmentsCommune` (contrôle de la commune sur tous les segments).
+- `MemoireEcrans.kt` / `EcranApplication.kt` : l'état d'écran survit au verrouillage ; `ManquesFiche.kt` : « Compléments à saisir » replié sous la Synthèse ; `Outils.kt` : accueil par groupes et fil d'Ariane ; `OutilsHistoire.kt` : zoom au pincement sur la frise.
 
 ## Ajouts v0.214
 
