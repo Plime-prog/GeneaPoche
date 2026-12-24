@@ -26,6 +26,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -158,7 +159,7 @@ private val LARG_CARTE = 92f
 private val HAUT_CARTE = 46f
 private val HAUT_RANG = 90f
 
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun OutilEnMemeTemps(
     personnes: List<Personne>,
@@ -169,20 +170,31 @@ fun OutilEnMemeTemps(
     var baseId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(personneDefautId) }
     var mode by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
     var proches by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(true) }
+    var enfants by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var choix by remember { mutableStateOf(false) }
+    // v0.215 : synchronisation avec le menu Personnes : la personne ouverte en dernier devient la personne choisie.
+    androidx.compose.runtime.LaunchedEffect(personneDefautId) { if (personneDefautId != 0L) baseId = personneDefautId }
     TitreOutilH(
         "En même temps",
         "Qui vivait pendant une période ? Les ascendants (trois générations) sont reliés entre eux ; déplacez la barre du temps. Seules les personnes ayant au moins une date sont affichées."
     )
     val base = personneParId(personnes, baseId)
-    OutlinedButton(onClick = { choix = true }, Modifier.fillMaxWidth()) {
-        Text("Personne : " + (base?.let { libelleUnique(it) } ?: "choisir…"))
+    // Les variables de periode sont declarees plus bas : le bouton « Sa vie » les pilote via ce drapeau.
+    var vieDemandee by remember { mutableStateOf(0) }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        OutlinedButton(onClick = { choix = true }, Modifier.weight(1f)) {
+            Text(base?.let { libelleUnique(it) } ?: "Choisir…", maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        }
+        TextButton(onClick = { vieDemandee++ }) { Text("Sa vie") }
     }
     if (choix) DialogueChoixPersonne("Personne choisie", personnes, { sel -> baseId = sel.id; choix = false }, { choix = false })
     // v0.214 : plus de menu « Sosa 1 a 15 » : toujours « autour de la personne » ; les generations sont celles de la personne choisie.
-    androidx.compose.material3.FilterChip(selected = proches, onClick = { proches = !proches }, label = { Text("Avec frères, sœurs et conjoints") })
-    val groupe = remember(personnes.size, baseId, mode, proches) {
-        if (base != null) groupeAutour(base, personnes, proches) else emptyList()
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        androidx.compose.material3.FilterChip(selected = proches, onClick = { proches = !proches }, label = { Text("Fratrie et conjoints") })
+        androidx.compose.material3.FilterChip(selected = enfants, onClick = { enfants = !enfants }, label = { Text("Enfants") })
+    }
+    val groupe = remember(personnes.size, baseId, mode, proches, enfants) {
+        if (base != null) groupeAutour(base, personnes, proches, enfants) else emptyList()
     }
     if (groupe.isEmpty()) {
         Text(
@@ -198,14 +210,46 @@ fun OutilEnMemeTemps(
     }
     val reference = base
     val defaut = reference?.let { periodeParDefaut(it) }
-    val lo = minOf(domaine.first, defaut?.first ?: domaine.first)
-    val hi = maxOf(domaine.second, defaut?.second ?: domaine.second)
+    // v0.215 : la barre du temps va au-dela de la vie de la personne (60 ans en arriere et en avant).
+    val lo = minOf(domaine.first, defaut?.first ?: domaine.first) - 60
+    val hi = maxOf(domaine.second, defaut?.second ?: domaine.second) + 60
     var debut by androidx.compose.runtime.saveable.rememberSaveable(baseId, mode) { mutableStateOf(defaut?.first ?: lo) }
     var fin by androidx.compose.runtime.saveable.rememberSaveable(baseId, mode) { mutableStateOf(defaut?.second ?: hi) }
     val a = debut.coerceIn(lo, hi)
     val b = fin.coerceIn(a, hi)
+    androidx.compose.runtime.LaunchedEffect(vieDemandee) { if (vieDemandee > 0 && defaut != null) { debut = defaut.first; fin = defaut.second } }
+    var periodeDialogue by remember { mutableStateOf(false) }
     Spacer(Modifier.height(4.dp))
-    Text("Période : $a – $b", fontWeight = FontWeight.Bold, color = CouleurVertFonce)
+    // v0.215 : appui long sur le titre = saisie manuelle de la periode (plus de champs visibles en permanence).
+    Text(
+        "Période : $a – $b", fontWeight = FontWeight.Bold, color = CouleurVertFonce,
+        modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { periodeDialogue = true }, onLongClickLabel = "Modifier la période")
+    )
+    Text("Appui long sur le titre : modifier la période.", fontSize = 10.sp, color = Color.Gray)
+    if (periodeDialogue) {
+        var tA by remember { mutableStateOf(a.toString()) }
+        var tB by remember { mutableStateOf(b.toString()) }
+        AlertDialog(
+            onDismissRequest = { periodeDialogue = false },
+            title = { Text("Période") },
+            text = {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(tA, { tA = it.filter { c -> c.isDigit() }.take(4) }, label = { Text("Début") }, singleLine = true, modifier = Modifier.weight(1f),
+                        keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
+                    OutlinedTextField(tB, { tB = it.filter { c -> c.isDigit() }.take(4) }, label = { Text("Fin") }, singleLine = true, modifier = Modifier.weight(1f),
+                        keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val x = tA.toIntOrNull(); val y = tB.toIntOrNull()
+                    if (x != null && y != null) { debut = minOf(x, y); fin = maxOf(x, y) }
+                    periodeDialogue = false
+                }) { Text("Valider") }
+            },
+            dismissButton = { TextButton(onClick = { periodeDialogue = false }) { Text("Annuler") } }
+        )
+    }
     androidx.compose.material3.RangeSlider(
         value = a.toFloat()..b.toFloat(),
         onValueChange = { r -> debut = Math.round(r.start); fin = Math.round(r.endInclusive) },
@@ -214,19 +258,6 @@ fun OutilEnMemeTemps(
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(lo.toString(), fontSize = 11.sp, color = Color.Gray)
         Text(hi.toString(), fontSize = 11.sp, color = Color.Gray)
-    }
-    // v0.214 : periode modifiable A LA MAIN (annees), en plus de la barre du temps.
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        OutlinedTextField(
-            value = a.toString(), singleLine = true, label = { Text("Début") }, modifier = Modifier.weight(1f),
-            keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
-            onValueChange = { t -> t.filter { it.isDigit() }.take(4).toIntOrNull()?.let { debut = it; if (it > fin) fin = it } }
-        )
-        OutlinedTextField(
-            value = b.toString(), singleLine = true, label = { Text("Fin") }, modifier = Modifier.weight(1f),
-            keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
-            onValueChange = { t -> t.filter { it.isDigit() }.take(4).toIntOrNull()?.let { fin = it; if (it < debut) debut = it } }
-        )
     }
     // v0.214 : frise de reperes (tous les evenements, pas seulement la naissance).
     var histoireAffichee by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
@@ -242,18 +273,18 @@ fun OutilEnMemeTemps(
         l.sortedBy { it.cle }
     }
     var repereChoisi by remember(baseId) { mutableStateOf<Repere?>(null) }
-    var zoomCentre by remember(baseId) { mutableStateOf<Int?>(null) }
-    var zoomPeriode by remember(baseId) { mutableStateOf(false) }
-    val fenetre = when {
-        zoomCentre != null -> (zoomCentre!! - 10)..(zoomCentre!! + 10)
-        zoomPeriode -> (a - 5)..(b + 5)
-        else -> lo..hi
-    }
+    // v0.215 : zoom au pincement directement sur la frise (jusqu'aux jours) ; fenetre = centre + largeur en annees.
+    var vueCentre by remember(baseId) { mutableStateOf((a + b) / 2f) }
+    var vueLargeur by remember(baseId) { mutableStateOf(maxOf(1f, (hi - lo).toFloat())) }
+    androidx.compose.runtime.LaunchedEffect(a, b) { vueCentre = (a + b) / 2f; vueLargeur = maxOf(1f, ((b - a) * 1.6f).coerceAtLeast(10f)) }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
         androidx.compose.material3.FilterChip(selected = histoireAffichee, onClick = { histoireAffichee = !histoireAffichee }, label = { Text("Histoire") })
-        androidx.compose.material3.FilterChip(selected = zoomPeriode || zoomCentre != null, onClick = { if (zoomCentre != null) zoomCentre = null else zoomPeriode = !zoomPeriode }, label = { Text("Zoom") })
+        Text("Pincez la frise pour zoomer", fontSize = 10.sp, color = Color.Gray)
     }
-    FriseReperes(reperes, fenetre.first, fenetre.last, a, b, repereChoisi) { repereChoisi = it }
+    FriseReperes(
+        reperes, vueCentre, vueLargeur, a, b, repereChoisi,
+        onVue = { c, l -> vueCentre = c; vueLargeur = l.coerceIn(0.05f, maxOf(1f, (hi - lo).toFloat())) }
+    ) { repereChoisi = it }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("\u25CF personnel", fontSize = 10.sp, color = COULEUR_REPERE_P)
         Text("\u25CF d\u00E9duit", fontSize = 10.sp, color = COULEUR_REPERE_D)
@@ -266,15 +297,9 @@ fun OutilEnMemeTemps(
                 fontSize = 13.sp
             )
             Row {
-                TextButton(onClick = { zoomCentre = rc.annee }) { Text("Zoom sur ce repère", fontSize = 12.sp) }
                 TextButton(onClick = { debut = rc.annee; fin = rc.annee }) { Text("Période = cette année", fontSize = 12.sp) }
             }
         }
-    }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (defaut != null) TextButton(onClick = { debut = defaut.first; fin = defaut.second }) { Text("Sa vie", fontSize = 12.sp) }
-        reference?.let { presenceDe(it).naissance }?.let { n -> TextButton(onClick = { debut = n; fin = n }) { Text("Naissance", fontSize = 12.sp) } }
-        TextButton(onClick = { debut = lo; fin = hi }) { Text("Tout", fontSize = 12.sp) }
     }
     if (mode == 0 && reference != null && decesInconnu(reference) && defaut != null) {
         Text("Décès inconnu : la période par défaut s'arrête 80 ans après la naissance (modifiable).", fontSize = 11.sp, color = Color(0xFFE65100))
@@ -545,37 +570,68 @@ private val COULEUR_REPERE_P = Color(0xFF2E7D32)
 private val COULEUR_REPERE_D = Color(0xFFEF6C00)
 private val COULEUR_REPERE_H = Color(0xFF6A1B9A)
 
-// Frise : un petit repere par evenement ; la periode [a, b] est ombree ; toucher le plus proche le selectionne.
+// Frise : un petit repere par evenement ; la periode [a, b] est ombree ; pincement = zoom (jusqu'aux jours), glissement = deplacement ;
+// toucher le repere le plus proche le selectionne (date et detail affiches dessous).
+private fun anneeFlottante(r: Repere): Float {
+    val an = (r.cle / 10000L).toInt()
+    val mois = ((r.cle / 100L) % 100L).toInt()
+    val jour = (r.cle % 100L).toInt()
+    return an + (if (mois in 1..12) (mois - 1) / 12f else 0f) + (if (jour in 1..31) (jour - 1) / 372f else 0f)
+}
+
+private fun etiquetteFenetre(x: Float, largeur: Float): String {
+    val an = Math.floor(x.toDouble()).toInt()
+    val reste = x - an
+    return when {
+        largeur > 8f -> an.toString()
+        largeur > 0.8f -> String.format(java.util.Locale.FRANCE, "%02d/%d", (reste * 12).toInt() + 1, an)
+        else -> String.format(java.util.Locale.FRANCE, "%02d/%02d/%d", (reste * 372 % 31).toInt() + 1, (reste * 12).toInt() + 1, an)
+    }
+}
+
 @Composable
-private fun FriseReperes(reperes: List<Repere>, debut: Int, fin: Int, a: Int, b: Int, choisi: Repere?, onChoisir: (Repere?) -> Unit) {
-    val etendue = maxOf(1, fin - debut).toFloat()
-    val visibles = reperes.filter { it.annee in debut..fin }
+private fun FriseReperes(
+    reperes: List<Repere>, centre: Float, largeurVue: Float, a: Int, b: Int, choisi: Repere?,
+    onVue: (Float, Float) -> Unit, onChoisir: (Repere?) -> Unit
+) {
+    val debut = centre - largeurVue / 2f
+    val fin = centre + largeurVue / 2f
+    val visibles = reperes.filter { anneeFlottante(it) in debut..fin }
+    val vueActuelle = androidx.compose.runtime.rememberUpdatedState(Triple(centre, largeurVue, visibles))
     androidx.compose.foundation.Canvas(
         Modifier.fillMaxWidth().height(40.dp)
-            .androidx_pointerTap { x, largeur ->
-                val cible = visibles.minByOrNull { Math.abs(((it.annee - debut) / etendue) * largeur - x) }
-                if (cible != null && Math.abs(((cible.annee - debut) / etendue) * largeur - x) <= 28f) onChoisir(cible) else onChoisir(null)
+            .pointerInput(Unit) {
+                androidx.compose.foundation.gestures.detectTransformGestures { _, pan, zoom, _ ->
+                    val (c, l, _) = vueActuelle.value
+                    val nl = l / zoom
+                    val dx = -pan.x / size.width.toFloat() * nl
+                    onVue(c + dx, nl)
+                }
+            }
+            .pointerInput(Unit) {
+                detectTapGestures { o ->
+                    val (c, l, vis) = vueActuelle.value
+                    val d0 = c - l / 2f
+                    val largeur = size.width.toFloat()
+                    val cible = vis.minByOrNull { Math.abs(((anneeFlottante(it) - d0) / l) * largeur - o.x) }
+                    if (cible != null && Math.abs(((anneeFlottante(cible) - d0) / l) * largeur - o.x) <= 28f) onChoisir(cible) else onChoisir(null)
+                }
             }
     ) {
         val w = size.width
         val h = size.height
-        fun px(an: Int) = ((an - debut) / etendue).coerceIn(0f, 1f) * w
+        fun px(an: Float) = ((an - debut) / largeurVue).coerceIn(0f, 1f) * w
         drawRect(Color(0xFFE0E0E0), androidx.compose.ui.geometry.Offset(0f, h / 2f - 1f), androidx.compose.ui.geometry.Size(w, 2f))
-        drawRect(Color(0x3381C784), androidx.compose.ui.geometry.Offset(px(a), 4f), androidx.compose.ui.geometry.Size(maxOf(2f, px(b) - px(a)), h - 8f))
+        drawRect(Color(0x3381C784), androidx.compose.ui.geometry.Offset(px(a.toFloat()), 4f), androidx.compose.ui.geometry.Size(maxOf(2f, px(b + 1f) - px(a.toFloat())), h - 8f))
         visibles.forEach { r ->
             val col = when (r.genre) { "H" -> COULEUR_REPERE_H; "D" -> COULEUR_REPERE_D; else -> COULEUR_REPERE_P }
             val y = if (r.genre == "H") h * 0.75f else h * 0.35f
             val sel = choisi != null && choisi.cle == r.cle && choisi.texte == r.texte
-            drawCircle(col, radius = if (sel) 9f else 4f, center = androidx.compose.ui.geometry.Offset(px(r.annee), y))
+            drawCircle(col, radius = if (sel) 9f else 4f, center = androidx.compose.ui.geometry.Offset(px(anneeFlottante(r)), y))
         }
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(debut.toString(), fontSize = 10.sp, color = Color.Gray)
-        Text(fin.toString(), fontSize = 10.sp, color = Color.Gray)
+        Text(etiquetteFenetre(debut, largeurVue), fontSize = 10.sp, color = Color.Gray)
+        Text(etiquetteFenetre(fin, largeurVue), fontSize = 10.sp, color = Color.Gray)
     }
 }
-
-private fun Modifier.androidx_pointerTap(onTap: (Float, Float) -> Unit): Modifier =
-    this.pointerInput(Unit) {
-        detectTapGestures { o -> onTap(o.x, size.width.toFloat()) }
-    }
