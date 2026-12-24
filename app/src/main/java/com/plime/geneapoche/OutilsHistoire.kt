@@ -2,6 +2,7 @@ package com.plime.geneapoche
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.draw.drawBehind
@@ -576,5 +577,5 @@ private fun FriseReperes(reperes: List<Repere>, debut: Int, fin: Int, a: Int, b:
 
 private fun Modifier.androidx_pointerTap(onTap: (Float, Float) -> Unit): Modifier =
     this.pointerInput(Unit) {
-        androidx.compose.foundation.gestures.detectTapGestures { o -> onTap(o.x, size.width.toFloat()) }
+        detectTapGestures { o -> onTap(o.x, size.width.toFloat()) }
     }
