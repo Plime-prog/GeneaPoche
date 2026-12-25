@@ -3,6 +3,7 @@ package com.plime.geneapoche
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.draw.drawBehind
@@ -601,7 +602,7 @@ private fun FriseReperes(
     androidx.compose.foundation.Canvas(
         Modifier.fillMaxWidth().height(40.dp)
             .pointerInput(Unit) {
-                androidx.compose.foundation.gestures.detectTransformGestures { _, pan, zoom, _ ->
+                detectTransformGestures { _, pan, zoom, _ ->
                     val (c, l, _) = vueActuelle.value
                     val nl = l / zoom
                     val dx = -pan.x / size.width.toFloat() * nl
