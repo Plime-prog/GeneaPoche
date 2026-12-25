@@ -92,7 +92,7 @@ class SourcesTest {
         assertTrue(l.contains("1 DATA"))
         assertTrue(l.contains("2 EVEN BIRT"))
         assertTrue(l.contains("3 DATE 1872"))
-        assertTrue(l.any { it.startsWith("3 PLAC Bourges, 18") })
+        assertTrue(l.any { it.startsWith("3 PLAC Bourges, Cher") })
         assertTrue(l.any { it.startsWith("1 TEXT L'an mil") })
         assertTrue(l.contains("2 CONT le trois f\u00e9vrier..."))
         assertTrue(l.contains("2 CONT URL : https://example.org/ad18"))
