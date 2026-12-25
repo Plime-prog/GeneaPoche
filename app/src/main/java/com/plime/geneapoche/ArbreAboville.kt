@@ -55,7 +55,8 @@ fun NoeudAboville(
     ouverts: Set<String>,
     onBascule: (String) -> Unit,
     onFiche: (Personne) -> Unit,
-    niveau: Int = 0
+    niveau: Int = 0,
+    recherches: Map<Long, Int> = emptyMap()
 ) {
     val enfants = enfantsDe(p, personnes)
     val conjoints = conjointsOrdonnes(p, personnes)
@@ -89,18 +90,13 @@ fun NoeudAboville(
                 val detail = (if (dates.isNotBlank()) dates else "") + (if (enfants.isNotEmpty()) (if (dates.isNotBlank()) " · " else "") + enfants.size + " enfant" + (if (enfants.size > 1) "s" else "") else "")
                 if (detail.isNotBlank()) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            // v0.200 : les indicateurs (identite certifiee ou a verifier, renseignements N/M/D) remplacent « Fiche ».
-            Row(Modifier.clickable { onFiche(p) }.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (identiteCertifiee(p)) {
-                    Icon(Icons.Filled.Check, contentDescription = "Identit\u00E9 certifi\u00E9e", Modifier.size(18.dp), tint = CouleurVertFonce)
-                } else {
-                    Icon(Icons.Filled.Close, contentDescription = "Identit\u00E9 \u00E0 v\u00E9rifier", Modifier.size(15.dp), tint = CouleurRouge)
-                }
-                Spacer(Modifier.width(4.dp))
-                val (nInd, totalInd) = indicateurPersonne(p)
-                Surface(shape = RoundedCornerShape(50), color = couleurCompteur(nInd, totalInd)) {
-                    Text("  " + nInd + "/" + totalInd + "  ", color = Color.White, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                }
+            // v0.216 : nombre de RECHERCHES OUVERTES (rien si aucune) ; plus de coche d'identite ni d'indicateur n/6.
+            val nbRec = recherches[p.id] ?: 0
+            if (nbRec > 0) Surface(shape = RoundedCornerShape(50), color = Color(0xFF1565C0), modifier = Modifier.clickable { onFiche(p) }) {
+                Text(
+                    "  " + nbRec + (if (nbRec > 1) " recherches" else " recherche") + "  ",
+                    color = Color.White, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold
+                )
             }
         }
         if (ouvert) {
@@ -125,7 +121,7 @@ fun NoeudAboville(
                         style = MaterialTheme.typography.labelLarge, color = CouleurVertFonce, fontWeight = FontWeight.Bold
                     )
                     enfants.forEach { e ->
-                        NoeudAboville(e, personnes, chemin + "/" + e.id, ouverts, onBascule, onFiche, niveau + 1)
+                        NoeudAboville(e, personnes, chemin + "/" + e.id, ouverts, onBascule, onFiche, niveau + 1, recherches)
                     }
                 }
             }

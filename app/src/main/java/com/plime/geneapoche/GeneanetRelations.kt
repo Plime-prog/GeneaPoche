@@ -28,6 +28,8 @@ private val RX_DEBUT_DATE = Regex("^[?~]?(\\d{3,4}|ca|vers|av|ap|avant|après|do
 private val RX_PART_PAREN = Regex("(?i)^\\((le|la|les|de|du|des|d')\\)$")
 private val RX_NOMBRE_SEUL_GN = Regex("^[?~]?\\d+([-–]\\d+)?$")
 private val RX_QUATRE_CHIFFRES_GN = Regex("\\d{4}")
+// v0.216 : un nombre entre parentheses est l'ANNEE DE NAISSANCE.
+private val RX_ANNEE_PAREN_GN = Regex("^\\(\\s*[?~]?\\d{4}\\s*\\)[,;:]?$")
 
 // Geneanet : « Homme sosa Pierre Henri BRUNO ?1727-1774 », « Jeanne Francoise Gall (Le) 1662-1714 ».
 // La casse ne permet pas de distinguer prenoms et nom : on garde le nom COMPLET tel qu'ecrit ;
@@ -39,9 +41,11 @@ internal fun extraireNomGn(brut: String, deuxMotsMini: Boolean = true): NomAnnee
     val tokens = s.split(RX_ESPACES_GN).filter { it.isNotEmpty() }
     var i = 0
     var sexe = ""
+    var parenNaiss: Int? = null
     while (i < tokens.size) {
         val t = tokens[i].lowercase().trimEnd('\'', '’', ',', ':', ';', '.')
         if (t == "homme") sexe = "M" else if (t == "femme") sexe = "F"
+        else if (RX_ANNEE_PAREN_GN.matches(t) && (sexe.isNotEmpty() || i > 0)) { parenNaiss = RX_QUATRE_CHIFFRES_GN.find(t)?.value?.toInt() }
         else if (RX_NOMBRE_SEUL_GN.matches(t) && (sexe.isNotEmpty() || i > 0)) { /* v0.214 : numero (Sosa) ou annees apres « Homme/Femme » : jamais un prenom */ }
         else if (t !in MOTS_VIDES) break
         i++
@@ -72,7 +76,7 @@ internal fun extraireNomGn(brut: String, deuxMotsMini: Boolean = true): NomAnnee
     if (nom.isEmpty() || (deuxMotsMini && nom.size < 2) || !nom[0][0].isUpperCase()) return null
     val tail = tokens.subList(i, tokens.size).joinToString(" ").substringBefore("dont")
     val gauche = tail.substringBefore('-'); val droite = if (tail.contains('-')) tail.substringAfter('-') else ""
-    val naiss = RX_QUATRE_CHIFFRES_GN.find(gauche)?.value?.toInt()
+    val naiss = RX_QUATRE_CHIFFRES_GN.find(gauche)?.value?.toInt() ?: parenNaiss
     val deces = RX_QUATRE_CHIFFRES_GN.find(droite)?.value?.toInt()
     return NomAnnees(nom.joinToString(" "), naiss, deces, sexe)
 }
@@ -175,6 +179,28 @@ private fun citationsGeneanetCalcul(texte: String): List<CitationGn> {
     return res.distinctBy { Triple(it.relation, nn(it.nom), it.annee) }
 }
 
+// v0.216 : un nom de famille APPROCHANT (variante d'orthographe : Dupont / Dupond / Duppont, Lemaitre / Lemaistre)
+// est considere comme le meme nom : memes sons apres simplification, ou une seule lettre d'ecart (mots de 5 lettres et plus).
+internal fun phonNom(m: String): String {
+    var t = m.lowercase().replace("y", "i").replace("ph", "f").replace("th", "t").replace("ck", "k").replace("ai", "e").replace("ei", "e")
+        .replace("ç", "s").replace("w", "v").replace("h", "")
+    t = t.replace(Regex("(.)\\1+"), "$1")
+    return t.trimEnd('s', 'x', 't', 'd')
+}
+
+private fun ecartUn(a: String, b: String): Boolean {
+    if (Math.abs(a.length - b.length) > 1) return false
+    var i = 0
+    while (i < a.length && i < b.length && a[i] == b[i]) i++
+    if (a.length == b.length) return a.substring(i + 1) == b.substring(i + 1)
+    return if (a.length > b.length) a.substring(i + 1) == b.substring(i) else b.substring(i + 1) == a.substring(i)
+}
+
+internal fun nomApprochant(a: String, b: String): Boolean =
+    a == b || phonNom(a) == phonNom(b) || (a.length >= 5 && b.length >= 5 && ecartUn(a, b))
+
+internal fun motDansNom(m: String, mots: Collection<String>): Boolean = m in mots || mots.any { nomApprochant(m, it) }
+
 internal fun nn(s: String): String = sansAccents(s).lowercase().replace(RX_NON_ALNUM_GN, " ").trim()
 
 // Noms normalises de toute la base, calcules UNE FOIS par appel (et non par citation).
@@ -210,7 +236,7 @@ fun candidatsGn(c: CitationGn, personnes: List<Personne>, index: List<EntreeNomG
     val premier = nn(c.nom).substringBefore(' ')
     val tous = (index ?: indexNomsGn(personnes)).filter { e ->
         // v0.200 : identification = nom + TOUS les prenoms (ou, a defaut, la meme annee de naissance).
-        e.prenom == premier && e.nomMots.all { it in mots } &&
+        e.prenom == premier && e.nomMots.all { motDansNom(it, mots) } &&
             (e.prenoms.all { it in mots } || (c.annee != null && e.annee != null && c.annee == e.annee)) &&
             !(c.sexe != "" && e.p.sexe != "" && c.sexe != e.p.sexe)
     }.map { it.p }
@@ -246,7 +272,7 @@ fun candidatsLiesGn(c: CitationGn, o: Personne, personnes: List<Personne>): List
     val ok = lies.filter { q ->
         val nm = nn(q.nom).split(' ').filter { it.isNotEmpty() }
         val prenoms = nn(q.prenoms).split(' ').filter { it.isNotEmpty() }
-        nm.isNotEmpty() && nm.all { it in mots } && prenoms.any { it in mots } &&
+        nm.isNotEmpty() && nm.all { motDansNom(it, mots) } && prenoms.any { it in mots } &&
             !(c.sexe != "" && q.sexe != "" && c.sexe != q.sexe)
     }.distinctBy { it.id }
     if (ok.size > 1 && c.annee != null) {

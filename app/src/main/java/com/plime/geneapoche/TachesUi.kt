@@ -320,7 +320,8 @@ fun OngletTaches(
         // premieres lignes (avec 5 000 personnes, plus de 5 000 pistes figeaient l'ecran).
         regrouperParGeneration(liste.take(limite), personnes).forEach { g ->
             EnteteGeneration(g.titre, g.taches.size)
-            g.taches.forEach { t -> LigneTache(t, personnes, tick) { edition = it } }
+            // v0.216 : filtre « En cours » : seulement le titre de la recherche.
+            g.taches.forEach { t -> LigneTache(t, personnes, tick, titreSeul = filtreStatut == 2) { edition = it } }
         }
         if (liste.size > limite) {
             TextButton(onClick = { limite += 30 }) {

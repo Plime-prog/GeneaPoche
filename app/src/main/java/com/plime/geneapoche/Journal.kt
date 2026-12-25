@@ -749,28 +749,42 @@ fun EcranJournal(
 
     // v0.100 : les trois chips restent TOUJOURS en haut, hors de la liste.
     Column(Modifier.fillMaxSize()) {
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        FilterChip(selected = vueJournal == 0, onClick = { onVueJournal(0) }, label = { Text("Synth\u00E8se") })
-        FilterChip(selected = vueJournal == 1 || vueJournal == 3 || vueJournal == 4 || vueJournal == 7, onClick = { onVueJournal(3) }, label = { Text("Recherches") })
-        FilterChip(selected = vueJournal == 9, onClick = { onVueJournal(9) }, label = { Text("En cours") })
-        FilterChip(selected = vueJournal == 2, onClick = { onVueJournal(2) }, label = { Text("Stat.") })
-    }
+    // v0.216 : menu a icones et fil d'Ariane (meme principe que la Boite a outils).
+    val dansRecherches = vueJournal == 1 || vueJournal == 3 || vueJournal == 4 || vueJournal == 7
+    BarreIcones(
+        listOf(
+            EntreeIcone("\uD83D\uDCCB", "Synth\u00E8se", vueJournal == 0) { onVueJournal(0) },
+            EntreeIcone("\uD83D\uDD0D", "Recherches", dansRecherches) { onVueJournal(3) },
+            EntreeIcone("\uD83D\uDD04", "En cours", vueJournal == 9) { onVueJournal(9) },
+            EntreeIcone("\uD83D\uDCC8", "Stat.", vueJournal == 2) { onVueJournal(2) }
+        ),
+        Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+    )
     // v0.156 : "5 du jour" et "Manques" sont des sous-vues de Recherches.
-    if (vueJournal == 1 || vueJournal == 3 || vueJournal == 4 || vueJournal == 7) {
-        // v0.200 : rangee defilable (la puce « N\u00E9gatives » ne passe plus a la verticale).
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            FilterChip(selected = vueJournal == 3, onClick = { onVueJournal(3) }, label = { Text("5 du jour", maxLines = 1, softWrap = false) })
-            FilterChip(selected = vueJournal == 1, onClick = { onVueJournal(1) }, label = { Text("Toutes", maxLines = 1, softWrap = false) })
-            FilterChip(selected = vueJournal == 4, onClick = { onVueJournal(4) }, label = { Text("Manques", maxLines = 1, softWrap = false) })
-            FilterChip(selected = vueJournal == 7, onClick = { onVueJournal(7) }, label = { Text("N\u00E9gatives", maxLines = 1, softWrap = false) })
-        }
+    if (dansRecherches) {
+        BarreIcones(
+            listOf(
+                EntreeIcone("\uD83D\uDCC5", "5 du jour", vueJournal == 3) { onVueJournal(3) },
+                EntreeIcone("\uD83D\uDCDA", "Toutes", vueJournal == 1) { onVueJournal(1) },
+                EntreeIcone("\uD83E\uDDE9", "Manques", vueJournal == 4) { onVueJournal(4) },
+                EntreeIcone("\uD83D\uDEAB", "N\u00E9gatives", vueJournal == 7) { onVueJournal(7) }
+            ),
+            Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+        )
     }
+    FilAriane(
+        "Journal",
+        *when (vueJournal) {
+            0 -> arrayOf("Synth\u00E8se")
+            1 -> arrayOf("Recherches", "Toutes")
+            3 -> arrayOf("Recherches", "5 du jour")
+            4 -> arrayOf("Recherches", "Manques")
+            7 -> arrayOf("Recherches", "N\u00E9gatives")
+            9 -> arrayOf("En cours")
+            2 -> arrayOf("Statistiques")
+            else -> emptyArray()
+        }
+    )
     if (vueJournal == 9) {
         EcranEnCours(
             pistes = pistes, personnes = personnes, tickPistes = tickPistes,

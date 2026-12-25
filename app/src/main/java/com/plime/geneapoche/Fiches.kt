@@ -200,6 +200,8 @@ fun EcranPersonne(
     fun ouvrirSaisie(t: String?) { saisieCompteur++; saisieOuverte = t }
     // G\u00E9n\u00E9aPoche 3 : \u00E9v\u00E9nement libre en cours d'\u00E9dition (son id).
     var evLibreEdite by remember { mutableStateOf<String?>(null) }
+    // v0.216 : appui long sur un recensement de la chronologie = modifier sa citation.
+    var citationChronoEditee by remember { mutableStateOf(0L) }
     // G\u00E9n\u00E9aPoche 7 : ajout d'un enfant depuis la fiche (choisir une
     // fiche existante ou saisir un nouvel enfant).
     var menuEnfant by remember { mutableStateOf(false) }
@@ -522,7 +524,9 @@ fun EcranPersonne(
                                 val so = c?.let { sourceParId(sources, it.sourceId) }
                                 if (c != null && so != null) {
                                     Card(
-                                        Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                                        Modifier.fillMaxWidth().padding(vertical = 3.dp).combinedClickable(
+                                            onClick = {}, onLongClick = { citationChronoEditee = c.id }, onLongClickLabel = "Modifier la citation"
+                                        ),
                                         colors = CardDefaults.cardColors(containerColor = Color.White),
                                         border = BorderStroke(1.dp, CouleurOrange)
                                     ) {
@@ -953,6 +957,15 @@ fun EcranPersonne(
     }
 
     // G\u00E9n\u00E9aPoche 3 : \u00E9dition d'un \u00E9v\u00E9nement libre de la chronologie.
+    if (citationChronoEditee != 0L) {
+        val cc = citations.firstOrNull { it.id == citationChronoEditee }
+        if (cc == null) citationChronoEditee = 0L else DialogueCitation(
+            personne = p, sources = sources, citation = cc, sourceInitialeId = cc.sourceId,
+            onEnregistrer = { nc -> onEnregistrerCitation(nc); citationChronoEditee = 0L },
+            onCreerSource = onCreerSource,
+            onFermer = { citationChronoEditee = 0L }
+        )
+    }
     if (evLibreEdite != null) {
         val ev = p.evenementsLibres.firstOrNull { it.id.toString() == evLibreEdite }
         if (ev != null) {

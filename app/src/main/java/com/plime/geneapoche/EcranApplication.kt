@@ -907,7 +907,8 @@ fun EcranApplication(
                                                 NoeudAboville(
                                                     p, personnes, p.id.toString(), ouvertsAboville,
                                                     onBascule = { ch -> ouvertsAboville = if (ch in ouvertsAboville) ouvertsAboville - ch else ouvertsAboville + ch },
-                                                    onFiche = { q -> ficheHorsListe = false; onIdOuvert(q.id) }
+                                                    onFiche = { q -> ficheHorsListe = false; onIdOuvert(q.id) },
+                                                    recherches = recParPersonne
                                                 )
                                             }
                                         } else
@@ -941,21 +942,28 @@ fun EcranApplication(
                 // appliquees aussi a ces onglets.
                 Column(Modifier.fillMaxSize().padding(marges)) {
                     // v0.95 (12) : menu en haut, comme le menu Personnes.
-                    MenuDeuxLignes(
+                    BarreIcones(
                         buildList {
-                            add(EntreeMenu("Arbre", vueArbre == 0 || vueArbre == 8) { vueArbre = 0 })
+                            add(EntreeIcone("\uD83C\uDF33", "Arbre", vueArbre == 0 || vueArbre == 8) { vueArbre = 0 })
                             // v0.186 : bascule arbre ascendant <-> arbre descendant.
                             if (vueArbre == 0 || vueArbre == 8) {
-                                add(EntreeMenu(if (vueArbre == 8) "\u21C5 Descendant" else "\u21C5 Ascendant", vueArbre == 8) { vueArbre = if (vueArbre == 8) 0 else 8 })
+                                add(EntreeIcone("\u21C5", if (vueArbre == 8) "Descendant" else "Ascendant", vueArbre == 8) { vueArbre = if (vueArbre == 8) 0 else 8 })
                             }
-                            add(EntreeMenu("\u00C9ventail", vueArbre == 2) { vueArbre = 2 })
-                            add(EntreeMenu("Sablier", vueArbre == 3) { vueArbre = 3 })
-                            add(EntreeMenu("Parent\u00E9", vueArbre == 4) { vueArbre = 4 })
-                            add(EntreeMenu("Frise historique", vueArbre == 5) { vueArbre = 5 })
-                            add(EntreeMenu("Descendance", vueArbre == 6) { vueArbre = 6 })
-                            add(EntreeMenu("Compl\u00E9tude", vueArbre == 7) { vueArbre = 7 })
+                            add(EntreeIcone("\uD83C\uDF05", "\u00C9ventail", vueArbre == 2) { vueArbre = 2 })
+                            add(EntreeIcone("\u23F3", "Sablier", vueArbre == 3) { vueArbre = 3 })
+                            add(EntreeIcone("\uD83D\uDD17", "Parent\u00E9", vueArbre == 4) { vueArbre = 4 })
+                            add(EntreeIcone("\uD83C\uDFDB\uFE0F", "Histoire", vueArbre == 5) { vueArbre = 5 })
+                            add(EntreeIcone("\uD83D\uDC6A", "Descendance", vueArbre == 6) { vueArbre = 6 })
+                            add(EntreeIcone("\uD83D\uDCCA", "Compl\u00E9tude", vueArbre == 7) { vueArbre = 7 })
                         },
                         Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                    )
+                    FilAriane(
+                        "Arbre",
+                        when (vueArbre) {
+                            0 -> "Arbre ascendant"; 8 -> "Arbre descendant"; 2 -> "\u00C9ventail"; 3 -> "Sablier"; 4 -> "Parent\u00E9"
+                            5 -> "Frise historique"; 6 -> "Descendance"; 7 -> "Compl\u00E9tude"; else -> ""
+                        }
                     )
                     Box(Modifier.weight(1f).fillMaxWidth()) {
                         if (vueArbre == 0) {
