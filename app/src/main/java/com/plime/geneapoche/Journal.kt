@@ -782,7 +782,7 @@ fun EcranJournal(
             7 -> arrayOf("Recherches", "N\u00E9gatives")
             9 -> arrayOf("En cours")
             2 -> arrayOf("Statistiques")
-            else -> emptyArray()
+            else -> arrayOf<String>()
         }
     )
     if (vueJournal == 9) {

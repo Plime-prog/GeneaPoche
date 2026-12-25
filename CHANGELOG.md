@@ -1,5 +1,17 @@
 # Historique des versions
 
+## v0.216 — Menus à icônes, Sosa, Geneanet, frise
+
+- **Journal et Arbre** : menus à tuiles avec icônes et fil d'Ariane (même principe que la Boîte à outils).
+- **Sosa** (liste Personnes) : chaque ligne affiche son nombre de recherches ouvertes (rien si aucune) ; plus de coche ni de croix d'identité.
+- **Geneanet** : un nombre entre parenthèses est l'année de naissance ; un nom de famille approchant (Dupont / Dupond, Lemaitre / Lemaistre) est le même nom.
+- **Boîte à outils > Communes** : anciennes communes classées de A à Z, par lettre.
+- **Journal > Manques** : G4 Trisaïeux, G5 Quadrisaïeux (la liste affichait « Ancêtres ») ; idem dans la vue Complétude de l'arbre.
+- **Recherches négatives** : liste groupée par commune, chaque recherche réduite à son titre (le détail se déplie). **Recherches > En cours** : titre seul.
+- **En même temps** : frise plus haute, repères légers des années et, après zoom, des mois.
+- **Fiche > Chronologie** : appui long sur un recensement = modifier sa citation.
+- **Idées à venir** : liste mise à jour (outils supplémentaires : paléographie, anciens métiers, etc.).
+
 ## v0.215 — Lieux, verrouillage, Recherches fusionnées, « En même temps » zoomable, Boîte à outils
 
 - **Export des lieux** : « Paris 10e, Paris », « Ferme du Bois, Plouguerneau, Finistère » (précision, commune, département ; plus de code INSEE ni de « France »), relu à l'import. Le contrôle de la commune accepte une précision et le département.
