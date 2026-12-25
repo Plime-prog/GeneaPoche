@@ -1,5 +1,17 @@
 # Historique des versions
 
+## v0.215 — Lieux, verrouillage, Recherches fusionnées, « En même temps » zoomable, Boîte à outils
+
+- **Export des lieux** : « Paris 10e, Paris », « Ferme du Bois, Plouguerneau, Finistère » (précision, commune, département ; plus de code INSEE ni de « France »), relu à l'import. Le contrôle de la commune accepte une précision et le département.
+- **Verrouillage** : après le déverrouillage, l'écran et la personne affichés avant le verrouillage reviennent. **Personnes** depuis l'arbre : ouvre la fiche de la personne centrale.
+- **Fiche** : un recensement sourcé figure dans la chronologie ; « Recherches » : « À compléter » est fondu dans la Synthèse (bloc replié), le texte « Identifiant interne » est supprimé.
+- **Sosa / AZ / Autres** : plus de coche d'identité ni de croix sur Sosa ; AZ et Autres affichent les indicateurs.
+- **Geneanet** : « Grands parents…, oncles et tantes » n'est plus pris pour la fratrie ; bouton « Recherche » retiré de l'observation. **Manques** : « Trisaïeux », « Quadrisaïeux ».
+- **Recherches négatives** : moteur de recherche, liste groupée par commune et dépliable. **En cours** : titre seul.
+- **En même temps** : barre du temps plus large, « Sa vie » et « Enfants », période par appui long sur le titre, zoom au pincement (jusqu'aux jours), toucher un repère affiche date et détail.
+- **Boîte à outils** : accueil en groupes avec icônes, fil d'Ariane.
+- **Reste à faire** : items « révision du tableau », « révision des recherches négatives » et « suite de En même temps » retirés.
+
 ## v0.214 — 5 du jour garantis, chronologie, Communes, « En même temps » refondu
 
 - **5 du jour** : les trois « autres » recherches sont toujours trouvées (repli par niveaux) ; l'actualisation remplace les cinq.

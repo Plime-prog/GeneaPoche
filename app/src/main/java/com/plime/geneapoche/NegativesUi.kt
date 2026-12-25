@@ -2,7 +2,10 @@ package com.plime.geneapoche
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -93,7 +96,7 @@ fun DialogueNegative(
         confirmButton = {
             TextButton(onClick = {
                 val ec = RegistreNegatif.controleCommune(
-                    commune, BaseCommunes.suggestions(partieSaisie(commune), 50).map { it.nom },
+                    commune, RegistreNegatif.segmentsCommune(commune).flatMap { sg -> BaseCommunes.suggestions(sg, 50).map { it.nom } },
                     modele.anciennes.map { it.ancien }, baseOk
                 )
                 val e = ec ?: modele.ajouter(commune, debut, fin, type, registre, initial.personneId, note)
@@ -117,7 +120,32 @@ fun EcranNegatives(modele: ModeleNegatives, personnes: List<Personne>) {
         if (modele.liste.isEmpty()) {
             Text("Aucune recherche négative enregistrée.", fontSize = 13.sp, color = GrisManquant, modifier = Modifier.padding(vertical = 12.dp))
         }
-        modele.liste.sortedByDescending { it.date }.forEach { n ->
+        // v0.215 : moteur de recherche + liste GROUPEE par commune, chaque groupe depliable.
+        var q by remember { mutableStateOf("") }
+        val ouverts = remember { androidx.compose.runtime.mutableStateListOf<String>() }
+        if (modele.liste.isNotEmpty()) OutlinedTextField(
+            q, { q = it }, label = { Text("Rechercher (commune, registre, note, personne)") }, singleLine = true,
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+        )
+        val tq = RegistreNegatif.communeNormalisee(q).ifEmpty { q.trim().lowercase() }
+        val filtrees = modele.liste.filter { n ->
+            q.isBlank() || RegistreNegatif.communeNormalisee(n.commune).contains(tq) ||
+                n.registre.contains(q.trim(), ignoreCase = true) || n.note.contains(q.trim(), ignoreCase = true) ||
+                (n.personneId != 0L && personneParId(personnes, n.personneId)?.titre()?.contains(q.trim(), ignoreCase = true) == true)
+        }
+        if (modele.liste.isNotEmpty() && filtrees.isEmpty()) Text("Aucun résultat.", fontSize = 13.sp, color = GrisManquant, modifier = Modifier.padding(vertical = 8.dp))
+        filtrees.groupBy { RegistreNegatif.communeNormalisee(it.commune) }.toSortedMap().forEach { (cle, groupe) ->
+            val nomGroupe = groupe.first().commune.substringBefore(",").trim().ifEmpty { cle }
+            val ouvert = q.isNotBlank() || cle in ouverts
+            Row(
+                Modifier.fillMaxWidth().padding(top = 8.dp).clickable { if (cle in ouverts) ouverts.remove(cle) else ouverts.add(cle) },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text((if (ouvert) "▾ " else "▸ ") + nomGroupe, Modifier.weight(1f), fontWeight = FontWeight.Bold, color = CouleurVertFonce)
+                Text(groupe.size.toString(), fontSize = 12.sp, color = Color.White, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.background(CouleurVertFonce, RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 1.dp))
+            }
+            if (ouvert) groupe.sortedByDescending { it.date }.forEach { n ->
             Card(
                 Modifier.fillMaxWidth().padding(vertical = 3.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -132,6 +160,7 @@ fun EcranNegatives(modele: ModeleNegatives, personnes: List<Personne>) {
                     if (n.date > 0L) Text("Enregistrée le " + formaterDateHeure(n.date), fontSize = 11.sp, color = Color.Gray)
                     TextButton(onClick = { aSupprimer = n }) { Text("Supprimer", fontSize = 12.sp) }
                 }
+            }
             }
         }
     }

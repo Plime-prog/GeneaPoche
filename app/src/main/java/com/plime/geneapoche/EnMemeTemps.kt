@@ -69,7 +69,7 @@ private fun ascendantsPar(base: Personne, personnes: List<Personne>): Map<Int, P
 
 // Parents jusqu'à 3 générations au-dessus de la personne choisie (15 places au plus) + éventuellement
 // ses frères, sœurs et conjoints.
-fun groupeAutour(base: Personne, personnes: List<Personne>, avecProches: Boolean): List<Participant> {
+fun groupeAutour(base: Personne, personnes: List<Personne>, avecProches: Boolean, avecEnfants: Boolean = false): List<Participant> {
     val asc = ascendantsPar(base, personnes)
     val res = ArrayList<Participant>()
     asc.toSortedMap().forEach { (n, q) -> res.add(Participant(q, relationDeN(n), rangDeN(n), n)) }
@@ -81,6 +81,12 @@ fun groupeAutour(base: Personne, personnes: List<Personne>, avecProches: Boolean
         }
         base.tousConjoints().mapNotNull { personneParId(personnes, it) }.forEach { c ->
             res.add(Participant(c, if (c.sexe == "F") "épouse" else if (c.sexe == "M") "époux" else "conjoint(e)", 0, 0, "conjoint"))
+        }
+    }
+    if (avecEnfants) {
+        // v0.215 : les enfants de la personne choisie.
+        enfantsDe(base, personnes).distinctBy { it.id }.forEach { e ->
+            res.add(Participant(e, if (e.sexe == "F") "fille" else if (e.sexe == "M") "fils" else "enfant", 0, 0, "enfant"))
         }
     }
     return res

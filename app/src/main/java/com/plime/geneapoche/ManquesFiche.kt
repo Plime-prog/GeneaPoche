@@ -2,6 +2,9 @@ package com.plime.geneapoche
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -79,12 +82,14 @@ fun OngletManques(p: Personne, personnes: List<Personne>, sources: List<Source>,
     val sections = sectionsManques(p, personnes, sources, citations)
     val (n, total) = indicateurPersonne(p)
     val pourcent = if (total == 0) 100 else (n * 100) / total
+    var deplie by rememberMemo("manques_" + p.id, false)
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        Text("À compléter", fontWeight = FontWeight.Bold, color = CouleurVertFonce, fontSize = 16.sp)
-        Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            LinearProgressIndicator(progress = { pourcent / 100f }, modifier = Modifier.weight(1f), color = CouleurVertFonce, trackColor = Color(0xFFE0E0E0))
-            Text("$pourcent % renseigné", fontSize = 12.sp, color = GrisManquant)
+        // v0.215 : « À compléter » est fondu dans la Synthèse : un seul bloc replié, sans titre ni barre en double.
+        Row(Modifier.fillMaxWidth().clickable { deplie = !deplie }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text((if (deplie) "▾ " else "▸ ") + "Compléments à saisir (" + nombreManques(sections) + ") · $pourcent % renseigné", Modifier.weight(1f),
+                fontWeight = FontWeight.Bold, color = CouleurVertFonce, fontSize = 14.sp)
         }
+        if (!deplie) return@Column
         if (sections.isEmpty()) {
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFFF1F8E9)), border = BorderStroke(1.dp, CouleurBordVert)) {
                 Text("✔ Rien ne manque sur cette fiche.", Modifier.padding(14.dp), color = CouleurVertFonce, fontWeight = FontWeight.Bold)

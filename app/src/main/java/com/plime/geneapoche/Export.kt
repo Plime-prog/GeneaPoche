@@ -116,11 +116,15 @@ fun lieuGedcom(commune: String, dept: String): String {
     // "Commune, numero, nom de departement" est reconstruit.
     val c = sansPays(commune)
     val parties = c.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+    // v0.215 : format d'export demande : « [precision, ] commune, nom du departement » (ni code INSEE, ni « France »).
     val code = parties.firstOrNull { RX16.matches(it) || RX17.matches(it) }
-    if (code != null) return listOf(c, "France").joinToString(", ")
+    if (code != null) return parties.filter { it != code }.joinToString(", ")
     val n = dept.trim().toIntOrNull() ?: numeroDepartement(dept) ?: numeroDepartement(c)
     if (n == null) return c
-    return listOf(c, n.toString(), NomsDepartements[n] ?: "", "France").filter { it.isNotEmpty() }.joinToString(", ")
+    val nom = NomsDepartements[n] ?: ""
+    val sansNum = parties.filter { it.toIntOrNull() == null }
+    if (sansNum.isNotEmpty() && nom.isNotEmpty() && sansNum.last().equals(nom, ignoreCase = true)) return sansNum.joinToString(", ")
+    return (sansNum + nom).filter { it.isNotEmpty() }.joinToString(", ")
 }
 
 // Tag GEDCOM d'un type d'acte (SOUR DATA/EVEN).
@@ -226,7 +230,7 @@ fun construireGedcom(
     lignes.add("0 HEAD")
     lignes.add("1 SOUR GENEAPOCHE")
     lignes.add("2 NAME GeneaPoche")
-    lignes.add("2 VERS 0.214") // G2-02 : version REELLE de l'application ; un test verifie l'accord avec versionName
+    lignes.add("2 VERS 0.215") // G2-02 : version REELLE de l'application ; un test verifie l'accord avec versionName
     lignes.add("1 CHAR UTF-8")
     lignes.add("1 LANG fr")
     // G\u00E9n\u00E9aPoche 3 : double format d'export. 5.5.1 pour Heredis ;
@@ -499,6 +503,13 @@ fun dateFrancaise(s: String): String {
     return t
 }
 
+// v0.215 : numero d'un departement designe par son NOM EXACT (« Finistere », « Paris »), sans recherche dans un texte.
+fun numeroParNomExact(nom: String): Int? {
+    val t = sansAccents(nom.trim()).lowercase()
+    if (t.isEmpty()) return null
+    return NomsDepartements.entries.firstOrNull { sansAccents(it.value).lowercase() == t }?.key
+}
+
 // Reponse utilisateur : un PLAC exporte par GeneaPoche ("Roubaix, 59, Nord")
 // doit se REIMPORTER en commune + numero de departement separes, pas en
 // un seul bloc avec une virgule et un mauvais departement.
@@ -525,8 +536,11 @@ fun couperLieu(plac: String): Pair<String, String> {
     // v0.128 : "Roubaix, Nord, France" (sans code postal) : le departement est
     // reconnu par son NOM dans les segments suivants ; la commune reste seule.
     if (parties.size >= 2) {
-        val n = numeroDepartement(parties.drop(1).joinToString(", "))
-        if (n != null) return parties[0] to normaliserDept(n.toString())
+        // v0.215 : « Ferme du Bois, Plouguerneau, Finistere » : tout ce qui precede le NOM du departement reste le lieu.
+        val n = numeroParNomExact(parties.last())
+        if (n != null) return parties.dropLast(1).joinToString(", ") to normaliserDept(n.toString())
+        val n2 = numeroDepartement(parties.drop(1).joinToString(", "))
+        if (n2 != null) return parties[0] to normaliserDept(n2.toString())
     }
     return plac.trim() to ""
 }

@@ -99,7 +99,8 @@ fun EcranEnCours(
         Text("Recherches en cours (" + enCours.size + ")", fontWeight = FontWeight.Bold, color = CouleurVertFonce, modifier = Modifier.padding(top = 6.dp))
         Text("Toute recherche au statut « En cours » figure ici, et toute recherche ajoutée ici passe au statut « En cours ».", fontSize = 11.sp, color = GrisManquant)
         if (enCours.isEmpty()) Text("Aucune recherche en cours.", Modifier.padding(vertical = 6.dp), color = GrisManquant)
-        enCours.forEach { ps -> LigneTache(ps, personnes, tickPistes) { onModifier(it) } }
+        // v0.215 : seulement le titre de la recherche (la personne est dans le titre ; toucher ouvre le menu).
+        enCours.forEach { ps -> LigneTache(ps, personnes, tickPistes, titreSeul = true) { onModifier(it) } }
         TextButton(onClick = { ajoutRecherche = true }) { Text("+ Recherche existante") }
 
         Text("Notes", fontWeight = FontWeight.Bold, color = CouleurVertFonce, modifier = Modifier.padding(top = 12.dp))

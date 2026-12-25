@@ -135,8 +135,10 @@ class TestsFonctions {
     @Test
     fun lieuxGedcomEtAffiche() {
         // v0.90 : "France" ajouté uniquement à l'export, code INSEE non dupliqué.
-        assertEquals("Arvert, 17010, Charente-Maritime, France", lieuGedcom("Arvert, 17010, Charente-Maritime", "17"))
-        assertEquals("Roubaix, 59, Nord, France", lieuGedcom("Roubaix", "59"))
+        assertEquals("Arvert, Charente-Maritime", lieuGedcom("Arvert, 17010, Charente-Maritime", "17"))
+        assertEquals("Roubaix, Nord", lieuGedcom("Roubaix", "59"))
+        assertEquals("Paris 10e, Paris", lieuGedcom("Paris 10e, 75056, Paris", "75"))
+        assertEquals("Ferme du Bois, Plouguerneau, Finist\u00E8re", lieuGedcom("Ferme du Bois, Plouguerneau, 29212, Finist\u00E8re", "29"))
         assertEquals("Roubaix", lieuGedcom("Roubaix", ""))
         // Affichage : code INSEE cache, lieu-dit conserve.
         assertEquals("Arvert, Charente-Maritime", lieuAffiche("Arvert, 17010, Charente-Maritime"))

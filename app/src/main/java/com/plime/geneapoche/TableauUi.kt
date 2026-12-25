@@ -126,11 +126,6 @@ fun EcranTableauRecherches(
             "Rien n'est certifié tant qu'aucun acte ni aucune source n'est cité. Toute information déduite, recopiée de Geneanet ou sans source reste provisoire : à prouver. Touchez une ligne pour noter la recherche.",
             fontSize = 11.sp, color = Color(0xFF616161), modifier = Modifier.padding(bottom = 6.dp)
         )
-        val memeId = remember(p.id, personnes.size) { Identifiant.memeIdentifiant(p, personnes) }
-        Text(
-            "Identifiant interne : " + Identifiant.cle(p) + (if (memeId.isNotEmpty()) " — ⚠ même identifiant que " + memeId.take(3).joinToString(", ") { it.titre() + " (fiche " + it.id + ")" } + " : doublon possible" else ""),
-            fontSize = 11.sp, color = if (memeId.isNotEmpty()) Color(0xFFE65100) else Color(0xFF616161), modifier = Modifier.padding(bottom = 6.dp)
-        )
         // Recensements, bapteme (B) et sepulture (S) sans aucune information ni saisie : une seule ligne les signale.
         val vides = preuves.filter { it.second.etat == Preuve.MANQUANT && TableauRecherches.piste(it.first, p, pistes) == null }
         val nbRec = vides.count { TableauRecherches.genreRepliable(it.first) == "R" }

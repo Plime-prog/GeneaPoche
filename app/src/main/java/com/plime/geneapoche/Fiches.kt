@@ -425,6 +425,18 @@ fun EcranPersonne(
                         // v0.214 : date COMPLETE (mois, jour) et non la seule annee : l'ordre dans l'annee est respecte.
                         entrees.add(cleDate(ev.date) to ("evl:" + ev.id.toString()))
                     }
+                    // v0.215 : une citation de RECENSEMENT (ou de tout evenement source) qui n'est rattachee a aucun evenement libre
+                    // doit quand meme figurer dans la chronologie, a la date de la periode de la source.
+                    val idsLibres = p.evenementsLibres.map { "E" + it.id.toString() }.toSet()
+                    val citesOrphelines = citations.filter { c ->
+                        c.personneId == p.id && c.cible !in idsLibres &&
+                            sourceParId(sources, c.sourceId)?.let { so -> so.type == "recensement" && Regex("(\\d{4})").containsMatchIn(so.periode) } == true
+                    }
+                    citesOrphelines.forEach { c ->
+                        val so = sourceParId(sources, c.sourceId)!!
+                        val an = Regex("(\\d{4})").find(so.periode)!!.groupValues[1]
+                        entrees.add(cleDate(an) to ("cit:" + c.id.toString()))
+                    }
                     p.enfants.forEach { idE ->
                         val eE = personneParId(personnes, idE)
                         entrees.add((eE?.let { cleDate(it.dateNaissance) } ?: -10000L) to ("enf:" + idE.toString()))
@@ -500,6 +512,30 @@ fun EcranPersonne(
                                                 style = MaterialTheme.typography.bodySmall, color = GrisManquant
                                             )
                                         }
+                                        }
+                                    }
+                                }
+                            }
+                            cle.startsWith("cit:") -> {
+                                val idC = cle.removePrefix("cit:").toLongOrNull() ?: 0L
+                                val c = citations.firstOrNull { it.id == idC }
+                                val so = c?.let { sourceParId(sources, it.sourceId) }
+                                if (c != null && so != null) {
+                                    Card(
+                                        Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                                        border = BorderStroke(1.dp, CouleurOrange)
+                                    ) {
+                                        Column(Modifier.fillMaxWidth().padding(8.dp)) {
+                                            val anC = Regex("(\\d{4})").find(so.periode)?.groupValues?.get(1).orEmpty()
+                                            Text(
+                                                anC + " Recensement" + (if (so.commune.isNotBlank()) " \u00E0 " + so.commune.trim() else ""),
+                                                style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium
+                                            )
+                                            Text(
+                                                "Source : " + libelleSource(so) + (detailCitation(c).let { if (it.isEmpty()) "" else ", " + it }),
+                                                style = MaterialTheme.typography.bodySmall, color = GrisManquant
+                                            )
                                         }
                                     }
                                 }

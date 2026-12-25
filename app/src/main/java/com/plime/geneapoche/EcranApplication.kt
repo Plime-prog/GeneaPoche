@@ -316,10 +316,11 @@ fun EcranApplication(
     var ficheHorsListe by remember { mutableStateOf(false) }
     // v0.200 : tri et noeuds deplies d'Aboville remontes ici : ils survivent a l'ouverture d'une fiche
     // (au retour, les noms sont toujours deployes).
-    var triPersonnes by remember { mutableStateOf(3) }
+    // v0.215 : etats gardes en memoire de session : ils survivent a un verrouillage (retour a l'ecran quitte).
+    var triPersonnes by rememberMemo("e_tri", 3)
     // v0.212 : derniere personne ouverte (periode par defaut de Outils > En meme temps) ;
     // v0.213 : c'est aussi la fiche affichee quand on touche « Personnes » depuis un autre menu.
-    var derniereOuverte by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0L) }
+    var derniereOuverte by rememberMemo("e_derniere", 0L)
     // v0.213 : Sosa regroupes par generation (deplie par defaut) ; generations repliees.
     var sosaRegroupe by remember { mutableStateOf(true) }
     // v0.214 : nombre de recherches ouvertes par personne (remplace l'ancien indicateur n/6 de chaque ligne).
@@ -348,11 +349,14 @@ fun EcranApplication(
     }
     // v0.213 : comportement de la BARRE du bas (la pile de retour utilise choisirOnglet tel quel).
     val toucherOngletBarre: (Int) -> Unit = { o ->
-        if (o == 0 && onglet != 0 && idOuvert == 0L && derniereOuverte != 0L && personneParId(personnes, derniereOuverte) != null) {
+        // v0.215 : depuis l'Arbre, « Personnes » ouvre la fiche de la personne CENTRALE de l'arbre.
+        val cibleFiche = if (onglet == 2 && arbreCentre != 0L && personneParId(personnes, arbreCentre) != null) arbreCentre else derniereOuverte
+        if (o == 0 && onglet != 0 && idOuvert == 0L && cibleFiche != 0L && personneParId(personnes, cibleFiche) != null) {
             // Depuis un autre menu, « Personnes » montre la fiche de la personne selectionnee.
             choisirOnglet(0)
             ficheHorsListe = false
-            onIdOuvert(derniereOuverte)
+            idToucheArbre = 0L
+            onIdOuvert(cibleFiche)
         } else if (o == 0 && onglet == 0 && idOuvert != 0L) {
             // Retoucher « Personnes » rouvre la liste (menu Sosa).
             triPersonnes = 3
@@ -360,11 +364,11 @@ fun EcranApplication(
         } else choisirOnglet(o)
     }
     // v0.95 (12) : menu interne de l'onglet Arbre (0 = arbre, 1 = ligne de vie).
-    var vueArbre by remember { mutableStateOf(0) }
+    var vueArbre by rememberMemo("e_vue_arbre", 0)
     // v0.143 : sous-ecrans hisses ici pour faire partie de la pile de retour.
     // v0.181 : le menu par defaut du Journal est « 5 du jour » (vue 3), a l'ouverture comme a chaque appui sur Journal.
-    var vueJournal by remember { mutableStateOf(3) }
-    var vueStat by remember { mutableStateOf(0) }
+    var vueJournal by rememberMemo("e_vue_journal", 3)
+    var vueStat by rememberMemo("e_vue_stat", 0)
     // v0.185 : une note demandee depuis une fiche ou une recherche ouvre Sources > Notes (v0.205).
     val modeleNotesApp = LocalModeleNotes.current
     val noteDemandee = modeleNotesApp?.demande
@@ -376,7 +380,7 @@ fun EcranApplication(
             choisirOnglet(4)
         }
     }
-    var outilOuvert by remember { mutableStateOf(0) }
+    var outilOuvert by rememberMemo("e_outil", 0)
     val sousCourant = when (onglet) {
         1 -> vueJournal * 10 + vueStat
         2 -> vueArbre
@@ -387,8 +391,9 @@ fun EcranApplication(
     // (onglet ou fiche) empile l'ecran quitte ; la fleche (et le bouton retour du
     // telephone) revient TOUJOURS vers l'ecran precedemment ouvert. D'abord on
     // ferme ce qui est ouvert par-dessus (choix d'une personne, edition, saisie).
-    val pileEcrans = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateListOf<Long>() }
-    var dernierEcran by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(codeEcran(onglet, idOuvert, sousCourant)) }
+    @Suppress("UNCHECKED_CAST")
+    val pileEcrans = remember { MemoireEcrans.valeurs.getOrPut("e_pile") { androidx.compose.runtime.mutableStateListOf<Long>() } as androidx.compose.runtime.snapshots.SnapshotStateList<Long> }
+    var dernierEcran by rememberMemo("e_dernier", codeEcran(onglet, idOuvert, sousCourant))
     var retourEnCours by remember { mutableStateOf(false) }
     LaunchedEffect(onglet, idOuvert, sousCourant) {
         val courant = codeEcran(onglet, idOuvert, sousCourant)
@@ -842,7 +847,8 @@ fun EcranApplication(
                                             p,
                                             onOuvrir = { ficheHorsListe = false; onIdOuvert(p.id) },
                                             onSupprimer = { onConfirmSuppression(p) },
-                                            recherchesOuvertes = recParPersonne[p.id] ?: 0
+                                            recherchesOuvertes = recParPersonne[p.id] ?: 0,
+                                            sosa = triPersonnes == 3
                                         )
                                     }
                                 }
@@ -909,7 +915,8 @@ fun EcranApplication(
                                             p,
                                             onOuvrir = { ficheHorsListe = false; onIdOuvert(p.id) },
                                             onSupprimer = { onConfirmSuppression(p) },
-                                            recherchesOuvertes = recParPersonne[p.id] ?: 0
+                                            recherchesOuvertes = recParPersonne[p.id] ?: 0,
+                                            sosa = triPersonnes == 3
                                         )
                                     }
                                 }
@@ -2042,7 +2049,9 @@ fun racineBranche(p: Personne, personnes: List<Personne>): Personne {
 }
 
 @Composable
-fun CartePersonne(p: Personne, onOuvrir: () -> Unit, onSupprimer: () -> Unit, recherchesOuvertes: Int = 0) {
+// v0.215 : plus de coche « identite certifiee » ; liste Sosa : nombre de recherches ouvertes ; listes AZ et Autres :
+// indicateurs (renseignements n/N) et ni croix de suppression ni coche.
+fun CartePersonne(p: Personne, onOuvrir: () -> Unit, onSupprimer: () -> Unit, recherchesOuvertes: Int = 0, sosa: Boolean = true) {
     // Tout l'encadre rose pale (femme) ou bleu pale (homme), neutre sinon.
     val couleurCarte = when (p.sexe) {
         "F" -> CouleurRosePale
@@ -2106,24 +2115,6 @@ fun CartePersonne(p: Personne, onOuvrir: () -> Unit, onSupprimer: () -> Unit, re
                     Text(morceaux.joinToString("  \u2013  "), style = MaterialTheme.typography.bodySmall)
                 }
             }
-            // G\u00E9n\u00E9aPoche 12 : coche (identit\u00E9 certifi\u00E9e) ou croix
-            // (\u00E0 v\u00E9rifier) rappel\u00E9e directement sur le nom de la liste.
-            if (identiteCertifiee(p)) {
-                Icon(
-                    Icons.Filled.Check,
-                    contentDescription = "Identit\u00E9 certifi\u00E9e",
-                    Modifier.size(20.dp),
-                    tint = CouleurVertFonce
-                )
-            } else {
-                Icon(
-                    Icons.Filled.Close,
-                    contentDescription = "Identit\u00E9 \u00E0 v\u00E9rifier",
-                    Modifier.size(16.dp),
-                    tint = CouleurRouge
-                )
-            }
-            Spacer(Modifier.width(6.dp))
             // G\u00E9n\u00E9aPoche 5 : \u00E9tiquette des renseignements
             // (date + commune de N, M, D au maximum selon l'\u00E2ge),
             // rouge (0) \u00E0 vert (total).
@@ -2131,6 +2122,13 @@ fun CartePersonne(p: Personne, onOuvrir: () -> Unit, onSupprimer: () -> Unit, re
             // pour tous, sur 4 (N, D) pour un d\u00E9c\u00E9d\u00E9 avant 25 ans,
             // sur 2 (N) pour un vivant de moins de 30 ans.
             // v0.214 : nombre de RECHERCHES OUVERTES de la personne (rien d'affiche s'il n'y en a pas).
+            if (!sosa) {
+                val (nInd, totalInd) = indicateurPersonne(p)
+                Surface(shape = RoundedCornerShape(50), color = couleurCompteur(nInd, totalInd)) {
+                    Text("  " + nInd.toString() + "/" + totalInd.toString() + "  ", color = Color.White, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                }
+                Spacer(Modifier.width(4.dp))
+            }
             if (recherchesOuvertes > 0) Surface(
                 shape = RoundedCornerShape(50),
                 color = Color(0xFF1565C0)
@@ -2157,7 +2155,7 @@ fun CartePersonne(p: Personne, onOuvrir: () -> Unit, onSupprimer: () -> Unit, re
                 Spacer(Modifier.width(6.dp))
             }
             Spacer(Modifier.width(6.dp))
-            IconButton(onClick = onSupprimer, Modifier.size(30.dp)) {
+            if (sosa) IconButton(onClick = onSupprimer, Modifier.size(30.dp)) {
                 Icon(Icons.Filled.Close, contentDescription = "Supprimer", Modifier.size(16.dp))
             }
         }

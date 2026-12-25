@@ -93,6 +93,8 @@ private val ENTETES_GN = listOf(
     EnteteGnDef(Regex("parents?$NB_GN"), RelGn.PARENT),
     EnteteGnDef(Regex("grands?[- ]parents?( paternels?| maternels?)?$NB_GN"), RelGn.GRAND_PARENT),
     EnteteGnDef(Regex("arriere.*"), null),
+    // v0.215 : « Oncles et tantes » seuls : jamais des freres et soeurs.
+    EnteteGnDef(Regex("(oncles?|tantes?|cousins?|cousines?|neveux?|nieces?)( et (oncles?|tantes?|cousins?|cousines?|neveux?|nieces?))*$NB_GN"), null),
     EnteteGnDef(Regex("((demi[- ])?freres?( et (demi[- ])?so[e]urs?)?|so[e]urs?|fratrie)( .*)?$NB_GN"), RelGn.FRATRIE),
     EnteteGnDef(Regex("enfants?$NB_GN|(mariages?|unions?) et enfants?$NB_GN"), RelGn.ENFANT),
     EnteteGnDef(Regex("(conjoints?|epoux|epouse|mariages?|unions?)$NB_GN"), RelGn.CONJOINT),
@@ -104,6 +106,10 @@ private fun enteteGn(ligne: String): Pair<Boolean, RelGn?>? {
     for (d in ENTETES_GN) if (d.rx.matches(n)) return Pair(true, d.rel)
     return null
 }
+
+// v0.215 : « Grands parents paternels, oncles et tantes » : les DEUX premieres personnes sont les grands-parents ;
+// les suivantes (oncles et tantes, enfants des grands-parents) ne sont ni grands-parents ni freres et soeurs.
+private val RX_GP_ONCLES = Regex("(?i)^\\s*[-\u2022*]?\\s*grands?[- ]parents?.*(oncles?|tantes?)")
 
 private val RX_MARIE_LIGNE = Regex("(?i)^\\s*(marié|mariée|pacsé|pacsée|divorcé|divorcée|fiancé|fiancée|union libre)\\b")
 private val RX_FILS_DE = Regex("(?i)\\b(?:fils|fille)\\s+(?:légitime\\s+|naturel(?:le)?\\s+)?de\\s+(.+?)\\s+et\\s+de\\s+(.+?)(?:[.;]|$|,\\s)")
@@ -124,6 +130,8 @@ private fun citationsGeneanetCalcul(texte: String): List<CitationGn> {
     val res = mutableListOf<CitationGn>()
     var section: RelGn? = null
     var rangParent = 0
+    var oncles = false
+    var gpCompte = 0
     fun ajouter(rel: RelGn, fragment: String, ligne: String, ordre: Boolean = false, union: Pair<DateGn?, List<String>>? = null) {
         val n = extraireNomGn(fragment) ?: return
         var sexe = n.sexe
@@ -134,8 +142,9 @@ private fun citationsGeneanetCalcul(texte: String): List<CitationGn> {
     for (brut in texte.lines()) {
         val ligne = brut.trim()
         if (ligne.isEmpty()) continue
+        if (RX_GP_ONCLES.containsMatchIn(sansAccents(ligne))) { section = RelGn.GRAND_PARENT; oncles = true; gpCompte = 0; rangParent = 0; continue }
         val ent = enteteGn(ligne)
-        if (ent != null) { section = ent.second; rangParent = 0; continue }
+        if (ent != null) { section = ent.second; rangParent = 0; oncles = false; continue }
         // « Mariee le 9 novembre 1719 (jeudi), Plouguer, ..., avec sosa Antoine BRUNO ca 1672-1752 dont » : les enfants suivent.
         if (RX_MARIE_LIGNE.containsMatchIn(ligne)) {
             if (RX_AVEC_GN.containsMatchIn(ligne)) {
@@ -156,7 +165,12 @@ private fun citationsGeneanetCalcul(texte: String): List<CitationGn> {
         // lignes de liste sous une rubrique : « Homme sosa Pierre BRUNO 1727-1774 », « A 1712-1772 et B 1731-1772 »
         val rel = section ?: continue
         if (ligne.length > 160) continue
-        for (morceau in ligne.split(RX_ET_GN)) ajouter(rel, morceau, ligne, ordre = true)
+        for (morceau in ligne.split(RX_ET_GN)) {
+            if (oncles && rel == RelGn.GRAND_PARENT && gpCompte >= 2) break // oncles et tantes : ignores
+            val avant = res.size
+            ajouter(rel, morceau, ligne, ordre = true)
+            if (oncles) gpCompte += res.size - avant
+        }
     }
     return res.distinctBy { Triple(it.relation, nn(it.nom), it.annee) }
 }
