@@ -118,6 +118,8 @@ class MainActivity : ComponentActivity() {
         // puis bascule vers Theme.GeneaPoche (postSplashScreenTheme).
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        // v0.215 : demarrage a froid = memoire d'ecrans vierge (elle ne sert qu'a traverser un verrouillage ou une rotation).
+        if (savedInstanceState == null) MemoireEcrans.valeurs.clear()
         Incidents.installer(this)
         Incidents.afficherAuDemarrage(this) // v0.208 : trace de l'arret precedent
         DiagnosticBlocage.lireHistoriqueAnr(this)
