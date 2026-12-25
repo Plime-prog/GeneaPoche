@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -599,8 +600,9 @@ private fun FriseReperes(
     val fin = centre + largeurVue / 2f
     val visibles = reperes.filter { anneeFlottante(it) in debut..fin }
     val vueActuelle = androidx.compose.runtime.rememberUpdatedState(Triple(centre, largeurVue, visibles))
+    val mesureur = androidx.compose.ui.text.rememberTextMeasurer()
     androidx.compose.foundation.Canvas(
-        Modifier.fillMaxWidth().height(40.dp)
+        Modifier.fillMaxWidth().height(76.dp)
             .pointerInput(Unit) {
                 detectTransformGestures { _, pan, zoom, _ ->
                     val (c, l, _) = vueActuelle.value
@@ -623,10 +625,31 @@ private fun FriseReperes(
         val h = size.height
         fun px(an: Float) = ((an - debut) / largeurVue).coerceIn(0f, 1f) * w
         drawRect(Color(0xFFE0E0E0), androidx.compose.ui.geometry.Offset(0f, h / 2f - 1f), androidx.compose.ui.geometry.Size(w, 2f))
+        // v0.216 : reperes LEGERS du temps : annees (ou 5, 10, 50 ans) et, apres zoom, mois.
+        val pasAn = when { largeurVue > 300f -> 50; largeurVue > 120f -> 20; largeurVue > 50f -> 10; largeurVue > 24f -> 5; largeurVue > 10f -> 2; else -> 1 }
+        val styleEt = androidx.compose.ui.text.TextStyle(fontSize = 9.sp, color = Color(0xFF9E9E9E))
+        var an0 = (Math.floor(debut.toDouble() / pasAn).toInt()) * pasAn
+        while (an0 <= fin) {
+            val x = px(an0.toFloat())
+            if (an0 >= debut) {
+                drawLine(Color(0x22000000), androidx.compose.ui.geometry.Offset(x, 0f), androidx.compose.ui.geometry.Offset(x, h), strokeWidth = 1f)
+                drawText(mesureur, an0.toString(), androidx.compose.ui.geometry.Offset(x + 2f, h - 14.sp.toPx()), style = styleEt)
+            }
+            if (largeurVue <= 3f) {
+                for (mo in 1..11) {
+                    val xm = px(an0 + mo / 12f)
+                    if (an0 + mo / 12f in debut..fin) {
+                        drawLine(Color(0x14000000), androidx.compose.ui.geometry.Offset(xm, h * 0.55f), androidx.compose.ui.geometry.Offset(xm, h), strokeWidth = 1f)
+                        if (largeurVue <= 1.5f) drawText(mesureur, mo.toString().padStart(2, '0'), androidx.compose.ui.geometry.Offset(xm + 2f, h * 0.55f), style = styleEt)
+                    }
+                }
+            }
+            an0 += pasAn
+        }
         drawRect(Color(0x3381C784), androidx.compose.ui.geometry.Offset(px(a.toFloat()), 4f), androidx.compose.ui.geometry.Size(maxOf(2f, px(b + 1f) - px(a.toFloat())), h - 8f))
         visibles.forEach { r ->
             val col = when (r.genre) { "H" -> COULEUR_REPERE_H; "D" -> COULEUR_REPERE_D; else -> COULEUR_REPERE_P }
-            val y = if (r.genre == "H") h * 0.75f else h * 0.35f
+            val y = if (r.genre == "H") h * 0.62f else h * 0.28f
             val sel = choisi != null && choisi.cle == r.cle && choisi.texte == r.texte
             drawCircle(col, radius = if (sel) 9f else 4f, center = androidx.compose.ui.geometry.Offset(px(anneeFlottante(r)), y))
         }

@@ -117,15 +117,15 @@ fun OutilCommunes() {
             fontSize = 12.sp, color = GrisManquant, modifier = Modifier.padding(bottom = 8.dp)
         )
         val toutes = (modele?.anciennes?.toList().orEmpty()) + AnciennesCommunes.reference
-        // v0.214 : classement ALPHABETIQUE et regroupement par commune actuelle (groupes depliables) ;
+        // v0.216 : classement ALPHABETIQUE des ANCIENNES communes, regroupees par lettre (groupes depliables) ;
         // appui long sur une conversion saisie par vous : modification.
         val groupes = remember(toutes.size, modele?.anciennes?.size) {
-            toutes.groupBy { it.actuel + " (" + it.code + ")" }
-                .toSortedMap(compareBy { sansAccents(it).lowercase() })
+            toutes.groupBy { sansAccents(it.ancien).trim().take(1).uppercase().ifEmpty { "#" } }
+                .toSortedMap()
                 .mapValues { (_, l) -> l.sortedBy { sansAccents(it.ancien).lowercase() } }
         }
         var ouverts by remember { mutableStateOf(setOf<String>()) }
-        Text(toutes.size.toString() + " conversion(s) dans " + groupes.size + " commune(s) actuelle(s)", fontSize = 11.sp, color = GrisManquant)
+        Text(toutes.size.toString() + " ancienne(s) commune(s), de A à Z", fontSize = 11.sp, color = GrisManquant)
         groupes.forEach { (titre, liste) ->
             val ouvert = titre in ouverts
             Text(

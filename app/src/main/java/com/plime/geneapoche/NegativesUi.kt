@@ -123,6 +123,7 @@ fun EcranNegatives(modele: ModeleNegatives, personnes: List<Personne>) {
         // v0.215 : moteur de recherche + liste GROUPEE par commune, chaque groupe depliable.
         var q by remember { mutableStateOf("") }
         val ouverts = remember { androidx.compose.runtime.mutableStateListOf<String>() }
+        val detailles = remember { androidx.compose.runtime.mutableStateListOf<Long>() }
         if (modele.liste.isNotEmpty()) OutlinedTextField(
             q, { q = it }, label = { Text("Rechercher (commune, registre, note, personne)") }, singleLine = true,
             modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
@@ -151,14 +152,16 @@ fun EcranNegatives(modele: ModeleNegatives, personnes: List<Personne>) {
                 colors = CardDefaults.cardColors(containerColor = Color.White),
                 border = BorderStroke(1.dp, Color(0xFF9CBF9A))
             ) {
-                Column(Modifier.fillMaxWidth().padding(10.dp)) {
-                    Text(RegistreNegatif.libelle(n), fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    if (n.registre.isNotBlank()) Text("Registre : " + n.registre, fontSize = 12.sp)
+                val detail = n.id in detailles
+                Column(Modifier.fillMaxWidth().clickable { if (detail) detailles.remove(n.id) else detailles.add(n.id) }.padding(10.dp)) {
+                    // v0.216 : liste groupee = TITRE de la recherche seul ; toucher le titre deplie le detail.
+                    Text((if (detail) "▾ " else "▸ ") + RegistreNegatif.libelle(n), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    if (detail && n.registre.isNotBlank()) Text("Registre : " + n.registre, fontSize = 12.sp)
                     val pers = if (n.personneId != 0L) personneParId(personnes, n.personneId) else null
-                    if (pers != null) Text("Pour : " + pers.titre(), fontSize = 12.sp)
-                    if (n.note.isNotBlank()) Text(n.note, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (n.date > 0L) Text("Enregistrée le " + formaterDateHeure(n.date), fontSize = 11.sp, color = Color.Gray)
-                    TextButton(onClick = { aSupprimer = n }) { Text("Supprimer", fontSize = 12.sp) }
+                    if (detail && pers != null) Text("Pour : " + pers.titre(), fontSize = 12.sp)
+                    if (detail && n.note.isNotBlank()) Text(n.note, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (detail && n.date > 0L) Text("Enregistrée le " + formaterDateHeure(n.date), fontSize = 11.sp, color = Color.Gray)
+                    if (detail) TextButton(onClick = { aSupprimer = n }) { Text("Supprimer", fontSize = 12.sp) }
                 }
             }
             }

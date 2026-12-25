@@ -103,7 +103,8 @@ fun nomGeneration(g: Int): String = when (g) {
     1 -> "Parents"
     2 -> "Grands-parents"
     3 -> "Arrière-grands-parents"
-    4 -> "Arrière-arrière-grands-parents"
+    4 -> "Trisaïeux"
+    5 -> "Quadrisaïeux"
     else -> "Génération " + g.toString()
 }
 
