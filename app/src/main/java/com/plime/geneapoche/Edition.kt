@@ -375,7 +375,7 @@ fun DialogueNouvelEnfant(
 // v0.90 : le code INSEE reste stocké (export GEDCOM) mais le champ
 // l'affiche sans son segment ", 17010" : transformation visuelle
 // réversible, le texte saisi n'est jamais modifié.
-private class SansCodeInsee : VisualTransformation {
+internal class SansCodeInsee : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val m = RX38.find(text.text)
         if (m == null) return TransformedText(text, OffsetMapping.Identity)
@@ -474,7 +474,7 @@ fun Champ(
                     ) {
                         sugg.forEach { s ->
                             Text(
-                                s.nom + " (" + s.code + ")",
+                                s.nom + " (" + BaseCommunes.nomDept(s.dept) + ")",
                                 Modifier
                                     .fillMaxWidth()
                                     .clickable {
@@ -487,7 +487,7 @@ fun Champ(
                         }
                         anciennes.forEach { a ->
                             Text(
-                                "Ancienne commune : " + a.ancien + " \u2192 " + a.actuel + " (" + a.code + ")",
+                                "Ancienne commune : " + a.ancien + " \u2192 " + a.actuel + " (" + BaseCommunes.nomDept(a.dept) + ")",
                                 Modifier
                                     .fillMaxWidth()
                                     .clickable {

@@ -1,5 +1,12 @@
 # Historique des versions
 
+## v0.217 — Code INSEE masqué, Sosa, Geneanet
+
+- **Code INSEE** : plus aucun numéro de commune à l'écran (suggestions, champs, anciennes communes) ; il reste dans le lieu enregistré, pour la conversion et les allers-retours Heredis.
+- **Personnes > Sosa** : bouton « › » à droite de chaque ligne pour ouvrir la fiche (le toucher du nom replie ou déplie).
+- **Geneanet** : noms approchants avec ou sans accent, noms composés ou non, particules (Le, De, Du…) ignorées, finales ER / ERT / ERRE et AN / AND / ANT / EN / ENT.
+- **Reste à faire** : le point « Évolution du patronyme » est supprimé.
+
 ## v0.216 — Menus à icônes, Sosa, Geneanet, frise
 
 - **Journal et Arbre** : menus à tuiles avec icônes et fil d'Ariane (même principe que la Boîte à outils).

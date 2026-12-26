@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 22 décembre 2026 (v0.216). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 22 décembre 2026 (v0.217). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (103 fichiers, ~28 300 lignes) ; tests JVM dans `app/src/test/…` (89 fichiers, 678 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (103 fichiers, ~28 300 lignes) ; tests JVM dans `app/src/test/…` (90 fichiers, 681 tests).
 
 ## Couches
 
@@ -55,6 +55,10 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.217
+
+- `GeneanetRelations.kt` : `phonNom` (finales ER/ERT/ERRE et AN/AND/ANT/EN/ENT, accents), `sansParticules`, `nomsCompatibles` (particules ignorées, noms composés). `Edition.kt`, `ArchivesUi.kt`, `NegativesUi.kt` : le code INSEE n'est plus affiché (suggestions par département, `SansCodeInsee` sur le champ) mais reste dans le lieu interne. `ArbreAboville.kt` : bouton « › » de la fiche, à droite de la ligne.
 
 ## Ajouts v0.216
 

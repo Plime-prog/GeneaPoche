@@ -224,7 +224,7 @@ fun incoherencesAnneesGeneanet(personnes: List<Personne>): List<Pair<Long, Strin
             if (c.annee == null && c.anneeDeces == null) continue
             val mots = nn(c.nom).split(' ').toSet()
             val premier = nn(c.nom).substringBefore(' ')
-            val tous = index.filter { x -> x.prenom == premier && x.nomMots.all { motDansNom(it, mots) } && x.prenoms.all { it in mots } }
+            val tous = index.filter { x -> x.prenom == premier && nomsCompatibles(x.nomMots, mots) && x.prenoms.all { it in mots } }
             if (tous.size != 1) continue
             val q = tous[0].p
             val nq = anneeDe(q.dateNaissance); val dq = anneeDe(q.dateDeces)
