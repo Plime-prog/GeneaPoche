@@ -1,4 +1,4 @@
-# Reste à faire — état au 26 décembre 2026 (v0.219 : première étape de l'uniformité visuelle)
+# Reste à faire — état au 27 décembre 2026 (v0.219 : première étape de l'uniformité visuelle)
 
 *Récapitulatif honnête : ce qui est fait, ce qui reste, ce qui n'est pas vérifié. Mis à jour à chaque version. Révision complète du 10 décembre 2026 (code, CHANGELOG, documents, dépôt comparés un à un).*
 
