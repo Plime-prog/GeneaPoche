@@ -19,6 +19,7 @@ Périmètre : France uniquement, actes N/B/M/D/S.
 - **Fiches par événements** : N/B/M/D/S regroupés dans l'ordre généalogique NBMDS, éditable par appui long via la saisie d'acte pré-remplie depuis la fiche.
 - **Saisie d'acte** : témoins, coche « Signe » derrière chaque personne citée, prêtre, officier d'état civil, transcription, conjoint survivant ou décédé persisté sur les actes D/S, enfant déclarant sur un décès ; actes enrichis (déclaration, légitimité, contrat de mariage, cérémonie, cimetière…).
 - **Numérotation automatique** : Sosa-Stradonitz et d'Aboville, rien ne se saisit.
+- **v0.217** : code INSEE jamais affiché (conservé en mémoire), fiche à droite des lignes Sosa, noms approchants Geneanet (finales ER/ERT/ERRE, AN/AND/ANT/EN/ENT, particules, noms composés).
 - **v0.216** : menus Journal et Arbre à icônes avec fil d'Ariane, Sosa avec recherches ouvertes, noms de famille approchants et année de naissance entre parenthèses (Geneanet), anciennes communes de A à Z, frise « En même temps » plus haute avec repères d'années et de mois, appui long sur un recensement de la chronologie.
 - **v0.215** : lieux exportés « précision, commune, département », retour à l'écran d'avant le verrouillage, Recherches fusionnées dans la Synthèse, « En même temps » zoomable au pincement, Boîte à outils regroupée avec fil d'Ariane.
 - **v0.214** : « 5 du jour » toujours complets (1+1+3), Personnes simplifié, chronologie par jour et recensements avec citation, Communes groupées, « En même temps » refondu (repères, histoire, remplissage).
@@ -126,7 +127,7 @@ Détails dans [SECURITY.md](SECURITY.md) et [PRIVACY.md](PRIVACY.md) (politique 
 
 ## Installation
 
-**Téléchargement direct de la dernière version (v0.216)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.216-release.apk` (signé) ou `GeneaPoche-v0.216-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
+**Téléchargement direct de la dernière version (v0.217)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.217-release.apk` (signé) ou `GeneaPoche-v0.217-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
 
 Sinon, depuis les sources :
 
@@ -141,7 +142,7 @@ Sinon, depuis les sources :
 
 - Android Kotlin + Jetpack Compose, Material 3 (thème clair/sombre, palette verte).
 - AGP 9.5.3, Kotlin 2.5.0, compileSdk 37.1, targetSdk 36, JDK 17, BOM Compose 2026.11.01.
-- CI GitHub Actions : lint, tests unitaires JVM (678), APK debug et release signé à chaque push.
+- CI GitHub Actions : lint, tests unitaires JVM (681), APK debug et release signé à chaque push.
 - Banc d'essai émulateur : [docs/BANC-EMULATEUR.md](docs/BANC-EMULATEUR.md).
 - Reste à faire et limites connues : [docs/RESTE-A-FAIRE.md](docs/RESTE-A-FAIRE.md).
 - Contribuer : voir [CONTRIBUTING.md](CONTRIBUTING.md). Historique détaillé des versions : [CHANGELOG.md](CHANGELOG.md).

@@ -182,10 +182,25 @@ private fun citationsGeneanetCalcul(texte: String): List<CitationGn> {
 // v0.216 : un nom de famille APPROCHANT (variante d'orthographe : Dupont / Dupond / Duppont, Lemaitre / Lemaistre)
 // est considere comme le meme nom : memes sons apres simplification, ou une seule lettre d'ecart (mots de 5 lettres et plus).
 internal fun phonNom(m: String): String {
-    var t = m.lowercase().replace("y", "i").replace("ph", "f").replace("th", "t").replace("ck", "k").replace("ai", "e").replace("ei", "e")
-        .replace("ç", "s").replace("w", "v").replace("h", "")
+    var t = sansAccents(m).lowercase().replace("y", "i").replace("ph", "f").replace("th", "t").replace("ck", "k").replace("ai", "e").replace("ei", "e")
+        .replace("w", "v").replace("h", "")
     t = t.replace(Regex("(.)\\1+"), "$1")
-    return t.trimEnd('s', 'x', 't', 'd')
+    t = t.trimEnd('s', 'x')
+    // v0.217 : finales equivalentes : ER / ERT / ERRE ; AN / AND / ANT / EN / ENT.
+    t = t.replace(Regex("(ert|erre|er)$"), "er").replace(Regex("(ant|and|ent|en|an)$"), "an")
+    return t.trimEnd('t', 'd')
+}
+
+// v0.217 : particules ignorees dans la comparaison des noms (Le Roux = Roux, De La Fontaine = Fontaine).
+private val PARTICULES_NOM_GN = setOf("le", "la", "les", "de", "du", "des", "d", "l", "von", "van")
+
+internal fun sansParticules(mots: List<String>): List<String> = mots.filter { it !in PARTICULES_NOM_GN }
+
+// Noms composes ou non, avec ou sans particule : au moins un mot du nom (hors particules) correspond, a une variante pres.
+internal fun nomsCompatibles(nomMots: List<String>, mots: Collection<String>): Boolean {
+    val a = sansParticules(nomMots)
+    if (a.isEmpty()) return false
+    return a.any { motDansNom(it, mots.filter { m -> m !in PARTICULES_NOM_GN }) }
 }
 
 private fun ecartUn(a: String, b: String): Boolean {
@@ -236,7 +251,7 @@ fun candidatsGn(c: CitationGn, personnes: List<Personne>, index: List<EntreeNomG
     val premier = nn(c.nom).substringBefore(' ')
     val tous = (index ?: indexNomsGn(personnes)).filter { e ->
         // v0.200 : identification = nom + TOUS les prenoms (ou, a defaut, la meme annee de naissance).
-        e.prenom == premier && e.nomMots.all { motDansNom(it, mots) } &&
+        e.prenom == premier && nomsCompatibles(e.nomMots, mots) &&
             (e.prenoms.all { it in mots } || (c.annee != null && e.annee != null && c.annee == e.annee)) &&
             !(c.sexe != "" && e.p.sexe != "" && c.sexe != e.p.sexe)
     }.map { it.p }
@@ -272,7 +287,7 @@ fun candidatsLiesGn(c: CitationGn, o: Personne, personnes: List<Personne>): List
     val ok = lies.filter { q ->
         val nm = nn(q.nom).split(' ').filter { it.isNotEmpty() }
         val prenoms = nn(q.prenoms).split(' ').filter { it.isNotEmpty() }
-        nm.isNotEmpty() && nm.all { motDansNom(it, mots) } && prenoms.any { it in mots } &&
+        nm.isNotEmpty() && nomsCompatibles(nm, mots) && prenoms.any { it in mots } &&
             !(c.sexe != "" && q.sexe != "" && c.sexe != q.sexe)
     }.distinctBy { it.id }
     if (ok.size > 1 && c.annee != null) {

@@ -140,13 +140,13 @@ fun OutilCommunes() {
                             if (!c.deReference) {
                                 edite = c; ancien = c.ancien; date = c.date; source = c.source; erreur = ""
                                 actuelle = BaseCommunes.suggestions(c.code, 3).firstOrNull { it.code == c.code }
-                                recherche = c.actuel + " (" + c.code + ")"
+                                recherche = c.actuel
                             }
                         })
                         .padding(6.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(c.ancien + " \u2192 " + c.actuel + " (" + c.code + ")", Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text(c.ancien + " \u2192 " + c.actuel, Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         if (!c.deReference && modele != null) TextButton(onClick = { modele.supprimerConversion(c) }) { Text("Supprimer", fontSize = 11.sp) }
                     }
                     if (c.date.isNotBlank()) Text(c.date, fontSize = 11.sp)
@@ -156,12 +156,12 @@ fun OutilCommunes() {
         }
         Text(if (edite != null) "Modifier la conversion" else "Ajouter une conversion", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp))
         Champ("Ancienne commune", ancien, { ancien = it; erreur = "" })
-        Champ("Commune actuelle (nom ou code INSEE)", recherche, { recherche = it; actuelle = null; erreur = "" })
+        Champ("Commune actuelle", recherche, { recherche = it; actuelle = null; erreur = "" })
         if (actuelle == null) {
             BaseCommunes.suggestions(recherche, 5).forEach { s ->
                 Text(
-                    s.nom + " (" + s.code + ")",
-                    Modifier.fillMaxWidth().clickable { actuelle = s; recherche = s.nom + " (" + s.code + ")" }.padding(horizontal = 8.dp, vertical = 6.dp),
+                    s.nom + " (" + BaseCommunes.nomDept(s.dept) + ")",
+                    Modifier.fillMaxWidth().clickable { actuelle = s; recherche = s.nom }.padding(horizontal = 8.dp, vertical = 6.dp),
                     fontSize = 12.sp, color = CouleurVertFonce
                 )
             }

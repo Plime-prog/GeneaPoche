@@ -98,6 +98,11 @@ fun NoeudAboville(
                     color = Color.White, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold
                 )
             }
+            // v0.217 : ouverture de la FICHE, toujours tout a droite de la ligne (le toucher du nom replie / deplie).
+            Box(
+                Modifier.padding(start = 6.dp).size(40.dp).clip(CircleShape).background(Color.White).clickable { onFiche(p) },
+                contentAlignment = Alignment.Center
+            ) { Text("\u203A", color = CouleurVertFonce, fontWeight = FontWeight.Bold, fontSize = 24.sp) }
         }
         if (ouvert) {
             val filet = CouleurVert

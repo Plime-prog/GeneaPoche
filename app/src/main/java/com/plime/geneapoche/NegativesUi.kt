@@ -70,7 +70,7 @@ fun DialogueNegative(
                     "Notez ce que vous avez consulté sans rien trouver : le journal ne reproposera plus une recherche entièrement couverte.",
                     fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                OutlinedTextField(commune, { commune = it; erreur = "" }, label = { Text("Commune consultée") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(commune, { commune = it; erreur = "" }, label = { Text("Commune consultée") }, singleLine = true, modifier = Modifier.fillMaxWidth(), visualTransformation = SansCodeInsee())
                 // v0.213 : suggestions de la base des communes (toucher pour choisir).
                 if (!lieuDejaChoisi(commune)) sugg.forEach { c ->
                     Text(
