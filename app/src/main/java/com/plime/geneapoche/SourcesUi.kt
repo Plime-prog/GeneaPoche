@@ -160,25 +160,25 @@ fun EcranSources(
                             Card(
                                 Modifier.fillMaxWidth().padding(vertical = 3.dp).clickable { ouverte = s.id },
                                 colors = CardDefaults.cardColors(containerColor = Color.White),
-                                border = BorderStroke(1.dp, Color(0xFFBDBDBD))
+                                border = BorderStroke(1.dp, CouleurGrisClair)
                             ) {
                                 Column(Modifier.fillMaxWidth().padding(6.dp)) {
                                     Text(libelleSource(s), fontWeight = FontWeight.Bold, color = Color(0xFF1B5E20))
                                     val r = resumeSource(s)
-                                    if (r.isNotEmpty()) Text(r, fontSize = 12.sp, color = Color(0xFF424242))
+                                    if (r.isNotEmpty()) Text(r, fontSize = 12.sp, color = CouleurGrisFonce)
                                     // v0.188 : description du registre et notes visibles dans le carnet.
                                     if (s.transcription.isNotBlank()) Text(
                                         s.transcription.trim(), fontSize = 12.sp, maxLines = 4,
-                                        color = Color(0xFF424242), modifier = Modifier.padding(top = 2.dp)
+                                        color = CouleurGrisFonce, modifier = Modifier.padding(top = 2.dp)
                                     )
                                     if (s.notes.isNotBlank()) Text(
                                         "Notes : " + s.notes.trim(), fontSize = 12.sp, maxLines = 3,
-                                        color = Color(0xFF616161), modifier = Modifier.padding(top = 2.dp)
+                                        color = CouleurGrisTexte, modifier = Modifier.padding(top = 2.dp)
                                     )
                                     Text(
                                         n.toString() + " citation(s)" +
                                             (if (s.fiabilite in 0..3) " \u00b7 fiabilit\u00e9 " + s.fiabilite.toString() + "/3" else ""),
-                                        fontSize = 12.sp, color = Color(0xFF616161)
+                                        fontSize = 12.sp, color = CouleurGrisTexte
                                     )
                                 }
                             }
@@ -344,12 +344,12 @@ private fun FicheSource(
                     Card(
                         Modifier.fillMaxWidth().padding(vertical = 3.dp),
                         colors = CardDefaults.cardColors(containerColor = Color.White),
-                        border = BorderStroke(1.dp, Color(0xFFBDBDBD))
+                        border = BorderStroke(1.dp, CouleurGrisClair)
                     ) {
                         Column(Modifier.fillMaxWidth().padding(8.dp)) {
                             Text(libelleCitation(c, p), fontSize = 13.sp)
                             val q = qualiteEffective(c, source)
-                            if (q >= 0) Text("Fiabilit\u00e9 : " + libelleQualite(q), fontSize = 11.sp, color = Color(0xFF616161))
+                            if (q >= 0) Text("Fiabilit\u00e9 : " + libelleQualite(q), fontSize = 11.sp, color = CouleurGrisTexte)
                             Row {
                                 TextButton(onClick = { onOuvrirPersonne(p.id) }) { Text("Ouvrir la fiche", fontSize = 12.sp) }
                                 TextButton(onClick = { citationEnEdition = c }) { Text("Modifier", fontSize = 12.sp) }
@@ -572,7 +572,7 @@ fun DialogueChoixSource(
                         Column(Modifier.fillMaxWidth().clickable { onChoisie(s.id) }.padding(vertical = 8.dp)) {
                             Text(libelleSource(s), fontSize = 14.sp)
                             val r = resumeSource(s)
-                            if (r.isNotEmpty()) Text(r, fontSize = 11.sp, color = Color(0xFF616161))
+                            if (r.isNotEmpty()) Text(r, fontSize = 11.sp, color = CouleurGrisTexte)
                         }
                     }
                     if (liste.isEmpty()) Text("Aucune source.")
@@ -663,7 +663,7 @@ fun BlocSourcesFiche(
     Card(
         Modifier.fillMaxWidth().padding(vertical = 3.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        border = BorderStroke(1.dp, Color(0xFFBDBDBD))
+        border = BorderStroke(1.dp, CouleurGrisClair)
     ) {
         Column(Modifier.fillMaxWidth().padding(8.dp)) {
             Row(
@@ -680,10 +680,10 @@ fun BlocSourcesFiche(
                     if (s != null) {
                         Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                             Text(libelleCitation(c, null), fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                            Text(libelleSource(s), fontSize = 12.sp, color = Color(0xFF424242))
+                            Text(libelleSource(s), fontSize = 12.sp, color = CouleurGrisFonce)
                             val q = qualiteEffective(c, s)
-                            if (q >= 0) Text("Fiabilit\u00e9 : " + libelleQualite(q), fontSize = 11.sp, color = Color(0xFF616161))
-                            if (c.extrait.isNotBlank()) Text("\u00ab " + c.extrait.trim() + " \u00bb", fontSize = 11.sp, color = Color(0xFF616161))
+                            if (q >= 0) Text("Fiabilit\u00e9 : " + libelleQualite(q), fontSize = 11.sp, color = CouleurGrisTexte)
+                            if (c.extrait.isNotBlank()) Text("\u00ab " + c.extrait.trim() + " \u00bb", fontSize = 11.sp, color = CouleurGrisTexte)
                             Row {
                                 TextButton(onClick = { edition = c }) { Text("Modifier", fontSize = 12.sp) }
                                 TextButton(onClick = { onSupprimerCitation(c.id) }) { Text("Retirer", fontSize = 12.sp) }
@@ -692,7 +692,7 @@ fun BlocSourcesFiche(
                     }
                 }
                 if (miennes.isEmpty()) {
-                    Text("Aucune source cit\u00e9e pour cette personne.", fontSize = 12.sp, color = Color(0xFF616161))
+                    Text("Aucune source cit\u00e9e pour cette personne.", fontSize = 12.sp, color = CouleurGrisTexte)
                 }
                 OutlinedButton(onClick = { ajout = true }, Modifier.fillMaxWidth()) { Text("Ajouter une source") }
             }
@@ -736,7 +736,7 @@ fun ChampsSourceActe(
     var choix by remember { mutableStateOf(false) }
     val source = sourceParId(sources, sourceId)
     Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
-        Text("Source de l'acte (facultatif)", fontSize = 12.sp, color = Color(0xFF424242))
+        Text("Source de l'acte (facultatif)", fontSize = 12.sp, color = CouleurGrisFonce)
         OutlinedButton(onClick = { choix = true }, Modifier.fillMaxWidth()) {
             Text(if (source != null) libelleSource(source) else "Choisir une source...")
         }
@@ -763,7 +763,7 @@ fun ChampsSourceActe(
                     modifier = Modifier.weight(1f)
                 )
             }
-            Text("Fiabilit\u00e9", fontSize = 12.sp, color = Color(0xFF424242))
+            Text("Fiabilit\u00e9", fontSize = 12.sp, color = CouleurGrisFonce)
             SelecteurFiabilite(fiabilite, "Comme la source", onFiabilite)
         }
     }

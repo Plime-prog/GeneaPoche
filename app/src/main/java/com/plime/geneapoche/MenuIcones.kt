@@ -36,7 +36,7 @@ fun BarreIcones(entrees: List<EntreeIcone>, modifier: Modifier = Modifier) {
                 ligne.forEach { e ->
                     Surface(
                         modifier = Modifier.weight(1f).clickable { e.onClick() },
-                        shape = RoundedCornerShape(10.dp),
+                        shape = RoundedCornerShape(12.dp),
                         color = if (e.selectionne) Color(0xFFDCEDC8) else Color(0xFFF5F5F5),
                         border = BorderStroke(if (e.selectionne) 2.dp else 1.dp, if (e.selectionne) CouleurVertFonce else Color(0xFFD0D0D0))
                     ) {

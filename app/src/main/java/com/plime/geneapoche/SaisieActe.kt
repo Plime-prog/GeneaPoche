@@ -276,7 +276,7 @@ fun BlocParent(
                 // 56.dp identique à l'OutlinedTextField, libellé "Signe" en
                 // tête comme le libellé du champ, coche centrée dessous.
                 Column(Modifier.width(58.dp).height(56.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Signe", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Signe", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Checkbox(checked = cocheSigne, onCheckedChange = { onCocheSigne() }, modifier = Modifier.size(40.dp))
                 }
             }
@@ -296,7 +296,7 @@ fun BlocParent(
                 // 56.dp identique à l'OutlinedTextField, libellé "Signe" en
                 // tête comme le libellé du champ, coche centrée dessous.
                 Column(Modifier.width(58.dp).height(56.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Signe", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Signe", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Checkbox(checked = cocheSigne, onCheckedChange = { onCocheSigne() }, modifier = Modifier.size(40.dp))
                 }
             }
@@ -599,7 +599,7 @@ fun EcranSaisieActe(
                         "Aucune personne s\u00E9lectionn\u00E9e",
                     Modifier.weight(1f),
                     fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp,
+                    fontSize = 14.sp,
                     color = if (exPersonne != null) CouleurVertFonce else CouleurRouge
                 )
                 if (exPersonne == null) TextButton(onClick = { pickerCible = 0; pickerOuvert = true }) {
@@ -1202,7 +1202,7 @@ fun EcranSaisieActe(
                             // v0.76 : colonne Signe CALQUÉE sur le champ (même
                             // hauteur que l'OutlinedTextField, libellé en tête).
                             Column(Modifier.width(58.dp).height(56.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("Signe", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("Signe", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Checkbox(
                                     checked = signataires.contains(libelle),
                                     onCheckedChange = {
@@ -1248,7 +1248,7 @@ fun EcranSaisieActe(
                         Champ("Pr\u00E9noms", t.prenoms, { temoins[i] = t.copy(prenoms = it, id = 0L) }, modifier = Modifier.weight(1f))
                         Champ("Profession", t.profession, { temoins[i] = t.copy(profession = it) }, modifier = Modifier.weight(1f))
                         Column(Modifier.width(58.dp).height(56.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("Signe", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("Signe", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Checkbox(
                                 checked = signataires.contains("T\u00E9moin " + (i + 1).toString()),
                                 onCheckedChange = {
@@ -1332,7 +1332,7 @@ fun EcranSaisieActe(
                 }
                 // v0.76 : colonne Signe CALQUÉE sur le champ (hauteur 56.dp).
                 Column(Modifier.width(58.dp).height(56.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Signe", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Signe", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Checkbox(
                         checked = signataires.contains(roleOfficiel),
                         onCheckedChange = { if (signataires.contains(roleOfficiel)) signataires.remove(roleOfficiel) else signataires.add(roleOfficiel) },

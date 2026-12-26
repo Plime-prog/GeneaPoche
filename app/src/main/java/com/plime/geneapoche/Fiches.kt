@@ -1686,7 +1686,7 @@ fun CarteEvenement(
             Modifier.fillMaxWidth().combinedClickable(onClick = {}, onLongClick = onEditer, onLongClickLabel = "Modifier ce bloc"),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(titre, Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            Text(titre, Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 14.sp)
             Checkbox(
                 checked = p.enregistreDe(typeActe),
                 onCheckedChange = { onBasculerEnregistre(typeActe) }

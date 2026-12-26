@@ -141,7 +141,7 @@ fun EcranOutils(
                             ENTREES_OUTILS.filter { it.groupe == g }.forEach { e ->
                                 Surface(
                                     Modifier.fillMaxWidth().padding(vertical = 3.dp).clickable { onOutil(e.numero); outilVu = e.numero; accueil = false },
-                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp), color = Color(0xFFF1F8E9),
+                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), color = Color(0xFFF1F8E9),
                                     border = androidx.compose.foundation.BorderStroke(1.dp, CouleurBordVert)
                                 ) {
                                     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {

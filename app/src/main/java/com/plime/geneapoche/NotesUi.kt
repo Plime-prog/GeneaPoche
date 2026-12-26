@@ -302,7 +302,7 @@ private fun CarteNote(e: Entree, onToucher: () -> Unit) {
     val couleur = couleurCarnet(e.carnet)
     Surface(
         Modifier.fillMaxWidth().padding(top = 6.dp),
-        shape = RoundedCornerShape(10.dp), color = Color.White,
+        shape = RoundedCornerShape(12.dp), color = Color.White,
         border = BorderStroke(1.dp, CouleurGrisBord), shadowElevation = 1.dp
     ) {
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).heightIn(min = 64.dp).clickable { onToucher() }) {
@@ -310,7 +310,7 @@ private fun CarteNote(e: Entree, onToucher: () -> Unit) {
             Column(Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 8.dp)) {
                 Text(
                     (if (e.epinglee) "★ " else "") + e.titre,
-                    fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1
+                    fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1
                 )
                 if (e.apercu.isNotBlank()) Text(
                     e.apercu, fontSize = 13.sp, maxLines = 2,
@@ -420,7 +420,7 @@ private fun EnteteEditeur(titre: String, onRetour: () -> Unit, actions: @Composa
 private fun PastilleLien(texte: String, onToucher: () -> Unit) {
     Surface(
         Modifier.padding(vertical = 2.dp).clickable { onToucher() },
-        shape = RoundedCornerShape(16.dp), color = Color(0xFFE8F0E6),
+        shape = RoundedCornerShape(12.dp), color = Color(0xFFE8F0E6),
         border = BorderStroke(1.dp, Color(0xFF9CBF9A))
     ) {
         Text(texte, Modifier.padding(horizontal = 12.dp, vertical = 6.dp), fontSize = 13.sp, color = CouleurVertFonce, maxLines = 1)

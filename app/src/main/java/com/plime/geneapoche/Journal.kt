@@ -1030,7 +1030,7 @@ fun EcranJournal(
                         }
                         Text(
                             obsGeneanet.size.toString(), fontSize = 12.sp, color = Color.White, fontWeight = FontWeight.Bold,
-                            modifier = Modifier.background(CouleurVertFonce, RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 1.dp)
+                            modifier = Modifier.background(CouleurVertFonce, RoundedCornerShape(12.dp)).padding(horizontal = 8.dp, vertical = 1.dp)
                         )
                     }
                 }

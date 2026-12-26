@@ -144,7 +144,7 @@ fun EcranNegatives(modele: ModeleNegatives, personnes: List<Personne>) {
             ) {
                 Text((if (ouvert) "▾ " else "▸ ") + nomGroupe, Modifier.weight(1f), fontWeight = FontWeight.Bold, color = CouleurVertFonce)
                 Text(groupe.size.toString(), fontSize = 12.sp, color = Color.White, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.background(CouleurVertFonce, RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 1.dp))
+                    modifier = Modifier.background(CouleurVertFonce, RoundedCornerShape(12.dp)).padding(horizontal = 8.dp, vertical = 1.dp))
             }
             if (ouvert) groupe.sortedByDescending { it.date }.forEach { n ->
             Card(

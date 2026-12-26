@@ -104,7 +104,7 @@ fun OngletManques(p: Personne, personnes: List<Personne>, sources: List<Source>,
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(s.titre, Modifier.weight(1f), fontWeight = FontWeight.Bold, color = CouleurVertFonce)
                         Text(s.elements.size.toString(), fontSize = 12.sp, color = Color.White, fontWeight = FontWeight.Bold,
-                            modifier = Modifier.background(CouleurRouge, RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 1.dp))
+                            modifier = Modifier.background(CouleurRouge, RoundedCornerShape(12.dp)).padding(horizontal = 8.dp, vertical = 1.dp))
                     }
                     s.elements.forEach { e ->
                         Row(Modifier.padding(top = 3.dp), verticalAlignment = Alignment.Top) {
