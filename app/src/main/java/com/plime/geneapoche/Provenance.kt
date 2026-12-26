@@ -76,7 +76,7 @@ object Provenance {
                 val valeur = if (p.nom.isBlank() && p.prenoms.isBlank()) "" else p.titre()
                 when {
                     miennes.isNotEmpty() -> Preuve(Preuve.PROUVE, valeur, "acte cité : " + texteCitation(miennes.first(), sources))
-                    p.identiteVerifiee == "coche" && valeur.isNotEmpty() -> Preuve(Preuve.PROUVE, valeur, "identité validée par vous sur la fiche")
+                    p.identiteVerifiee == "coche" && valeur.isNotEmpty() -> Preuve(Preuve.PROUVE, valeur, "identit\u00E9 valid\u00E9e sur la fiche")
                     valeur.isNotEmpty() -> Preuve(Preuve.A_PROUVER, valeur, origineNonProuvee(p, "P"))
                     else -> Preuve(Preuve.MANQUANT, "", "aucune information")
                 }
@@ -104,7 +104,7 @@ object Provenance {
                     }
                 }
             }
-            ps != null && ps.resultat == "+" -> Preuve(Preuve.A_PROUVER, "", "trouvé par la recherche : citez la source pour le certifier")
+            ps != null && ps.resultat == "+" -> Preuve(Preuve.A_PROUVER, "", "trouv\u00E9 par la recherche : citer la source pour le certifier")
             else -> Preuve(Preuve.MANQUANT, "", "aucune information")
         }
     }

@@ -240,11 +240,11 @@ fun EcranNotes(
         if (entrees.isEmpty()) {
             Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    if (requete.isNotBlank() || tagSel != null) "Aucune note ne correspond." else "Votre carnet est vide.",
+                    if (requete.isNotBlank() || tagSel != null) "Aucune note ne correspond." else "Le carnet est vide.",
                     fontWeight = FontWeight.Bold, color = CouleurVertFonce
                 )
                 Text(
-                    "Touchez « + Note » : titre, texte, étiquettes et liens vers une fiche, une recherche, un acte ou une source. Tout est enregistré automatiquement.",
+                    "Toucher \u00AB + Note \u00BB : titre, texte, \u00E9tiquettes et liens vers une fiche, une recherche, un acte ou une source. Tout est enregistr\u00E9 automatiquement.",
                     Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -502,7 +502,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.EditeurCarnet(
             Text("Liens", Modifier.weight(1f), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             TextButton(onClick = { ajoutLien = true }) { Text("+ Lien") }
         }
-        if (note.liens.isEmpty()) Text("Aucun lien : reliez cette note à une fiche, une recherche, un acte ou une source.", fontSize = 12.sp, color = Color.Gray)
+        if (note.liens.isEmpty()) Text("Aucun lien : relier cette note \u00E0 une fiche, une recherche, un acte ou une source.", fontSize = 12.sp, color = Color.Gray)
         note.liens.forEach { l ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) {
@@ -589,7 +589,7 @@ private fun DialogueAjoutLien(
                         else -> filtrerPersonnes(personnes, saisie).take(25)
                             .map { (it.dateNaissance.trim().ifBlank { "?" } + " \u00B7 " + it.titre()) to (if (type == LIEN_FICHE) LienNote(LIEN_FICHE, it.id) else null) }
                     }
-                    if (saisie.isBlank() && type != LIEN_SOURCE) Text("Tapez quelques lettres pour chercher.", fontSize = 12.sp, color = Color.Gray, modifier = Modifier.padding(top = 6.dp))
+                    if (saisie.isBlank() && type != LIEN_SOURCE) Text("Taper quelques lettres pour chercher.", fontSize = 12.sp, color = Color.Gray, modifier = Modifier.padding(top = 6.dp))
                     resultats.forEachIndexed { i, (texte, lien) ->
                         Text(
                             texte, fontSize = 14.sp, maxLines = 2,
@@ -674,7 +674,7 @@ fun DialogueRattacherNote(type: String, id: Long, onFermer: () -> Unit) {
         onDismissRequest = onFermer,
         title = { Text("Rattacher une note existante") },
         text = {
-            if (dispo.isEmpty()) Text("Aucune note disponible : créez-la d'abord dans Sources > Notes.")
+            if (dispo.isEmpty()) Text("Aucune note disponible : la cr\u00E9er d'abord dans Sources > Notes.")
             else Column(Modifier.verticalScroll(rememberScrollState())) {
                 dispo.forEach { n ->
                     Row(

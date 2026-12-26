@@ -113,12 +113,12 @@ fun EcranArbre(
         ) {
             if (centre == null) {
                 Spacer(Modifier.height(12.dp))
-                Text("Aucune personne : ajoutez la première personne (de cujus, n° 1) depuis l'onglet Personnes.")
+                Text("Aucune personne : ajouter la premi\u00E8re personne (de cujus, n\u00B0 1) depuis l'onglet Personnes.")
             } else {
                 ArbreQuatre(centre = centre, personnes = personnes, onOuvrir = onOuvrir, onCentrerSur = onCentrerSur)
                 Spacer(Modifier.height(24.dp))
                 Text(
-                    "Touchez une carte : elle devient le centre de l'arbre (vous restez dans l'arbre). Sa fiche s'ouvre en basculant vers l'onglet Personnes, ou par appui long. Pincez pour zoomer, glissez pour déplacer.",
+                    "Toucher une carte : elle devient le centre de l'arbre (l'affichage reste dans l'arbre). Sa fiche s'ouvre en basculant vers l'onglet Personnes, ou par appui long. Pincer pour zoomer, glisser pour d\u00E9placer.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

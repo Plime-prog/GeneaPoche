@@ -122,7 +122,7 @@ object Biometrie {
         val prompt = BiometricPrompt.Builder(ctx)
             .setTitle("GénéaPoche")
             .setSubtitle(sousTitre)
-            .setDescription("Posez le doigt sur le lecteur d'empreinte.")
+            .setDescription("Poser le doigt sur le lecteur d'empreinte.")
             .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
             .setNegativeButton("Utiliser le code PIN", executeur) { _, _ -> onEchec("") }
             .build()
@@ -157,7 +157,7 @@ object Biometrie {
         val cle = creerCle()
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, cle)
-        demander(ctx, cipher, "Confirmez pour activer le déverrouillage biométrique", { c ->
+        demander(ctx, cipher, "Confirmer pour activer le d\u00E9verrouillage biom\u00E9trique", { c ->
             try {
                 val ct = c.doFinal(pin.toByteArray(Charsets.UTF_8))
                 prefs(ctx).edit()
@@ -182,10 +182,10 @@ object Biometrie {
             deverrouillerApi30(ctx, onPin, onEchec)
         } catch (e: KeyPermanentlyInvalidatedException) {
             desactiver(ctx)
-            onEchec("Les empreintes ont changé : saisissez le code PIN (la biométrie sera reproposée).")
+            onEchec("Les empreintes ont chang\u00E9 : saisir le code PIN (la biom\u00E9trie sera repropos\u00E9e).")
         } catch (e: Exception) {
             desactiver(ctx)
-            onEchec("Biométrie indisponible : saisissez le code PIN.")
+            onEchec("Biom\u00E9trie indisponible : saisir le code PIN.")
         }
     }
 
@@ -194,7 +194,7 @@ object Biometrie {
         val p = prefs(ctx)
         val ct = Base64.decode(p.getString(CLE_CT, "") ?: "", Base64.NO_WRAP)
         val iv = Base64.decode(p.getString(CLE_IV, "") ?: "", Base64.NO_WRAP)
-        val cle = cleExistante() ?: run { desactiver(ctx); onEchec("Biométrie réinitialisée : saisissez le code PIN."); return }
+        val cle = cleExistante() ?: run { desactiver(ctx); onEchec("Biom\u00E9trie r\u00E9initialis\u00E9e : saisir le code PIN."); return }
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.DECRYPT_MODE, cle, GCMParameterSpec(128, iv))
         demander(ctx, cipher, "Déverrouiller GénéaPoche", { c ->
@@ -202,7 +202,7 @@ object Biometrie {
                 onPin(String(c.doFinal(ct), Charsets.UTF_8))
             } catch (e: Exception) {
                 desactiver(ctx)
-                onEchec("Biométrie réinitialisée : saisissez le code PIN.")
+                onEchec("Biom\u00E9trie r\u00E9initialis\u00E9e : saisir le code PIN.")
             }
         }, onEchec)
     }

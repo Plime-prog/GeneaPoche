@@ -60,7 +60,7 @@ object FichierExport {
             ctx.contentResolver.openAssetFileDescriptor(uri, "r")?.use { it.length } ?: -1L
         } catch (e: Exception) { -1L }
         return if (lu in 0L until attendu)
-            "Fichier incomplet (" + lu + " octets écrits sur " + attendu + ") : réessayez, ou choisissez un autre emplacement (par exemple Téléchargements)."
+            "Fichier incomplet (" + lu + " octets écrits sur " + attendu + ") : r\u00E9essayer, ou choisir un autre emplacement (par exemple T\u00E9l\u00E9chargements)."
         else null
     }
 

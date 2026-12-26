@@ -92,7 +92,7 @@ fun OutilHistoire(personnes: List<Personne>, demanderNote: (String, Long) -> Uni
     var idP by remember { mutableStateOf(0L) }
     TitreOutilH(
         "Calendriers historiques",
-        "Rep\u00E8res de l'Histoire embarqu\u00E9s (hors ligne), et rapprochement avec les dates de vos anc\u00EAtres."
+        "Rep\u00E8res de l'Histoire embarqu\u00E9s (hors ligne), et rapprochement avec les dates des anc\u00EAtres."
     )
     // Rapprochement pour une personne.
     val p = personneParId(personnes, idP)
@@ -178,7 +178,7 @@ fun OutilEnMemeTemps(
     androidx.compose.runtime.LaunchedEffect(personneDefautId) { if (personneDefautId != 0L) baseId = personneDefautId }
     TitreOutilH(
         "En même temps",
-        "Qui vivait pendant une période ? Les ascendants (trois générations) sont reliés entre eux ; déplacez la barre du temps. Seules les personnes ayant au moins une date sont affichées."
+        "Qui vivait pendant une p\u00E9riode ? Les ascendants (trois g\u00E9n\u00E9rations) sont reli\u00E9s entre eux ; d\u00E9placer la barre du temps. Seules les personnes ayant au moins une date sont affich\u00E9es."
     )
     val base = personneParId(personnes, baseId)
     // Les variables de periode sont declarees plus bas : le bouton « Sa vie » les pilote via ce drapeau.
@@ -200,7 +200,7 @@ fun OutilEnMemeTemps(
     }
     if (groupe.isEmpty()) {
         Text(
-            "Choisissez une personne.",
+            "Choisir une personne.",
             style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp)
         )
         return
@@ -281,7 +281,7 @@ fun OutilEnMemeTemps(
     androidx.compose.runtime.LaunchedEffect(a, b) { vueCentre = (a + b) / 2f; vueLargeur = maxOf(1f, ((b - a) * 1.6f).coerceAtLeast(10f)) }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
         androidx.compose.material3.FilterChip(selected = histoireAffichee, onClick = { histoireAffichee = !histoireAffichee }, label = { Text("Histoire") })
-        Text("Pincez la frise pour zoomer", fontSize = 10.sp, color = Color.Gray)
+        Text("Pincer la frise pour zoomer", fontSize = 10.sp, color = Color.Gray)
     }
     FriseReperes(
         reperes, vueCentre, vueLargeur, a, b, repereChoisi,
@@ -332,7 +332,7 @@ fun OutilEnMemeTemps(
     }
     val evts = evenementsPeriode(groupe.map { it.personne }, a, b)
     if (evts.isNotEmpty()) CarteH("Événements dans la période (" + evts.size + ")") {
-        Text("Touchez un événement pour régler la période sur son année.", fontSize = 11.sp, color = Color(0xFF616161))
+        Text("Toucher un \u00E9v\u00E9nement pour r\u00E9gler la p\u00E9riode sur son ann\u00E9e.", fontSize = 11.sp, color = Color(0xFF616161))
         evts.take(40).forEach { e ->
             Text(
                 e.annee.toString() + "  " + e.texte, fontSize = 13.sp,
@@ -457,7 +457,7 @@ fun OutilFamille(personnes: List<Personne>, demanderNote: (String, Long) -> Unit
     var choix by remember { mutableStateOf(-1) }
     TitreOutilH(
         "Chronologie d'une famille",
-        "Choisissez une personne (puis jusqu'\u00E0 deux autres) : leurs \u00E9v\u00E9nements sont juxtapos\u00E9s par ann\u00E9e, les incoh\u00E9rences apparaissent en rouge."
+        "Choisir une personne (puis jusqu'\u00E0 deux autres) : leurs \u00E9v\u00E9nements sont juxtapos\u00E9s par ann\u00E9e, les incoh\u00E9rences apparaissent en rouge."
     )
     for (i in 0..2) {
         val p = personneParId(personnes, ids[i])

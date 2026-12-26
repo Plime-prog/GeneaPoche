@@ -236,7 +236,7 @@ fun lierConjointsActe(a: Personne?, b: Personne?): Boolean {
 fun refusSexeMariage(sexeMarie: String, sexeMariee: String): String? {
     if (sexeMarie.trim() == "F") {
         return "Acte de mariage : la personne concern\u00E9e est le MARI\u00C9 (un homme). " +
-            "Choisissez ou saisissez le mari\u00E9 ; la mari\u00E9e se renseigne dans son cadre."
+            "Choisir ou saisir le mari\u00E9 ; la mari\u00E9e se renseigne dans son cadre."
     }
     if (sexeMariee.trim() == "M") {
         return "Acte de mariage : la MARI\u00C9E est toujours une femme ; la fiche choisie est celle d'un homme."
@@ -385,7 +385,7 @@ fun alertesHomonymes(personnes: List<Personne>, a: ActeSaisie): List<AlerteHomon
         val nomComplet = (prenoms.trim() + " " + nom.trim()).trim()
         if (l.size >= 2) {
             res.add(AlerteHomonyme(cle, libelle, l.take(8), true,
-                nomComplet + " correspond \u00E0 " + l.size.toString() + " fiches : choisissez laquelle, ou cr\u00E9ez une nouvelle fiche."))
+                nomComplet + " correspond \u00E0 " + l.size.toString() + " fiches : choisir laquelle, ou cr\u00E9er une nouvelle fiche."))
         } else if (l.size == 1) {
             val r = incompatibleAvecActe(l[0], a.date, age, morteAvant, adulte)
             if (r != null) {

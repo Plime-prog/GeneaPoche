@@ -42,7 +42,7 @@ fun OutilArchives() {
     Column(Modifier.fillMaxWidth()) {
         Text("Archives départementales", fontWeight = FontWeight.Bold, fontSize = 16.sp)
         Text(
-            "Touchez un département pour y noter le lien de ses archives (texte simple, jamais ouvert). " +
+            "Toucher un d\u00E9partement pour y noter le lien de ses archives (texte simple, jamais ouvert). " +
                 "Cadre vert : un lien est enregistré.",
             fontSize = 12.sp, color = GrisManquant, modifier = Modifier.padding(bottom = 6.dp)
         )
@@ -111,8 +111,8 @@ fun OutilCommunes() {
     Column(Modifier.fillMaxWidth()) {
         Text("Anciennes communes", fontWeight = FontWeight.Bold, fontSize = 16.sp)
         Text(
-            "Saisissez une ancienne commune dans un lieu : sa commune actuelle est proposée. " +
-                "La table de référence ne contient que des fusions vérifiées (source indiquée) ; ajoutez les vôtres avec leur source officielle " +
+            "Saisir une ancienne commune dans un lieu : sa commune actuelle est propos\u00E9e. " +
+                "La table de r\u00E9f\u00E9rence ne contient que des fusions v\u00E9rifi\u00E9es (source indiqu\u00E9e) ; il est possible d'en ajouter avec leur source officielle " +
                 "(INSEE, code officiel géographique, Journal officiel, archives départementales).",
             fontSize = 12.sp, color = GrisManquant, modifier = Modifier.padding(bottom = 8.dp)
         )

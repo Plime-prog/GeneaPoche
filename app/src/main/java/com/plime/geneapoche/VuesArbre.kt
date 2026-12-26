@@ -56,7 +56,7 @@ fun EcranSablier(
 ) {
     val centre = personneParId(personnes, idCentre)
     if (centre == null) {
-        Text("Aucune personne : ajoutez la première personne depuis l'onglet Personnes.", Modifier.padding(12.dp))
+        Text("Aucune personne : ajouter la premi\u00E8re personne depuis l'onglet Personnes.", Modifier.padding(12.dp))
         return
     }
     val anneaux = remember(centre, personnes) { ancetresEventail(centre, personnes) }
@@ -105,7 +105,7 @@ fun EcranSablier(
             }
             Spacer(Modifier.height(12.dp))
             Text(
-                "Sablier : 3 générations d'ancêtres au-dessus, 2 générations de descendants en dessous. Touchez une carte : elle devient le centre. Appui long : sa fiche. Faites glisser pour défiler.",
+                "Sablier : 3 g\u00E9n\u00E9rations d'anc\u00EAtres au-dessus, 2 g\u00E9n\u00E9rations de descendants en dessous. Toucher une carte : elle devient le centre. Appui long : sa fiche. Faire glisser pour d\u00E9filer.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -126,7 +126,7 @@ fun EcranParenteVue(
     var choix by remember { mutableStateOf(false) }
     val y = personneParId(personnes, idY)
     if (x == null) {
-        Text("Aucune personne : ajoutez la première personne depuis l'onglet Personnes.", Modifier.padding(12.dp))
+        Text("Aucune personne : ajouter la premi\u00E8re personne depuis l'onglet Personnes.", Modifier.padding(12.dp))
         return
     }
     if (choix) {
@@ -185,7 +185,7 @@ fun EcranParenteVue(
         }
         Spacer(Modifier.height(12.dp))
         Text(
-            "Seuls les liens saisis (parents, conjoints) sont suivis. Touchez une carte : elle devient le départ. Appui long : sa fiche.",
+            "Seuls les liens saisis (parents, conjoints) sont suivis. Toucher une carte : elle devient le d\u00E9part. Appui long : sa fiche.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

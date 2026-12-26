@@ -457,7 +457,7 @@ fun AppEcran(
                 return
             }
             cleRecuperation = phrase
-            message = "Sauvegarde automatique activ\u00E9e : IMPRIMEZ la cl\u00E9 de r\u00E9cup\u00E9ration affich\u00E9e."
+            message = "Sauvegarde automatique activ\u00E9e : IMPRIMER la cl\u00E9 de r\u00E9cup\u00E9ration affich\u00E9e."
         }
         Stockage.razCompteurSauvegarde(ctx)
         sauvegardeAuto()
@@ -479,7 +479,7 @@ fun AppEcran(
     fun enregistrerDirect(recalculNumerotation: Boolean = true, personnesTouchees: Set<Long>? = null): Boolean {
         // G1-04 : donnees illisibles -> AUCUNE sauvegarde, ne rien ecraser.
         if (fichiersIllisibles.isNotEmpty()) {
-            message = "Donn\u00E9es illisibles : enregistrement bloqu\u00E9 (restaurez la copie .bak)."
+            message = "Donn\u00E9es illisibles : enregistrement bloqu\u00E9 (restaurer la copie .bak)."
             return false
         }
         // G\u00E9n\u00E9aPoche 5 : communes et d\u00E9partements normalis\u00E9s
@@ -563,7 +563,7 @@ fun AppEcran(
                     sauvegardeAuto()
                 } else {
                     Stockage.razCompteurSauvegarde(ctx)
-                    message = "Modifications enregistr\u00E9es : pensez \u00E0 faire une sauvegarde chiffr\u00E9e (.gpbak, param\u00E9trages)."
+                    message = "Modifications enregistr\u00E9es : penser \u00E0 faire une sauvegarde chiffr\u00E9e (.gpbak, param\u00E9trages)."
                 }
             }
         }
@@ -1215,7 +1215,7 @@ fun AppEcran(
                 // vide ou vivants exclus qui retirent tout) : export refuse.
                 if (n == 0) {
                     FichierExport.supprimerSiVide(ctx, uri)
-                    withContext(Dispatchers.Main) { message = "Aucune personne \u00E0 exporter : export refus\u00E9, aucun fichier cr\u00E9\u00E9 (base vide, ou liste effac\u00E9e de la m\u00E9moire par un verrouillage pendant le choix du fichier : d\u00E9verrouillez puis recommencez)." }
+                    withContext(Dispatchers.Main) { message = "Aucune personne \u00E0 exporter : export refus\u00E9, aucun fichier cr\u00E9\u00E9 (base vide, ou liste effac\u00E9e de la m\u00E9moire par un verrouillage pendant le choix du fichier : d\u00E9verrouiller puis recommencer)." }
                     return@launch
                 }
                 // 12.2 : export chiffr\u00E9 (.gpged) si une phrase secr\u00E8te est
@@ -1248,9 +1248,9 @@ fun AppEcran(
                 // R1 : etat Compose JAMAIS modifie depuis le thread IO.
                 withContext(Dispatchers.Main) {
                     message = if (phrase.isNotEmpty())
-                        "GEDCOM chiffr\u00E9 export\u00E9 (" + n.toString() + " personnes, " + tailleLisible(octetsSortie.size.toLong()) + ") : fichier .gpged ouvrable uniquement dans GeneaPoche (Importer un GEDCOM) avec la phrase secr\u00E8te. Une fois le fichier envoy\u00E9, pensez \u00E0 le supprimer."
+                        "GEDCOM chiffr\u00E9 export\u00E9 (" + n.toString() + " personnes, " + tailleLisible(octetsSortie.size.toLong()) + ") : fichier .gpged ouvrable uniquement dans GeneaPoche (Importer un GEDCOM) avec la phrase secr\u00E8te. Une fois le fichier envoy\u00E9, penser \u00E0 le supprimer."
                     else
-                        "GEDCOM export\u00E9 (" + n.toString() + " personnes, " + tailleLisible(octetsSortie.size.toLong()) + " \u00E9crits et v\u00E9rifi\u00E9s) : importable dans Heredis." + (if (exclureVivants) " Personnes vivantes exclues." else "") + alerte + " Une fois le fichier envoy\u00E9, pensez \u00E0 le supprimer."
+                        "GEDCOM export\u00E9 (" + n.toString() + " personnes, " + tailleLisible(octetsSortie.size.toLong()) + " \u00E9crits et v\u00E9rifi\u00E9s) : importable dans Heredis." + (if (exclureVivants) " Personnes vivantes exclues." else "") + alerte + " Une fois le fichier envoy\u00E9, penser \u00E0 le supprimer."
                 }
             } catch (e: Exception) {
                 // v0.132 : pas de fichier vide laisse par le selecteur (meme si annule).
@@ -1300,7 +1300,7 @@ fun AppEcran(
                 // v0.43 : un fichier de 0 octet est presque toujours un ancien
                 // export refuse ou ecrase a vide : message explicite.
                 if (octets.isEmpty()) {
-                    withContext(Dispatchers.Main) { message = "Fichier vide (0 octet) : ancien export refus\u00E9 ou vide. Relancez un export depuis la base." }
+                    withContext(Dispatchers.Main) { message = "Fichier vide (0 octet) : ancien export refus\u00E9 ou vide. Relancer un export depuis la base." }
                     return@launch
                 }
                 // 12.2 : export GEDCOM chiffr\u00E9 (.gpged) : la phrase secr\u00E8te
@@ -1416,7 +1416,7 @@ fun AppEcran(
     // ecriture chiffree de TOUTES les personnes) se fait HORS du fil principal, sous un voile qui bloque
     // les touches : avec 5 000 personnes, le faire sur le fil principal figeait l'ecran plus de 4 s.
     fun remplacerBase(importees: List<Personne>) {
-        occupation = "Enregistrement de " + importees.size + " personnes... (ne touchez plus l'\u00E9cran)"
+        occupation = "Enregistrement de " + importees.size + " personnes... (ne plus toucher l'\u00E9cran)"
         modele.blocage = true
         scopeTravail.launch(Dispatchers.Default) {
             try {
@@ -1491,10 +1491,10 @@ fun AppEcran(
                         // v0.175 : rappel « derniere sauvegarde il y a N jours ».
                         Stockage.noterDerniereSauvegarde(ctx)
                         modele.derniereSauvegarde = System.currentTimeMillis()
-                        message = "Sauvegarde .gpbak cr\u00E9\u00E9e : conservez-la et notez la phrase secr\u00E8te."
+                        message = "Sauvegarde .gpbak cr\u00E9\u00E9e : la conserver et noter la phrase secr\u00E8te."
                     }
                 } else {
-                    withContext(Dispatchers.Main) { message = "\u00C9chec de la sauvegarde .gpbak (v\u00E9rifiez le fichier et la phrase)." }
+                    withContext(Dispatchers.Main) { message = "\u00C9chec de la sauvegarde .gpbak (v\u00E9rifier le fichier et la phrase)." }
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) { message = messageErreur(e, "\u00C9chec de la sauvegarde .gpbak.") }
@@ -1512,7 +1512,7 @@ fun AppEcran(
             try {
                 val contenu = Sauvegarde.importer(ctx, uri, phrase)
                 if (contenu == null) {
-                    withContext(Dispatchers.Main) { message = "Sauvegarde illisible : v\u00E9rifiez le fichier et la phrase secr\u00E8te." }
+                    withContext(Dispatchers.Main) { message = "Sauvegarde illisible : v\u00E9rifier le fichier et la phrase secr\u00E8te." }
                     return@launch
                 }
                 // v0.116 : copie de securite de la base ACTUELLE avant de la
@@ -1755,7 +1755,7 @@ fun AppEcran(
             // v0.168 : second mariage sans conjoint -> refus clair (sinon il ECRASERAIT le premier).
             if (exMarie != null && exMariee == null && a.marieeNom.isBlank() && a.marieePrenoms.isBlank() &&
                 aDejaUneUnion(exMarie, personnes)) {
-                message = "Second mariage non enregistr\u00E9 : indiquez ou choisissez la mari\u00E9e (ou le mari\u00E9) " +
+                message = "Second mariage non enregistr\u00E9 : indiquer ou choisir la mari\u00E9e (ou le mari\u00E9) " +
                     "de ce nouveau mariage. Le premier mariage reste inchang\u00E9."
                 return
             }

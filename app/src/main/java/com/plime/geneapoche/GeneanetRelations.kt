@@ -12,11 +12,13 @@ enum class RelGn { PARENT, GRAND_PARENT, FRATRIE, ENFANT, CONJOINT }
 // `nom` = nom complet tel qu'ecrit (le « Gall (Le) » de Geneanet devient « Le Gall »).
 class CitationGn(
     val relation: RelGn, val nom: String, val annee: Int?, val anneeDeces: Int?, val sexe: String, val ligne: String,
+    // v0.218 : « ~1873 » = vers 1873.
+    val naissanceApprox: Boolean = false, val decesApprox: Boolean = false,
     // v0.193 : pour un conjoint, date et lieux du mariage ecrits sur la ligne « Marié(e) le … avec … ».
     val dateUnion: DateGn? = null, val lieuxUnion: List<String> = emptyList()
 )
 
-internal class NomAnnees(val nom: String, val naissance: Int?, val deces: Int?, val sexe: String)
+internal class NomAnnees(val nom: String, val naissance: Int?, val deces: Int?, val sexe: String, val naissanceApprox: Boolean = false, val decesApprox: Boolean = false)
 
 private val MOTS_VIDES = setOf(
     "avec", "marié", "mariée", "époux", "épouse", "fils", "fille", "de", "d", "et", "le", "la", "né", "née",
@@ -28,6 +30,9 @@ private val RX_DEBUT_DATE = Regex("^[?~]?(\\d{3,4}|ca|vers|av|ap|avant|après|do
 private val RX_PART_PAREN = Regex("(?i)^\\((le|la|les|de|du|des|d')\\)$")
 private val RX_NOMBRE_SEUL_GN = Regex("^[?~]?\\d+([-–]\\d+)?$")
 private val RX_QUATRE_CHIFFRES_GN = Regex("\\d{4}")
+private val RX_NAISS_SYMBOLE_GN = Regex("[\u00B0\u00BA]\\s*(~|ca\\.?\\s*|vers\\s*)?(\\d{4})", RegexOption.IGNORE_CASE)
+private val RX_DECES_SYMBOLE_GN = Regex("[\u2020\u271D]\\s*(~|ca\\.?\\s*|vers\\s*)?(\\d{4})", RegexOption.IGNORE_CASE)
+private val RX_VERS_GN = Regex("(?i)(~|\\bca\\b|\\bvers\\b)")
 // v0.216 : un nombre entre parentheses est l'ANNEE DE NAISSANCE.
 private val RX_ANNEE_PAREN_GN = Regex("^\\(\\s*[?~]?\\d{4}\\s*\\)[,;:]?$")
 
@@ -75,10 +80,21 @@ internal fun extraireNomGn(brut: String, deuxMotsMini: Boolean = true): NomAnnee
     while (nom.isNotEmpty() && nom.last().lowercase() in PARTICULES) nom.removeAt(nom.size - 1)
     if (nom.isEmpty() || (deuxMotsMini && nom.size < 2) || !nom[0][0].isUpperCase()) return null
     val tail = tokens.subList(i, tokens.size).joinToString(" ").substringBefore("dont")
+    // v0.218 : symboles de Geneanet : « °1854 » = ne en 1854 ; « †1869 » = decede en 1869 ; « ~1873 » = vers 1873.
+    if (tail.any { it == '\u00B0' || it == '\u00BA' || it == '\u2020' || it == '\u271D' }) {
+        val mN = RX_NAISS_SYMBOLE_GN.find(tail)
+        val mD = RX_DECES_SYMBOLE_GN.find(tail)
+        return NomAnnees(
+            nom.joinToString(" "), mN?.groupValues?.get(2)?.toInt() ?: parenNaiss, mD?.groupValues?.get(2)?.toInt(), sexe,
+            mN?.groupValues?.get(1)?.isNotEmpty() == true, mD?.groupValues?.get(1)?.isNotEmpty() == true
+        )
+    }
     val gauche = tail.substringBefore('-'); val droite = if (tail.contains('-')) tail.substringAfter('-') else ""
     val naiss = RX_QUATRE_CHIFFRES_GN.find(gauche)?.value?.toInt() ?: parenNaiss
     val deces = RX_QUATRE_CHIFFRES_GN.find(droite)?.value?.toInt()
-    return NomAnnees(nom.joinToString(" "), naiss, deces, sexe)
+    val approxN = RX_VERS_GN.containsMatchIn(gauche.substringBefore(RX_QUATRE_CHIFFRES_GN.find(gauche)?.value ?: "\u0000"))
+    val approxD = RX_VERS_GN.containsMatchIn(droite.substringBefore(RX_QUATRE_CHIFFRES_GN.find(droite)?.value ?: "\u0000"))
+    return NomAnnees(nom.joinToString(" "), naiss, deces, sexe, naiss != null && approxN, deces != null && approxD)
 }
 
 internal fun enteteEstRubrique(ligne: String): Boolean = enteteGn(ligne) != null
@@ -141,7 +157,7 @@ private fun citationsGeneanetCalcul(texte: String): List<CitationGn> {
         var sexe = n.sexe
         // Geneanet range les parents ainsi : pere puis mere.
         if (rel == RelGn.PARENT && sexe == "" && ordre) { sexe = if (rangParent == 0) "M" else if (rangParent == 1) "F" else ""; rangParent++ }
-        res.add(CitationGn(rel, n.nom, n.naissance, n.deces, sexe, ligne, union?.first, union?.second ?: emptyList()))
+        res.add(CitationGn(rel, n.nom, n.naissance, n.deces, sexe, ligne, n.naissanceApprox, n.decesApprox, union?.first, union?.second ?: emptyList()))
     }
     for (brut in texte.lines()) {
         val ligne = brut.trim()

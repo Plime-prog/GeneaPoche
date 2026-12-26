@@ -150,7 +150,7 @@ fun EcranSources(
                         .sortedBy { rechercheSource(libelleSource(it)) }
                     if (liste.isEmpty()) {
                         Text(
-                            if (sources.isEmpty()) "Aucune source pour l'instant. Touchez \u00ab Nouvelle \u00bb pour en cr\u00e9er une."
+                            if (sources.isEmpty()) "Aucune source pour l'instant. Toucher \u00AB Nouvelle \u00BB pour en cr\u00E9er une."
                             else "Aucune source ne correspond."
                         )
                     }
@@ -303,7 +303,7 @@ private fun FicheSource(
             Champ(
                 "Commune", commune, { commune = it },
                 erreur = communeAVerifier(commune),
-                aide = if (communeAVerifier(commune)) "Choisissez une commune dans la liste" else "",
+                aide = if (communeAVerifier(commune)) "Choisir une commune dans la liste" else "",
                 modifier = Modifier.weight(1f), communes = true
             )
             Spacer(Modifier.width(8.dp))
@@ -614,7 +614,7 @@ private fun DialogueNouvelleSource(onCreer: (Source) -> Unit, onFermer: () -> Un
                 Champ(
                     "Commune", commune, { commune = it },
                     erreur = communeAVerifier(commune),
-                    aide = if (communeAVerifier(commune)) "Choisissez une commune dans la liste" else "",
+                    aide = if (communeAVerifier(commune)) "Choisir une commune dans la liste" else "",
                     communes = true
                 )
                 Champ("P\u00e9riode", periode, { periode = it })

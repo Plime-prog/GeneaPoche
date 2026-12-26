@@ -67,7 +67,7 @@ fun diagnosticActeRapide(p: Personne, type: String, date: String, lieu: String):
         return DiagnosticActeRapide("Déjà saisi dans la fiche : $resume. Rien à ajouter.", true)
     }
     if (d.isNotEmpty() && existant.first.isNotEmpty() && d != existant.first) {
-        return DiagnosticActeRapide("La fiche indique déjà $resume. Votre date diffère : corrigez-la dans la fiche si l'acte la contredit.", true)
+        return DiagnosticActeRapide("La fiche indique d\u00E9j\u00E0 $resume. La date saisie diff\u00E8re : la corriger dans la fiche si l'acte la contredit.", true)
     }
     return DiagnosticActeRapide("Déjà dans la fiche : $resume.", false)
 }
@@ -137,7 +137,7 @@ fun diagnosticMariageRapide(marie: Personne, mariee: Personne, date: String, lie
             return DiagnosticActeRapide("Déjà saisi dans les fiches : $resume. Rien à ajouter.", true)
         }
         if (d.isNotEmpty() && dEx.isNotEmpty() && d != dEx) {
-            return DiagnosticActeRapide("Les fiches indiquent déjà $resume pour ce couple. Votre date diffère : corrigez-la dans la fiche si l'acte la contredit.", true)
+            return DiagnosticActeRapide("Les fiches indiquent d\u00E9j\u00E0 $resume pour ce couple. La date saisie diff\u00E8re : la corriger dans la fiche si l'acte la contredit.", true)
         }
         return DiagnosticActeRapide("Déjà dans les fiches : $resume.", false)
     }

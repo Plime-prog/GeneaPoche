@@ -123,7 +123,7 @@ fun EcranTableauRecherches(
             }
         }
         Text(
-            "Rien n'est certifié tant qu'aucun acte ni aucune source n'est cité. Toute information déduite, recopiée de Geneanet ou sans source reste provisoire : à prouver. Touchez une ligne pour noter la recherche.",
+            "Rien n'est certifi\u00E9 tant qu'aucun acte ni aucune source n'est cit\u00E9. Toute information d\u00E9duite, recopi\u00E9e de Geneanet ou sans source reste provisoire : \u00E0 prouver. Toucher une ligne pour noter la recherche.",
             fontSize = 11.sp, color = Color(0xFF616161), modifier = Modifier.padding(bottom = 6.dp)
         )
         // Recensements, bapteme (B) et sepulture (S) sans aucune information ni saisie : une seule ligne les signale.
@@ -364,7 +364,7 @@ private fun DialogueLigneTableau(
                 if (!sansCommune) {
                     Champ("Commune", commune, { commune = it; erreur = "" }, communes = true, onDept = {},
                         erreur = communeAVerifier(commune))
-                    if (communeAVerifier(commune)) Text("Commune non reconnue : choisissez-la dans la liste proposée.", fontSize = 10.sp, color = CouleurRouge)
+                    if (communeAVerifier(commune)) Text("Commune non reconnue : la choisir dans la liste propos\u00E9e.", fontSize = 10.sp, color = CouleurRouge)
                 }
                 Champ("Registre (cote, série, tables…)", registre, { registre = it })
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

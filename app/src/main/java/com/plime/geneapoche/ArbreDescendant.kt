@@ -86,7 +86,7 @@ fun EcranArbreDescendant(
 ) {
     val centre = personneParId(personnes, idCentre)
     if (centre == null) {
-        Text("Aucune personne : ajoutez la première personne (de cujus, n° 1) depuis l'onglet Personnes.", Modifier.padding(12.dp))
+        Text("Aucune personne : ajouter la premi\u00E8re personne (de cujus, n\u00B0 1) depuis l'onglet Personnes.", Modifier.padding(12.dp))
         return
     }
     var profondeur by rememberMemo("arbdesc_prof", 3)

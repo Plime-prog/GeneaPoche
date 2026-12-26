@@ -42,8 +42,8 @@ object AnciennesCommunes {
 
     fun valider(ancien: String, code: String, source: String): String? = when {
         ancien.isBlank() -> "Nom de l'ancienne commune manquant."
-        code.isBlank() -> "Choisissez la commune actuelle dans la liste."
-        source.isBlank() -> "Indiquez la source de l'information (rien ne s'enregistre sans source)."
+        code.isBlank() -> "Choisir la commune actuelle dans la liste."
+        source.isBlank() -> "Indiquer la source de l'information (rien ne s'enregistre sans source)."
         else -> null
     }
 

@@ -105,7 +105,7 @@ fun DialogueCreationPin(onCree: (String) -> Unit) {
             Spacer(Modifier.weight(1f))
             Icon(Icons.Filled.Lock, contentDescription = null)
             Text("Bienvenue dans G\u00E9n\u00E9aPoche", style = MaterialTheme.typography.titleLarge)
-            Text("D\u00E9finissez un code PIN pour prot\u00E9ger vos donn\u00E9es.", Modifier.padding(vertical = 8.dp))
+            Text("D\u00E9finir un code PIN pour prot\u00E9ger les donn\u00E9es.", Modifier.padding(vertical = 8.dp))
             OutlinedTextField(
                 value = pin1,
                 onValueChange = { if (phraseMode) { if (it.length <= 64 && it.all { c -> c.isLetterOrDigit() }) pin1 = it } else if (it.length <= 8 && it.all { c -> c.isDigit() }) pin1 = it },
@@ -118,7 +118,7 @@ fun DialogueCreationPin(onCree: (String) -> Unit) {
             OutlinedTextField(
                 value = pin2,
                 onValueChange = { if (phraseMode) { if (it.length <= 64 && it.all { c -> c.isLetterOrDigit() }) pin2 = it } else if (it.length <= 8 && it.all { c -> c.isDigit() }) pin2 = it },
-                label = { Text("Confirmez") },
+                label = { Text("Confirmer") },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(
@@ -135,8 +135,8 @@ fun DialogueCreationPin(onCree: (String) -> Unit) {
             }
             // G1-19 : dire la verite sur la vie privee.
             Text(
-                "Vos donn\u00E9es sont chiffr\u00E9es avec une cl\u00E9 li\u00E9e \u00E0 ce code : sans lui, elles sont ind\u00E9chiffrables (aucune r\u00E9cup\u00E9ration possible). " +
-                    "La recherche d'archives, elle, passe par votre navigateur et lui transmet la commune, l'ann\u00E9e et le type d'acte.",
+                "Les donn\u00E9es sont chiffr\u00E9es avec une cl\u00E9 li\u00E9e \u00E0 ce code : sans lui, elles sont ind\u00E9chiffrables (aucune r\u00E9cup\u00E9ration possible). " +
+                    "La recherche d'archives, elle, passe par le navigateur et lui transmet la commune, l'ann\u00E9e et le type d'acte.",
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(vertical = 8.dp)
             )
@@ -280,14 +280,14 @@ fun EcranPin(ctx: Context, onDeverrouille: () -> Unit) {
                     // PIN memorise obsolete : on n'ajoute pas d'echec, la biometrie est reinitialisee.
                     Biometrie.desactiver(ctx)
                     bio = false
-                    erreur = "Biom\u00E9trie r\u00E9initialis\u00E9e : saisissez le code PIN."
+                    erreur = "Biom\u00E9trie r\u00E9initialis\u00E9e : saisir le code PIN."
                 } else {
                     Stockage.enregistrerEchec(ctx)
                     blocage = Stockage.secondesBlocage(ctx)
                     erreur = "Code incorrect."
                 }
             } catch (e: Exception) {
-                erreur = "Erreur technique : d\u00E9verrouillage impossible, r\u00E9essayez."
+                erreur = "Erreur technique : d\u00E9verrouillage impossible, r\u00E9essayer."
             } finally {
                 pin = ""
                 travail = false
@@ -311,10 +311,10 @@ fun EcranPin(ctx: Context, onDeverrouille: () -> Unit) {
     proposition?.let { p ->
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { proposition = null; onDeverrouille() },
-            title = { Text("D\u00E9verrouiller avec votre empreinte ?") },
+            title = { Text("D\u00E9verrouiller avec l'empreinte digitale ?") },
             text = {
                 Text(
-                    "Vous n'aurez plus \u00E0 ressaisir le code PIN : il est conserv\u00E9 chiffr\u00E9 dans le coffre de l'appareil, utilisable seulement apr\u00E8s lecture de votre empreinte. Rien ne quitte le t\u00E9l\u00E9phone. Le code PIN reste toujours possible.",
+                    "Plus besoin de ressaisir le code PIN : il est conserv\u00E9 chiffr\u00E9 dans le coffre de l'appareil, utilisable seulement apr\u00E8s lecture de l'empreinte. Rien ne quitte le t\u00E9l\u00E9phone. Le code PIN reste toujours possible.",
                     style = MaterialTheme.typography.bodySmall
                 )
             },
@@ -340,7 +340,7 @@ fun EcranPin(ctx: Context, onDeverrouille: () -> Unit) {
         ) {
             Icon(Icons.Filled.Lock, contentDescription = null)
             Text("G\u00E9n\u00E9aPoche est verrouill\u00E9", style = MaterialTheme.typography.titleLarge)
-            Text("Entrez votre code PIN.", Modifier.padding(vertical = 8.dp))
+            Text("Entrer le code PIN.", Modifier.padding(vertical = 8.dp))
             // v0.133 : version reelle visible meme application verrouillee.
             Text("Version " + versionApplication(ctx), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (modeClavier) {
@@ -397,7 +397,7 @@ fun EcranPin(ctx: Context, onDeverrouille: () -> Unit) {
             }
             if (blocage > 0L) {
                 Text(
-                    "Trop d'essais. R\u00E9essayez dans " + blocage.toString() + " s.",
+                    "Trop d'essais. R\u00E9essayer dans " + blocage.toString() + " s.",
                     color = CouleurRouge,
                     modifier = Modifier.padding(vertical = 6.dp).semantics { liveRegion = LiveRegionMode.Polite }
                 )

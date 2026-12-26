@@ -889,7 +889,7 @@ fun EcranJournal(
                     Text(
                         if (attendus == 0) "Aucune personne pour le moment."
                         else if (trous == 0) "Tous les renseignements attendus sont l\u00E0 (" + attendus.toString() + ")."
-                        else "renseignement(s) manquant(s) sur " + attendus.toString() + " attendus (date et lieu de N, M, D). Touchez pour voir les recherches.",
+                        else "renseignement(s) manquant(s) sur " + attendus.toString() + " attendus (date et lieu de N, M, D). Toucher pour voir les recherches.",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -1058,7 +1058,7 @@ fun EcranJournal(
                                 modifier = Modifier.padding(top = 6.dp)
                             )
                             Text(
-                                "Ce ne sont pas des erreurs : c'est \u00E0 vous d'en juger.",
+                                "Ce ne sont pas des erreurs : l'appr\u00E9ciation reste \u00E0 faire.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = Color(0xFF6B4A12)
                             )
@@ -1286,7 +1286,7 @@ fun EcranJournal(
                 }
             }
             if (cinq.isEmpty()) {
-                item { Text("Plus de recherche pour aujourd'hui : rendez-vous demain !", Modifier.padding(8.dp)) }
+                item { Text("Plus de recherche pour aujourd'hui : \u00E0 demain !", Modifier.padding(8.dp)) }
             }
             // v0.204 : UNE observation Geneanet, meme presentation que les recherches ; « Recherche » la convertit.
             obsDuJour.forEach { (id, tx) ->
@@ -1535,7 +1535,7 @@ fun BlocNotesLibres(texte: String, onChange: (String) -> Unit) {
             OutlinedTextField(
                 value = local,
                 onValueChange = { local = it },
-                placeholder = { Text("Pistes, id\u00E9es, rappels\u2026 \u00E9crivez librement.") },
+                placeholder = { Text("Pistes, id\u00E9es, rappels\u2026 \u00E9crire librement.") },
                 minLines = 3,
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
             )
@@ -1598,13 +1598,13 @@ fun appliquerEtatFamilial(p: Personne, cle: String, valeur: Boolean): String? {
     when (cle) {
         "alliance" -> {
             if (valeur && (p.conjoint != 0L || p.conjointsSupp.isNotEmpty())) {
-                return "Retirez d\u2019abord le conjoint pour marquer \u00AB sans alliance \u00BB."
+                return "Retirer d\u2019abord le conjoint pour marquer \u00AB sans alliance \u00BB."
             }
             p.sansAlliance = valeur
         }
         "posterite" -> {
             if (valeur && p.enfants.isNotEmpty()) {
-                return "Retirez d\u2019abord les enfants pour marquer \u00AB sans post\u00E9rit\u00E9 \u00BB."
+                return "Retirer d\u2019abord les enfants pour marquer \u00AB sans post\u00E9rit\u00E9 \u00BB."
             }
             p.sansPosterite = valeur
         }

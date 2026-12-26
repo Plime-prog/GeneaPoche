@@ -509,7 +509,7 @@ fun EcranApplication(
                     if (doublon != null) {
                         onMessage(
                             "Cette personne existe d\u00E9j\u00E0 (m\u00Eame nom, m\u00Eames pr\u00E9noms, m\u00Eame date de naissance) : " + doublon.titre() +
-                            ". Ouvrez sa fiche pour la compl\u00E9ter (aucun doublon dans la base)."
+                            ". Ouvrir sa fiche pour la compl\u00E9ter (aucun doublon dans la base)."
                         )
                         return@DialogueEdition
                     }
@@ -671,7 +671,7 @@ fun EcranApplication(
                         verticalArrangement = Arrangement.Center
                     ) {
                         Text("Aucune personne pour le moment.")
-                        Text("Touchez le bouton + pour ajouter la premi\u00E8re personne (de cujus, n\u00B0 1).")
+                        Text("Toucher le bouton + pour ajouter la premi\u00E8re personne (de cujus, n\u00B0 1).")
                     }
                 } else {
                     // Onglet PERSONNES : compteur, tri A-Z / Aboville / Branches, index, cartes.
@@ -1182,7 +1182,7 @@ fun EcranApplication(
                                 if (exportChiffre)
                                     "Le fichier .gpged sera chiffr\u00E9 : il ne s'ouvre que dans GeneaPoche (Importer un GEDCOM) avec la phrase secr\u00E8te, jamais dans Heredis."
                                 else
-                                    "\u26A0\uFE0F Le fichier GEDCOM est EN CLAIR, sans chiffrement : ne le partagez qu'avec pr\u00E9caution.",
+                                    "\u26A0\uFE0F Le fichier GEDCOM est EN CLAIR, sans chiffrement : ne le partager qu'avec pr\u00E9caution.",
                                 style = MaterialTheme.typography.bodySmall
                             )
                         }
@@ -1195,7 +1195,7 @@ fun EcranApplication(
                             if (personnes.isEmpty()) {
                                 onMessage("La base est vide : rien \u00E0 exporter.")
                             } else if (!exportTout && exportBrancheId == 0L) {
-                                onMessage("Choisissez une personne centrale.")
+                                onMessage("Choisir une personne centrale.")
                             } else if (exportChiffre) {
                                 // 12.2 : phrase secr\u00E8te AVANT le choix du fichier.
                                 gedChiffreBranche = !exportTout
@@ -1660,9 +1660,9 @@ fun EcranApplication(
                         Column {
                             Text(
                                 if (demandePhraseExport)
-                                    "La sauvegarde contiendra toute la base (personnes et journal), chiffr\u00E9e par votre phrase secr\u00E8te. Sans elle, le fichier est ind\u00E9chiffrable."
+                                    "La sauvegarde contiendra toute la base (personnes et journal), chiffr\u00E9e par la phrase secr\u00E8te. Sans elle, le fichier est ind\u00E9chiffrable."
                                 else
-                                    "Choisissez le fichier .gpbak : la base actuelle sera remplac\u00E9e par son contenu.",
+                                    "Choisir le fichier .gpbak : la base actuelle sera remplac\u00E9e par son contenu.",
                                 style = MaterialTheme.typography.bodySmall
                             )
                             OutlinedTextField(
@@ -1750,7 +1750,7 @@ fun EcranApplication(
                         Column(Modifier.verticalScroll(rememberScrollState())) {
                             if (dossierSauvegarde.isEmpty()) {
                                 Text(
-                                    "Une sauvegarde chiffr\u00E9e (.gpbak) est copi\u00E9e automatiquement dans le dossier de votre choix apr\u00E8s N modifications enregistr\u00E9es. Sans dossier choisi, un simple rappel s'affiche.",
+                                    "Une sauvegarde chiffr\u00E9e (.gpbak) est copi\u00E9e automatiquement dans le dossier choisi apr\u00E8s N modifications enregistr\u00E9es. Sans dossier choisi, un simple rappel s'affiche.",
                                     style = MaterialTheme.typography.bodySmall
                                 )
                                 Spacer(Modifier.height(8.dp))
@@ -1801,7 +1801,7 @@ fun EcranApplication(
                                 )
                                 Text(cleRecuperation, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                                 Text(
-                                    "Sans cette cl\u00E9, vos sauvegardes automatiques sont ind\u00E9chiffrables. Elle est aussi n\u00E9cessaire pour les restaurer sur un autre appareil.",
+                                    "Sans cette cl\u00E9, les sauvegardes automatiques sont ind\u00E9chiffrables. Elle est aussi n\u00E9cessaire pour les restaurer sur un autre appareil.",
                                     style = MaterialTheme.typography.bodySmall
                                 )
                                 TextButton(onClick = { pressePapiers.setText(AnnotatedString(cleRecuperation)) }) {
@@ -1825,7 +1825,7 @@ fun EcranApplication(
                     onDismissRequest = { confirmeVider = false },
                     title = { Text("Vider toute la base ?") },
                     text = {
-                        Text("Toutes les personnes et tout le journal seront d\u00E9finitivement supprim\u00E9s. Confirmez seulement si vous avez export\u00E9 une sauvegarde GEDCOM.")
+                        Text("Toutes les personnes et tout le journal seront d\u00E9finitivement supprim\u00E9s. Confirmer seulement apr\u00E8s avoir export\u00E9 une sauvegarde GEDCOM.")
                     },
                     confirmButton = {
                         TextButton(onClick = {
@@ -1950,14 +1950,14 @@ fun EcranApplication(
                     } else if (candidats.isEmpty()) {
                         Text(
                             when (role) {
-                                "pere" -> "Aucun homme disponible (sexe M). Cr\u00E9ez-le avec le bouton + de la liste, ou renseignez le sexe de sa fiche."
-                                "mere" -> "Aucune femme disponible (sexe F). Cr\u00E9ez-la avec le bouton + de la liste, ou renseignez le sexe de sa fiche."
-                                else -> "Aucune autre personne disponible. Cr\u00E9ez-la avec le bouton + de la liste."
+                                "pere" -> "Aucun homme disponible (sexe M). Le cr\u00E9er avec le bouton + de la liste, ou renseigner le sexe de sa fiche."
+                                "mere" -> "Aucune femme disponible (sexe F). La cr\u00E9er avec le bouton + de la liste, ou renseigner le sexe de sa fiche."
+                                else -> "Aucune autre personne disponible. La cr\u00E9er avec le bouton + de la liste."
                             }
                         )
                     } else {
                         if (trouvesRole.size > candidats.size) Text(
-                            (trouvesRole.size - candidats.size).toString() + " autres fiches : précisez la recherche.",
+                            (trouvesRole.size - candidats.size).toString() + " autres fiches : pr\u00E9ciser la recherche.",
                             fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         candidats.forEach { c ->

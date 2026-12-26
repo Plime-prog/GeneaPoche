@@ -344,7 +344,7 @@ object TableauRecherches {
         if (v.fin.isNotBlank() && !Regex("^\\d{4}$").matches(v.fin.trim())) return "L'année de fin doit comporter 4 chiffres."
         val d = v.debut.trim().toIntOrNull(); val f = v.fin.trim().toIntOrNull()
         if (d != null && f != null && d > f) return "L'année de début doit précéder l'année de fin."
-        if (avecCommune && v.commune.isNotBlank() && communeAVerifier(v.commune)) return "Commune non reconnue : choisissez-la dans la liste proposée."
+        if (avecCommune && v.commune.isNotBlank() && communeAVerifier(v.commune)) return "Commune non reconnue : la choisir dans la liste propos\u00E9e."
         return null
     }
 

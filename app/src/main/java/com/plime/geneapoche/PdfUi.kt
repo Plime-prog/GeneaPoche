@@ -76,7 +76,7 @@ fun OutilPdf(personnes: List<Personne>, onPicker: (Boolean) -> Unit = {}) {
     Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
         Text("Sortie PDF (sans réseau)", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
         Text(
-            "Le PDF est créé sur ce téléphone, puis enregistré où vous le choisissez ; vous le transmettez ensuite comme n'importe quel fichier.",
+            "Le PDF est cr\u00E9\u00E9 sur ce t\u00E9l\u00E9phone, puis enregistr\u00E9 \u00E0 l'emplacement choisi ; il se transmet ensuite comme n'importe quel fichier.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text("Personne centrale : " + (centre?.titre() ?: "aucune"), Modifier.padding(top = 10.dp), fontWeight = FontWeight.Bold)

@@ -1,5 +1,12 @@
 # Historique des versions
 
+## v0.218 — Lieux Heredis, symboles Geneanet, textes à l'infinitif
+
+- **Export GEDCOM des lieux** : format positionnel de Heredis (`Ville,Code,Département,,France,Subdivision`) avec l'en-tête `PLAC / FORM`. « Paris 10e, Paris » devient ville « Paris » + subdivision « 10e » ; une précision (« Ferme du Bois ») va en subdivision. L'import reconnaît ce format et reconstitue le lieu interne. Lieux étrangers : format habituel inchangé. **Hypothèse non vérifiée sur un vrai Heredis** : code INSEE placé dans la colonne « Code postal ».
+- **Geneanet** : « †1869 » = décédé en 1869 ; « °1854 » = né en 1854 ; « ~1873 » = vers 1873 (affiché « vers 1873 » dans les observations).
+- **Textes de l'application** : vouvoiement et impératifs remplacés partout par l'infinitif (« Saisissez » devient « Saisir ») ; un test vérifie qu'aucun ne revient.
+- **Esthétique** : règle d'uniformité et grande révision ajoutées au skill de publication ; la révision visuelle de l'ensemble de l'application reste à faire par étapes.
+
 ## v0.217 — Code INSEE masqué, Sosa, Geneanet
 
 - **Code INSEE** : plus aucun numéro de commune à l'écran (suggestions, champs, anciennes communes) ; il reste dans le lieu enregistré, pour la conversion et les allers-retours Heredis.
