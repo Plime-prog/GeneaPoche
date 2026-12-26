@@ -127,6 +127,47 @@ fun lieuGedcom(commune: String, dept: String): String {
     return (sansNum + nom).filter { it.isNotEmpty() }.joinToString(", ")
 }
 
+// v0.218 : PLAC compatible HEREDIS. Heredis lit (et ecrit) un lieu par CHAMPS POSITIONNELS, separes par des virgules
+// sans espace, les champs vides restant vides : « Ville, Code postal, Departement, Region, Pays, Subdivision ».
+// L'en-tete GEDCOM l'annonce (1 PLAC / 2 FORM ...). Le code INSEE de la commune est place dans le champ « Code postal »
+// (usage courant des genealogistes francais : « Paris, 75056 ») ; la precision (ferme, hopital, rue) et l'arrondissement
+// vont dans la « Subdivision » : « Paris 10e, 75056, Paris » -> « Paris,75056,Paris,,France,10e ».
+const val FORME_PLAC_HEREDIS = "Ville, Code postal, D\u00E9partement, R\u00E9gion, Pays, Subdivision"
+
+private val RX_ARRONDISSEMENT_LIEU = Regex("^(.+?)\\s+(\\d{1,2})\\s?(?:er|e|\u00E8me|eme)$", RegexOption.IGNORE_CASE)
+
+private fun arrondissementNormalise(n: Int): String = if (n == 1) "1er" else n.toString() + "e"
+
+fun lieuHeredis(lieu: String, dept: String): String? {
+    val parties = sansPays(lieu).split(",").map { it.trim() }.filter { it.isNotEmpty() }
+    if (parties.isEmpty() || lieuEtranger(lieu)) return null
+    var ville: String
+    var precisions: List<String>
+    var code = ""
+    var nomDept: String
+    val i = parties.indexOfFirst { RX16.matches(it) || RX17.matches(it) }
+    if (i >= 1) {
+        ville = parties[i - 1]; precisions = parties.take(i - 1); code = parties[i]
+        nomDept = parties.getOrNull(i + 1) ?: BaseCommunes.nomDept(code.take(2))
+    } else {
+        val n = dept.trim().toIntOrNull() ?: numeroDepartement(dept) ?: numeroDepartement(lieu) ?: return null
+        nomDept = NomsDepartements[n] ?: return null
+        val sansNum = parties.filter { it.toIntOrNull() == null }.toMutableList()
+        if (sansNum.isNotEmpty() && sansNum.last().equals(nomDept, ignoreCase = true)) sansNum.removeAt(sansNum.size - 1)
+        if (sansNum.isEmpty()) return null
+        ville = sansNum.last(); precisions = sansNum.dropLast(1)
+    }
+    val subdivisions = precisions.toMutableList()
+    RX_ARRONDISSEMENT_LIEU.find(ville)?.let { m ->
+        ville = m.groupValues[1].trim()
+        subdivisions.add(arrondissementNormalise(m.groupValues[2].toInt()))
+    }
+    val champ = { t: String -> t.replace(",", " ").trim() }
+    return listOf(champ(ville), code, champ(nomDept), "", "France", subdivisions.joinToString(" - ") { champ(it) }).joinToString(",")
+}
+
+fun lieuPourExport(lieu: String, dept: String): String = lieuHeredis(lieu, dept) ?: lieuGedcom(lieu, dept)
+
 // Tag GEDCOM d'un type d'acte (SOUR DATA/EVEN).
 fun tagEvenement(type: String): String = when (type) {
     "N" -> "BIRT"
@@ -230,7 +271,7 @@ fun construireGedcom(
     lignes.add("0 HEAD")
     lignes.add("1 SOUR GENEAPOCHE")
     lignes.add("2 NAME GeneaPoche")
-    lignes.add("2 VERS 0.217") // G2-02 : version REELLE de l'application ; un test verifie l'accord avec versionName
+    lignes.add("2 VERS 0.218") // G2-02 : version REELLE de l'application ; un test verifie l'accord avec versionName
     lignes.add("1 CHAR UTF-8")
     lignes.add("1 LANG fr")
     // G\u00E9n\u00E9aPoche 3 : double format d'export. 5.5.1 pour Heredis ;
@@ -244,6 +285,8 @@ fun construireGedcom(
         lignes.add("2 VERS 5.5.1")
         lignes.add("2 FORM LINEAGE-LINKED")
     }
+    lignes.add("1 PLAC")
+    lignes.add("2 FORM " + FORME_PLAC_HEREDIS)
     lignes.add("1 SUBM @SUB1@") // G2-02 : reference a l'enregistrement SOUMIS (exige par la norme)
     // G2-20 : SimpleDateFormat remplace par DateTimeFormatter (sur entre
     // threads, pas d API obsolete).
@@ -253,7 +296,7 @@ fun construireGedcom(
     // actes stockes, supprimes avec le chantier 12.0).
     fun evenement(p: Personne, tag: String, date: String, heure: String, lieu: String, dept: String, cible: String = "") {
         val d = dateGedcom(date)
-        val l = lieuGedcom(lieu, dept)
+        val l = lieuPourExport(lieu, dept)
         val h = heureGedcom(heure)
         val cits = if (cible.isEmpty()) emptyList() else citsPour(p.id, cible)
         if (d != null || l.isNotEmpty() || cits.isNotEmpty()) {
@@ -279,7 +322,7 @@ fun construireGedcom(
         p.evenementsLibres.forEach { ev ->
             val dEv = dateGedcom(ev.date)
             val hEv = heureGedcom(ev.heure)
-            val lEv = lieuGedcom(ev.lieu, ev.dept)
+            val lEv = lieuPourExport(ev.lieu, ev.dept)
             val citsEv = citsPour(p.id, "E" + ev.id.toString())
             if (ev.intitule.trim().isNotEmpty() || dEv != null || lEv.isNotEmpty() || citsEv.isNotEmpty()) {
                 lignes.add("1 EVEN")
@@ -410,7 +453,7 @@ fun construireGedcom(
             ?: b?.let { y -> unionsDe(y, personnes).firstOrNull { it.conjoint.id == cle.first } })
         val dm = uCouple?.date?.takeIf { it.trim().isNotEmpty() }?.let { dateGedcom(it) }
         val hm = uCouple?.heure?.takeIf { it.trim().isNotEmpty() }?.let { heureGedcom(it) }
-        val lm = uCouple?.takeIf { it.lieu.trim().isNotEmpty() }?.let { lieuGedcom(it.lieu, it.dept) } ?: ""
+        val lm = uCouple?.takeIf { it.lieu.trim().isNotEmpty() }?.let { lieuPourExport(it.lieu, it.dept) } ?: ""
         // v0.90 : sources du mariage (celles des deux epoux, sans doublon).
         val citsMariage = mutableListOf<Citation>()
         listOf(cle.first, cle.second).forEach { pid ->
@@ -519,6 +562,20 @@ fun couperLieu(plac: String): Pair<String, String> {
     // code INSEE est present, le lieu interne garde le format
     // "Commune, code, nom de departement" et le numero de departement
     // est deduit du code ("17010" -> "17", "2A004" -> "2A").
+    // v0.218 : lieu POSITIONNEL de Heredis (et de GeneaPoche) : Ville, Code, Departement, Region, Pays, Subdivision.
+    val brut = plac.split(",").map { it.trim() }
+    if (brut.size == 6 && brut[0].isNotEmpty() && (brut[4].isEmpty() || brut[4].equals("France", ignoreCase = true)) &&
+        (brut[1].isEmpty() || RX16.matches(brut[1]) || RX17.matches(brut[1]))
+    ) {
+        var ville = brut[0]
+        val sub = brut[5].split(" - ").map { it.trim() }.filter { it.isNotEmpty() }.toMutableList()
+        val arr = sub.lastOrNull()?.takeIf { Regex("^\\d{1,2}(er|e)$", RegexOption.IGNORE_CASE).matches(it) }
+        if (arr != null) { ville = ville + " " + arr; sub.removeAt(sub.size - 1) }
+        val n = if (brut[1].isNotEmpty()) brut[1].take(2) else (numeroParNomExact(brut[2])?.let { normaliserDept(it.toString()) } ?: "")
+        val nomD = brut[2].ifEmpty { if (n.isNotEmpty()) BaseCommunes.nomDept(n) else "" }
+        val lieu = (if (brut[1].isEmpty()) sub + ville else sub + ville + brut[1] + nomD).filter { it.isNotEmpty() }.joinToString(", ")
+        return lieu to n
+    }
     var parties = plac.split(",").map { it.trim() }.filter { it.isNotEmpty() }
     if (parties.isNotEmpty() && parties.last().equals("France", ignoreCase = true)) {
         parties = parties.dropLast(1)

@@ -238,7 +238,7 @@ fun EcranFrise(
             }
             if (membres.mapNotNull { anneeNai(it) }.isEmpty()) {
                 Text(
-                    "Ajoutez des dates de naissance pour voir les lignes de vie.",
+                    "Ajouter des dates de naissance pour voir les lignes de vie.",
                     Modifier.padding(top = 10.dp),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -251,7 +251,7 @@ fun EcranFrise(
                 }
             }
             Text(
-                "Touchez une ligne : la ligne de vie se recentre sur cette personne. Points : N naissance, B baptême, M mariage, S sépulture, D décès, verticaux verts : aujourd'hui.",
+                "Toucher une ligne : la ligne de vie se recentre sur cette personne. Points : N naissance, B bapt\u00EAme, M mariage, S s\u00E9pulture, D d\u00E9c\u00E8s, verticaux verts : aujourd'hui.",
                 Modifier.padding(top = 8.dp, bottom = 8.dp),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant

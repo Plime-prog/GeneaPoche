@@ -110,7 +110,7 @@ fun EcranEventail(
         deplacementZoom += pan
     }
     if (centre == null) {
-        Text("Aucune personne : ajoutez la première personne depuis l'onglet Personnes.", Modifier.padding(12.dp))
+        Text("Aucune personne : ajouter la premi\u00E8re personne depuis l'onglet Personnes.", Modifier.padding(12.dp))
         return
     }
     val anneaux = remember(centre, personnes) { ancetresEventail(centre, personnes) }
@@ -224,7 +224,7 @@ fun EcranEventail(
             }
             Spacer(Modifier.height(12.dp))
             Text(
-                "Touchez un secteur ou une carte : la personne devient le centre. Appui long : sa fiche. Pincez pour zoomer.",
+                "Toucher un secteur ou une carte : la personne devient le centre. Appui long : sa fiche. Pincer pour zoomer.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

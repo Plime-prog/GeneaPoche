@@ -112,7 +112,7 @@ fun DialogueActeRapide(
                     }
                     if (recherche.isNotBlank() && candidats.isEmpty()) {
                         Text(
-                            "Aucune personne de ce nom : choisissez une fiche existante.",
+                            "Aucune personne de ce nom : choisir une fiche existante.",
                             fontSize = 12.sp, color = MaterialTheme.colorScheme.error
                         )
                     }
@@ -137,7 +137,7 @@ fun DialogueActeRapide(
                         }
                         if (conjointNonChoisi && candidatsC.isEmpty()) {
                             Text(
-                                "Aucune personne de ce nom : choisissez une fiche existante ou videz ce champ.",
+                                "Aucune personne de ce nom : choisir une fiche existante ou vider ce champ.",
                                 fontSize = 12.sp, color = MaterialTheme.colorScheme.error
                             )
                         }
@@ -154,7 +154,7 @@ fun DialogueActeRapide(
                 Champ(
                     "Lieu (commune, facultatif)", lieu, { lieu = it },
                     erreur = lieuInvalide,
-                    aide = if (lieuInvalide) "Choisissez une commune dans la liste" else "",
+                    aide = if (lieuInvalide) "Choisir une commune dans la liste" else "",
                     communes = true, onDept = { dept = it }
                 )
                 if (diag != null) {

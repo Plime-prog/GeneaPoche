@@ -118,7 +118,7 @@ fun EcranDescendance(
 ) {
     val centre = personneParId(personnes, idCentre)
     if (centre == null) {
-        Text("Aucune personne : ajoutez la première personne depuis l'onglet Personnes.", Modifier.padding(12.dp))
+        Text("Aucune personne : ajouter la premi\u00E8re personne depuis l'onglet Personnes.", Modifier.padding(12.dp))
         return
     }
     var deplies by rememberMemo("desc_deplies", setOf<Long>())
@@ -174,7 +174,7 @@ fun EcranDescendance(
         }
         Spacer(Modifier.height(12.dp))
         Text(
-            "Touchez la flèche pour déplier ou replier une branche. Touchez un nom : la personne devient le centre. Appui long : sa fiche. Le nombre entre parenthèses est celui des enfants.",
+            "Toucher la fl\u00E8che pour d\u00E9plier ou replier une branche. Toucher un nom : la personne devient le centre. Appui long : sa fiche. Le nombre entre parenth\u00E8ses est celui des enfants.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -190,7 +190,7 @@ fun EcranCompletude(
 ) {
     val centre = personneParId(personnes, idCentre)
     if (centre == null) {
-        Text("Aucune personne : ajoutez la première personne depuis l'onglet Personnes.", Modifier.padding(12.dp))
+        Text("Aucune personne : ajouter la premi\u00E8re personne depuis l'onglet Personnes.", Modifier.padding(12.dp))
         return
     }
     val gens = remember(centre, personnes) { completudeAscendance(centre, personnes) }
@@ -225,7 +225,7 @@ fun EcranCompletude(
         if (manquants.size > 12) Text("… et " + (manquants.size - 12).toString() + " autres.", fontSize = 12.sp)
         Spacer(Modifier.height(12.dp))
         Text(
-            "Un ancêtre présent plusieurs fois (mariage entre cousins) compte autant de fois qu'il apparaît. Touchez une ligne : la personne devient le centre de l'arbre.",
+            "Un anc\u00EAtre pr\u00E9sent plusieurs fois (mariage entre cousins) compte autant de fois qu'il appara\u00EEt. Toucher une ligne : la personne devient le centre de l'arbre.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

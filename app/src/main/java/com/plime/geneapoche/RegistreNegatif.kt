@@ -67,15 +67,15 @@ object RegistreNegatif {
         val kn = connues.map { communeNormalisee(it) }.toSet()
         val an = anciennes.map { communeNormalisee(it) }.toSet()
         if (segs.any { it in kn || it in an }) return null
-        return "Commune inconnue : choisissez-la dans la liste proposée (ou vérifiez l'orthographe)."
+        return "Commune inconnue : la choisir dans la liste propos\u00E9e (ou v\u00E9rifier l'orthographe)."
     }
 
     private fun annee(s: String): Int? = s.trim().takeIf { Regex("^\\d{4}$").matches(it) }?.toInt()
 
     // Message d'erreur en francais, ou null si l'entree est valide.
     fun valider(commune: String, debut: String, fin: String, type: String): String? {
-        if (communeNormalisee(commune).isEmpty()) return "Indiquez la commune consultée."
-        if (type !in TYPES) return "Choisissez le type d'acte."
+        if (communeNormalisee(commune).isEmpty()) return "Indiquer la commune consult\u00E9e."
+        if (type !in TYPES) return "Choisir le type d'acte."
         if (debut.isNotBlank() && annee(debut) == null) return "L'année de début doit comporter 4 chiffres."
         if (fin.isNotBlank() && annee(fin) == null) return "L'année de fin doit comporter 4 chiffres."
         val d = annee(debut); val f = annee(fin)

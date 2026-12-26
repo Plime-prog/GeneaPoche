@@ -78,7 +78,7 @@ fun DialogueChangerPin(
                     OutlinedTextField(
                         value = nouveauPin2,
                         onValueChange = { if (it.length <= 8 && it.all { c -> c.isDigit() }) nouveauPin2 = it },
-                        label = { Text("Confirmez le nouveau code") },
+                        label = { Text("Confirmer le nouveau code") },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
@@ -101,7 +101,7 @@ fun DialogueChangerPin(
                                 val ok = withContext(Dispatchers.Default) { Stockage.changerPin(ctx, ancien, nouveau) }
                                 travail = false
                                 if (ok) {
-                                    onMessage("Code PIN chang\u00E9 : utilisez le nouveau code au prochain d\u00E9verrouillage.")
+                                    onMessage("Code PIN chang\u00E9 : utiliser le nouveau code au prochain d\u00E9verrouillage.")
                                     onFermer()
                                 } else {
                                     onMessage("Ancien code incorrect.")
@@ -144,7 +144,7 @@ fun DialogueDelaiVerrouillage(
                         if (Biometrie.active(ctx)) {
                             TextButton(onClick = { Biometrie.desactiver(ctx); onFermer(); onMessage("Biom\u00E9trie d\u00E9sactiv\u00E9e : le code PIN est demand\u00E9.") }, Modifier.fillMaxWidth()) { Text("D\u00E9sactiver l'empreinte") }
                         } else {
-                            TextButton(onClick = { Biometrie.definirRefus(ctx, false); onFermer(); onMessage("Elle vous sera propos\u00E9e au prochain d\u00E9verrouillage par code PIN.") }, Modifier.fillMaxWidth()) { Text("Proposer l'empreinte au prochain d\u00E9verrouillage") }
+                            TextButton(onClick = { Biometrie.definirRefus(ctx, false); onFermer(); onMessage("Elle sera propos\u00E9e au prochain d\u00E9verrouillage par code PIN.") }, Modifier.fillMaxWidth()) { Text("Proposer l'empreinte au prochain d\u00E9verrouillage") }
                         }
                     }
                 }
@@ -168,7 +168,7 @@ fun DialogueTheme(
             title = { Text("Th\u00E8me de l'application") },
             text = {
                 Column {
-                    Text("Choisissez le th\u00E8me ; le choix est m\u00E9moris\u00E9 :", style = MaterialTheme.typography.bodySmall)
+                    Text("Choisir le th\u00E8me ; le choix est m\u00E9moris\u00E9 :", style = MaterialTheme.typography.bodySmall)
                     TextButton(onClick = {
                         Stockage.definirTheme(ctx, "systeme")
                         onChoisi("systeme")
@@ -204,7 +204,7 @@ fun DialogueDonneesIllisibles(
             title = { Text("Donn\u00E9es illisibles") },
             text = {
                 Text(
-                    nombre.toString() + " fichier(s) de donn\u00E9es ne se lisent plus, pas plus que leur copie .bak. L'enregistrement est bloqu\u00E9 pour ne rien \u00E9craser : restaurez la derni\u00E8re copie valide ou fermez sans rien modifier."
+                    nombre.toString() + " fichier(s) de donn\u00E9es ne se lisent plus, pas plus que leur copie .bak. L'enregistrement est bloqu\u00E9 pour ne rien \u00E9craser : restaurer la derni\u00E8re copie valide ou fermer sans rien modifier."
                 )
             },
             confirmButton = {
@@ -234,7 +234,7 @@ fun DialogueNomsInconnus(
                         Text("\u2022 " + n, fontWeight = FontWeight.Bold)
                     }
                     Text(
-                        "Cr\u00E9er de nouvelles fiches (la num\u00E9rotation sera d\u00E9duite automatiquement) ? Pour synchroniser avec une fiche existante, annulez et choisissez-la dans la saisie.",
+                        "Cr\u00E9er de nouvelles fiches (la num\u00E9rotation sera d\u00E9duite automatiquement) ? Pour synchroniser avec une fiche existante, annuler et la choisir dans la saisie.",
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(top = 6.dp)
                     )
@@ -313,7 +313,7 @@ fun DialogueImportChiffre(
             text = {
                 Column {
                     Text(
-                        "Ce fichier est chiffr\u00E9 : saisissez la phrase secr\u00E8te choisie \u00E0 son export pour l'ouvrir.",
+                        "Ce fichier est chiffr\u00E9 : saisir la phrase secr\u00E8te choisie \u00E0 son export pour l'ouvrir.",
                         style = MaterialTheme.typography.bodySmall
                     )
                     OutlinedTextField(
@@ -356,7 +356,7 @@ fun DialogueRappelPartage(
                     Text(
                         "Le fichier " + nomFichier + " a \u00E9t\u00E9 export\u00E9 le " +
                             java.text.SimpleDateFormat("dd/MM/yyyy").format(java.util.Date(dateMs)) +
-                            ". Une fois le fichier envoy\u00E9, pensez \u00E0 le SUPPRIMER de votre appareil (T\u00E9l\u00E9chargements, messages, e-mails envoy\u00E9s...) : il contient vos donn\u00E9es.",
+                            ". Une fois le fichier envoy\u00E9, penser \u00E0 le SUPPRIMER de l'appareil (T\u00E9l\u00E9chargements, messages, e-mails envoy\u00E9s...) : il contient les donn\u00E9es g\u00E9n\u00E9alogiques.",
                         style = MaterialTheme.typography.bodySmall
                     )
                 },
@@ -391,7 +391,7 @@ fun DialogueChoixCujus(
                 text = {
                     Column(Modifier.verticalScroll(rememberScrollState())) {
                         Text(
-                            "Touchez la personne de r\u00E9f\u00E9rence : son n\u00B0 Sosa (pas forc\u00E9ment 1) sera demand\u00E9, puis toute la num\u00E9rotation Sosa et d'Aboville sera recalcul\u00E9e.",
+                            "Toucher la personne de r\u00E9f\u00E9rence : son n\u00B0 Sosa (pas forc\u00E9ment 1) sera demand\u00E9, puis toute la num\u00E9rotation Sosa et d'Aboville sera recalcul\u00E9e.",
                             style = MaterialTheme.typography.bodySmall
                         )
                         OutlinedTextField(

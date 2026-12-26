@@ -97,7 +97,7 @@ fun RechercheAvancee(personnes: List<Personne>, onOuvrirPersonne: (Long) -> Unit
                     Champ(
                         "Commune (choisir dans la liste)", lieu, { lieu = it },
                         erreur = communeAVerifier(lieu),
-                        aide = if (communeAVerifier(lieu)) "Choisissez une commune dans la liste" else "",
+                        aide = if (communeAVerifier(lieu)) "Choisir une commune dans la liste" else "",
                         modifier = Modifier.weight(1f).padding(vertical = 1.dp),
                         communes = true
                     )

@@ -700,7 +700,7 @@ fun EcranSaisieActe(
         }
         if (recensement && communeAVerifier(commune)) {
             Text(
-                "Commune non reconnue : choisissez-la dans la liste propos\u00E9e (un recensement est toujours rattach\u00E9 \u00E0 une commune).",
+                "Commune non reconnue : la choisir dans la liste propos\u00E9e (un recensement est toujours rattach\u00E9 \u00E0 une commune).",
                 Modifier.padding(horizontal = 12.dp), fontSize = 12.sp, color = CouleurRouge
             )
         }
@@ -1462,12 +1462,12 @@ fun EcranSaisieActe(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
         ) { Text("Enregistrer") }
         if (type == "E" && intitule.trim().startsWith("Recensement") && commune.isBlank()) {
-            Text("Indiquez la commune du recensement.", Modifier.padding(horizontal = 12.dp, vertical = 2.dp), fontSize = 12.sp, color = CouleurRouge)
+            Text("Indiquer la commune du recensement.", Modifier.padding(horizontal = 12.dp, vertical = 2.dp), fontSize = 12.sp, color = CouleurRouge)
         }
         if (!((personneId != 0L || nom.isNotBlank()) && heureValide(heure))) {
             Text(
-                if (!(personneId != 0L || nom.isNotBlank())) "Choisissez ou saisissez la personne concern\u00E9e pour enregistrer."
-                else "Heure invalide : utilisez hh:mm (ex. 14:30) ou laissez vide.",
+                if (!(personneId != 0L || nom.isNotBlank())) "Choisir ou saisir la personne concern\u00E9e pour enregistrer."
+                else "Heure invalide : utiliser hh:mm (ex. 14:30) ou laisser vide.",
                 Modifier.padding(horizontal = 12.dp, vertical = 2.dp), fontSize = 12.sp, color = CouleurRouge
             )
         }
@@ -1519,7 +1519,7 @@ fun EcranSaisieActe(
     alerteOuverte?.let { al ->
         DialogueHomonymes(
             titre = al.libelle + " : homonymes",
-            explication = al.raison + " Puis appuyez de nouveau sur Enregistrer.",
+            explication = al.raison + " Puis appuyer de nouveau sur Enregistrer.",
             candidats = al.candidats,
             onChoisir = { q ->
                 when {
@@ -1674,7 +1674,7 @@ fun DialogueHomonymes(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(
-                    explication ?: "M\u00EAme nom et m\u00EAmes pr\u00E9noms : touchez la fiche \u00E0 reprendre.",
+                    explication ?: "M\u00EAme nom et m\u00EAmes pr\u00E9noms : toucher la fiche \u00E0 reprendre.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

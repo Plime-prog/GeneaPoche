@@ -67,7 +67,7 @@ fun DialogueNegative(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    "Notez ce que vous avez consulté sans rien trouver : le journal ne reproposera plus une recherche entièrement couverte.",
+                    "Noter ce qui a \u00E9t\u00E9 consult\u00E9 sans rien trouver : le journal ne reproposera plus une recherche enti\u00E8rement couverte.",
                     fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 OutlinedTextField(commune, { commune = it; erreur = "" }, label = { Text("Commune consultée") }, singleLine = true, modifier = Modifier.fillMaxWidth(), visualTransformation = SansCodeInsee())

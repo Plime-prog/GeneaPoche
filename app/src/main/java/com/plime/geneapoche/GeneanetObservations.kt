@@ -82,7 +82,7 @@ fun observationsGeneanet(p: Personne, personnes: List<Personne>, memo: MemoObsGn
     // tirees des blocs des AUTRES fiches ne sont plus affichees (elle a ses propres informations).
     val dejaGeneanet = p.geneanet.any { it.lien.isNotBlank() }
     fun auteurDe(e: LienGeneanet, i: Int) = e.auteur.ifBlank { "Geneanet n\u00B0 " + (i + 1) }
-    fun identite(c: CitationGn) = c.nom + (c.annee?.let { " (" + it + ")" } ?: "")
+    fun identite(c: CitationGn) = c.nom + (c.annee?.let { " (" + (if (c.naissanceApprox) "vers " else "") + it + ")" } ?: "")
     for (o in personnes) {
         if (o.geneanet.isEmpty()) continue
         for ((i, e) in o.geneanet.withIndex()) {
@@ -229,8 +229,8 @@ fun incoherencesAnneesGeneanet(personnes: List<Personne>): List<Pair<Long, Strin
             val q = tous[0].p
             val nq = anneeDe(q.dateNaissance); val dq = anneeDe(q.dateDeces)
             val morceaux = ArrayList<String>()
-            if (c.annee != null && nq != null && Math.abs(nq - c.annee) > 2) morceaux.add("naissance : Geneanet " + c.annee + ", base " + nq)
-            if (c.anneeDeces != null && dq != null && Math.abs(dq - c.anneeDeces) > 2) morceaux.add("d\u00E9c\u00E8s : Geneanet " + c.anneeDeces + ", base " + dq)
+            if (c.annee != null && nq != null && Math.abs(nq - c.annee) > 2) morceaux.add("naissance : Geneanet " + (if (c.naissanceApprox) "vers " else "") + c.annee + ", base " + nq)
+            if (c.anneeDeces != null && dq != null && Math.abs(dq - c.anneeDeces) > 2) morceaux.add("d\u00E9c\u00E8s : Geneanet " + (if (c.decesApprox) "vers " else "") + c.anneeDeces + ", base " + dq)
             if (morceaux.isEmpty()) continue
             val ligne = q.titre() + " : Ann\u00E9es \u00E0 v\u00E9rifier (" + morceaux.joinToString(" ; ") + ") d'apr\u00E8s la fiche de " + o.titre() + "."
             if (vus.add(q.id.toString() + "|" + ligne)) res.add(Pair(q.id, ligne))

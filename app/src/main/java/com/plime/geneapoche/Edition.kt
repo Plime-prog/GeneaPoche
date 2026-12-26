@@ -269,7 +269,7 @@ fun DialogueNouveauMariage(
                 // des prenoms differents, la correspondance lit les DATES.
                 if (candidatsMariage.isNotEmpty()) {
                     Text(
-                        "D\u00E9j\u00E0 dans la base ? Touchez la fiche :",
+                        "D\u00E9j\u00E0 dans la base ? Toucher la fiche :",
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 6.dp)
@@ -338,7 +338,7 @@ fun DialogueNouvelEnfant(
                 // correspondance est determinee par les DATES.
                 if (candidatsEnfant.isNotEmpty()) {
                     Text(
-                        "D\u00E9j\u00E0 dans la base ? Touchez la fiche :",
+                        "D\u00E9j\u00E0 dans la base ? Toucher la fiche :",
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 6.dp)
@@ -626,7 +626,7 @@ fun DialogueNouveauParent(
                 // des prenoms differents, la correspondance lit les DATES.
                 if (candidatsParent.isNotEmpty()) {
                     Text(
-                        "D\u00E9j\u00E0 dans la base ? Touchez la fiche :",
+                        "D\u00E9j\u00E0 dans la base ? Toucher la fiche :",
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 6.dp)

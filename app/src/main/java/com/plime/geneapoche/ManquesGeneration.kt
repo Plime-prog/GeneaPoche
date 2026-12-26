@@ -76,12 +76,12 @@ fun OutilManques(personnes: List<Personne>, onOuvrirPersonne: (Long) -> Unit) {
     val generations = manquesParGeneration(personnes)
     Text("Suivi des manques", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
     Text(
-        "Pour chaque génération d'ancêtres : combien sont connus, et ce qu'il reste à chercher. Touchez un ancêtre pour ouvrir sa fiche. Le contrôle de cohérence est dans le Journal (Diagnostic).",
+        "Pour chaque g\u00E9n\u00E9ration d'anc\u00EAtres : combien sont connus, et ce qu'il reste \u00E0 chercher. Toucher un anc\u00EAtre pour ouvrir sa fiche. Le contr\u00F4le de coh\u00E9rence est dans le Journal (Diagnostic).",
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
     )
     Spacer(Modifier.height(8.dp))
     if (generations.isEmpty()) {
-        Text("Définissez d'abord le de cujus (n° Sosa) pour suivre les manques.")
+        Text("D\u00E9finir d'abord le de cujus (n\u00B0 Sosa) pour suivre les manques.")
         return
     }
     generations.forEach { gen ->

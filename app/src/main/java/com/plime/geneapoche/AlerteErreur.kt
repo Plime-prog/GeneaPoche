@@ -91,8 +91,8 @@ fun AlerteErreurUi() {
             Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("⚠ ERREUR DE L'APPLICATION", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 Text(
-                    "Vos données sont enregistrées au fil de la saisie, mais faites une sauvegarde .gpbak dès que possible, " +
-                        "puis relancez l'application si elle ne répond plus.",
+                    "Les donn\u00E9es sont enregistr\u00E9es au fil de la saisie, mais faire une sauvegarde .gpbak d\u00E8s que possible, " +
+                        "puis relancer l'application si elle ne r\u00E9pond plus.",
                     color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold
                 )
                 Column(

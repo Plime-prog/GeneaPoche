@@ -227,7 +227,7 @@ private fun OutilCalendrier(demanderNote: (String, Long) -> Unit) {
     var saisie by remember { mutableStateOf("") }
     TitreOutil(
         "Calendrier r\u00e9publicain \u2194 gr\u00e9gorien",
-        "Saisissez une date gr\u00e9gorienne (5 octobre 1798, 05/10/1798) ou r\u00e9publicaine (14 Vend\u00e9miaire an VII)."
+        "Saisir une date gr\u00E9gorienne (5 octobre 1798, 05/10/1798) ou r\u00E9publicaine (14 Vend\u00E9miaire an VII)."
     )
     OutlinedTextField(
         value = saisie,
@@ -430,7 +430,7 @@ private fun DateAvecDuree(demanderNote: (String, Long) -> Unit) {
     val nm = mois.toIntOrNull() ?: 0
     val nj = jours.toIntOrNull() ?: 0
     if (na == 0 && nm == 0 && nj == 0) {
-        Text("Indiquez une dur\u00e9e.")
+        Text("Indiquer une dur\u00E9e.")
         return
     }
     val res = ajouterDuree(d, if (retirer) -1 else 1, na, nm, nj)
@@ -459,7 +459,7 @@ private fun OutilParente(personnes: List<Personne>, demanderNote: (String, Long)
     var choixY by remember { mutableStateOf(false) }
     TitreOutil(
         "Calculateur de parent\u00e9",
-        "Choisissez deux personnes : le lien est calcul\u00e9 \u00e0 partir des parents et conjoints saisis."
+        "Choisir deux personnes : le lien est calcul\u00E9 \u00E0 partir des parents et conjoints saisis."
     )
     val px = personneParId(personnes, idX)
     val py = personneParId(personnes, idY)
@@ -545,7 +545,7 @@ fun DialogueChoixPersonne(
                     }
                     if (liste.isEmpty()) Text("Aucune fiche.")
                     if (toutes.size > liste.size) Text(
-                        (toutes.size - liste.size).toString() + " autres fiches : tapez un nom ou un prénom pour préciser.",
+                        (toutes.size - liste.size).toString() + " autres fiches : taper un nom ou un pr\u00E9nom pour pr\u00E9ciser.",
                         fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
