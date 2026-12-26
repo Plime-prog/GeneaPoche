@@ -125,7 +125,7 @@ class BancGrosFichierTest {
     private fun saisirPin() {
         // une boite « n'repond pas » du systeme de l'emulateur (serveur charge) ne doit pas gener le banc
         for (mot in listOf("Wait", "Attendre")) device.findObject(By.text(mot))?.click()
-        if (!device.wait(Until.hasObject(By.textContains("Entrez votre code PIN")), 30_000)) {
+        if (!device.wait(Until.hasObject(By.textContains("Entrer le code PIN")), 30_000)) {
             Log.w(TAG, "ecran PIN introuvable")
             return
         }
@@ -146,7 +146,7 @@ class BancGrosFichierTest {
                 saisirPin()
                 // v0.176 : un lancement peut rester sur le lanceur (emulateur
                 // charge) : on relance une fois apres un retour a l'accueil
-                if (!device.wait(Until.hasObject(By.textContains("Entrez votre code PIN")), 5_000) &&
+                if (!device.wait(Until.hasObject(By.textContains("Entrer le code PIN")), 5_000) &&
                     !device.wait(Until.hasObject(By.text("Journal")), 40_000)) {
                     Log.w(TAG, "ECRAN ABSENT : relance de l'application")
                     device.pressHome()
@@ -282,7 +282,7 @@ class BancGrosFichierTest {
                 saisirPin()
                 // v0.176 : un lancement peut rester sur le lanceur (emulateur
                 // charge) : on relance une fois apres un retour a l'accueil
-                if (!device.wait(Until.hasObject(By.textContains("Entrez votre code PIN")), 5_000) &&
+                if (!device.wait(Until.hasObject(By.textContains("Entrer le code PIN")), 5_000) &&
                     !device.wait(Until.hasObject(By.text("Journal")), 40_000)) {
                     Log.w(TAG, "ECRAN ABSENT : relance de l'application")
                     device.pressHome()
@@ -422,7 +422,7 @@ class BancGrosFichierTest {
                 saisirPin()
                 // v0.176 : un lancement peut rester sur le lanceur (emulateur
                 // charge) : on relance une fois apres un retour a l'accueil
-                if (!device.wait(Until.hasObject(By.textContains("Entrez votre code PIN")), 5_000) &&
+                if (!device.wait(Until.hasObject(By.textContains("Entrer le code PIN")), 5_000) &&
                     !device.wait(Until.hasObject(By.text("Journal")), 40_000)) {
                     Log.w(TAG, "ECRAN ABSENT : relance de l'application")
                     device.pressHome()
