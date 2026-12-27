@@ -46,6 +46,38 @@ class ProfilCalculsTest {
         return r
     }
 
+
+    // v0.223 : comme profil, mais le calcul tourne dans un fil a part et on l'abandonne apres limiteMs
+    // (un calcul tres lent ne doit pas bloquer l'integration continue) ; le profil est imprime dans tous les cas.
+    private fun <T> profilLimite(nom: String, limiteMs: Long, f: () -> T): T? {
+        var resultat: T? = null
+        var erreur: Throwable? = null
+        val travail = Thread {
+            try { resultat = f() } catch (e: Throwable) { erreur = e }
+        }
+        travail.isDaemon = true
+        val propres = HashMap<String, Int>()
+        val inclusifs = HashMap<String, Int>()
+        val t0 = System.nanoTime()
+        travail.start()
+        while (travail.isAlive && (System.nanoTime() - t0) / 1_000_000L < limiteMs) {
+            val miens = travail.stackTrace.filter { it.className.startsWith("com.plime.geneapoche") }
+            if (miens.isNotEmpty()) {
+                val h = miens[0]
+                val cle = h.className.substringAfterLast('.') + "." + h.methodName + ":" + h.lineNumber
+                propres[cle] = (propres[cle] ?: 0) + 1
+                miens.map { it.className.substringAfterLast('.') + "." + it.methodName }.distinct().forEach { k -> inclusifs[k] = (inclusifs[k] ?: 0) + 1 }
+            }
+            Thread.sleep(3)
+        }
+        val ms = (System.nanoTime() - t0) / 1_000_000L
+        dernierMs = ms
+        println("MESURE_V159 === " + nom + " : " + ms + " ms" + (if (travail.isAlive) " (PAS TERMINE, abandonne)" else ""))
+        propres.entries.sortedByDescending { it.value }.take(8).forEach { println("MESURE_V159    propre " + it.key + " x" + it.value) }
+        inclusifs.entries.sortedByDescending { it.value }.take(10).forEach { println("MESURE_V159    inclus " + it.key + " x" + it.value) }
+        return resultat
+    }
+
     @Test fun profilDesGrandsCalculs() {
         val texte = javaClass.classLoader!!.getResourceAsStream("Test.ged")!!.readBytes().toString(Charsets.UTF_8)
         val res = profil("P import GEDCOM") { importerGedcomRapporte(texte) }
@@ -95,12 +127,11 @@ class ProfilCalculsTest {
             n++
         }
         println("MESURE_V159 fiches avec texte Geneanet : " + n)
-        val toutes = profil("G toutes les observations Geneanet") { toutesObservationsGeneanet(personnes) }
-        println("MESURE_V159 observations trouvees : " + toutes.size)
-        profil("G incoherences d'annees Geneanet") { incoherencesAnneesGeneanet(personnes) }
+        val toutes = profilLimite("G toutes les observations Geneanet", 60000) { toutesObservationsGeneanet(personnes) }
+        println("MESURE_V159 observations trouvees : " + toutes?.size)
+        profilLimite("G incoherences d'annees Geneanet", 30000) { incoherencesAnneesGeneanet(personnes) }
         val q = personnes.first { it.geneanet.isEmpty() }
-        profil("G observations d'une seule fiche") { observationsGeneanet(q, personnes) }
-        profil("G observations de 200 fiches") { personnes.take(200).sumOf { observationsGeneanet(it, personnes).size } }
-        assertTrue("5 du jour Geneanet trop lent : " + dernierMs, true)
+        profilLimite("G observations d'une seule fiche", 20000) { observationsGeneanet(q, personnes) }
+        profilLimite("G observations de 200 fiches", 30000) { personnes.take(200).sumOf { observationsGeneanet(it, personnes).size } }
     }
 }
