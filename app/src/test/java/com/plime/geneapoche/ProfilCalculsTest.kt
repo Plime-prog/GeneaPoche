@@ -1,12 +1,15 @@
 package com.plime.geneapoche
 
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 // v0.222 : lenteur des calculs. Mesure chaque grand calcul sur 5 000 personnes et echantillonne la pile
 // du fil qui calcule (toutes les 2 ms) pour designer les fonctions qui consomment le temps.
 // Sortie : lignes « MESURE_V159 » (reprises dans le journal de l'integration continue).
 class ProfilCalculsTest {
+    private var dernierMs = 0L
+
     private fun <T> profil(nom: String, f: () -> T): T {
         val cible = Thread.currentThread()
         val propres = HashMap<String, Int>()
@@ -32,6 +35,7 @@ class ProfilCalculsTest {
         val t0 = System.nanoTime()
         val r = f()
         val ms = (System.nanoTime() - t0) / 1_000_000L
+        dernierMs = ms
         fin.set(true)
         echantillonneur.join()
         println("MESURE_V159 === " + nom + " : " + ms + " ms")
@@ -45,6 +49,7 @@ class ProfilCalculsTest {
     @Test fun profilDesGrandsCalculs() {
         val texte = javaClass.classLoader!!.getResourceAsStream("Test.ged")!!.readBytes().toString(Charsets.UTF_8)
         val res = profil("P import GEDCOM") { importerGedcomRapporte(texte) }
+        assertTrue("import GEDCOM trop lent : " + dernierMs + " ms (avant v0.222 : plus de 4 000 ms)", dernierMs < 3500)
         val personnes = res.personnes.toMutableList()
         assertNotNull(personnes)
         val cujus = personnes.first { it.sosa.trim() == "1" }
@@ -62,6 +67,7 @@ class ProfilCalculsTest {
         profil("P recherche avancee") { filtrerPersonnes(personnes, FiltresRecherche(texte = "MARTIN")) }
         profil("P suggestions de recherche") { personnes.sumOf { suggestionsPour(it, personnes).size } }
         profil("P export GEDCOM") { construireGedcom(personnes) }
+        assertTrue("export GEDCOM trop lent : " + dernierMs + " ms (avant v0.222 : plus de 4 000 ms)", dernierMs < 3000)
         val ged = construireGedcom(personnes)
         profil("P reimport GEDCOM") { importerGedcomRapporte(ged) }
     }
