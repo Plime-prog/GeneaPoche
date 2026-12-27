@@ -131,23 +131,17 @@ class MainActivity : ComponentActivity() {
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         registerReceiver(recepteurEcran, android.content.IntentFilter(android.content.Intent.ACTION_SCREEN_OFF))
         setContent {
-            // G3-02 : theme clair/sombre selon le choix memorise, le mode
-            // systeme suit isSystemInDarkTheme().
-            val etatTheme = remember { mutableStateOf(Stockage.lireTheme(this)) }
+            // v0.223 : plus de menu de theme ; l'application suit toujours le mode du systeme.
             // G3-17 : classe de taille de fenetre pour la mise en page
             // adaptative (liste sur deux colonnes en paysage/tablette).
             val classeTaille = androidx.compose.material3.windowsizeclass.calculateWindowSizeClass(this)
-            val sombre = when (etatTheme.value) {
-                "clair" -> false
-                "sombre" -> true
-                else -> androidx.compose.foundation.isSystemInDarkTheme()
-            }
+            val sombre = androidx.compose.foundation.isSystemInDarkTheme()
             MaterialTheme(
                 colorScheme = if (sombre) PaletteGeneaPocheSombre else PaletteGeneaPoche,
                 shapes = FormesGeneaPoche,
                 typography = TypographieGeneaPoche
             ) {
-                AppEcran(this, verrou, etatTheme, classeTaille)
+                AppEcran(this, verrou, classeTaille)
                 // v0.195 : encadre rouge d'alerte par-dessus tout (figeage, arret brutal precedent, erreur signalee).
                 androidx.compose.runtime.LaunchedEffect(Unit) { AlerteErreur.verifierAuDemarrage(this@MainActivity) }
                 AlerteErreurUi()
@@ -190,7 +184,6 @@ class MainActivity : ComponentActivity() {
 fun AppEcran(
     ctx: Context,
     verrou: Verrou,
-    themeChoisi: androidx.compose.runtime.MutableState<String>,
     classeTaille: androidx.compose.material3.windowsizeclass.WindowSizeClass
 ) {
     // G2-07 : l'ETAT de l'application vit dans le modele de vue, qui SURVIT
@@ -249,7 +242,6 @@ fun AppEcran(
     var dialoguePin by modele::dialoguePin
     var dialogueDelai by modele::dialogueDelai
     // G3-02 : dialogue de choix du theme (clair / sombre / systeme).
-    var dialogueTheme by remember { mutableStateOf(false) }
     var occupation by modele::occupation
     val scopeTravail = rememberCoroutineScope()
 
@@ -2555,7 +2547,6 @@ fun AppEcran(
                 picker = { actif -> verrou.pickerOuvert = actif },
                 changerPin = { dialoguePin = true },
                 reglagesVerrouillage = { dialogueDelai = true },
-                reglagesTheme = { dialogueTheme = true },
                 prochainId = { Stockage.prochainId(ctx) },
                 creerSource = { src ->
                     val nid = Stockage.prochainId(ctx)
@@ -2672,9 +2663,6 @@ fun AppEcran(
 
     // G3-02 : choix du theme, memorise : Syst\u00E8me (suit le mode sombre du
     // t\u00E9l\u00E9phone), Clair ou Sombre. Appliqu\u00E9 imm\u00E9diatement.
-    if (dialogueTheme) {
-        DialogueTheme(ctx, onChoisi = { themeChoisi.value = it }, onFermer = { dialogueTheme = false })
-    }
 
     // G1-04 : donnees illisibles -> affichage + restauration depuis la copie .bak
     if (fichiersIllisibles.isNotEmpty() && !avertissementLectureFerme) {
