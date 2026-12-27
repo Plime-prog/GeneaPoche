@@ -32,7 +32,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -125,32 +124,32 @@ fun EcranOutils(
                 val courant = ENTREES_OUTILS.firstOrNull { it.numero == outil } ?: ENTREES_OUTILS.first()
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "Boîte à outils", color = if (accueil) MaterialTheme.colorScheme.onSurface else CouleurVertFonce,
+                        "Boîte à outils", color = if (accueil) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
                         fontWeight = if (accueil) FontWeight.Bold else FontWeight.Normal, fontSize = 13.sp,
                         modifier = Modifier.clickable(enabled = !accueil) { accueil = true }.padding(vertical = 6.dp)
                     )
                     if (!accueil) {
-                        Text("  ›  " + courant.groupe + "  ›  ", fontSize = 13.sp, color = GrisManquant)
+                        Text("  ›  " + courant.groupe + "  ›  ", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(courant.icone + " " + courant.titre, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     }
                 }
                 if (accueil) {
                     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
                         ENTREES_OUTILS.map { it.groupe }.distinct().forEach { g ->
-                            Text(g, fontWeight = FontWeight.Bold, color = CouleurVertFonce, fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
+                            Text(g, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, fontSize = 15.sp, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
                             ENTREES_OUTILS.filter { it.groupe == g }.forEach { e ->
                                 Surface(
                                     Modifier.fillMaxWidth().padding(vertical = 3.dp).clickable { onOutil(e.numero); outilVu = e.numero; accueil = false },
-                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), color = Color(0xFFF1F8E9),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, CouleurBordVert)
+                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                                 ) {
                                     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Text(e.icone, fontSize = 24.sp)
                                         Column(Modifier.weight(1f).padding(start = 12.dp)) {
                                             Text(e.titre, fontWeight = FontWeight.Bold)
-                                            Text(e.aide, fontSize = 12.sp, color = GrisManquant)
+                                            Text(e.aide, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
-                                        Text("›", fontSize = 20.sp, color = CouleurVertFonce)
+                                        Text("›", fontSize = 20.sp, color = MaterialTheme.colorScheme.primary)
                                     }
                                 }
                             }

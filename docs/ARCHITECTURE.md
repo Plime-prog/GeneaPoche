@@ -1,6 +1,6 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 27 décembre 2026 (v0.219). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 27 décembre 2026 (v0.220). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
@@ -55,6 +55,10 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.220
+
+- `Theme.kt` : corps 15 sp, petit texte 13 sp. `MenuIcones.kt` et `Outils.kt` : couleurs du thème (mode sombre), fil d'Ariane 13 sp. `EsthetiqueTest` interdit les couleurs brutes dans ces deux fichiers.
 
 ## Ajouts v0.219
 

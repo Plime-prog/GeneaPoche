@@ -1,5 +1,15 @@
 # Historique des versions
 
+## v0.220 — Tendances de décembre 2026 : lisibilité et thème
+
+Retenu parmi les tendances relevées (textes plus grands et plus lisibles, palette sobre à un accent, mode sombre dès la conception, accessibilité, esprit Material 3 Expressive) ; écartés : effets de verre translucide, IA générative, interactions vocales (hors sujet pour une application hors ligne).
+
+- **Texte** : corps de texte 15 sp (au lieu de 14) et petit texte 13 sp (au lieu de 12) dans la typographie de l'application.
+- **Tuiles des menus** (Journal, Arbre, Boîte à outils) : couleurs prises dans le thème (elles suivent donc le mode sombre), icône 22 sp, libellé 12 sp, hauteur minimale 56 dp.
+- **Fil d'Ariane** : 13 sp, couleur d'accent du thème, texte secondaire plus contrasté.
+- **Garde-fou** : le test de charte interdit les couleurs brutes dans ces deux fichiers.
+- **Reste à faire** : même conversion vers les couleurs du thème pour les autres écrans (Journal, Sources, Tableau…), marges et icônes.
+
 ## v0.219 — Première étape de l'uniformité visuelle
 
 - **Coins** : deux rayons seulement (8 dp pour les petits éléments, 12 dp pour les cartes, tuiles et bandeaux) ; les thèmes Material suivent (8 / 8 / 12 / 16 / 24 dp).
