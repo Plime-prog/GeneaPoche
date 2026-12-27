@@ -63,11 +63,27 @@ class MemoObsGn {
     val lies = HashMap<Pair<CitationGn, Long>, List<Personne>>()
     val phrases = HashMap<String, List<Pair<String, String>>>()
     var index: List<EntreeNomGn>? = null
+    var avecGn: List<Personne>? = null
+    // v0.223 : effectifs d'identites (nom + prenoms [+ annee]) dans l'index : remplace un parcours de toute la base par personne.
+    val effectifsIdentite: HashMap<String, Int> by lazy(LazyThreadSafetyMode.NONE) { HashMap() }
+    val effectifsAnnee: HashMap<String, Int> by lazy(LazyThreadSafetyMode.NONE) { HashMap() }
+    var effectifsPrets = false
     // v0.223 : par bloc Geneanet (id de la fiche, rang) : fiches pouvant etre designees par ses citations, et mots de son texte.
     val pertinences = HashMap<Pair<Long, Int>, PertinenceGn>()
 }
 
 class PertinenceGn(val ids: Set<Long>, val mots: Set<String>)
+
+private fun effectifs(memo: MemoObsGn, index: List<EntreeNomGn>) {
+    if (memo.effectifsPrets) return
+    for (q in index) {
+        val k = q.nomCle + "|" + q.prenoms.joinToString(" ")
+        memo.effectifsIdentite[k] = (memo.effectifsIdentite[k] ?: 0) + 1
+        val ka = k + "|" + q.annee
+        memo.effectifsAnnee[ka] = (memo.effectifsAnnee[ka] ?: 0) + 1
+    }
+    memo.effectifsPrets = true
+}
 
 fun observationsGeneanet(p: Personne, personnes: List<Personne>, memo: MemoObsGn? = null): List<Observation> {
     val groupes = LinkedHashMap<String, ObsGn>()
@@ -81,12 +97,20 @@ fun observationsGeneanet(p: Personne, personnes: List<Personne>, memo: MemoObsGn
     val homonymes = lazy {
         val n = nn(p.nom).split(' ').filter { it.isNotEmpty() }; val pr = nn(p.prenoms).split(' ').filter { it.isNotEmpty() }
         val an = anneeDe(p.dateNaissance)
-        index.value.any { q -> q.p.id != p.id && q.nomMots == n && q.prenoms == pr && q.annee == an }
+        if (memo != null) {
+            effectifs(memo, index.value)
+            val soi = if (pr.isNotEmpty() && n.isNotEmpty()) 1 else 0
+            (memo.effectifsAnnee[n.joinToString(" ") + "|" + pr.joinToString(" ") + "|" + an] ?: 0) - soi > 0
+        } else index.value.any { q -> q.p.id != p.id && q.nomMots == n && q.prenoms == pr && q.annee == an }
     }
     // Identite (nom + prenoms) sans autre fiche portant les memes : suffit quand la naissance est inconnue.
     val identiteUnique = lazy {
         val n = nn(p.nom).split(' ').filter { it.isNotEmpty() }; val pr = nn(p.prenoms).split(' ').filter { it.isNotEmpty() }
-        index.value.none { q -> q.p.id != p.id && q.nomMots == n && q.prenoms == pr }
+        if (memo != null) {
+            effectifs(memo, index.value)
+            val soi = if (pr.isNotEmpty() && n.isNotEmpty()) 1 else 0
+            (memo.effectifsIdentite[n.joinToString(" ") + "|" + pr.joinToString(" ")] ?: 0) - soi <= 0
+        } else index.value.none { q -> q.p.id != p.id && q.nomMots == n && q.prenoms == pr }
     }
     // v0.201 : la personne porte deja son propre lien Geneanet dans la base : les observations
     // tirees des blocs des AUTRES fiches ne sont plus affichees (elle a ses propres informations).
@@ -95,7 +119,8 @@ fun observationsGeneanet(p: Personne, personnes: List<Personne>, memo: MemoObsGn
     fun identite(c: CitationGn) = c.nom + (c.annee?.let { " (" + (if (c.naissanceApprox) "vers " else "") + it + ")" } ?: "")
     // v0.223 : mots du nom de la personne examinee (pour ecarter vite les blocs qui ne la concernent pas).
     val motsNomP = lazy { normaliserGn(p.nom).trim().split(' ').filter { it.isNotEmpty() } }
-    for (o in personnes) {
+    val sourcesGn = if (memo != null) (memo.avecGn ?: personnes.filter { it.geneanet.isNotEmpty() }.also { memo.avecGn = it }) else personnes
+    for (o in sourcesGn) {
         if (o.geneanet.isEmpty()) continue
         for ((i, e) in o.geneanet.withIndex()) {
             if (e.texte.isBlank()) continue
