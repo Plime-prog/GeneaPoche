@@ -580,6 +580,7 @@ fun AppEcran(
     val enregistrementsEnCours = remember { java.util.concurrent.atomic.AtomicInteger(0) }
 
     fun enregistrer(recalculNumerotation: Boolean = true, personnesTouchees: Set<Long>? = null): Boolean {
+        VersionDonnees.bump()
         val surFilPrincipal = android.os.Looper.myLooper() == android.os.Looper.getMainLooper()
         if (!surFilPrincipal || personnes.size <= SEUIL_ENREGISTREMENT_DIFFERE) {
             return enregistrerDirect(recalculNumerotation, personnesTouchees)
@@ -594,6 +595,7 @@ fun AppEcran(
             } finally {
                 withContext(Dispatchers.Main) {
                     if (enregistrementsEnCours.decrementAndGet() <= 0) modele.blocage = false
+                    VersionDonnees.bump()
                 }
             }
         }
