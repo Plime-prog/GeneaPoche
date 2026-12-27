@@ -19,6 +19,7 @@ Périmètre : France uniquement, actes N/B/M/D/S.
 - **Fiches par événements** : N/B/M/D/S regroupés dans l'ordre généalogique NBMDS, éditable par appui long via la saisie d'acte pré-remplie depuis la fiche.
 - **Saisie d'acte** : témoins, coche « Signe » derrière chaque personne citée, prêtre, officier d'état civil, transcription, conjoint survivant ou décédé persisté sur les actes D/S, enfant déclarant sur un décès ; actes enrichis (déclaration, légitimité, contrat de mariage, cérémonie, cimetière…).
 - **Numérotation automatique** : Sosa-Stradonitz et d'Aboville, rien ne se saisit.
+- **v0.223** : « 5 du jour » Geneanet beaucoup plus rapides (index inverse, mémos), menu du thème supprimé (l'application suit le système).
 - **v0.222** : correction de la lenteur des calculs (export et import GEDCOM environ 5 fois plus rapides, listes de l'écran Personnes mémorisées, diagnostic de démarrage hors du fil principal).
 - **v0.221** : suite de l'uniformité visuelle (titres, boutons texte, fonds et contours aux couleurs du thème, lisibles en mode sombre).
 - **v0.220** : tendances de décembre 2026 (texte plus lisible, tuiles et fil d'Ariane aux couleurs du thème, mode sombre).
@@ -132,7 +133,7 @@ Détails dans [SECURITY.md](SECURITY.md) et [PRIVACY.md](PRIVACY.md) (politique 
 
 ## Installation
 
-**Téléchargement direct de la dernière version (v0.222)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.222-release.apk` (signé) ou `GeneaPoche-v0.222-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
+**Téléchargement direct de la dernière version (v0.223)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.223-release.apk` (signé) ou `GeneaPoche-v0.223-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
 
 Sinon, depuis les sources :
 

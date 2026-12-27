@@ -1,5 +1,13 @@
 # Historique des versions
 
+## v0.223 — « 5 du jour » Geneanet rapides, menu du thème supprimé
+
+- **Observations Geneanet (« 5 du jour », Synthèse)** : sur une base de 5 000 personnes dont 400 fiches portent un texte Geneanet, le calcul dépassait **60 secondes** (abandonné) sur un ordinateur ; il prend maintenant **environ 1,8 s** (même résultat : mêmes 311 observations). Causes corrigées : la mémoire des analyses de texte ne gardait que 64 blocs (tout était refait, et les mémos du calcul global ne servaient jamais) ; les expressions régulières des noms approchants étaient recompilées à chaque comparaison ; chaque personne reparcourait tous les blocs Geneanet de la base. Désormais : mémoire de 4 000 blocs, noms normalisés mémorisés, candidats regroupés par prénom, effectifs d'homonymes calculés une fois, et **index inverse** (chaque bloc désigne une fois les fiches qu'il concerne).
+- **Bouton « Autres »** : il ne relance plus le calcul complet, il choisit seulement une autre ligne dans la liste déjà calculée.
+- **Thème** : le menu « Thème : clair, sombre ou système » est supprimé ; l'application suit toujours le réglage du système (plus de mode clair imposé).
+- **Mesures** (`ProfilCalculsTest`) : le test échoue si ce calcul dépasse 6 s.
+- **Reste à faire** : liste remise en ordre de priorité (voir `docs/RESTE-A-FAIRE.md`).
+
 ## v0.222 — Correction de la lenteur des calculs
 
 Mesures sur 5 000 personnes (ordinateur de l'intégration continue, avant → après) : export GEDCOM 5,9 s → 0,8 s ; import GEDCOM 4,7 s → 1,1 s ; réimport 3,9 s → 1,0 s ; statistiques 0,3 s (citations indexées). Sur téléphone, les durées sont plusieurs fois supérieures mais les gains sont du même ordre.

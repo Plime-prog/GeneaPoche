@@ -1,6 +1,6 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 27 décembre 2026 (v0.222). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 27 décembre 2026 (v0.223). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
@@ -55,6 +55,10 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.223
+
+- `GeneanetObservations.kt` : `MemoObsGn` (index, effectifs d'identités, pertinences par bloc, index inverse `preparerInverse`), `GeneanetRelations.kt` : `parPrenomGn`, mémos de `phonNom` et de compatibilité des noms, mémoire de 4 000 blocs. `Journal.kt` : la liste complète des observations n'est recalculée que si les données changent. Menu du thème supprimé (`DialogueTheme`, `Stockage.lireTheme` retirés) : le thème suit le système.
 
 ## Ajouts v0.222
 

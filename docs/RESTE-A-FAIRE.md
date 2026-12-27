@@ -1,4 +1,4 @@
-# Reste à faire — état au 27 décembre 2026 (v0.222 : correction de la lenteur des calculs)
+# Reste à faire — état au 27 décembre 2026 (v0.223 : « 5 du jour » Geneanet rapides, thème = système)
 
 *Récapitulatif honnête : ce qui est fait, ce qui reste, ce qui n'est pas vérifié. Mis à jour à chaque version. Révision complète du 10 décembre 2026 (code, CHANGELOG, documents, dépôt comparés un à un).*
 
@@ -25,15 +25,16 @@ Tout le reste (performances, gels de la v0.160 à la v0.174) reste **vérifié p
 ## 1 bis. Idées à venir (liste du propriétaire)
 
 - ~~« En même temps »~~ : fait en v0.212 (Outils > En même temps, période et schéma relié).
-- **Liste priorisée (v0.222)** — 1 = le plus urgent :
-  0. **Vérifier sur le téléphone que la lenteur est réglée (v0.222)** ; tant que ce n'est pas confirmé, aucune nouvelle évolution. Si un écran reste lent, indiquer lequel et l'action (ouvrir, saisir, enregistrer, exporter…).
-  1. Suite de la révision de l'esthétique (coins, textes et gris faits en v0.219 ; lisibilité, tuiles et fil d'Ariane au thème en v0.220 ; titres, fonds neutres et contours au thème en v0.221 ; restent les couleurs métier (avertissements, types d'acte, priorités, géographie) à vérifier en mode sombre, marges, icônes, fil d'Ariane partout ; uniformité des icônes, couleurs, polices, tailles, blocs, contours ; fil d'Ariane), écran par écran, selon la règle du skill.
-  2. Comparateur GEDCOM avant import (nouvelles personnes, reconnues, modifications, unions, sources, conflits ; validation ensuite) : protège la base.
-  3. Opération nettoyage (doublons, lieux, dates, orphelins), avec aperçu avant toute modification.
-  4. Boucle Heredis avec calendrier julien (cas réel jamais essayé).
-  5. Implexe et consanguinité (analyse de la base).
-  6. Étape Skill puis Assistant IA.
-  7. Outils supplémentaires de la Boîte à outils : archives, paléographie, anciens métiers, militaires, histoire locale, cartographie, conversion d'anciennes unités, aide aux abréviations d'actes, aide aux termes anciens, calcul de distances historiques, outils pour les actes notariaux.
+- **Liste priorisée (v0.223)** — 1 = le plus urgent :
+  1. **Vérifier sur le téléphone que la lenteur est réglée (v0.222 et v0.223)** : ouvrir la Synthèse, « 5 du jour » et « Autres », la liste Personnes, un export GEDCOM. Si un écran reste lent, indiquer lequel et l'action.
+  2. **Comparateur GEDCOM avant import** (nouvelles personnes, reconnues, modifications, unions, sources, conflits ; validation ensuite) : protège la base.
+  3. **Opération nettoyage** (doublons, lieux, dates, orphelins), avec aperçu avant toute modification.
+  4. **Boucle Heredis avec calendrier julien** (cas réel jamais essayé ; il faut un fichier Heredis réel).
+  5. **Vérifier le format de lieu Heredis** (v0.218 : code INSEE dans la colonne « Code postal », non vérifié sur un vrai Heredis).
+  6. Implexe et consanguinité (analyse de la base).
+  7. Révision de l'esthétique : marges, icônes, couleurs métier (le mode sombre n'est plus un objectif : thème = système).
+  8. Étape Skill puis Assistant IA.
+  9. Outils supplémentaires de la Boîte à outils : archives, paléographie, anciens métiers, militaires, histoire locale, cartographie, conversion d'anciennes unités, aide aux abréviations d'actes, aide aux termes anciens, calcul de distances historiques, outils pour les actes notariaux.
 
 ## 2. À faire par vous (personne d'autre ne peut le faire)
 
