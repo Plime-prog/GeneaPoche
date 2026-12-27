@@ -73,8 +73,8 @@ class ProfilCalculsTest {
         val ms = (System.nanoTime() - t0) / 1_000_000L
         dernierMs = ms
         println("MESURE_V159 === " + nom + " : " + ms + " ms" + (if (travail.isAlive) " (PAS TERMINE, abandonne)" else ""))
-        propres.entries.sortedByDescending { it.value }.take(8).forEach { println("MESURE_V159    propre " + it.key + " x" + it.value) }
-        inclusifs.entries.sortedByDescending { it.value }.take(10).forEach { println("MESURE_V159    inclus " + it.key + " x" + it.value) }
+        propres.entries.sortedByDescending { it.value }.take(8).forEach { println("MESURE_V159 [" + nom.take(14) + "] propre " + it.key + " x" + it.value) }
+        inclusifs.entries.sortedByDescending { it.value }.take(12).forEach { println("MESURE_V159 [" + nom.take(14) + "] inclus " + it.key + " x" + it.value) }
         return resultat
     }
 
@@ -132,6 +132,6 @@ class ProfilCalculsTest {
         profilLimite("G incoherences d'annees Geneanet", 30000) { incoherencesAnneesGeneanet(personnes) }
         val q = personnes.first { it.geneanet.isEmpty() }
         profilLimite("G observations d'une seule fiche", 20000) { observationsGeneanet(q, personnes) }
-        profilLimite("G observations de 200 fiches", 30000) { personnes.take(200).sumOf { observationsGeneanet(it, personnes).size } }
+        profilLimite("G observations de 20 fiches", 20000) { personnes.take(20).sumOf { observationsGeneanet(it, personnes).size } }
     }
 }

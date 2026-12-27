@@ -145,9 +145,9 @@ Sinon, depuis les sources :
 
 ## Développement
 
-- Android Kotlin + Jetpack Compose, Material 3 (thème clair/sombre, palette verte).
+- Android Kotlin + Jetpack Compose, Material 3 (palette verte ; clair ou sombre selon le réglage du système).
 - AGP 9.5.3, Kotlin 2.5.0, compileSdk 37.1, targetSdk 36, JDK 17, BOM Compose 2026.11.01.
-- CI GitHub Actions : lint, tests unitaires JVM (692), APK debug et release signé à chaque push.
+- CI GitHub Actions : lint, tests unitaires JVM (693), APK debug et release signé à chaque push.
 - Banc d'essai émulateur : [docs/BANC-EMULATEUR.md](docs/BANC-EMULATEUR.md).
 - Reste à faire et limites connues : [docs/RESTE-A-FAIRE.md](docs/RESTE-A-FAIRE.md).
 - Contribuer : voir [CONTRIBUTING.md](CONTRIBUTING.md). Historique détaillé des versions : [CHANGELOG.md](CHANGELOG.md).
