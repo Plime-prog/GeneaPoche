@@ -59,7 +59,12 @@ private val TresTard: LocalDate = LocalDate.of(9999, 12, 31)
 
 private fun annee(a: Int): Boolean = a in 100..9990
 
-fun intervalleDe(s: String): Intervalle? {
+// v0.222 : memoise (memes dates relues des milliers de fois par les controles de coherence).
+private val memoIntervalle = MemoTexte<Intervalle>(max = 50000)
+
+fun intervalleDe(s: String): Intervalle? = memoIntervalle.lire(s.trim()) { intervalleDeCalcul(it) }
+
+private fun intervalleDeCalcul(s: String): Intervalle? {
     val t = s.trim()
     if (t.isEmpty()) return null
     val bas = sansAccents(t).lowercase()

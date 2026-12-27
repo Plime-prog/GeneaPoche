@@ -227,8 +227,10 @@ fun construireGedcom(
         sources.filter { utilisees.contains(it.id) }
     }
     val sourcesParId = sourcesExportees.associateBy { it.id }
+    // v0.222 : citations regroupees par personne une seule fois (avant : tout le carnet reparcouru a chaque appel).
+    val citationsParPersonne = citationsExportees.filter { sourcesParId.containsKey(it.sourceId) }.groupBy { it.personneId }
     fun citsPour(pid: Long, cible: String): List<Citation> =
-        citationsExportees.filter { it.personneId == pid && it.cible == cible && sourcesParId.containsKey(it.sourceId) }
+        citationsParPersonne[pid]?.filter { it.cible == cible } ?: emptyList()
     fun cleCouple(a: Long, b: Long): Pair<Long, Long> = if (a < b) a to b else b to a
     fun xrefIndi(id: Long): String = "@I" + id.toString() + "@"
     fun xrefFam(c: Pair<Long, Long>): String = "@F" + c.first.toString() + "_" + c.second.toString() + "@"
@@ -254,13 +256,13 @@ fun construireGedcom(
     }
     personnes.forEach { p ->
         p.tousConjoints().forEach { co ->
-            if (personnes.any { it.id == co }) {
+            if (parId.containsKey(co)) {
                 val liste = familles.getOrPut(cleCouple(p.id, co)) { mutableListOf() }
                 p.enfants.forEach { e -> if (enfantDeCeCouple(p, co, e) && !liste.contains(e)) liste.add(e) }
             }
         }
         if (p.pere != 0L && p.mere != 0L &&
-            personnes.any { it.id == p.pere } && personnes.any { it.id == p.mere }
+            parId.containsKey(p.pere) && parId.containsKey(p.mere)
         ) {
             val liste = familles.getOrPut(cleCouple(p.pere, p.mere)) { mutableListOf() }
             if (!liste.contains(p.id)) liste.add(p.id)
@@ -439,8 +441,8 @@ fun construireGedcom(
 
     familles.forEach { (cle, enfants) ->
         lignes.add("0 " + xrefFam(cle) + " FAM")
-        val a = personnes.firstOrNull { it.id == cle.first }
-        val b = personnes.firstOrNull { it.id == cle.second }
+        val a = parId[cle.first]
+        val b = parId[cle.second]
         if (a != null && a.sexe == "F") {
             lignes.add("1 WIFE " + xrefIndi(cle.first))
             lignes.add("1 HUSB " + xrefIndi(cle.second))
@@ -473,7 +475,7 @@ fun construireGedcom(
             lignes.add(if (uCouple.fin == "divorce") "1 DIV" else "1 ANUL")
             dateGedcom(uCouple.dateFin).takeIf { uCouple.dateFin.isNotBlank() }?.let { lignes.add("2 DATE " + it) }
         }
-        enfants.forEach { e -> if (personnes.any { it.id == e }) lignes.add("1 CHIL " + xrefIndi(e)) }
+        enfants.forEach { e -> if (parId.containsKey(e)) lignes.add("1 CHIL " + xrefIndi(e)) }
     }
 
     // v0.90 : enregistrements SOUR puis REPO.
@@ -1017,6 +1019,8 @@ fun importerGedcomRapporte(texte: String): ResultatImport {
     }
 
     fun idDe(x: String): Long = ids[x] ?: 0L
+    // v0.222 : index des fiches importees (avant, une recherche lineaire par lien : O(n au carre)).
+    val personneParIdImport = personnes.associateBy { it.id }
 
     // v0.98 : remappage des ids GeneaPoche exportes (@I<ancien>@ -> nouvel id)
     // pour les temoins et signataires ; lecture des etats et des coches.
@@ -1032,7 +1036,7 @@ fun importerGedcomRapporte(texte: String): ResultatImport {
         }.distinct()
     indivs.forEach { (x, ind) ->
         val pid = ids[x] ?: return@forEach
-        val pc = personnes.firstOrNull { it.id == pid } ?: return@forEach
+        val pc = personneParIdImport[pid] ?: return@forEach
         // v0.151 : fiches liees du bloc Observations (ids remappes).
         pc.naissanceCalculeeFiche = anciensIds[ind.gpNcf] ?: 0L
         pc.creeDepuisFiche = anciensIds[ind.gpCrf] ?: 0L
@@ -1071,8 +1075,8 @@ fun importerGedcomRapporte(texte: String): ResultatImport {
     famsMap.values.forEach { fam ->
         val h = idDe(fam.husb)
         val w = idDe(fam.wife)
-        val ph = personnes.firstOrNull { it.id == h }
-        val pw = personnes.firstOrNull { it.id == w }
+        val ph = personneParIdImport[h]
+        val pw = personneParIdImport[w]
         if (ph != null && pw != null) {
             if (ph.conjoint == 0L) ph.conjoint = w else if (!ph.conjointsSupp.contains(w) && ph.conjoint != w) ph.conjointsSupp.add(w)
             if (pw.conjoint == 0L) pw.conjoint = h else if (!pw.conjointsSupp.contains(h) && pw.conjoint != h) pw.conjointsSupp.add(h)
@@ -1112,7 +1116,7 @@ fun importerGedcomRapporte(texte: String): ResultatImport {
         }
         fam.chil.forEach { xc ->
             val c = idDe(xc)
-            val pc = personnes.firstOrNull { it.id == c } ?: return@forEach
+            val pc = personneParIdImport[c] ?: return@forEach
             if (ph != null && pc.pere == 0L) pc.pere = ph.id
             if (pw != null && pc.mere == 0L) pc.mere = pw.id
             if (ph != null && !ph.enfants.contains(pc.id)) ph.enfants.add(pc.id)
