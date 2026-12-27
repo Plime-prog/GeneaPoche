@@ -10,7 +10,12 @@ private val RX_FIN_PHRASE_GN = Regex("(?<=[.;])\\s+")
 private val RX_ANNEE_GN = Regex("\\b(1[0-9]{3}|20[0-2][0-9])\\b")
 private val RX_DATE_GN = Regex("\\b\\d{1,2}[/.]\\d{1,2}[/.](1[0-9]{3}|20[0-2][0-9])\\b")
 
-private fun normaliserGn(s: String): String {
+private val memoNormGn = MemoTexte<String>(max = 100000)
+
+// v0.223 : memorise (memes noms et phrases normalises des millions de fois).
+private fun normaliserGn(s: String): String = memoNormGn.lire(s) { normaliserGnCalcul(it) }!!
+
+private fun normaliserGnCalcul(s: String): String {
     val sb = StringBuilder(" ")
     for (c in sansAccents(s).lowercase()) sb.append(if (c.isLetterOrDigit()) c else ' ')
     return sb.append(' ').toString().replace(RX_ESPACES_MULTI_GN, " ")
@@ -57,6 +62,7 @@ class MemoObsGn {
     val candidats = HashMap<CitationGn, List<Personne>>()
     val lies = HashMap<Pair<CitationGn, Long>, List<Personne>>()
     val phrases = HashMap<String, List<Pair<String, String>>>()
+    var index: List<EntreeNomGn>? = null
     // v0.223 : par bloc Geneanet (id de la fiche, rang) : fiches pouvant etre designees par ses citations, et mots de son texte.
     val pertinences = HashMap<Pair<Long, Int>, PertinenceGn>()
 }
@@ -70,7 +76,7 @@ fun observationsGeneanet(p: Personne, personnes: List<Personne>, memo: MemoObsGn
     }
     val anneesFiche = lazy { anneesDeLaFiche(p) }
     // Les homonymes (meme prenom + meme nom) rendent la citation incertaine : on le dit.
-    val index = lazy { indexNomsGnMemo(personnes) }
+    val index = lazy { if (memo != null) (memo.index ?: indexNomsGnMemo(personnes).also { memo.index = it }) else indexNomsGnMemo(personnes) }
     // v0.200 : homonyme = MEME nom, MEMES prenoms et MEME annee de naissance (ou deux fiches sans annee).
     val homonymes = lazy {
         val n = nn(p.nom).split(' ').filter { it.isNotEmpty() }; val pr = nn(p.prenoms).split(' ').filter { it.isNotEmpty() }
@@ -244,7 +250,7 @@ fun incoherencesAnneesGeneanet(personnes: List<Personne>): List<Pair<Long, Strin
             if (c.annee == null && c.anneeDeces == null) continue
             val mots = nn(c.nom).split(' ').toSet()
             val premier = nn(c.nom).substringBefore(' ')
-            val tous = index.filter { x -> x.prenom == premier && nomsCompatibles(x.nomMots, mots) && x.prenoms.all { it in mots } }
+            val tous = parPrenomGn(index).getOrElse(premier) { emptyList() }.filter { x -> nomsCompatibles(x.nomMots, mots) && x.prenoms.all { it in mots } }
             if (tous.size != 1) continue
             val q = tous[0].p
             val nq = anneeDe(q.dateNaissance); val dq = anneeDe(q.dateDeces)

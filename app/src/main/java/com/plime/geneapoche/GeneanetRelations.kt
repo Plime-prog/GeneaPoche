@@ -246,7 +246,21 @@ internal fun motDansNom(m: String, mots: Collection<String>): Boolean = m in mot
 internal fun nn(s: String): String = sansAccents(s).lowercase().replace(RX_NON_ALNUM_GN, " ").trim()
 
 // Noms normalises de toute la base, calcules UNE FOIS par appel (et non par citation).
-class EntreeNomGn(val p: Personne, val prenom: String, val nomMots: List<String>, val prenoms: List<String> = listOf(prenom), val annee: Int? = null)
+class EntreeNomGn(val p: Personne, val prenom: String, val nomMots: List<String>, val prenoms: List<String> = listOf(prenom), val annee: Int? = null) {
+    // v0.223 : cle du nom (memos de comparaison).
+    val nomCle: String by lazy(LazyThreadSafetyMode.NONE) { nomMots.joinToString(" ") }
+}
+
+// v0.223 : index regroupe par premier prenom (avant : toute la base parcourue pour chaque citation) ; recalcule si l'index change.
+private var groupesIndex: List<EntreeNomGn>? = null
+private var groupesPrenom: Map<String, List<EntreeNomGn>> = emptyMap()
+
+internal fun parPrenomGn(index: List<EntreeNomGn>): Map<String, List<EntreeNomGn>> = synchronized(CACHE_CITATIONS) {
+    if (groupesIndex !== index) { groupesPrenom = index.groupBy { it.prenom }; groupesIndex = index }
+    groupesPrenom
+}
+
+private val memoNomsCompatibles = MemoTexte<Boolean>(max = 200000)
 
 fun indexNomsGn(personnes: List<Personne>): List<EntreeNomGn> = personnes.mapNotNull { q ->
     val pr = nn(q.prenoms).substringBefore(' ')
@@ -276,9 +290,10 @@ fun indexNomsGnMemo(personnes: List<Personne>): List<EntreeNomGn> = synchronized
 fun candidatsGn(c: CitationGn, personnes: List<Personne>, index: List<EntreeNomGn>? = null): List<Personne> {
     val mots = nn(c.nom).split(' ').toSet()
     val premier = nn(c.nom).substringBefore(' ')
-    val tous = (index ?: indexNomsGn(personnes)).filter { e ->
+    val motsCle = mots.sorted().joinToString(" ")
+    val tous = parPrenomGn(index ?: indexNomsGn(personnes)).getOrElse(premier) { emptyList() }.filter { e ->
         // v0.200 : identification = nom + TOUS les prenoms (ou, a defaut, la meme annee de naissance).
-        e.prenom == premier && nomsCompatibles(e.nomMots, mots) &&
+        e.prenom == premier && (memoNomsCompatibles.lire(e.nomCle + "|" + motsCle) { nomsCompatibles(e.nomMots, mots) } == true) &&
             (e.prenoms.all { it in mots } || (c.annee != null && e.annee != null && c.annee == e.annee)) &&
             !(c.sexe != "" && e.p.sexe != "" && c.sexe != e.p.sexe)
     }.map { it.p }
