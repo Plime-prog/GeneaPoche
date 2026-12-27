@@ -11,9 +11,9 @@ class ProfilCalculsTest {
         val cible = Thread.currentThread()
         val propres = HashMap<String, Int>()
         val inclusifs = HashMap<String, Int>()
-        @Volatile var fin = false
+        val fin = java.util.concurrent.atomic.AtomicBoolean(false)
         val echantillonneur = Thread {
-            while (!fin) {
+            while (!fin.get()) {
                 val pile = cible.stackTrace
                 val miens = pile.filter { it.className.startsWith("com.plime.geneapoche") }
                 if (miens.isNotEmpty()) {
@@ -32,7 +32,7 @@ class ProfilCalculsTest {
         val t0 = System.nanoTime()
         val r = f()
         val ms = (System.nanoTime() - t0) / 1_000_000L
-        fin = true
+        fin.set(true)
         echantillonneur.join()
         println("MESURE_V159 === " + nom + " : " + ms + " ms")
         if (ms >= 150) {

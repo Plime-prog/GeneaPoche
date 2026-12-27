@@ -2405,9 +2405,15 @@ fun AppEcran(
             // v0.152 : plus d'ouverture automatique du de cujus (cold start = Journal).
             // GeneaPoche 12 : diagnostic de l'arbre annonce a l'ouverture de
             // l'application (anomalies + doublons + branches isolees).
-            val nbDiag = anomaliesDeLArbre(personnes, anomaliesIgnorees).size +
-                doublonsPotentiels(personnes, doublonsGardes).size +
-                personnesIsolees(personnes).size
+            // v0.222 : calcul HORS du fil principal (il figeait l'ecran plusieurs secondes au demarrage
+            // sur une grosse base). Une erreur de concurrence (fiche modifiee pendant le calcul) = pas d'annonce.
+            val nbDiag = try {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    anomaliesDeLArbre(personnes, anomaliesIgnorees).size +
+                        doublonsPotentiels(personnes, doublonsGardes).size +
+                        personnesIsolees(personnes).size
+                }
+            } catch (e: Exception) { 0 }
             if (nbDiag > 0) {
                 message = "Diagnostic de l'arbre : " + nbDiag.toString() +
                     " point(s) \u00E0 examiner (onglet Journal)."
@@ -2425,7 +2431,9 @@ fun AppEcran(
             }
             // G\u00E9n\u00E9aPoche 12 (12.3) : alertes locales - anniversaires du jour
             // (naissance, mariage, d\u00E9c\u00E8s un jour comme aujourd'hui).
-            val nbAnniv = alertesDuJour(personnes).size
+            val nbAnniv = try {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { alertesDuJour(personnes).size }
+            } catch (e: Exception) { 0 }
             if (nbAnniv > 0) {
                 val alerteJour = "Ce jour : " + nbAnniv.toString() +
                     " \u00E9v\u00E9nement(s) d'anc\u00EAtre(s) (onglet Journal)."
