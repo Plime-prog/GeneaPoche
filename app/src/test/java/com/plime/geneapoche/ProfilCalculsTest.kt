@@ -129,6 +129,11 @@ class ProfilCalculsTest {
         println("MESURE_V159 fiches avec texte Geneanet : " + n)
         val toutes = profilLimite("G toutes les observations Geneanet", 60000) { toutesObservationsGeneanet(personnes) }
         println("MESURE_V159 observations trouvees : " + toutes?.size)
+        val t1 = System.nanoTime()
+        val encore = toutesObservationsGeneanet(personnes)
+        val msPur = (System.nanoTime() - t1) / 1_000_000L
+        println("MESURE_V159 G toutes les observations Geneanet SANS echantillonnage : " + msPur + " ms (" + encore.size + " observations)")
+        assertTrue("5 du jour Geneanet trop lent : " + msPur + " ms", msPur < 6000)
         profilLimite("G incoherences d'annees Geneanet", 30000) { incoherencesAnneesGeneanet(personnes) }
         val q = personnes.first { it.geneanet.isEmpty() }
         profilLimite("G observations d'une seule fiche", 20000) { observationsGeneanet(q, personnes) }
