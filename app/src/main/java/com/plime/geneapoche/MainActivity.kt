@@ -2643,7 +2643,7 @@ fun AppEcran(
                 ) {
                     CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                     Spacer(Modifier.width(8.dp))
-                    Text(occupation, style = MaterialTheme.typography.labelSmall, color = CouleurVertFonce)
+                    Text(occupation, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                 }
             }
         }

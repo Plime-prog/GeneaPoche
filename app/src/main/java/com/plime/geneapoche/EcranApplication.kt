@@ -884,7 +884,7 @@ fun EcranApplication(
                                                 .clickable { gensRepliees = if (entree.g in gensRepliees) gensRepliees - entree.g else gensRepliees + entree.g }
                                                 .padding(horizontal = 12.dp, vertical = 8.dp),
                                             fontWeight = FontWeight.Bold,
-                                            color = CouleurVertFonce,
+                                            color = MaterialTheme.colorScheme.primary,
                                             style = MaterialTheme.typography.titleSmall
                                         )
                                     }
@@ -896,7 +896,7 @@ fun EcranApplication(
                                                 .background(MaterialTheme.colorScheme.surfaceVariant)
                                                 .padding(horizontal = 12.dp, vertical = 4.dp),
                                             fontWeight = FontWeight.Bold,
-                                            color = CouleurVertFonce,
+                                            color = MaterialTheme.colorScheme.primary,
                                             style = MaterialTheme.typography.titleSmall
                                         )
                                     }
@@ -1774,7 +1774,7 @@ fun EcranApplication(
                                 Text(
                                     "Sauvegardes automatiques ACTIV\u00C9ES : une copie .gpbak est cr\u00E9\u00E9e dans le dossier choisi apr\u00E8s " + seuilSauvegarde.toString() + " modifications.",
                                     fontWeight = FontWeight.Bold,
-                                    color = CouleurVertFonce
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                                 Spacer(Modifier.height(8.dp))
                                 OutlinedTextField(
@@ -2092,7 +2092,7 @@ fun CartePersonne(p: Personne, onOuvrir: () -> Unit, onSupprimer: () -> Unit, re
                 if (vignette.isNotEmpty()) {
                     Text(
                         vignette,
-                        color = CouleurVertFonce,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
                         fontSize = when {
                             vignette.length <= 3 -> 15.sp

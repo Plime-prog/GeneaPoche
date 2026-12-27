@@ -80,9 +80,9 @@ fun RechercheAvancee(personnes: List<Personne>, onOuvrirPersonne: (Long) -> Unit
             ) {
                 Text(
                     "Recherche avanc\u00E9e" + (if (filtres.actif) " (" + resultats.size.toString() + ")" else ""),
-                    Modifier.weight(1f), fontWeight = FontWeight.Bold, color = CouleurVertFonce
+                    Modifier.weight(1f), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary
                 )
-                Text(if (ouvert) "\u25B2" else "\u25BC", color = CouleurVertFonce)
+                Text(if (ouvert) "\u25B2" else "\u25BC", color = MaterialTheme.colorScheme.primary)
             }
             if (ouvert) {
                 // v0.138 : menu plus compact (comme le diagnostic) : nom et lieu
@@ -149,7 +149,7 @@ fun RechercheAvancee(personnes: List<Personne>, onOuvrirPersonne: (Long) -> Unit
                     Surface(
                         Modifier.fillMaxWidth().padding(top = 4.dp),
                         shape = RoundedCornerShape(8.dp),
-                        color = Color(0xFFF7F5F1)
+                        color = MaterialTheme.colorScheme.surfaceContainer
                     ) {
                         Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
                             Row(
@@ -169,7 +169,7 @@ fun RechercheAvancee(personnes: List<Personne>, onOuvrirPersonne: (Long) -> Unit
                                     )
                                 }
                                 Spacer(Modifier.width(8.dp))
-                                Text(if (deplie) "\u25BC" else "\u25B6", fontSize = 12.sp, color = CouleurVertFonce)
+                                Text(if (deplie) "\u25BC" else "\u25B6", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
                             }
                             if (deplie) {
                                 val lignes = mutableListOf<String>()

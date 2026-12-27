@@ -105,7 +105,7 @@ fun PastilleNumero(p: Personne, diametre: Int) {
         if (num.isNotEmpty()) {
             Text(
                 num,
-                color = CouleurVertFonce,
+                color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold,
                 fontSize = when {
                     num.length <= 3 -> (diametre * 15 / 40).sp
@@ -378,7 +378,7 @@ fun EcranPersonne(
                 item(key = "recit") { CarteRecitBio(p, personnes, avecHistoire) }
                 item(key = "puceHistoire") {
                     Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("Chronologie", Modifier.weight(1f), fontWeight = FontWeight.Bold, color = CouleurVertFonce)
+                        Text("Chronologie", Modifier.weight(1f), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         androidx.compose.material3.FilterChip(
                             selected = avecHistoire, onClick = { avecHistoire = !avecHistoire },
                             label = { Text("Histoire") }
@@ -674,7 +674,7 @@ fun EcranPersonne(
                                                 (if (b.temoinsB.indexOf(p.id) == 0) " (parrain)" else " (marraine)"),
                                             Modifier.fillMaxWidth().padding(6.dp).clickable { onOuvrir(b.id) },
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = CouleurVertFonce
+                                            color = MaterialTheme.colorScheme.primary
                                         )
                                     }
                                 }
@@ -825,12 +825,12 @@ fun EcranPersonne(
                         ) {
                             Icon(
                                 Icons.Filled.Add, contentDescription = null,
-                                Modifier.size(16.dp), tint = CouleurVertFonce
+                                Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary
                             )
                             Spacer(Modifier.width(6.dp))
                             Text(
                                 "Ajouter un \u00E9v\u00E9nement",
-                                color = CouleurVertFonce,
+                                color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -850,13 +850,13 @@ fun EcranPersonne(
                                     p.geneanet.add(LienGeneanet(LienGeneanet.nouvelId(p.geneanet, System.currentTimeMillis())))
                                     gnRafraichir++
                                     enregistrer()
-                                }) { Text("+ Geneanet", color = CouleurVertFonce, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+                                }) { Text("+ Geneanet", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
                                 if (!aSources) TextButton(onClick = { demandeSource++ }) {
-                                    Text("+ Source", color = CouleurVertFonce, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                    Text("+ Source", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                 }
                                 var rattacher by remember { mutableStateOf(false) }
                                 if (rattacher) DialogueRattacherNote(LIEN_FICHE, p.id) { rattacher = false }
-                                if (!aNotes && modeleNotesF != null) TextButton(onClick = { rattacher = true }) { Text("+ Note li\u00E9e", color = CouleurVertFonce, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+                                if (!aNotes && modeleNotesF != null) TextButton(onClick = { rattacher = true }) { Text("+ Note li\u00E9e", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
                             }
                         }
                     }

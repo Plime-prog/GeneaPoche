@@ -1,5 +1,11 @@
 # Historique des versions
 
+## v0.221 — Suite : couleurs du thème sur tous les écrans
+
+- **Titres, boutons texte et flèches** (vert foncé fixe) : ils prennent désormais la couleur d'accent du thème (Journal, Fiches, Sources, Notes, Recherches, Tâches, Outils, Saisie d'acte, Arbres…). En mode sombre, ils restent lisibles au lieu de vert foncé sur fond sombre.
+- **Fonds et contours neutres** (beiges et verts pâles fixes, contours verts) : remplacés par les surfaces et contours du thème.
+- **Inchangé volontairement** : cartes d'avertissement ambre, pastilles de couleur par type d'acte (Tableau), cartes de chaleur de la géographie, couleurs de priorité des tâches ; leur lisibilité en mode sombre reste à vérifier écran par écran.
+
 ## v0.220 — Tendances de décembre 2026 : lisibilité et thème
 
 Retenu parmi les tendances relevées (textes plus grands et plus lisibles, palette sobre à un accent, mode sombre dès la conception, accessibilité, esprit Material 3 Expressive) ; écartés : effets de verre translucide, IA générative, interactions vocales (hors sujet pour une application hors ligne).

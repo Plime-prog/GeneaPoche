@@ -287,7 +287,7 @@ fun DialogueImportGedcom(
                 Row {
                     TextButton(onClick = {
                         onFusionner()
-                    }) { Text("Fusionner", color = CouleurVertFonce, fontWeight = FontWeight.Bold) }
+                    }) { Text("Fusionner", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) }
                     TextButton(onClick = {
                         onRemplacer()
                     }) { Text("Remplacer", color = CouleurRouge, fontWeight = FontWeight.Bold) }
@@ -363,7 +363,7 @@ fun DialogueRappelPartage(
                 confirmButton = {
                     TextButton(onClick = {
                         onSupprime()
-                    }) { Text("Fichier supprim\u00E9", color = CouleurVertFonce, fontWeight = FontWeight.Bold) }
+                    }) { Text("Fichier supprim\u00E9", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) }
                 },
                 dismissButton = {
                     TextButton(onClick = { onPlusTard() }) { Text("Me le rappeler plus tard") }
@@ -485,7 +485,7 @@ fun DialogueEditionCujus(
                         Text(
                             apercuNumerotation(numSaisi),
                             style = MaterialTheme.typography.bodySmall,
-                            color = CouleurVertFonce,
+                            color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(top = 8.dp)
                         )
                     }

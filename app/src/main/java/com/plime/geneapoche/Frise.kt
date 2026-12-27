@@ -177,7 +177,7 @@ fun EcranFrise(
                             Modifier.padding(start = largeurAxe * (((d - anneeMin).toFloat() / etendue))).padding(end = 4.dp),
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
-                            color = CouleurVertFonce,
+                            color = MaterialTheme.colorScheme.primary,
                             maxLines = 1
                         )
                     }
@@ -245,7 +245,7 @@ fun EcranFrise(
                 )
             }
             if (histoire) {
-                Text("Rep\u00E8res historiques (points rouges)", Modifier.padding(top = 8.dp), fontWeight = FontWeight.Bold, fontSize = 12.sp, color = CouleurVertFonce)
+                Text("Rep\u00E8res historiques (points rouges)", Modifier.padding(top = 8.dp), fontWeight = FontWeight.Bold, fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
                 reperesHistoriques(anneeMin, anneeMax, 14).forEach { ev ->
                     Text(ev.annee.toString() + " \u00B7 " + ev.titre, fontSize = 11.sp, lineHeight = 14.sp)
                 }
@@ -404,7 +404,7 @@ fun LigneVie(
                                 Modifier.padding(2.dp),
                                 fontSize = 8.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = CouleurVertFonce
+                                color = MaterialTheme.colorScheme.primary
                             )
                         }
                     } else {

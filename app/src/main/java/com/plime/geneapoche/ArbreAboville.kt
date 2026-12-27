@@ -74,11 +74,11 @@ fun NoeudAboville(
                 .padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(if (!depliable) "·" else if (ouvert) "▾" else "▸", Modifier.width(18.dp), color = CouleurVertFonce, fontSize = 16.sp)
+            Text(if (!depliable) "·" else if (ouvert) "▾" else "▸", Modifier.width(18.dp), color = MaterialTheme.colorScheme.primary, fontSize = 16.sp)
             val num = p.numeroAffiche()
             if (num.isNotEmpty()) {
                 Box(Modifier.size(30.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
-                    Text(num, color = CouleurVertFonce, fontWeight = FontWeight.Bold, fontSize = if (num.length <= 3) 12.sp else 9.sp, maxLines = 1)
+                    Text(num, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = if (num.length <= 3) 12.sp else 9.sp, maxLines = 1)
                 }
                 Spacer(Modifier.width(8.dp))
             }
@@ -102,7 +102,7 @@ fun NoeudAboville(
             Box(
                 Modifier.padding(start = 6.dp).size(40.dp).clip(CircleShape).background(Color.White).clickable { onFiche(p) },
                 contentAlignment = Alignment.Center
-            ) { Text("\u203A", color = CouleurVertFonce, fontWeight = FontWeight.Bold, fontSize = 24.sp) }
+            ) { Text("\u203A", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 24.sp) }
         }
         if (ouvert) {
             val filet = CouleurVert
@@ -123,7 +123,7 @@ fun NoeudAboville(
                     Text(
                         "Enfants (" + enfants.size + ")",
                         Modifier.padding(top = 2.dp, start = 4.dp),
-                        style = MaterialTheme.typography.labelLarge, color = CouleurVertFonce, fontWeight = FontWeight.Bold
+                        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold
                     )
                     enfants.forEach { e ->
                         NoeudAboville(e, personnes, chemin + "/" + e.id, ouverts, onBascule, onFiche, niveau + 1, recherches)

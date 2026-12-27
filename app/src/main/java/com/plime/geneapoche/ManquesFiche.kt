@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
@@ -87,12 +88,12 @@ fun OngletManques(p: Personne, personnes: List<Personne>, sources: List<Source>,
         // v0.215 : « À compléter » est fondu dans la Synthèse : un seul bloc replié, sans titre ni barre en double.
         Row(Modifier.fillMaxWidth().clickable { deplie = !deplie }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text((if (deplie) "▾ " else "▸ ") + "Compléments à saisir (" + nombreManques(sections) + ") · $pourcent % renseigné", Modifier.weight(1f),
-                fontWeight = FontWeight.Bold, color = CouleurVertFonce, fontSize = 14.sp)
+                fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, fontSize = 14.sp)
         }
         if (!deplie) return@Column
         if (sections.isEmpty()) {
-            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFFF1F8E9)), border = BorderStroke(1.dp, CouleurBordVert)) {
-                Text("✔ Rien ne manque sur cette fiche.", Modifier.padding(14.dp), color = CouleurVertFonce, fontWeight = FontWeight.Bold)
+            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), border = BorderStroke(1.dp, CouleurBordVert)) {
+                Text("✔ Rien ne manque sur cette fiche.", Modifier.padding(14.dp), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
             }
         }
         sections.forEach { s ->
@@ -102,7 +103,7 @@ fun OngletManques(p: Personne, personnes: List<Personne>, sources: List<Source>,
             ) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(s.titre, Modifier.weight(1f), fontWeight = FontWeight.Bold, color = CouleurVertFonce)
+                        Text(s.titre, Modifier.weight(1f), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Text(s.elements.size.toString(), fontSize = 12.sp, color = Color.White, fontWeight = FontWeight.Bold,
                             modifier = Modifier.background(CouleurRouge, RoundedCornerShape(12.dp)).padding(horizontal = 8.dp, vertical = 1.dp))
                     }

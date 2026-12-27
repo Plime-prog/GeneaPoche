@@ -122,7 +122,7 @@ fun BlocGeneanet(p: Personne, rafraichir: Int = 0, sansBoutonVide: Boolean = fal
         if (i >= 0 && p.geneanet[i] != l) { p.geneanet[i] = l; onSauver() }
     }
     if (liste.isEmpty()) {
-        if (!sansBoutonVide) TextButton(onClick = { ajouter() }) { Text("+ Geneanet", color = CouleurVertFonce, fontWeight = FontWeight.Bold) }
+        if (!sansBoutonVide) TextButton(onClick = { ajouter() }) { Text("+ Geneanet", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) }
         return
     }
     CadrePliable("Geneanet", resumeGeneanet(liste), cle = "gn" + p.id) {
@@ -149,9 +149,9 @@ fun BlocGeneanet(p: Personne, rafraichir: Int = 0, sansBoutonVide: Boolean = fal
                                 Modifier.weight(1f).heightIn(min = 40.dp)
                                     .combinedClickable(onClick = { ouverte = !ouverte }, onLongClick = { nomEnEdition = true })
                                     .padding(vertical = 10.dp),
-                                maxLines = 1, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = CouleurVertFonce
+                                maxLines = 1, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary
                             )
-                            Text(if (ouverte) "\u25B2" else "\u25BC", Modifier.clickable { ouverte = !ouverte }.padding(8.dp), color = CouleurVertFonce)
+                            Text(if (ouverte) "\u25B2" else "\u25BC", Modifier.clickable { ouverte = !ouverte }.padding(8.dp), color = MaterialTheme.colorScheme.primary)
                         }
                     }
                     if (ouverte) {

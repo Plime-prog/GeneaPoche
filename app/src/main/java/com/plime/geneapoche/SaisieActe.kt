@@ -223,7 +223,7 @@ fun SectionTitre(t: String) {
         // v0.69 : formulaire compact - sections resserrees.
         Modifier.padding(top = 6.dp),
         fontWeight = FontWeight.Bold,
-        color = CouleurVertFonce
+        color = MaterialTheme.colorScheme.primary
     )
 }
 
@@ -242,7 +242,7 @@ fun TitrePastille(t: String, rempli: Boolean) {
                 .clip(CircleShape)
                 .background(if (rempli) CouleurVert else MaterialTheme.colorScheme.onSurfaceVariant)
         )
-        Text(t, fontWeight = FontWeight.Bold, color = CouleurVertFonce)
+        Text(t, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
     }
 }
 
@@ -572,7 +572,7 @@ fun EcranSaisieActe(
                 "Saisie d'un acte",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = CouleurVertFonce
+                color = MaterialTheme.colorScheme.primary
             )
         }
 
@@ -663,7 +663,7 @@ fun EcranSaisieActe(
                 libelleType(type),
                 fontWeight = FontWeight.Bold,
                 fontSize = 16.sp,
-                color = CouleurVertFonce
+                color = MaterialTheme.colorScheme.primary
             )
         }
         if (type == "E") {
@@ -847,7 +847,7 @@ fun EcranSaisieActe(
             Text(
                 (if (acteId != 0L) "Modification : " else "Saisie pour : ") +
                     libelleType(type) + " de " + exPersonne.titre(),
-                color = CouleurVertFonce, fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold,
                 fontSize = 14.sp
             )
         } else {
@@ -858,7 +858,7 @@ fun EcranSaisieActe(
         if (parentEnfant != null && type == "N") {
             Text(
                 "Enfant de : " + parentEnfant.titre(),
-                color = CouleurVertFonce, fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold,
                 fontSize = 13.sp
             )
         }
@@ -1105,7 +1105,7 @@ fun EcranSaisieActe(
             if (exMariee != null) {
                 Text(
                     "Personne existante : " + exMariee.titre(),
-                    color = CouleurVertFonce, fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold,
                     fontSize = 13.sp
                 )
             }
@@ -1713,7 +1713,7 @@ fun EcranSaisie(
             "Actes",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            color = CouleurVertFonce
+            color = MaterialTheme.colorScheme.primary
         )
         Text(
             "Toute saisie alimente directement la fiche, l'arbre et le journal.",

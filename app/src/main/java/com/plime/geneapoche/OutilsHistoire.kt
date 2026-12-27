@@ -65,7 +65,7 @@ private fun CarteH(titre: String, contenu: @Composable () -> Unit) {
         border = BorderStroke(1.dp, CouleurGrisBord)
     ) {
         Column(Modifier.fillMaxWidth().padding(10.dp)) {
-            Text(titre, fontWeight = FontWeight.Bold, color = CouleurVertFonce, fontSize = 14.sp)
+            Text(titre, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, fontSize = 14.sp)
             Spacer(Modifier.height(4.dp))
             contenu()
         }
@@ -127,7 +127,7 @@ fun OutilHistoire(personnes: List<Personne>, demanderNote: (String, Long) -> Uni
         f.isEmpty() || it.annee.toString().contains(f) || sansAccents(it.titre).lowercase().contains(f)
     }
     if (f.isEmpty()) {
-        Text("R\u00E9gimes politiques", fontWeight = FontWeight.Bold, color = CouleurVertFonce)
+        Text("R\u00E9gimes politiques", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
         PeriodesHistoriques.forEach { per ->
             Text(
                 per.debut.year.toString() + " \u2013 " + (if (per.fin.year >= 2100) "aujourd'hui" else per.fin.year.toString()) + "  " + per.nom,
@@ -136,7 +136,7 @@ fun OutilHistoire(personnes: List<Personne>, demanderNote: (String, Long) -> Uni
         }
         Spacer(Modifier.height(8.dp))
     }
-    Text("\u00C9v\u00E9nements (" + liste.size.toString() + ")", fontWeight = FontWeight.Bold, color = CouleurVertFonce)
+    Text("\u00C9v\u00E9nements (" + liste.size.toString() + ")", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
     liste.forEach { e ->
         Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
             Text("\u25CF ", color = couleurGenre(e.genre), fontSize = 12.sp)
@@ -224,7 +224,7 @@ fun OutilEnMemeTemps(
     Spacer(Modifier.height(4.dp))
     // v0.215 : appui long sur le titre = saisie manuelle de la periode (plus de champs visibles en permanence).
     Text(
-        "Période : $a – $b", fontWeight = FontWeight.Bold, color = CouleurVertFonce,
+        "Période : $a – $b", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { periodeDialogue = true }, onLongClickLabel = "Modifier la période")
     )
     Text("Appui long sur le titre : modifier la période.", fontSize = 11.sp, color = Color.Gray)
@@ -481,7 +481,7 @@ fun OutilFamille(personnes: List<Personne>, demanderNote: (String, Long) -> Unit
     Row(Modifier.fillMaxWidth()) {
         Spacer(Modifier.width(44.dp))
         choisies.forEach { p ->
-            Text(p.titre(), Modifier.weight(1f).padding(horizontal = 2.dp), fontWeight = FontWeight.Bold, fontSize = 12.sp, color = CouleurVertFonce)
+            Text(p.titre(), Modifier.weight(1f).padding(horizontal = 2.dp), fontWeight = FontWeight.Bold, fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
         }
     }
     var nbAlertes = 0

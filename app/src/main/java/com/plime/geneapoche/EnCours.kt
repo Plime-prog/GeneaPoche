@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.OutlinedTextField
@@ -96,14 +97,14 @@ fun EcranEnCours(
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
         @Suppress("UNUSED_VARIABLE") val signal = SignalPistes.version + tickPistes
         val enCours = recherchesEnCours(pistes)
-        Text("Recherches en cours (" + enCours.size + ")", fontWeight = FontWeight.Bold, color = CouleurVertFonce, modifier = Modifier.padding(top = 6.dp))
+        Text("Recherches en cours (" + enCours.size + ")", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 6.dp))
         Text("Toute recherche au statut « En cours » figure ici, et toute recherche ajoutée ici passe au statut « En cours ».", fontSize = 11.sp, color = GrisManquant)
         if (enCours.isEmpty()) Text("Aucune recherche en cours.", Modifier.padding(vertical = 6.dp), color = GrisManquant)
         // v0.215 : seulement le titre de la recherche (la personne est dans le titre ; toucher ouvre le menu).
         enCours.forEach { ps -> LigneTache(ps, personnes, tickPistes, titreSeul = true) { onModifier(it) } }
         TextButton(onClick = { ajoutRecherche = true }) { Text("+ Recherche existante") }
 
-        Text("Notes", fontWeight = FontWeight.Bold, color = CouleurVertFonce, modifier = Modifier.padding(top = 12.dp))
+        Text("Notes", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 12.dp))
         if (modele == null) {
             Text("Disponibles une fois l'application déverrouillée.", color = GrisManquant)
         } else {
@@ -156,7 +157,7 @@ private fun BlocLibre(b: BlocEnCours, personnes: List<Personne>, modele: ModeleN
             Text(
                 (if (replie) "\u25B8 " else "\u25BE ") + b.titre.ifBlank { "Saisie libre" } + (if (b.titre.isBlank()) "  (appui long : titre)" else ""),
                 Modifier.fillMaxWidth().combinedClickable(onClick = { replie = !replie }, onLongClick = { titreEdite = b.titre }).padding(bottom = 4.dp),
-                fontWeight = FontWeight.Bold, color = CouleurVertFonce, fontSize = 13.sp
+                fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, fontSize = 13.sp
             )
             if (replie) {
                 if (texte.isNotBlank()) Text(texte, fontSize = 12.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, color = CouleurGrisTexte)

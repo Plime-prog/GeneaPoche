@@ -1,4 +1,4 @@
-# Reste à faire — état au 27 décembre 2026 (v0.220 : tendances de décembre 2026, lisibilité et thème)
+# Reste à faire — état au 27 décembre 2026 (v0.221 : couleurs du thème sur tous les écrans)
 
 *Récapitulatif honnête : ce qui est fait, ce qui reste, ce qui n'est pas vérifié. Mis à jour à chaque version. Révision complète du 10 décembre 2026 (code, CHANGELOG, documents, dépôt comparés un à un).*
 
@@ -25,8 +25,8 @@ Tout le reste (performances, gels de la v0.160 à la v0.174) reste **vérifié p
 ## 1 bis. Idées à venir (liste du propriétaire)
 
 - ~~« En même temps »~~ : fait en v0.212 (Outils > En même temps, période et schéma relié).
-- **Liste priorisée (v0.220)** — 1 = le plus urgent :
-  1. Suite de la révision de l'esthétique (coins, textes et gris faits en v0.219 ; lisibilité, tuiles et fil d'Ariane au thème en v0.220 ; restent couleurs brutes des autres écrans, couleurs métier, marges, icônes, fil d'Ariane partout ; uniformité des icônes, couleurs, polices, tailles, blocs, contours ; fil d'Ariane), écran par écran, selon la règle du skill.
+- **Liste priorisée (v0.221)** — 1 = le plus urgent :
+  1. Suite de la révision de l'esthétique (coins, textes et gris faits en v0.219 ; lisibilité, tuiles et fil d'Ariane au thème en v0.220 ; titres, fonds neutres et contours au thème en v0.221 ; restent les couleurs métier (avertissements, types d'acte, priorités, géographie) à vérifier en mode sombre, marges, icônes, fil d'Ariane partout ; uniformité des icônes, couleurs, polices, tailles, blocs, contours ; fil d'Ariane), écran par écran, selon la règle du skill.
   2. Comparateur GEDCOM avant import (nouvelles personnes, reconnues, modifications, unions, sources, conflits ; validation ensuite) : protège la base.
   3. Opération nettoyage (doublons, lieux, dates, orphelins), avec aperçu avant toute modification.
   4. Boucle Heredis avec calendrier julien (cas réel jamais essayé).

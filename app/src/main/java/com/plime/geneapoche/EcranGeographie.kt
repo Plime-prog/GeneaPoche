@@ -189,9 +189,9 @@ fun EcranGeographie(
                         Text(
                             "Personnes concern\u00E9es : " + concernees.size.toString() +
                                 (communeChoisie?.let { " (" + it + ")" } ?: ""),
-                            Modifier.weight(1f), fontWeight = FontWeight.Bold, color = CouleurVertFonce
+                            Modifier.weight(1f), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary
                         )
-                        Text(if (deploye) "\u25B2" else "\u25BC", color = CouleurVertFonce)
+                        Text(if (deploye) "\u25B2" else "\u25BC", color = MaterialTheme.colorScheme.primary)
                     }
                     if (deploye) {
                         concernees.forEach { p ->

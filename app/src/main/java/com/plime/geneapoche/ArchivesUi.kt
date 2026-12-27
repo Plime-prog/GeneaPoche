@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -61,7 +62,7 @@ fun OutilArchives() {
                         contentAlignment = Alignment.CenterStart
                     ) {
                         Column {
-                            Text(d.first + (if (lien.isNotEmpty()) " ✔" else ""), fontWeight = FontWeight.Bold, fontSize = 11.sp, color = CouleurVertFonce)
+                            Text(d.first + (if (lien.isNotEmpty()) " ✔" else ""), fontWeight = FontWeight.Bold, fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
                             Text(d.second, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                     }
@@ -131,7 +132,7 @@ fun OutilCommunes() {
             Text(
                 (if (ouvert) "\u25BE " else "\u25B8 ") + titre + " : " + liste.size,
                 Modifier.fillMaxWidth().clickable { ouverts = if (ouvert) ouverts - titre else ouverts + titre }.padding(vertical = 6.dp),
-                fontWeight = FontWeight.Bold, fontSize = 13.sp, color = CouleurVertFonce
+                fontWeight = FontWeight.Bold, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary
             )
             if (ouvert) liste.forEach { c ->
                 Column(
@@ -162,7 +163,7 @@ fun OutilCommunes() {
                 Text(
                     s.nom + " (" + BaseCommunes.nomDept(s.dept) + ")",
                     Modifier.fillMaxWidth().clickable { actuelle = s; recherche = s.nom }.padding(horizontal = 8.dp, vertical = 6.dp),
-                    fontSize = 12.sp, color = CouleurVertFonce
+                    fontSize = 12.sp, color = MaterialTheme.colorScheme.primary
                 )
             }
         }

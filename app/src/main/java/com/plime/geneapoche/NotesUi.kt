@@ -241,7 +241,7 @@ fun EcranNotes(
             Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     if (requete.isNotBlank() || tagSel != null) "Aucune note ne correspond." else "Le carnet est vide.",
-                    fontWeight = FontWeight.Bold, color = CouleurVertFonce
+                    fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary
                 )
                 Text(
                     "Toucher \u00AB + Note \u00BB : titre, texte, \u00E9tiquettes et liens vers une fiche, une recherche, un acte ou une source. Tout est enregistr\u00E9 automatiquement.",
@@ -420,10 +420,10 @@ private fun EnteteEditeur(titre: String, onRetour: () -> Unit, actions: @Composa
 private fun PastilleLien(texte: String, onToucher: () -> Unit) {
     Surface(
         Modifier.padding(vertical = 2.dp).clickable { onToucher() },
-        shape = RoundedCornerShape(12.dp), color = Color(0xFFE8F0E6),
-        border = BorderStroke(1.dp, Color(0xFF9CBF9A))
+        shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
-        Text(texte, Modifier.padding(horizontal = 12.dp, vertical = 6.dp), fontSize = 13.sp, color = CouleurVertFonce, maxLines = 1)
+        Text(texte, Modifier.padding(horizontal = 12.dp, vertical = 6.dp), fontSize = 13.sp, color = MaterialTheme.colorScheme.primary, maxLines = 1)
     }
 }
 
@@ -619,7 +619,7 @@ fun BlocNotesLiees(type: String, id: Long, modifier: Modifier = Modifier, avantO
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 "Notes liées" + (if (liees.isEmpty()) "" else " (" + liees.size + ")"),
-                Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 13.sp, color = CouleurVertFonce
+                Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary
             )
             var choix by remember { mutableStateOf(false) }
             TextButton(onClick = { choix = true }) { Text("+ Note liée") }

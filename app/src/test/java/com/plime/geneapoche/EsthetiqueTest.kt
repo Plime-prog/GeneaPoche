@@ -33,6 +33,7 @@ class EsthetiqueTest {
                     if (n < 11 && f.name !in geometrie) fautes.add(f.name + ":" + (i + 1) + " texte " + m.value)
                 }
                 if (f.name in setOf("MenuIcones.kt", "Outils.kt") && l.contains("Color(0x")) fautes.add(f.name + ":" + (i + 1) + " couleur brute (utiliser le th\u00E8me)")
+                if (f.name != "Theme.kt" && f.name != "Esthetique.kt" && Regex("(color|tint) = CouleurVertFonce\\b").containsMatchIn(l)) fautes.add(f.name + ":" + (i + 1) + " vert fixe (utiliser colorScheme.primary)")
                 if (f.name != "Theme.kt" && f.name != "Esthetique.kt" &&
                     Regex("Color\\(0xFF(616161|424242|757575|BDBDBD)\\)").containsMatchIn(l)) fautes.add(f.name + ":" + (i + 1) + " gris brut")
             }

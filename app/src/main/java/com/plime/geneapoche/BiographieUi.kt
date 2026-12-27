@@ -51,7 +51,7 @@ fun LienFamille(libelle: String, q: Personne, onOuvrir: (Long) -> Unit, onRetire
             ).filter { it.isNotEmpty() }
             if (nd.isNotEmpty()) Text(nd.joinToString(" \u2013 "), fontSize = 12.sp)
         }
-        Text("\u25B6", fontSize = 12.sp, color = CouleurVertFonce)
+        Text("\u25B6", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
         if (onRetirer != null) {
             TextButton(onClick = onRetirer) { Text("\u2715", color = CouleurRouge) }
         }
@@ -77,7 +77,7 @@ fun CadrePliable(
                 Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { ouvert = !ouvert },
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(titre, fontWeight = FontWeight.Bold, color = CouleurVertFonce)
+                Text(titre, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 if (resume.isNotEmpty()) {
                     Spacer(Modifier.width(8.dp))
                     Text(
@@ -87,7 +87,7 @@ fun CadrePliable(
                 } else {
                     Spacer(Modifier.weight(1f))
                 }
-                Text(if (ouvert) "\u25B2" else "\u25BC", color = CouleurVertFonce)
+                Text(if (ouvert) "\u25B2" else "\u25BC", color = MaterialTheme.colorScheme.primary)
             }
             if (ouvert) contenu()
         }
@@ -111,12 +111,12 @@ fun EnteteSynthese(p: Personne, nbRecherches: Int) {
     val (nInd, totalInd) = indicateurPersonne(p)
     Card(
         Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFF1F8E9)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         border = BorderStroke(1.dp, CouleurBordVert)
     ) {
         Column(Modifier.fillMaxWidth().padding(12.dp)) {
             Text(plage + age + (if (vivant && ad == null) "  (vivant pr\u00E9sum\u00E9)" else ""),
-                fontWeight = FontWeight.Bold, fontSize = 18.sp, color = CouleurVertFonce)
+                fontWeight = FontWeight.Bold, fontSize = 18.sp, color = MaterialTheme.colorScheme.primary)
             lignes.forEach { Text(it, Modifier.padding(top = 2.dp), fontSize = 13.sp) }
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Pastille(if (identiteCertifiee(p)) "Identit\u00E9 certifi\u00E9e" else "Identit\u00E9 \u00E0 v\u00E9rifier",
@@ -196,7 +196,7 @@ fun CarteUnionsEnfants(
                         resume.ifBlank { "Union : aucune date" }, Modifier.weight(1f), fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    Text(if (uOuverte == q.id) "Fermer" else "Modifier", fontSize = 12.sp, color = CouleurVertFonce, modifier = Modifier.padding(8.dp))
+                    Text(if (uOuverte == q.id) "Fermer" else "Modifier", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(8.dp))
                 }
                 if (uOuverte == q.id) EditeurUnion(p, u, onEnregistrer)
             }
@@ -275,7 +275,7 @@ fun CarteFamilleBio(p: Personne, personnes: List<Personne>, onOuvrir: (Long) -> 
             border = BorderStroke(1.dp, CouleurGrisBord)
         ) {
             Column(Modifier.fillMaxWidth().padding(10.dp)) {
-                Text("P\u00E8re et m\u00E8re", fontWeight = FontWeight.Bold, color = CouleurVertFonce)
+                Text("P\u00E8re et m\u00E8re", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 parents.forEach { (l, q) -> LienFamille(l, q, onOuvrir) }
             }
         }
@@ -287,7 +287,7 @@ fun CarteFamilleBio(p: Personne, personnes: List<Personne>, onOuvrir: (Long) -> 
             border = BorderStroke(1.dp, CouleurGrisBord)
         ) {
             Column(Modifier.fillMaxWidth().padding(10.dp)) {
-                Text("Conjoint", fontWeight = FontWeight.Bold, color = CouleurVertFonce)
+                Text("Conjoint", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 conjoints.forEach { q -> LienFamille(if (q.sexe == "F") "\u00C9pouse" else "\u00C9poux", q, onOuvrir) }
             }
         }
@@ -303,7 +303,7 @@ fun CarteRecitBio(p: Personne, personnes: List<Personne>, avecHistoire: Boolean 
         border = BorderStroke(1.dp, CouleurGrisBord)
     ) {
         Column(Modifier.fillMaxWidth().padding(10.dp)) {
-            Text("Sa vie", fontWeight = FontWeight.Bold, color = CouleurVertFonce)
+            Text("Sa vie", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             recit.forEach { Text(it, Modifier.padding(top = 4.dp), fontSize = 14.sp) }
             // v0.200 : notions historiques seulement si le bouton Histoire est actif.
             if (avecHistoire) phrasesHistoriquesPersonne(p).forEach {

@@ -495,14 +495,14 @@ fun Champ(
                                         onDept?.invoke(BaseCommunes.numeroDept(a.dept))
                                     }
                                     .padding(horizontal = 8.dp, vertical = 4.dp),
-                                fontSize = 11.sp, color = CouleurVertFonce
+                                fontSize = 11.sp, color = MaterialTheme.colorScheme.primary
                             )
                         }
                         if (saisieCommune.length >= 2) {
                             Text(
                                 (if (etrangerOuvert) "\u25BE " else "\u25B8 ") + "\u00C9tranger : \u00AB " + saisieCommune + " \u00BB hors de France",
                                 Modifier.fillMaxWidth().clickable { etrangerOuvert = !etrangerOuvert }.padding(horizontal = 8.dp, vertical = 4.dp),
-                                fontSize = 11.sp, fontWeight = FontWeight.Bold, color = CouleurVertFonce
+                                fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary
                             )
                             if (etrangerOuvert) PaysEtrangers.forEach { pays ->
                                 Text(

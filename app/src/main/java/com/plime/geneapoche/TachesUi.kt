@@ -96,7 +96,7 @@ fun TexteDeployable(texte: String, lignes: Int, taille: androidx.compose.ui.unit
     if (tronque || deplie) Text(
         if (deplie) "\u25B4 Replier" else "\u25BE D\u00E9plier",
         Modifier.clickable { deplie = !deplie }.padding(vertical = 2.dp),
-        fontSize = 11.sp, fontWeight = FontWeight.Bold, color = CouleurVertFonce
+        fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary
     )
 }
 
@@ -116,7 +116,7 @@ fun EnteteGroupeDeployable(titre: String, nombre: Int, ouvert: Boolean, onBascul
     Text(
         (if (ouvert) "\u25BE " else "\u25B8 ") + titre + " : " + nombre.toString(),
         Modifier.fillMaxWidth().clickable { onBasculer() }.padding(top = 10.dp, bottom = 6.dp),
-        fontWeight = FontWeight.Bold, fontSize = 13.sp, color = CouleurVertFonce
+        fontWeight = FontWeight.Bold, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary
     )
 }
 
@@ -126,7 +126,7 @@ fun EnteteGeneration(titre: String, nombre: Int) {
     Text(
         titre + " : " + nombre.toString(),
         Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
-        fontWeight = FontWeight.Bold, fontSize = 13.sp, color = CouleurVertFonce
+        fontWeight = FontWeight.Bold, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary
     )
 }
 
@@ -142,7 +142,7 @@ fun LigneTache(t: Piste, personnes: List<Personne>, version: Int = 0, titreSeul:
     Surface(
         Modifier.fillMaxWidth().padding(top = 3.dp),
         shape = RoundedCornerShape(8.dp),
-        color = Color(0xFFF7F5F1)
+        color = MaterialTheme.colorScheme.surfaceContainer
     ) {
         Row(
             Modifier.fillMaxWidth().height(IntrinsicSize.Min).heightIn(min = 48.dp).clickable { onToucher(t) },
@@ -151,7 +151,7 @@ fun LigneTache(t: Piste, personnes: List<Personne>, version: Int = 0, titreSeul:
             Box(Modifier.width(5.dp).fillMaxHeight().background(couleurPriorite(t.priorite)))
             if (numero.isNotEmpty()) Text(
                 numero, Modifier.width(44.dp).padding(start = 6.dp),
-                fontSize = 12.sp, fontWeight = FontWeight.Bold, color = CouleurVertFonce
+                fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary
             ) else Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f).padding(vertical = 4.dp, horizontal = 4.dp)) {
                 TexteDeployable(textePisteActuel(t, personnes), 2)
@@ -285,7 +285,7 @@ fun OngletTaches(
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 "Toutes les tâches : " + ouvertes.size.toString(),
-                Modifier.weight(1f), fontWeight = FontWeight.Bold, color = CouleurVertFonce
+                Modifier.weight(1f), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary
             )
             TextButton(onClick = { nouvelle = true }) { Text("+ Nouvelle tâche") }
         }
@@ -397,7 +397,7 @@ fun OngletTaches(
 // v0.204 : observation Geneanet presentee comme une recherche du jour ; « Recherche » la convertit en recherche.
 @Composable
 fun LigneObservation(texte: String, numero: String, onOuvrir: () -> Unit, onConvertir: () -> Unit) {
-    Surface(Modifier.fillMaxWidth().padding(top = 3.dp), shape = RoundedCornerShape(8.dp), color = Color(0xFFF7F5F1)) {
+    Surface(Modifier.fillMaxWidth().padding(top = 3.dp), shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
         Row(
             Modifier.fillMaxWidth().height(IntrinsicSize.Min).heightIn(min = 48.dp).clickable { onOuvrir() },
             verticalAlignment = Alignment.CenterVertically
@@ -405,7 +405,7 @@ fun LigneObservation(texte: String, numero: String, onOuvrir: () -> Unit, onConv
             Box(Modifier.width(5.dp).fillMaxHeight().background(CouleurVertFonce))
             if (numero.isNotEmpty()) Text(
                 numero, Modifier.width(44.dp).padding(start = 6.dp),
-                fontSize = 12.sp, fontWeight = FontWeight.Bold, color = CouleurVertFonce
+                fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary
             ) else Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f).padding(vertical = 4.dp, horizontal = 4.dp)) {
                 TexteDeployable(texte, 3)

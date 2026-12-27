@@ -176,7 +176,7 @@ private fun NoeudDescUi(n: NoeudDesc, racine: Boolean, onOuvrir: (Long) -> Unit,
                 CarteMiniArbre(n.conjoint, onOuvrir, onCentrerSur, modifier = Modifier.width(74.dp))
             }
         }
-        if (n.caches > 0) Text("+" + n.caches, fontSize = 10.sp, color = CouleurVertFonce, fontWeight = FontWeight.Bold)
+        if (n.caches > 0) Text("+" + n.caches, fontSize = 10.sp, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
         if (n.enfants.isNotEmpty()) {
             Box(Modifier.width(2.dp).height(10.dp).background(CouleurLiaison))
             Row {
