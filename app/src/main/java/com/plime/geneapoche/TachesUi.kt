@@ -74,6 +74,13 @@ fun Epingle(couleur: Color, taille: androidx.compose.ui.unit.Dp = 12.dp) {
 
 // v0.213 : signal GLOBAL : tout changement de statut, de priorite ou de fin d'une recherche l'incremente ;
 // les ecrans qui affichent des recherches le lisent et se redessinent immediatement.
+// v0.222 : version des DONNEES (personnes) : incrementee a chaque enregistrement ; les listes triees ou filtrees de l'ecran
+// Personnes sont memorisees et ne se recalculent que si elle change (avant : tri de toute la base a chaque redessin).
+object VersionDonnees {
+    var version by mutableStateOf(0)
+    fun bump() { version++ }
+}
+
 object SignalPistes {
     var version by mutableStateOf(0)
     fun bump() { version++ }

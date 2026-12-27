@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 27 décembre 2026 (v0.221). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 27 décembre 2026 (v0.222). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (104 fichiers, ~28 300 lignes) ; tests JVM dans `app/src/test/…` (92 fichiers, 691 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (104 fichiers, ~28 300 lignes) ; tests JVM dans `app/src/test/…` (93 fichiers, 692 tests).
 
 ## Couches
 
@@ -55,6 +55,10 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.222
+
+- `Export.kt` : index `parId` / `personneParIdImport` et citations regroupées par personne (plus de recherche linéaire par lien). `TachesUi.kt` : `VersionDonnees` (incrémenté à chaque enregistrement) ; `EcranApplication.kt` et `Journal.kt` mémorisent leurs listes sur cette version. `Coherence.kt` : `intervalleDe` mémorisé. `ProfilCalculsTest` : chronomètre et échantillonne les calculs (lignes `MESURE_V159` du journal de la CI).
 
 ## Ajouts v0.221
 

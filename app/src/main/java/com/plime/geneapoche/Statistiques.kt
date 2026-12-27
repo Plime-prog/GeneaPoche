@@ -158,10 +158,11 @@ fun statsBase(personnes: List<Personne>, citations: List<Citation>): StatsBase {
     val mariagesDates = couples.count { (a, b) ->
         (parId[a]?.dateMariage?.isNotBlank() == true) || (parId[b]?.dateMariage?.isNotBlank() == true)
     }
-    val mariagesSrc = couples.count { (a, b) ->
-        citations.any { it.cible == "M" && (it.personneId == a || it.personneId == b) }
-    }
-    val sourcees = personnes.count { p -> citations.any { it.personneId == p.id } }
+    // v0.222 : ensembles construits une fois (avant : tout le carnet de citations reparcouru pour chaque personne).
+    val citeesMariage = citations.filter { it.cible == "M" }.map { it.personneId }.toHashSet()
+    val mariagesSrc = couples.count { (a, b) -> a in citeesMariage || b in citeesMariage }
+    val citees = citations.map { it.personneId }.toHashSet()
+    val sourcees = personnes.count { p -> p.id in citees }
     val lieuNaiss = personnes.count { lieuComplet(it.lieuNaissance, it.deptNaissance) }
     val (manque, attendu) = trousGenealogiques(personnes)
 

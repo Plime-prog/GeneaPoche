@@ -680,7 +680,10 @@ fun EcranApplication(
                     // v0.109 : tris PARESSEUX (calcules seulement si le tri affiche
                     // les utilise) et a cles pre-calculees : taper dans la recherche
                     // ne retrie plus toute la base a chaque frappe.
-                    val triees by lazy(LazyThreadSafetyMode.NONE) { trierParNom(personnes) }
+                    // v0.222 : listes MEMORISEES, recalculees seulement si les donnees changent (VersionDonnees) :
+                    // avant, toute la base etait retriee a chaque redessin de l'ecran (chaque frappe, chaque depli).
+                    val cleDonnees = VersionDonnees.version * 31 + personnes.size
+                    val triees by remember(cleDonnees) { lazy(LazyThreadSafetyMode.NONE) { trierParNom(personnes) } }
                     val etatListe = rememberLazyListState()
                     // A-Z : lettre touchee = FILTRE (seuls les noms qui
                     // commencent par elle sont affiches) ; re-toucher efface.
@@ -688,11 +691,11 @@ fun EcranApplication(
                     // Branches : id du grand-parent choisi (filtre), null = tout.
                     // G3-14 : recherche immediate par nom ou lieu.
                     var recherche by remember { mutableStateOf("") }
-                    val lettresUtilisees by lazy(LazyThreadSafetyMode.NONE) {
+                    val lettresUtilisees by remember(cleDonnees) { lazy(LazyThreadSafetyMode.NONE) {
                         triees
                             .map { it.nom.trim().uppercase().firstOrNull() ?: '?' }
                             .toSet()
-                    }
+                    } }
 
                     // Liste affichee selon le tri et les filtres :
                     // A-Z : tout, ou la lettre choisie ; Aboville : n croissant ;
@@ -700,7 +703,7 @@ fun EcranApplication(
                     // choisi (par les liens, quel que soit leur nom).
                     // v0.156 : les conjoints (numero + lettre) n'apparaissent ni dans d'Aboville ni dans Branches.
                     // v0.179 : une recherche porte sur TOUTES les fiches, quel que soit l'onglet (Aboville, Autres, lettre).
-    val entrees: List<Any> = if (recherche.isNotBlank()) {
+                    val entrees: List<Any> = remember(cleDonnees, recherche, triPersonnes, lettreChoisie) { if (recherche.isNotBlank()) {
                         triees.toList()
                     } else if (triPersonnes == 0) {
                         if (lettreChoisie == null) {
@@ -716,19 +719,19 @@ fun EcranApplication(
                     } else {
                         // v0.158 : racines = ancetres Sosa ; chacun se deplie sur place.
                         listeSosa(personnes)
-                    }
+                    } }
                     // G3-14 : la recherche filtre sur nom, prenoms et lieux.
-                    val entreesFiltrees: List<Any> = if (recherche.isBlank()) entrees else entrees.filter { entree ->
+                    val entreesFiltrees: List<Any> = remember(entrees, recherche) { if (recherche.isBlank()) entrees else entrees.filter { entree ->
                         val pers = entree as Personne
                         // v0.124 : insensible aux accents ("lefevre" trouve "Lef\u00E8vre").
                         contientSansAccents(pers.nom + " " + pers.prenoms + " " + pers.lieuNaissance + " " + pers.lieuMariage + " " + pers.lieuDeces + " " +
                             // v0.213 : recherche par DATE (saisie telle quelle ou affichee).
                             listOf(pers.dateNaissance, pers.dateBapteme, pers.dateMariage, pers.dateDeces, pers.dateSepulture).filter { it.isNotBlank() }
                                 .joinToString(" ") { it + " " + dateAffichee(it.trim()) }, recherche.trim())
-                    }
+                    } }
                     // G3-14 : en tri A-Z, sans filtre ni recherche, un
                     // en-tete collant par lettre guide le defilement.
-                    val entreesListe: List<Any> = if (triPersonnes == 0 && lettreChoisie == null && recherche.isBlank()) {
+                    val entreesListe: List<Any> = remember(entreesFiltrees, triPersonnes, lettreChoisie, recherche, sosaRegroupe, gensRepliees, signalPersonnes, pistes.size) { if (triPersonnes == 0 && lettreChoisie == null && recherche.isBlank()) {
                         val resultat = mutableListOf<Any>()
                         var derniereLettre: Char? = null
                         entreesFiltrees.forEach { entree ->
@@ -765,7 +768,7 @@ fun EcranApplication(
                         resultat
                     } else {
                         entreesFiltrees
-                    }
+                    } }
 
                     Column(Modifier.fillMaxSize().padding(marges)) {
                         // G3-14 : recherche par nom ou lieu.

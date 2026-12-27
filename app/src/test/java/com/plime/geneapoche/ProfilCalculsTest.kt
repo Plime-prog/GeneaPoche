@@ -1,0 +1,74 @@
+package com.plime.geneapoche
+
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+// v0.222 : lenteur des calculs. Mesure chaque grand calcul sur 5 000 personnes et echantillonne la pile
+// du fil qui calcule (toutes les 2 ms) pour designer les fonctions qui consomment le temps.
+// Sortie : lignes « MESURE_V159 » (reprises dans le journal de l'integration continue).
+class ProfilCalculsTest {
+    private var dernierMs = 0L
+
+    private fun <T> profil(nom: String, f: () -> T): T {
+        val cible = Thread.currentThread()
+        val propres = HashMap<String, Int>()
+        val inclusifs = HashMap<String, Int>()
+        val fin = java.util.concurrent.atomic.AtomicBoolean(false)
+        val echantillonneur = Thread {
+            while (!fin.get()) {
+                val pile = cible.stackTrace
+                val miens = pile.filter { it.className.startsWith("com.plime.geneapoche") }
+                if (miens.isNotEmpty()) {
+                    val haut = miens[0]
+                    val cle = haut.className.substringAfterLast('.') + "." + haut.methodName + ":" + haut.lineNumber
+                    propres[cle] = (propres[cle] ?: 0) + 1
+                    miens.map { it.className.substringAfterLast('.') + "." + it.methodName }.distinct().forEach { k ->
+                        inclusifs[k] = (inclusifs[k] ?: 0) + 1
+                    }
+                }
+                Thread.sleep(2)
+            }
+        }
+        echantillonneur.isDaemon = true
+        echantillonneur.start()
+        val t0 = System.nanoTime()
+        val r = f()
+        val ms = (System.nanoTime() - t0) / 1_000_000L
+        dernierMs = ms
+        fin.set(true)
+        echantillonneur.join()
+        println("MESURE_V159 === " + nom + " : " + ms + " ms")
+        if (ms >= 150) {
+            propres.entries.sortedByDescending { it.value }.take(6).forEach { println("MESURE_V159    propre " + it.key + " x" + it.value) }
+            inclusifs.entries.sortedByDescending { it.value }.take(8).forEach { println("MESURE_V159    inclus " + it.key + " x" + it.value) }
+        }
+        return r
+    }
+
+    @Test fun profilDesGrandsCalculs() {
+        val texte = javaClass.classLoader!!.getResourceAsStream("Test.ged")!!.readBytes().toString(Charsets.UTF_8)
+        val res = profil("P import GEDCOM") { importerGedcomRapporte(texte) }
+        assertTrue("import GEDCOM trop lent : " + dernierMs + " ms (avant v0.222 : plus de 4 000 ms)", dernierMs < 3500)
+        val personnes = res.personnes.toMutableList()
+        assertNotNull(personnes)
+        val cujus = personnes.first { it.sosa.trim() == "1" }
+        profil("P renumerotation") { renumeroter(personnes, cujus.id) }
+        profil("P empreinte (hash des fiches)") { personnes.fold(personnes.size) { h, p -> h * 31 + p.hashCode() } }
+        profil("P anomalies de l'arbre") { anomaliesDeLArbre(personnes, emptySet()) }
+        profil("P doublons potentiels") { doublonsPotentiels(personnes) }
+        profil("P erreurs de saisie") { erreursSaisie(personnes) }
+        profil("P verifierLiens") { verifierLiens(personnes.toMutableList()) }
+        profil("P statistiques") { statsBase(personnes, emptyList()) }
+        profil("P manques par generation") { manquesParGeneration(personnes) }
+        profil("P couples") { couplesDe(personnes) }
+        profil("P cercle Sosa") { cercleSosaOuvert(personnes, emptyList(), emptyList()) }
+        profil("P observations Geneanet") { toutesObservationsGeneanet(personnes) }
+        profil("P recherche avancee") { filtrerPersonnes(personnes, FiltresRecherche(texte = "MARTIN")) }
+        profil("P suggestions de recherche") { personnes.sumOf { suggestionsPour(it, personnes).size } }
+        profil("P export GEDCOM") { construireGedcom(personnes) }
+        assertTrue("export GEDCOM trop lent : " + dernierMs + " ms (avant v0.222 : plus de 4 000 ms)", dernierMs < 3000)
+        val ged = construireGedcom(personnes)
+        profil("P reimport GEDCOM") { importerGedcomRapporte(ged) }
+    }
+}

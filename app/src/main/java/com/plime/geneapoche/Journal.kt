@@ -634,7 +634,9 @@ fun EcranJournal(
     // refaits a CHAQUE recomposition, quelle que soit la sous-vue ; avec 5 000 personnes cela bloquait
     // l'ecran. Ils sont maintenant MEMORISES (recalcules si une fiche, une piste, le bouton Actualiser
     // ou les anomalies ignorees changent) et ne sont calcules que dans la vue qui les affiche.
-    val empreinte = personnes.fold(personnes.size) { h, p -> h * 31 + p.hashCode() }
+    // v0.222 : avant, hachage du contenu de TOUTES les fiches a chaque redessin (environ 40 ms sur un PC pour 5 000 fiches,
+    // plusieurs fois plus sur un telephone). La version des donnees (incrementee a chaque enregistrement) suffit.
+    val empreinte = VersionDonnees.version * 31 + personnes.size
     // v0.181 : `tickPistes` force le recalcul apres une modification (statut, priorite, note) depuis le menu commun.
     var tickPistes by remember { mutableStateOf(0) }
     var tacheEditee by remember { mutableStateOf<Piste?>(null) }

@@ -1,5 +1,17 @@
 # Historique des versions
 
+## v0.222 — Correction de la lenteur des calculs
+
+Mesures sur 5 000 personnes (ordinateur de l'intégration continue, avant → après) : export GEDCOM 5,9 s → 0,8 s ; import GEDCOM 4,7 s → 1,1 s ; réimport 3,9 s → 1,0 s ; statistiques 0,3 s (citations indexées). Sur téléphone, les durées sont plusieurs fois supérieures mais les gains sont du même ordre.
+
+- **Export et import GEDCOM** : une recherche linéaire dans toute la base à chaque lien de famille (temps proportionnel au carré du nombre de personnes) est remplacée par un index ; les citations sont regroupées par personne une seule fois.
+- **Écran Personnes** : les listes triées et filtrées (A-Z, Sosa, Autres, recherche, en-têtes de générations) sont mémorisées et ne sont recalculées que si les données changent ; avant, toute la base était retriée à chaque frappe ou dépli.
+- **Journal** : le « hachage » de toutes les fiches à chaque redessin est remplacé par un simple numéro de version des données.
+- **Démarrage** : le diagnostic annoncé au déverrouillage (anomalies, doublons, branches isolées, anniversaires) se calcule hors du fil principal ; il figeait l'écran.
+- **Statistiques** : plus de balayage de tout le carnet de citations pour chaque personne. **Cohérence des dates** : analyses de dates mémorisées.
+- **Test de mesure** (`ProfilCalculsTest`) : chronomètre seize calculs sur 5 000 personnes, désigne les fonctions lentes et échoue si l'import ou l'export redevient lent.
+- Évolutions suspendues tant que la lenteur n'est pas confirmée réglée sur le téléphone.
+
 ## v0.221 — Suite : couleurs du thème sur tous les écrans
 
 - **Titres, boutons texte et flèches** (vert foncé fixe) : ils prennent désormais la couleur d'accent du thème (Journal, Fiches, Sources, Notes, Recherches, Tâches, Outils, Saisie d'acte, Arbres…). En mode sombre, ils restent lisibles au lieu de vert foncé sur fond sombre.
