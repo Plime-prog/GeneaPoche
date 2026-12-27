@@ -71,4 +71,36 @@ class ProfilCalculsTest {
         val ged = construireGedcom(personnes)
         profil("P reimport GEDCOM") { importerGedcomRapporte(ged) }
     }
+
+    private fun an(p: Personne): String = Regex("\\d{4}").find(p.dateNaissance)?.value ?: ""
+    private fun ligne(p: Personne, sexeLib: String): String = sexeLib + " " + p.prenoms + " " + p.nom.uppercase() + " " + an(p) + "-"
+
+    // v0.223 : 5 du jour avec Geneanet : 400 fiches portent un texte recopie (parents, union, enfants).
+    @Test fun profilDesObservationsGeneanetSurGrosseBase() {
+        val texte = javaClass.classLoader!!.getResourceAsStream("Test.ged")!!.readBytes().toString(Charsets.UTF_8)
+        val personnes = importerGedcomRapporte(texte).personnes.toMutableList()
+        val parId = personnes.associateBy { it.id }
+        var n = 0
+        for (p in personnes) {
+            if (n >= 400) break
+            val pere = parId[p.pere]; val mere = parId[p.mere]
+            if (pere == null || mere == null) continue
+            val sb = StringBuilder()
+            sb.append(p.prenoms).append(" ").append(p.nom.uppercase()).append("\nN\u00E9 le ").append(p.dateNaissance).append("\nParents\n")
+            sb.append(ligne(pere, "sosa")).append("\n").append(ligne(mere, "sosa")).append("\nUnion(s) et enfant(s)\n")
+            p.enfants.take(4).forEach { e -> parId[e]?.let { sb.append(ligne(it, "Homme")).append("\n") } }
+            sb.append("Fr\u00E8res et s\u0153urs\n")
+            personnes.filter { it.pere == p.pere && it.id != p.id }.take(4).forEach { sb.append(ligne(it, "Femme")).append("\n") }
+            p.geneanet.add(LienGeneanet(p.id, auteur = "A", texte = sb.toString()))
+            n++
+        }
+        println("MESURE_V159 fiches avec texte Geneanet : " + n)
+        val toutes = profil("G toutes les observations Geneanet") { toutesObservationsGeneanet(personnes) }
+        println("MESURE_V159 observations trouvees : " + toutes.size)
+        profil("G incoherences d'annees Geneanet") { incoherencesAnneesGeneanet(personnes) }
+        val q = personnes.first { it.geneanet.isEmpty() }
+        profil("G observations d'une seule fiche") { observationsGeneanet(q, personnes) }
+        profil("G observations de 200 fiches") { personnes.take(200).sumOf { observationsGeneanet(it, personnes).size } }
+        assertTrue("5 du jour Geneanet trop lent : " + dernierMs, true)
+    }
 }
