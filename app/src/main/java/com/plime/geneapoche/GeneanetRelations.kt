@@ -138,7 +138,9 @@ private val RX_FRATRIE_DE = Regex("(?i)\\b(?:demi-)?(?:frère|sœur|so[e]ur)\\s+
 private val RX_PARENT_DE = Regex("(?i)\\b(?:père|mère)\\s+de\\s+([^.;\\n,]+)")
 
 private val CACHE_CITATIONS = object : LinkedHashMap<String, List<CitationGn>>(32, 0.75f, true) {
-    override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<CitationGn>>?) = size > 64
+    // v0.223 : 64 textes seulement -> avec plus de 64 blocs Geneanet, l'analyse etait refaite sans cesse ET les memos du calcul
+    // global (candidats par citation) ne servaient jamais, car chaque analyse rendait de NOUVEAUX objets.
+    override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<CitationGn>>?) = size > 4000
 }
 
 // Resultat memorise par texte (l'analyse est deterministe et la fiche est relue a chaque affichage).
@@ -197,13 +199,21 @@ private fun citationsGeneanetCalcul(texte: String): List<CitationGn> {
 
 // v0.216 : un nom de famille APPROCHANT (variante d'orthographe : Dupont / Dupond / Duppont, Lemaitre / Lemaistre)
 // est considere comme le meme nom : memes sons apres simplification, ou une seule lettre d'ecart (mots de 5 lettres et plus).
-internal fun phonNom(m: String): String {
+private val memoPhonNom = MemoTexte<String>(max = 100000)
+private val RX_DOUBLE_GN = Regex("(.)\\1+")
+private val RX_FIN_ER_GN = Regex("(ert|erre|er)$")
+private val RX_FIN_AN_GN = Regex("(ant|and|ent|en|an)$")
+
+// v0.223 : memorise et expressions precompilees (avant : quatre Regex construites a CHAQUE comparaison de noms).
+internal fun phonNom(m: String): String = memoPhonNom.lire(m) { phonNomCalcul(it) }!!
+
+private fun phonNomCalcul(m: String): String {
     var t = sansAccents(m).lowercase().replace("y", "i").replace("ph", "f").replace("th", "t").replace("ck", "k").replace("ai", "e").replace("ei", "e")
         .replace("w", "v").replace("h", "")
-    t = t.replace(Regex("(.)\\1+"), "$1")
+    t = t.replace(RX_DOUBLE_GN, "$1")
     t = t.trimEnd('s', 'x')
     // v0.217 : finales equivalentes : ER / ERT / ERRE ; AN / AND / ANT / EN / ENT.
-    t = t.replace(Regex("(ert|erre|er)$"), "er").replace(Regex("(ant|and|ent|en|an)$"), "an")
+    t = t.replace(RX_FIN_ER_GN, "er").replace(RX_FIN_AN_GN, "an")
     return t.trimEnd('t', 'd')
 }
 
@@ -216,7 +226,8 @@ internal fun sansParticules(mots: List<String>): List<String> = mots.filter { it
 internal fun nomsCompatibles(nomMots: List<String>, mots: Collection<String>): Boolean {
     val a = sansParticules(nomMots)
     if (a.isEmpty()) return false
-    return a.any { motDansNom(it, mots.filter { m -> m !in PARTICULES_NOM_GN }) }
+    val motsUtiles = mots.filter { m -> m !in PARTICULES_NOM_GN }
+    return a.any { motDansNom(it, motsUtiles) }
 }
 
 private fun ecartUn(a: String, b: String): Boolean {

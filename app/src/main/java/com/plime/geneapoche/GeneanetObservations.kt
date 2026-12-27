@@ -57,7 +57,11 @@ class MemoObsGn {
     val candidats = HashMap<CitationGn, List<Personne>>()
     val lies = HashMap<Pair<CitationGn, Long>, List<Personne>>()
     val phrases = HashMap<String, List<Pair<String, String>>>()
+    // v0.223 : par bloc Geneanet (id de la fiche, rang) : fiches pouvant etre designees par ses citations, et mots de son texte.
+    val pertinences = HashMap<Pair<Long, Int>, PertinenceGn>()
 }
+
+class PertinenceGn(val ids: Set<Long>, val mots: Set<String>)
 
 fun observationsGeneanet(p: Personne, personnes: List<Personne>, memo: MemoObsGn? = null): List<Observation> {
     val groupes = LinkedHashMap<String, ObsGn>()
@@ -83,10 +87,26 @@ fun observationsGeneanet(p: Personne, personnes: List<Personne>, memo: MemoObsGn
     val dejaGeneanet = p.geneanet.any { it.lien.isNotBlank() }
     fun auteurDe(e: LienGeneanet, i: Int) = e.auteur.ifBlank { "Geneanet n\u00B0 " + (i + 1) }
     fun identite(c: CitationGn) = c.nom + (c.annee?.let { " (" + (if (c.naissanceApprox) "vers " else "") + it + ")" } ?: "")
+    // v0.223 : mots du nom de la personne examinee (pour ecarter vite les blocs qui ne la concernent pas).
+    val motsNomP = lazy { normaliserGn(p.nom).trim().split(' ').filter { it.isNotEmpty() } }
     for (o in personnes) {
         if (o.geneanet.isEmpty()) continue
         for ((i, e) in o.geneanet.withIndex()) {
             if (e.texte.isBlank()) continue
+            // v0.223 : un bloc d'une AUTRE fiche ne peut rien donner pour p que si une de ses citations designe p (candidats ou
+            // personnes deja liees) ou si tous les mots du nom de p y figurent (phrases recopiees). Meme resultat, sans parcourir
+            // chaque citation pour chaque personne : le calcul global passait de plusieurs minutes a quelques secondes.
+            if (memo != null && o.id != p.id) {
+                val pe = memo.pertinences.getOrPut(Pair(o.id, i)) {
+                    val ids = HashSet<Long>()
+                    for (c in citationsGeneanet(e.texte)) {
+                        memo.candidats.getOrPut(c) { candidatsGn(c, personnes, index.value) }.forEach { ids.add(it.id) }
+                        memo.lies.getOrPut(Pair(c, o.id)) { candidatsLiesGn(c, o, personnes) }.forEach { ids.add(it.id) }
+                    }
+                    PertinenceGn(ids, normaliserGn(e.texte).split(' ').filter { it.isNotEmpty() }.toHashSet())
+                }
+                if (p.id !in pe.ids && !(motsNomP.value.isNotEmpty() && motsNomP.value.all { it in pe.mots })) continue
+            }
             val auteur = auteurDe(e, i)
             val lignesRelations = HashSet<String>()
             if (o.id == p.id) {
