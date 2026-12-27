@@ -710,15 +710,17 @@ fun EcranJournal(
     // v0.203 : 5 observations Geneanet pour les « 5 du jour » (calcul hors du fil principal).
     val obsDuJour: List<Pair<Long, String>> = if (vueJournal == 3) {
         val dejaConverties = remember(pistes.size, tickPistes) { pistes.filter { it.categorie.startsWith("obs:") }.map { it.personneId to it.texte }.toSet() }
-        produceState<List<Pair<Long, String>>>(emptyList(), empreinte, rafraichir, jourDiag, tirageAutres, dejaConverties) {
+        // v0.223 : le calcul de TOUTES les observations (le plus long) n'est refait que si les donnees changent ;
+        // « Autres » (tirageAutres) ne fait plus que choisir une autre ligne dans la liste deja calculee.
+        val toutesObs: List<Pair<Long, String>>? = produceState<List<Pair<Long, String>>?>(null, empreinte, rafraichir) {
             value = withContext(Dispatchers.Default) {
-                try {
-                    val toutes = toutesObservationsGeneanet(personnes).filter { (it.first to it.second) !in dejaConverties }
-                    if (toutes.isEmpty()) emptyList()
-                    else listOf(toutes[Math.floorMod(jourDiag.hashCode() + tirageAutres, toutes.size)])
-                } catch (e: Exception) { emptyList() }
+                try { toutesObservationsGeneanet(personnes) } catch (e: Exception) { emptyList() }
             }
         }.value
+        remember(toutesObs, dejaConverties, jourDiag, tirageAutres) {
+            val toutes = (toutesObs ?: emptyList()).filter { (it.first to it.second) !in dejaConverties }
+            if (toutes.isEmpty()) emptyList() else listOf(toutes[Math.floorMod(jourDiag.hashCode() + tirageAutres, toutes.size)])
+        }
     } else emptyList()
     val anomalies = diag?.anomalies ?: emptyList()
     val aCorriger = diag?.aCorriger ?: emptyList()

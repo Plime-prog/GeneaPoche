@@ -157,41 +157,6 @@ fun DialogueDelaiVerrouillage(
 
 // G3-02 : choix du theme, memorise : Systeme (suit le mode sombre du
 // telephone), Clair ou Sombre. Applique immediatement.
-@Composable
-fun DialogueTheme(
-    ctx: Context,
-    onChoisi: (String) -> Unit,
-    onFermer: () -> Unit
-) {
-    AlertDialog(
-            onDismissRequest = { onFermer() },
-            title = { Text("Th\u00E8me de l'application") },
-            text = {
-                Column {
-                    Text("Choisir le th\u00E8me ; le choix est m\u00E9moris\u00E9 :", style = MaterialTheme.typography.bodySmall)
-                    TextButton(onClick = {
-                        Stockage.definirTheme(ctx, "systeme")
-                        onChoisi("systeme")
-                        onFermer()
-                    }, Modifier.fillMaxWidth()) { Text("Syst\u00E8me (par d\u00E9faut)") }
-                    TextButton(onClick = {
-                        Stockage.definirTheme(ctx, "clair")
-                        onChoisi("clair")
-                        onFermer()
-                    }, Modifier.fillMaxWidth()) { Text("Clair") }
-                    TextButton(onClick = {
-                        Stockage.definirTheme(ctx, "sombre")
-                        onChoisi("sombre")
-                        onFermer()
-                    }, Modifier.fillMaxWidth()) { Text("Sombre") }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { onFermer() }) { Text("Fermer") }
-            }
-        )
-}
-
 // G1-04 : donnees illisibles -> affichage + restauration depuis la copie .bak
 @Composable
 fun DialogueDonneesIllisibles(

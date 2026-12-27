@@ -43,7 +43,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.List
@@ -244,7 +243,6 @@ class ActionsApplication(
     val picker: (Boolean) -> Unit,
     val changerPin: () -> Unit,
     val reglagesVerrouillage: () -> Unit,
-    val reglagesTheme: () -> Unit,
     // G3-19 : annulation d'une suppression via le Snackbar.
     val onAnnulerSuppression: () -> Unit,
     // v0.175 : annulation d'un enregistrement (evenement libre, saisie
@@ -1575,17 +1573,6 @@ fun EcranApplication(
                                     Icon(Icons.Filled.Settings, contentDescription = null, Modifier.size(18.dp))
                                     Spacer(Modifier.width(8.dp))
                                     Text("D\u00E9lai de verrouillage")
-                                }
-                            }
-                            // G3-02 : choix du theme clair / sombre / systeme.
-                            TextButton(
-                                onClick = { menuGedcom = false; reglagesTheme() },
-                                Modifier.fillMaxWidth()
-                            ) {
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Filled.Face, contentDescription = null, Modifier.size(18.dp))
-                                    Spacer(Modifier.width(8.dp))
-                                    Text("Th\u00E8me : clair, sombre ou syst\u00E8me")
                                 }
                             }
                             TextButton(
