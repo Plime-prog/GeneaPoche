@@ -64,6 +64,8 @@ class MemoObsGn {
     val phrases = HashMap<String, List<Pair<String, String>>>()
     var index: List<EntreeNomGn>? = null
     var avecGn: List<Personne>? = null
+    // v0.223 : pour chaque fiche, les fiches portant un bloc Geneanet qui peut la concerner (ordre de la base).
+    var inverse: HashMap<Long, MutableList<Personne>>? = null
     // v0.223 : effectifs d'identites (nom + prenoms [+ annee]) dans l'index : remplace un parcours de toute la base par personne.
     val effectifsIdentite: HashMap<String, Int> by lazy(LazyThreadSafetyMode.NONE) { HashMap() }
     val effectifsAnnee: HashMap<String, Int> by lazy(LazyThreadSafetyMode.NONE) { HashMap() }
@@ -73,6 +75,48 @@ class MemoObsGn {
 }
 
 class PertinenceGn(val ids: Set<Long>, val mots: Set<String>)
+
+// Fiches designees par les citations d'un bloc (candidats ou personnes deja liees) et mots de son texte ; memorise par bloc.
+private fun pertinenceGn(o: Personne, i: Int, e: LienGeneanet, personnes: List<Personne>, memo: MemoObsGn, index: List<EntreeNomGn>): PertinenceGn =
+    memo.pertinences.getOrPut(Pair(o.id, i)) {
+        val ids = HashSet<Long>()
+        for (c in citationsGeneanet(e.texte)) {
+            memo.candidats.getOrPut(c) { candidatsGn(c, personnes, index) }.forEach { ids.add(it.id) }
+            memo.lies.getOrPut(Pair(c, o.id)) { candidatsLiesGn(c, o, personnes) }.forEach { ids.add(it.id) }
+        }
+        PertinenceGn(ids, normaliserGn(e.texte).split(' ').filter { it.isNotEmpty() }.toHashSet())
+    }
+
+// v0.223 : index INVERSE du calcul global. Avant, chaque personne reparcourait tous les blocs Geneanet de la base
+// (5 000 x 400 couples) ; maintenant chaque bloc designe une fois les fiches qu'il concerne.
+private fun preparerInverse(personnes: List<Personne>, memo: MemoObsGn) {
+    val index = indexNomsGnMemo(personnes).also { memo.index = it }
+    val sources = personnes.filter { it.geneanet.isNotEmpty() }.also { memo.avecGn = it }
+    val parMot = HashMap<String, MutableList<Personne>>()
+    for (q in personnes) {
+        val mots = normaliserGn(q.nom).trim().split(' ').filter { it.isNotEmpty() }
+        if (mots.isNotEmpty()) parMot.getOrPut(mots[0]) { mutableListOf() }.add(q)
+    }
+    val inverse = HashMap<Long, MutableList<Personne>>()
+    for (o in sources) {
+        for ((i, e) in o.geneanet.withIndex()) {
+            if (e.texte.isBlank()) continue
+            val pe = pertinenceGn(o, i, e, personnes, memo, index)
+            val concernes = HashSet<Long>()
+            concernes.add(o.id)
+            concernes.addAll(pe.ids)
+            for (t in pe.mots) parMot[t]?.forEach { q ->
+                val mq = normaliserGn(q.nom).trim().split(' ').filter { it.isNotEmpty() }
+                if (mq.all { it in pe.mots }) concernes.add(q.id)
+            }
+            for (id in concernes) {
+                val l = inverse.getOrPut(id) { mutableListOf() }
+                if (l.isEmpty() || l[l.size - 1] !== o) l.add(o)
+            }
+        }
+    }
+    memo.inverse = inverse
+}
 
 private fun effectifs(memo: MemoObsGn, index: List<EntreeNomGn>) {
     if (memo.effectifsPrets) return
@@ -119,7 +163,9 @@ fun observationsGeneanet(p: Personne, personnes: List<Personne>, memo: MemoObsGn
     fun identite(c: CitationGn) = c.nom + (c.annee?.let { " (" + (if (c.naissanceApprox) "vers " else "") + it + ")" } ?: "")
     // v0.223 : mots du nom de la personne examinee (pour ecarter vite les blocs qui ne la concernent pas).
     val motsNomP = lazy { normaliserGn(p.nom).trim().split(' ').filter { it.isNotEmpty() } }
-    val sourcesGn = if (memo != null) (memo.avecGn ?: personnes.filter { it.geneanet.isNotEmpty() }.also { memo.avecGn = it }) else personnes
+    val inverse = memo?.inverse
+    val sourcesGn = if (memo != null && inverse != null) (inverse[p.id] ?: emptyList())
+        else if (memo != null) (memo.avecGn ?: personnes.filter { it.geneanet.isNotEmpty() }.also { memo.avecGn = it }) else personnes
     for (o in sourcesGn) {
         if (o.geneanet.isEmpty()) continue
         for ((i, e) in o.geneanet.withIndex()) {
@@ -128,14 +174,7 @@ fun observationsGeneanet(p: Personne, personnes: List<Personne>, memo: MemoObsGn
             // personnes deja liees) ou si tous les mots du nom de p y figurent (phrases recopiees). Meme resultat, sans parcourir
             // chaque citation pour chaque personne : le calcul global passait de plusieurs minutes a quelques secondes.
             if (memo != null && o.id != p.id) {
-                val pe = memo.pertinences.getOrPut(Pair(o.id, i)) {
-                    val ids = HashSet<Long>()
-                    for (c in citationsGeneanet(e.texte)) {
-                        memo.candidats.getOrPut(c) { candidatsGn(c, personnes, index.value) }.forEach { ids.add(it.id) }
-                        memo.lies.getOrPut(Pair(c, o.id)) { candidatsLiesGn(c, o, personnes) }.forEach { ids.add(it.id) }
-                    }
-                    PertinenceGn(ids, normaliserGn(e.texte).split(' ').filter { it.isNotEmpty() }.toHashSet())
-                }
+                val pe = pertinenceGn(o, i, e, personnes, memo, index.value)
                 if (p.id !in pe.ids && !(motsNomP.value.isNotEmpty() && motsNomP.value.all { it in pe.mots })) continue
             }
             val auteur = auteurDe(e, i)
@@ -242,12 +281,14 @@ fun toutesObservationsGeneanet(personnes: List<Personne>): List<Pair<Long, Strin
     val res = ArrayList<Pair<Long, String>>()
     val vus = HashSet<String>()
     val memo = MemoObsGn()
+    preparerInverse(personnes, memo)
     // v0.210 : deux homonymes ne doivent jamais etre confondus : leur ligne porte une precision et la deduplication est PAR PERSONNE.
     val homo = Identifiant.homonymes(personnes)
     for (q in personnes) {
         // Une personne n'est examinee que si son nom figure quelque part dans les textes recopies (calcul borne).
         val nom = nn(q.nom).trim()
         if (nom.isEmpty() || !gros.contains(nom)) continue
+        if (memo.inverse?.get(q.id).isNullOrEmpty()) continue // aucun bloc Geneanet ne peut la concerner
         // Calcule UNE fois par personne (et non par observation) : ce calcul tourne des le demarrage.
         val titreQ = q.titre() + (if (homo.isNotEmpty() && Identifiant.cleHomonyme(q) in homo) " (" + Identifiant.precision(q) + ")" else "")
         for (ob in observationsGeneanet(q, personnes, memo)) {
