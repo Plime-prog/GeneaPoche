@@ -124,7 +124,7 @@ fun EcranTableauRecherches(
         }
         Text(
             "Rien n'est certifi\u00E9 tant qu'aucun acte ni aucune source n'est cit\u00E9. Toute information d\u00E9duite, recopi\u00E9e de Geneanet ou sans source reste provisoire : \u00E0 prouver. Toucher une ligne pour noter la recherche.",
-            fontSize = 11.sp, color = Color(0xFF616161), modifier = Modifier.padding(bottom = 6.dp)
+            fontSize = 11.sp, color = CouleurGrisTexte, modifier = Modifier.padding(bottom = 6.dp)
         )
         // Recensements, bapteme (B) et sepulture (S) sans aucune information ni saisie : une seule ligne les signale.
         val vides = preuves.filter { it.second.etat == Preuve.MANQUANT && TableauRecherches.piste(it.first, p, pistes) == null }
@@ -165,7 +165,7 @@ fun EcranTableauRecherches(
                     if (pr.valeur.isNotEmpty()) Text(pr.valeur, fontSize = 13.sp)
                     Text(
                         (if (pr.etat == Preuve.PROUVE) "Preuve : " else if (pr.etat == Preuve.A_PROUVER) "Provenance : " else "") + pr.origine,
-                        fontSize = 11.sp, color = Color(0xFF616161)
+                        fontSize = 11.sp, color = CouleurGrisTexte
                     )
                 }
                 if (ps != null && pr.etat != Preuve.PROUVE && epinglesVisibles(ps)) Row(Modifier.padding(end = 8.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -244,7 +244,7 @@ private fun couleurGroupe(g: String): Color = when (g) {
 private fun couleurPreuve(etat: Int): Color = when (etat) {
     Preuve.PROUVE -> CouleurVertFonce
     Preuve.A_PROUVER -> Color(0xFFE65100)
-    else -> Color(0xFF757575)
+    else -> CouleurGrisMoyen
 }
 
 private fun libellePreuve(etat: Int): String = when (etat) {
@@ -253,7 +253,7 @@ private fun libellePreuve(etat: Int): String = when (etat) {
     else -> "○ Manquant"
 }
 
-private fun couleurResultat(r: String): Color = when (r) { "+" -> CouleurVertFonce; "-" -> CouleurRouge; else -> Color(0xFF757575) }
+private fun couleurResultat(r: String): Color = when (r) { "+" -> CouleurVertFonce; "-" -> CouleurRouge; else -> CouleurGrisMoyen }
 
 
 @Composable
@@ -317,9 +317,9 @@ private fun DialogueLigneTableau(
     // v0.204 : formulaire COMPACT, tous les champs dans le meme cadre (composant Champ : meme police, meme hauteur).
     val chipsResultat: @Composable (String, (String) -> Unit, Boolean) -> Unit = { valeur, change, avecHorodatage ->
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            FilterChip(selected = valeur == "", onClick = { change("") }, label = { Text("– Non consulté", fontSize = 10.sp, maxLines = 1, softWrap = false) })
-            FilterChip(selected = valeur == "+", onClick = { change("+"); if (avecHorodatage && consultation == 0L) consultation = System.currentTimeMillis() }, label = { Text("✔ Trouvé", fontSize = 10.sp, maxLines = 1, softWrap = false) })
-            FilterChip(selected = valeur == "-", onClick = { change("-"); if (avecHorodatage && consultation == 0L) consultation = System.currentTimeMillis() }, label = { Text("❌ Rien", fontSize = 10.sp, maxLines = 1, softWrap = false) })
+            FilterChip(selected = valeur == "", onClick = { change("") }, label = { Text("– Non consulté", fontSize = 11.sp, maxLines = 1, softWrap = false) })
+            FilterChip(selected = valeur == "+", onClick = { change("+"); if (avecHorodatage && consultation == 0L) consultation = System.currentTimeMillis() }, label = { Text("✔ Trouvé", fontSize = 11.sp, maxLines = 1, softWrap = false) })
+            FilterChip(selected = valeur == "-", onClick = { change("-"); if (avecHorodatage && consultation == 0L) consultation = System.currentTimeMillis() }, label = { Text("❌ Rien", fontSize = 11.sp, maxLines = 1, softWrap = false) })
         }
     }
     AlertDialog(
@@ -327,7 +327,7 @@ private fun DialogueLigneTableau(
         title = { Text(ligne.libelle, fontSize = 14.sp, maxLines = 2) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("Résultat", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Résultat", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 chipsResultat(resultat, { resultat = it }, true)
                 if (resultat == "-" && ligne.type.isNotEmpty() && negatives != null) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -336,7 +336,7 @@ private fun DialogueLigneTableau(
                     }
                 }
                 if (avecActe) {
-                    Text("Acte", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Acte", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     chipsResultat(acteRes, { acteRes = it }, false)
                 }
                 Champ("Comment ? (une méthode par ligne)", methode, { methode = it }, lignes = 2)
@@ -357,14 +357,14 @@ private fun DialogueLigneTableau(
                                     if (c.lien.isNotEmpty()) lien = c.lien
                                 }
                             },
-                            label = { Text(pr, fontSize = 10.sp, maxLines = 1, softWrap = false) }
+                            label = { Text(pr, fontSize = 11.sp, maxLines = 1, softWrap = false) }
                         )
                     }
                 }
                 if (!sansCommune) {
                     Champ("Commune", commune, { commune = it; erreur = "" }, communes = true, onDept = {},
                         erreur = communeAVerifier(commune))
-                    if (communeAVerifier(commune)) Text("Commune non reconnue : la choisir dans la liste propos\u00E9e.", fontSize = 10.sp, color = CouleurRouge)
+                    if (communeAVerifier(commune)) Text("Commune non reconnue : la choisir dans la liste propos\u00E9e.", fontSize = 11.sp, color = CouleurRouge)
                 }
                 Champ("Registre (cote, série, tables…)", registre, { registre = it })
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -382,18 +382,18 @@ private fun DialogueLigneTableau(
                     TextButton(onClick = { consultation = System.currentTimeMillis() }) { Text("Maintenant", fontSize = 11.sp) }
                     if (consultation > 0L) TextButton(onClick = { consultation = 0L }) { Text("Effacer", fontSize = 11.sp) }
                 }
-                Text("Statut", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Statut", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     StatutsTache.forEach { (code, nom) ->
                         FilterChip(selected = statut == code, onClick = { statut = code }, leadingIcon = { Epingle(couleurStatut(code), 10.dp) },
-                            label = { Text(nom, fontSize = 10.sp, maxLines = 1, softWrap = false) })
+                            label = { Text(nom, fontSize = 11.sp, maxLines = 1, softWrap = false) })
                     }
                 }
-                Text("Priorité", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Priorité", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     PrioritesTache.forEach { (code, nom) ->
                         FilterChip(selected = priorite == code, onClick = { priorite = code }, leadingIcon = { Epingle(couleurPriorite(code), 10.dp) },
-                            label = { Text(nom, fontSize = 10.sp, maxLines = 1, softWrap = false) })
+                            label = { Text(nom, fontSize = 11.sp, maxLines = 1, softWrap = false) })
                     }
                 }
                 Champ("Notes (liées à la recherche et à la fiche)", note, { note = it }, lignes = 2)

@@ -159,8 +159,8 @@ private fun BlocLibre(b: BlocEnCours, personnes: List<Personne>, modele: ModeleN
                 fontWeight = FontWeight.Bold, color = CouleurVertFonce, fontSize = 13.sp
             )
             if (replie) {
-                if (texte.isNotBlank()) Text(texte, fontSize = 12.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, color = Color(0xFF616161))
-                if (b.personnes.isNotEmpty()) Text(b.personnes.size.toString() + " personne(s)", fontSize = 11.sp, color = Color(0xFF616161))
+                if (texte.isNotBlank()) Text(texte, fontSize = 12.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, color = CouleurGrisTexte)
+                if (b.personnes.isNotEmpty()) Text(b.personnes.size.toString() + " personne(s)", fontSize = 11.sp, color = CouleurGrisTexte)
             } else {
             OutlinedTextField(texte, { texte = it }, modifier = Modifier.fillMaxWidth(), minLines = 2, label = { Text("Note") })
             b.personnes.forEach { id ->

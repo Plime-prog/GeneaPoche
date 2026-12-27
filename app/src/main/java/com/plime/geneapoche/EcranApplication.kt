@@ -1385,9 +1385,9 @@ fun EcranApplication(
                                         .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f))
                                         .padding(horizontal = 10.dp, vertical = 2.dp)
                                 ) {
-                                    Text("Lumi\u00e8re", fontSize = 10.sp)
+                                    Text("Lumi\u00e8re", fontSize = 11.sp)
                                     Slider(value = lumiereImage, onValueChange = { lumiereImage = it }, valueRange = 0.5f..2f)
-                                    Text("Contraste", fontSize = 10.sp)
+                                    Text("Contraste", fontSize = 11.sp)
                                     Slider(value = contrasteImage, onValueChange = { contrasteImage = it }, valueRange = 0.5f..2f)
                                 }
                             }
@@ -1519,7 +1519,7 @@ fun EcranApplication(
                             Spacer(Modifier.height(6.dp))
                             Text("Dernier incident (trace locale, sans donn\u00e9es g\u00e9n\u00e9alogiques) :", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
                             androidx.compose.foundation.text.selection.SelectionContainer {
-                                Text(incident!!.take(2500), style = MaterialTheme.typography.bodySmall, fontSize = 10.sp)
+                                Text(incident!!.take(2500), style = MaterialTheme.typography.bodySmall, fontSize = 11.sp)
                             }
                             TextButton(onClick = { Incidents.effacer(ctxIncident); incident = null }) { Text("Effacer cette trace") }
                         }

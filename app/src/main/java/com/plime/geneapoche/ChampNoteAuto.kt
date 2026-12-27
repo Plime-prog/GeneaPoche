@@ -82,7 +82,7 @@ fun ChampNoteAuto(
                 decorator = TextFieldDecorator { champ ->
                     Box(
                         Modifier.fillMaxWidth().heightIn(min = 36.dp)
-                            .border(BorderStroke(1.dp, CouleurGrisBord), RoundedCornerShape(6.dp))
+                            .border(BorderStroke(1.dp, CouleurGrisBord), RoundedCornerShape(8.dp))
                             .padding(horizontal = 8.dp, vertical = 6.dp),
                         contentAlignment = Alignment.CenterStart
                     ) {

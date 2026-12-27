@@ -85,7 +85,7 @@ fun AlerteErreurUi() {
         Surface(
             Modifier.fillMaxSize().padding(10.dp),
             color = Color(0xFFB71C1C),
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(12.dp),
             border = BorderStroke(5.dp, Color.White)
         ) {
             Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -93,7 +93,7 @@ fun AlerteErreurUi() {
                 Text(
                     "Les donn\u00E9es sont enregistr\u00E9es au fil de la saisie, mais faire une sauvegarde .gpbak d\u00E8s que possible, " +
                         "puis relancer l'application si elle ne r\u00E9pond plus.",
-                    color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold
+                    color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold
                 )
                 Column(
                     Modifier.weight(1f).fillMaxWidth().background(Color(0x33000000), RoundedCornerShape(8.dp)).padding(10.dp)

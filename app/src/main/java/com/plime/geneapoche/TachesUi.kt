@@ -52,7 +52,7 @@ fun couleurPriorite(p: Int): Color = when (p) {
 fun couleurStatut(s: String): Color = when (s) {
     "E" -> Color(0xFF1B6E3C)
     "B" -> Color(0xFF6B4EA0)
-    "S" -> Color(0xFF757575)
+    "S" -> CouleurGrisMoyen
     else -> Color(0xFF2F6DA8)
 }
 
@@ -63,10 +63,10 @@ fun Epingle(couleur: Color, taille: androidx.compose.ui.unit.Dp = 12.dp) {
     androidx.compose.foundation.Canvas(Modifier.size(width = taille * 0.7f, height = taille * 1.3f)) {
         val w = size.width
         val h = size.height
-        drawLine(Color(0xFF616161), androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.3f), androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.98f), strokeWidth = w * 0.09f)
+        drawLine(CouleurGrisTexte, androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.3f), androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.98f), strokeWidth = w * 0.09f)
         // v0.213 : contour fin, puis trait tres fin BLANC, puis la couleur dans la tete.
         val centre = androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.2f)
-        drawCircle(Color(0xFF616161), radius = w * 0.4f, center = centre)
+        drawCircle(CouleurGrisTexte, radius = w * 0.4f, center = centre)
         drawCircle(Color.White, radius = w * 0.35f, center = centre)
         drawCircle(couleur, radius = w * 0.31f, center = centre)
     }
@@ -105,7 +105,7 @@ fun PastilleTache(texte: String, couleur: Color) {
     Surface(shape = RoundedCornerShape(50), color = couleur.copy(alpha = 0.14f)) {
         Text(
             texte, Modifier.padding(horizontal = 7.dp, vertical = 1.dp),
-            fontSize = 10.sp, fontWeight = FontWeight.Bold, color = couleur, maxLines = 1
+            fontSize = 11.sp, fontWeight = FontWeight.Bold, color = couleur, maxLines = 1
         )
     }
 }
@@ -192,7 +192,7 @@ fun DialogueTache(
     var priorite by remember(t.id) { mutableStateOf(t.priorite) }
     AlertDialog(
         onDismissRequest = onFermer,
-        title = { Text(textePisteActuel(t, personnes), fontSize = 15.sp, maxLines = 3) },
+        title = { Text(textePisteActuel(t, personnes), fontSize = 14.sp, maxLines = 3) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text("Statut", fontWeight = FontWeight.Bold, fontSize = 12.sp)

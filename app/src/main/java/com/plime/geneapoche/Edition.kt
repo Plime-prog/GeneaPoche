@@ -417,7 +417,7 @@ fun Champ(
     Column(modifier) {
         Text(
             libelle,
-            fontSize = 10.sp,
+            fontSize = 11.sp,
             color = if (erreur) CouleurRouge else MaterialTheme.colorScheme.onSurfaceVariant
         )
         BasicTextField(
@@ -435,7 +435,7 @@ fun Champ(
                 .border(
                     1.dp,
                     if (erreur) CouleurRouge else MaterialTheme.colorScheme.outline,
-                    RoundedCornerShape(6.dp)
+                    RoundedCornerShape(8.dp)
                 )
                 .padding(horizontal = 8.dp, vertical = 5.dp)
         )
@@ -470,7 +470,7 @@ fun Champ(
                     Column(
                         Modifier
                             .fillMaxWidth()
-                            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(6.dp))
+                            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
                     ) {
                         sugg.forEach { s ->
                             Text(

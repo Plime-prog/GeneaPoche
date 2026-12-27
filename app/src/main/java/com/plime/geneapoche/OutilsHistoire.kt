@@ -227,7 +227,7 @@ fun OutilEnMemeTemps(
         "Période : $a – $b", fontWeight = FontWeight.Bold, color = CouleurVertFonce,
         modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { periodeDialogue = true }, onLongClickLabel = "Modifier la période")
     )
-    Text("Appui long sur le titre : modifier la période.", fontSize = 10.sp, color = Color.Gray)
+    Text("Appui long sur le titre : modifier la période.", fontSize = 11.sp, color = Color.Gray)
     if (periodeDialogue) {
         var tA by remember { mutableStateOf(a.toString()) }
         var tB by remember { mutableStateOf(b.toString()) }
@@ -281,16 +281,16 @@ fun OutilEnMemeTemps(
     androidx.compose.runtime.LaunchedEffect(a, b) { vueCentre = (a + b) / 2f; vueLargeur = maxOf(1f, ((b - a) * 1.6f).coerceAtLeast(10f)) }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
         androidx.compose.material3.FilterChip(selected = histoireAffichee, onClick = { histoireAffichee = !histoireAffichee }, label = { Text("Histoire") })
-        Text("Pincer la frise pour zoomer", fontSize = 10.sp, color = Color.Gray)
+        Text("Pincer la frise pour zoomer", fontSize = 11.sp, color = Color.Gray)
     }
     FriseReperes(
         reperes, vueCentre, vueLargeur, a, b, repereChoisi,
         onVue = { c, l -> vueCentre = c; vueLargeur = l.coerceIn(0.05f, maxOf(1f, (hi - lo).toFloat())) }
     ) { repereChoisi = it }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("\u25CF personnel", fontSize = 10.sp, color = COULEUR_REPERE_P)
-        Text("\u25CF d\u00E9duit", fontSize = 10.sp, color = COULEUR_REPERE_D)
-        if (histoireAffichee) Text("\u25CF histoire", fontSize = 10.sp, color = COULEUR_REPERE_H)
+        Text("\u25CF personnel", fontSize = 11.sp, color = COULEUR_REPERE_P)
+        Text("\u25CF d\u00E9duit", fontSize = 11.sp, color = COULEUR_REPERE_D)
+        if (histoireAffichee) Text("\u25CF histoire", fontSize = 11.sp, color = COULEUR_REPERE_H)
     }
     repereChoisi?.let { rc ->
         Column(Modifier.fillMaxWidth().padding(vertical = 4.dp).border(BorderStroke(1.dp, CouleurGrisBord)).padding(6.dp)) {
@@ -318,7 +318,7 @@ fun OutilEnMemeTemps(
     SchemaEnMemeTemps(groupe, presents.map { it.personne.id }.toSet(), reference?.id ?: 0L, a, b, { baseId = it }, onOuvrir)
     Text(
         "Une seule date connue : la vie est supposée d'au plus $DUREE_MAX_VIE ans. « ~ » : année calculée, non saisie ; « ? » : inconnue.",
-        fontSize = 11.sp, color = Color(0xFF616161), modifier = Modifier.padding(top = 4.dp)
+        fontSize = 11.sp, color = CouleurGrisTexte, modifier = Modifier.padding(top = 4.dp)
     )
     if (presents.isNotEmpty()) CarteH("Présents (" + presents.size + ")") {
         presents.sortedBy { presenceDe(it.personne).naissance ?: Int.MAX_VALUE }.forEach { m ->
@@ -332,7 +332,7 @@ fun OutilEnMemeTemps(
     }
     val evts = evenementsPeriode(groupe.map { it.personne }, a, b)
     if (evts.isNotEmpty()) CarteH("Événements dans la période (" + evts.size + ")") {
-        Text("Toucher un \u00E9v\u00E9nement pour r\u00E9gler la p\u00E9riode sur son ann\u00E9e.", fontSize = 11.sp, color = Color(0xFF616161))
+        Text("Toucher un \u00E9v\u00E9nement pour r\u00E9gler la p\u00E9riode sur son ann\u00E9e.", fontSize = 11.sp, color = CouleurGrisTexte)
         evts.take(40).forEach { e ->
             Text(
                 e.annee.toString() + "  " + e.texte, fontSize = 13.sp,
@@ -418,7 +418,7 @@ private fun SchemaEnMemeTemps(groupe: List<Participant>, visibles: Set<Long>, ce
                 val pere = parN[nPere]; val mere = parN[nPere + 1]
                 if (pere != null && mere != null && pere.personne.id in visibles && mere.personne.id in visibles) {
                     Text(
-                        "⚭", fontSize = 12.sp, color = Color(0xFF616161),
+                        "⚭", fontSize = 12.sp, color = CouleurGrisTexte,
                         modifier = Modifier.offset(x = ((x(pere) + x(mere)) / 2f - 6f).dp, y = (y(pere) + HAUT_CARTE + (HAUT_RANG - HAUT_CARTE) * 0.35f - 9f).dp)
                     )
                 }
@@ -442,8 +442,8 @@ private fun SchemaEnMemeTemps(groupe: List<Participant>, visibles: Set<Long>, ce
                         .padding(horizontal = 4.dp, vertical = 2.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(m.personne.titre(), fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, lineHeight = 11.sp)
-                    Text(libelleDates(m.personne), fontSize = 10.sp, color = Color(0xFF616161), maxLines = 1)
+                    Text(m.personne.titre(), fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, lineHeight = 11.sp)
+                    Text(libelleDates(m.personne), fontSize = 11.sp, color = CouleurGrisTexte, maxLines = 1)
                 }
             }
         }
@@ -489,7 +489,7 @@ fun OutilFamille(personnes: List<Personne>, demanderNote: (String, Long) -> Unit
     annees.forEachIndexed { idx, a ->
         if (idx > 0) {
             Row(Modifier.fillMaxWidth()) {
-                Text("\u2502", Modifier.width(44.dp), color = Color(0xFFBDBDBD), fontSize = 12.sp)
+                Text("\u2502", Modifier.width(44.dp), color = CouleurGrisClair, fontSize = 12.sp)
             }
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
@@ -554,7 +554,7 @@ fun CheminParenteArbre(personnes: List<Personne>, x: Long, y: Long, communs: Lis
                 }
                 val decPrec = ((maxN - niveaux[i - 1]) * 18).dp
                 Row(Modifier.fillMaxWidth().padding(start = if (decPrec < decalage) decPrec else decalage)) {
-                    Text("\u2502 ", color = Color(0xFFBDBDBD))
+                    Text("\u2502 ", color = CouleurGrisClair)
                     Text(lien, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -655,7 +655,7 @@ private fun FriseReperes(
         }
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(etiquetteFenetre(debut, largeurVue), fontSize = 10.sp, color = Color.Gray)
-        Text(etiquetteFenetre(fin, largeurVue), fontSize = 10.sp, color = Color.Gray)
+        Text(etiquetteFenetre(debut, largeurVue), fontSize = 11.sp, color = Color.Gray)
+        Text(etiquetteFenetre(fin, largeurVue), fontSize = 11.sp, color = Color.Gray)
     }
 }

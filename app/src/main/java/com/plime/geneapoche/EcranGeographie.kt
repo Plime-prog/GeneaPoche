@@ -108,7 +108,7 @@ fun EcranGeographie(
                     Modifier
                         .padding(2.dp)
                         .height(34.dp)
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(if (effectif > 0) couleurIntensite(effectif, maxDept) else Color(0xFFF0EDE9))
                         .clickable(enabled = effectif > 0) { communeChoisie = null; deptChoisi = if (actif) null else code },
                     contentAlignment = Alignment.Center
@@ -123,7 +123,7 @@ fun EcranGeographie(
                         if (effectif > 0) {
                             Text(
                                 effectif.toString(),
-                                fontSize = 10.sp,
+                                fontSize = 11.sp,
                                 color = Color.White
                             )
                         }

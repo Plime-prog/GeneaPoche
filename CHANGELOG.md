@@ -1,5 +1,13 @@
 # Historique des versions
 
+## v0.219 — Première étape de l'uniformité visuelle
+
+- **Coins** : deux rayons seulement (8 dp pour les petits éléments, 12 dp pour les cartes, tuiles et bandeaux) ; les thèmes Material suivent (8 / 8 / 12 / 16 / 24 dp).
+- **Textes** : plus de 10 sp ni de 15 sp (11 sp minimum hors arbres et frise, où la géométrie est fixe ; 15 devient 14).
+- **Gris** : quatre gris nommés (`Esthetique.kt`) au lieu de valeurs recopiées.
+- **Garde-fou** : un test refuse les coins, tailles de texte et gris hors charte.
+- **Reste à faire** : couleurs métier, marges, icônes et fil d'Ariane écran par écran (voir « Reste à faire »).
+
 ## v0.218 — Lieux Heredis, symboles Geneanet, textes à l'infinitif
 
 - **Export GEDCOM des lieux** : format positionnel de Heredis (`Ville,Code,Département,,France,Subdivision`) avec l'en-tête `PLAC / FORM`. « Paris 10e, Paris » devient ville « Paris » + subdivision « 10e » ; une précision (« Ferme du Bois ») va en subdivision. L'import reconnaît ce format et reconstitue le lieu interne. Lieux étrangers : format habituel inchangé. **Hypothèse non vérifiée sur un vrai Heredis** : code INSEE placé dans la colonne « Code postal ».

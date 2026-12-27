@@ -68,7 +68,7 @@ fun NoeudAboville(
             Modifier.fillMaxWidth()
                 .heightIn(min = 48.dp)
                 .padding(vertical = 2.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(12.dp))
                 .background(teinte)
                 .clickable { if (depliable) onBascule(chemin) else onFiche(p) }
                 .padding(horizontal = 8.dp, vertical = 6.dp),

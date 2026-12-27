@@ -114,7 +114,7 @@ private fun CarteStat(titre: String, contenu: @Composable () -> Unit) {
         border = BorderStroke(1.dp, CouleurGrisBord)
     ) {
         Column(Modifier.fillMaxWidth().padding(12.dp)) {
-            Text(titre, fontWeight = FontWeight.Bold, color = CouleurVertFonce, fontSize = 15.sp)
+            Text(titre, fontWeight = FontWeight.Bold, color = CouleurVertFonce, fontSize = 14.sp)
             Spacer(Modifier.height(4.dp))
             contenu()
         }
