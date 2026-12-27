@@ -86,14 +86,14 @@ fun EcranTableauRecherches(
     Column(Modifier.fillMaxWidth().padding(horizontal = if (integre) 0.dp else 8.dp)) {
         if (!integre) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(p.titre(), Modifier.weight(1f), fontWeight = FontWeight.Bold, color = CouleurVertFonce, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(p.titre(), Modifier.weight(1f), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 TextButton(onClick = { recherchePers = true }) { Text("Changer") }
                 TextButton(onClick = { onOuvrirPersonne(p.id) }) { Text("Fiche") }
             }
         }
         // v0.205 : titre « Synthèse » avec +Mariage et +Enfant sur la même ligne (pas avant 15 ans).
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Synthèse", Modifier.weight(1f), fontWeight = FontWeight.Bold, color = CouleurVertFonce, style = MaterialTheme.typography.titleSmall)
+            Text("Synthèse", Modifier.weight(1f), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleSmall)
             if (!moins15) {
                 TextButton(onClick = {
                     val cle = "mariage:x" + System.currentTimeMillis()

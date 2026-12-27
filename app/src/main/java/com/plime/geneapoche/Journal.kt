@@ -878,7 +878,7 @@ fun EcranJournal(
             Card(
                 Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable { onVueJournal(1) },
                 colors = CardDefaults.cardColors(containerColor = Color.White),
-                border = BorderStroke(1.dp, if (trous == 0) Color(0xFF9CBF9A) else Color(0xFFE6A23C))
+                border = BorderStroke(1.dp, if (trous == 0) MaterialTheme.colorScheme.outlineVariant else Color(0xFFE6A23C))
             ) {
                 Column(Modifier.fillMaxWidth().padding(12.dp)) {
                     Text(
@@ -925,7 +925,7 @@ fun EcranJournal(
                                     if (e.proposition.isNotEmpty()) {
                                         Text(
                                             "\u2192 " + e.proposition,
-                                            style = MaterialTheme.typography.bodySmall, color = CouleurVertFonce
+                                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary
                                         )
                                     }
                                 }
@@ -952,18 +952,18 @@ fun EcranJournal(
                 Card(
                     Modifier.fillMaxWidth().padding(vertical = 4.dp),
                     colors = CardDefaults.cardColors(containerColor = CouleurVertPale),
-                    border = BorderStroke(1.dp, Color(0xFF9CBF9A))
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
                     Column(Modifier.fillMaxWidth().padding(12.dp)) {
                         Text(
                             "Ce jour : " + anniversaires.size.toString() + " \u00E9v\u00E9nement(s)",
-                            fontWeight = FontWeight.Bold, color = CouleurVertFonce
+                            fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary
                         )
                         anniversaires.forEach { al ->
                             Text(
                                 al.texte,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = CouleurVertFonce,
+                                color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier
                                     .padding(top = 4.dp)
                                     .clickable { onOuvrirPersonne(al.personneId) }
@@ -993,11 +993,11 @@ fun EcranJournal(
             item(key = "anti-routine") {
                 Card(
                     Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E9)),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                     border = BorderStroke(1.dp, CouleurBordVert)
                 ) {
                     Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                        Text("Changement de branche", fontWeight = FontWeight.Bold, color = CouleurVertFonce)
+                        Text("Changement de branche", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         suggBranches.forEach { s ->
                             Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
@@ -1022,7 +1022,7 @@ fun EcranJournal(
                 ) {
                     Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("Observations Geneanet", fontWeight = FontWeight.Bold, color = CouleurVertFonce)
+                            Text("Observations Geneanet", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                             Text(
                                 nbPers.toString() + (if (nbPers > 1) " personnes concernées" else " personne concernée"),
                                 fontSize = 12.sp, color = GrisManquant
@@ -1119,13 +1119,13 @@ fun EcranJournal(
                                 Text(
                                     "1. " + ligneND(d.idA),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = CouleurVertFonce,
+                                    color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.padding(start = 10.dp).clickable { onOuvrirPersonne(d.idA) }
                                 )
                                 Text(
                                     "2. " + ligneND(d.idB),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = CouleurVertFonce,
+                                    color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.padding(start = 10.dp).clickable { onOuvrirPersonne(d.idB) }
                                 )
                                 Row {
@@ -1160,7 +1160,7 @@ fun EcranJournal(
                                 Text(
                                     iso.titre() + " (aucun lien de parent\u00E9)",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = CouleurVertFonce,
+                                    color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier
                                         .padding(top = 4.dp)
                                         .clickable { onOuvrirPersonne(iso.id) }
@@ -1187,7 +1187,7 @@ fun EcranJournal(
                                 Text(
                                     nc.titre() + " \u2013 \u00E0 certifier depuis sa fiche",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = CouleurVertFonce,
+                                    color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier
                                         .padding(top = 4.dp)
                                         .clickable { onOuvrirPersonne(nc.id) }
@@ -1216,7 +1216,7 @@ fun EcranJournal(
                 Card(
                     Modifier.fillMaxWidth().padding(vertical = 4.dp),
                     colors = CardDefaults.cardColors(containerColor = Color.White),
-                    border = BorderStroke(1.dp, Color(0xFF9CBF9A))
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
                     Column(Modifier.fillMaxWidth().padding(12.dp)) {
                         Text("Tout est renseign\u00E9 !", fontWeight = FontWeight.Bold)
@@ -1229,7 +1229,7 @@ fun EcranJournal(
                 Text(
                     "Toutes les recherches : " + nbToutes.toString(),
                     Modifier.padding(top = 6.dp, bottom = 2.dp),
-                    fontWeight = FontWeight.Bold, color = CouleurVertFonce
+                    fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary
                 )
             }
         }
@@ -1282,7 +1282,7 @@ fun EcranJournal(
             val cinq = listOfNotNull(brancheJour?.second) + autresTrois
             item {
                 Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                    Text("Les 5 du jour", fontWeight = FontWeight.Bold, color = CouleurVertFonce)
+                    Text("Les 5 du jour", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 }
             }
             if (cinq.isEmpty()) {
@@ -1303,7 +1303,7 @@ fun EcranJournal(
                         Text(
                             if (brancheJour != null && ps.id == brancheJour.second.id) "Changer de branche : " + brancheJour.first.branche.nom + " (" + brancheJour.first.motif.libelle + ")" else accrocheRecherche(ps),
                             Modifier.padding(top = 6.dp),
-                            fontSize = 12.sp, color = CouleurVertFonce, fontWeight = FontWeight.Bold
+                            fontSize = 12.sp, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold
                         )
                         LigneTache(ps, personnes, tickPistes) { tacheEditee = it }
                     }
@@ -1378,7 +1378,7 @@ fun EcranJournal(
                 TextButton(onClick = {
                     fusionEnCours = null
                     onFusionner(gardeId, supprimeId)
-                }) { Text("Fusionner", color = CouleurVertFonce, fontWeight = FontWeight.Bold) }
+                }) { Text("Fusionner", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
                 TextButton(onClick = { fusionEnCours = null }) { Text("Annuler") }
@@ -1418,7 +1418,7 @@ fun CarteRecherche(
     Card(
         Modifier.fillMaxWidth().padding(vertical = 3.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        border = BorderStroke(1.dp, Color(0xFF9CBF9A))
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(Modifier.fillMaxWidth().padding(10.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -1443,7 +1443,7 @@ fun CarteRecherche(
                     Modifier.weight(1f).clickable { onOuvrirRecherche(piste) },
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
-                    color = CouleurVertFonce
+                    color = MaterialTheme.colorScheme.primary
                 )
                 IconButton(onClick = { onSupprimer(piste) }, Modifier.size(30.dp)) {
                     Icon(Icons.Filled.Delete, contentDescription = "Supprimer", Modifier.size(16.dp))
@@ -1456,7 +1456,7 @@ fun CarteRecherche(
                     titreCourt(pers) + " \u2013 " + pers.numeroAffiche(),
                     Modifier.fillMaxWidth().clickable { onOuvrirRecherche(piste) },
                     style = MaterialTheme.typography.labelMedium,
-                    color = CouleurVertFonce,
+                    color = MaterialTheme.colorScheme.primary,
                     maxLines = 1
                 )
             }
@@ -1531,7 +1531,7 @@ fun BlocNotesLibres(texte: String, onChange: (String) -> Unit) {
         border = BorderStroke(1.dp, CouleurGrisBord)
     ) {
         Column(Modifier.fillMaxWidth().padding(10.dp)) {
-            Text("Notes", fontWeight = FontWeight.Bold, color = CouleurVertFonce)
+            Text("Notes", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             OutlinedTextField(
                 value = local,
                 onValueChange = { local = it },
@@ -1562,15 +1562,15 @@ fun LigneRechercheCompacte(
         Surface(
             Modifier.fillMaxWidth().padding(top = 3.dp),
             shape = RoundedCornerShape(8.dp),
-            color = Color(0xFFF7F5F1)
+            color = MaterialTheme.colorScheme.surfaceContainer
         ) {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { ouverte = !ouverte }.padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(numero, Modifier.width(44.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = CouleurVertFonce)
+                Text(numero, Modifier.width(44.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 Text(textePisteActuel(piste, personnes), Modifier.weight(1f), fontSize = 13.sp, maxLines = 2)
-                Text(if (ouverte) "\u25BC" else "\u25B6", fontSize = 12.sp, color = CouleurVertFonce)
+                Text(if (ouverte) "\u25BC" else "\u25B6", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
             }
         }
         if (ouverte) {

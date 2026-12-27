@@ -163,7 +163,7 @@ fun EcranSources(
                                 border = BorderStroke(1.dp, CouleurGrisClair)
                             ) {
                                 Column(Modifier.fillMaxWidth().padding(6.dp)) {
-                                    Text(libelleSource(s), fontWeight = FontWeight.Bold, color = Color(0xFF1B5E20))
+                                    Text(libelleSource(s), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                                     val r = resumeSource(s)
                                     if (r.isNotEmpty()) Text(r, fontSize = 12.sp, color = CouleurGrisFonce)
                                     // v0.188 : description du registre et notes visibles dans le carnet.
@@ -658,7 +658,7 @@ fun BlocSourcesFiche(
     // v0.200 : bloc vide = seulement « + Source » (comme « + Geneanet »).
     androidx.compose.runtime.LaunchedEffect(demandeAjout) { if (demandeAjout > 0) ajout = true }
     if (miennes.isEmpty()) {
-        if (!sansBoutonVide) TextButton(onClick = { ajout = true }) { Text("+ Source", color = Color(0xFF1B5E20), fontWeight = FontWeight.Bold) }
+        if (!sansBoutonVide) TextButton(onClick = { ajout = true }) { Text("+ Source", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) }
     } else {
     Card(
         Modifier.fillMaxWidth().padding(vertical = 3.dp),
@@ -671,8 +671,8 @@ fun BlocSourcesFiche(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Sources (" + miennes.size.toString() + ")", fontWeight = FontWeight.Bold, color = Color(0xFF1B5E20))
-                Text(if (ouvert) "\u25b2" else "\u25bc", color = Color(0xFF1B5E20))
+                Text("Sources (" + miennes.size.toString() + ")", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Text(if (ouvert) "\u25b2" else "\u25bc", color = MaterialTheme.colorScheme.primary)
             }
             if (ouvert) {
                 miennes.forEach { c ->

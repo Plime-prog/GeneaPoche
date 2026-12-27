@@ -146,7 +146,7 @@ fun EcranDescendance(
                     Modifier.width(26.dp).clickable(enabled = l.nbEnfants > 0 && l.p.id != centre.id) {
                         deplies = if (l.deplie) deplies - l.p.id else deplies + l.p.id
                     },
-                    color = CouleurVertFonce
+                    color = MaterialTheme.colorScheme.primary
                 )
                 // v0.147 : nom + prenoms sur une ligne, annees alignees a droite.
                 Row(
@@ -211,7 +211,7 @@ fun EcranCompletude(
             )
         }
         Spacer(Modifier.height(6.dp))
-        Text("Parents à rechercher en priorité", fontWeight = FontWeight.Bold, color = CouleurVertFonce)
+        Text("Parents à rechercher en priorité", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
         if (manquants.isEmpty()) {
             Text("Aucun parent manquant sur les 5 premières générations : bravo !", fontSize = 13.sp)
         }

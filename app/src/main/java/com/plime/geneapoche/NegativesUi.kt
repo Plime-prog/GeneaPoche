@@ -76,7 +76,7 @@ fun DialogueNegative(
                     Text(
                         c.nom + " (" + BaseCommunes.nomDept(c.dept) + ")",
                         Modifier.fillMaxWidth().clickable { commune = c.nom + ", " + c.code + ", " + BaseCommunes.nomDept(c.dept); erreur = "" }.padding(vertical = 6.dp),
-                        fontSize = 13.sp, color = CouleurVertFonce
+                        fontSize = 13.sp, color = MaterialTheme.colorScheme.primary
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -142,7 +142,7 @@ fun EcranNegatives(modele: ModeleNegatives, personnes: List<Personne>) {
                 Modifier.fillMaxWidth().padding(top = 8.dp).clickable { if (cle in ouverts) ouverts.remove(cle) else ouverts.add(cle) },
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text((if (ouvert) "▾ " else "▸ ") + nomGroupe, Modifier.weight(1f), fontWeight = FontWeight.Bold, color = CouleurVertFonce)
+                Text((if (ouvert) "▾ " else "▸ ") + nomGroupe, Modifier.weight(1f), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 Text(groupe.size.toString(), fontSize = 12.sp, color = Color.White, fontWeight = FontWeight.Bold,
                     modifier = Modifier.background(CouleurVertFonce, RoundedCornerShape(12.dp)).padding(horizontal = 8.dp, vertical = 1.dp))
             }
@@ -150,7 +150,7 @@ fun EcranNegatives(modele: ModeleNegatives, personnes: List<Personne>) {
             Card(
                 Modifier.fillMaxWidth().padding(vertical = 3.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White),
-                border = BorderStroke(1.dp, Color(0xFF9CBF9A))
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 val detail = n.id in detailles
                 Column(Modifier.fillMaxWidth().clickable { if (detail) detailles.remove(n.id) else detailles.add(n.id) }.padding(10.dp)) {

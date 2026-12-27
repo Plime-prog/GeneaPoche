@@ -303,7 +303,7 @@ fun CarteMiniArbre(
                             fontSize = 8.sp,
                             lineHeight = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            color = CouleurVertFonce,
+                            color = MaterialTheme.colorScheme.primary,
                             maxLines = 1
                         )
                     } else if (num.isNotEmpty()) {
