@@ -16,7 +16,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -37,16 +36,16 @@ fun BarreIcones(entrees: List<EntreeIcone>, modifier: Modifier = Modifier) {
                     Surface(
                         modifier = Modifier.weight(1f).clickable { e.onClick() },
                         shape = RoundedCornerShape(12.dp),
-                        color = if (e.selectionne) Color(0xFFDCEDC8) else Color(0xFFF5F5F5),
-                        border = BorderStroke(if (e.selectionne) 2.dp else 1.dp, if (e.selectionne) CouleurVertFonce else Color(0xFFD0D0D0))
+                        color = if (e.selectionne) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+                        border = BorderStroke(if (e.selectionne) 2.dp else 1.dp, if (e.selectionne) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)
                     ) {
                         Column(
-                            Modifier.heightIn(min = 52.dp).padding(horizontal = 2.dp, vertical = 4.dp),
+                            Modifier.heightIn(min = 56.dp).padding(horizontal = 2.dp, vertical = 4.dp),
                             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
                         ) {
-                            Text(e.icone, fontSize = 20.sp)
+                            Text(e.icone, fontSize = 22.sp)
                             Text(
-                                e.libelle, fontSize = 11.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                                e.libelle, fontSize = 12.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
                                 fontWeight = if (e.selectionne) FontWeight.Bold else FontWeight.Normal
                             )
                         }
@@ -60,16 +59,17 @@ fun BarreIcones(entrees: List<EntreeIcone>, modifier: Modifier = Modifier) {
 // « Journal › Recherches › Manques » : le dernier element est en gras.
 @Composable
 fun FilAriane(vararg elements: String, modifier: Modifier = Modifier) {
+    val accent = MaterialTheme.colorScheme.primary
     Text(
         androidx.compose.ui.text.buildAnnotatedString {
             elements.forEachIndexed { i, e ->
                 if (i > 0) append("  \u203A  ")
-                if (i == elements.size - 1) pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold, color = CouleurVertFonce))
+                if (i == elements.size - 1) pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold, color = accent))
                 append(e)
                 if (i == elements.size - 1) pop()
             }
         },
-        modifier = modifier.padding(horizontal = 4.dp, vertical = 2.dp), fontSize = 12.sp, color = GrisManquant, maxLines = 1,
+        modifier = modifier.padding(horizontal = 4.dp, vertical = 2.dp), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
         overflow = TextOverflow.Ellipsis
     )
 }
