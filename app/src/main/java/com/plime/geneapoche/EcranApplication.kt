@@ -1542,7 +1542,7 @@ fun EcranApplication(
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = null, Modifier.size(20.dp))
                                     Spacer(Modifier.width(8.dp))
-                                    Text("Importer un GEDCOM (remplace la base)")
+                                    Text("Importer un GEDCOM (comparer, puis fusionner ou remplacer)")
                                 }
                             }
                             TextButton(
