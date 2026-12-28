@@ -20,6 +20,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -27,6 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 // ---------------------------------------------------------------- v0.146
 // Deux vues de plus dans le menu Arbre : la DESCENDANCE (liste depliable de tous
@@ -223,6 +226,56 @@ fun EcranCompletude(
             )
         }
         if (manquants.size > 12) Text("… et " + (manquants.size - 12).toString() + " autres.", fontSize = 12.sp)
+        Spacer(Modifier.height(12.dp))
+        // v0.226 : implexe et consanguinite du centre (calcul hors du fil principal).
+        val implexe by produceState<RapportImplexe?>(null, centre.id, personnes.size, VersionDonnees.version) {
+            value = withContext(Dispatchers.Default) { analyserImplexe(centre, personnes) }
+        }
+        Text("Implexe et consanguinit\u00E9", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+        val ri = implexe
+        if (ri == null) {
+            Text("Calcul en cours\u2026", fontSize = 13.sp)
+        } else {
+            if (ri.placesTotal == 0) {
+                Text("Aucun anc\u00EAtre connu : ni implexe ni consanguinit\u00E9 \u00E0 calculer.", fontSize = 13.sp)
+            } else {
+                Text(
+                    "Implexe : " + pourcentageFrancais(ri.tauxImplexe) + " (" + (ri.placesTotal - ri.distinctsTotal).toString() +
+                        " places r\u00E9p\u00E9t\u00E9es sur " + ri.placesTotal.toString() + " places connues ; " + ri.distinctsTotal.toString() + " anc\u00EAtres distincts).",
+                    fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp)
+                )
+                ri.generations.filter { it.repetees > 0 }.forEach { g ->
+                    Text(
+                        nomGeneration(g.generation) + " : " + g.places.toString() + " places, " + g.distincts.toString() + " anc\u00EAtres distincts",
+                        fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                if (ri.repetes.isNotEmpty()) {
+                    Text("Anc\u00EAtres pr\u00E9sents plusieurs fois", fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+                    ri.repetes.take(10).forEach { r ->
+                        Text(
+                            "\u2022 " + r.personne.titre() + " : " + r.occurrences.toString() + " fois",
+                            Modifier.fillMaxWidth().clickable { onCentrerSur(r.personne.id) }.padding(vertical = 4.dp),
+                            fontSize = 14.sp
+                        )
+                    }
+                    if (ri.repetes.size > 10) Text("\u2026 et " + (ri.repetes.size - 10).toString() + " autres.", fontSize = 12.sp)
+                }
+            }
+            val f = ri.consanguinite
+            Text(
+                when {
+                    f == null -> "Consanguinit\u00E9 : calcul trop long (liens enchev\u00EAtr\u00E9s ou cycle \u00E0 corriger)."
+                    f <= 0.0 -> "Consanguinit\u00E9 : aucun anc\u00EAtre commun connu entre le p\u00E8re et la m\u00E8re."
+                    else -> "Consanguinit\u00E9 : coefficient de " + pourcentageFrancais(f) + " (d'apr\u00E8s les liens connus)."
+                },
+                fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp)
+            )
+            Text(
+                "Un parent inconnu ou un anc\u00EAtre commun encore ignor\u00E9 n'est pas compt\u00E9 : la valeur r\u00E9elle peut \u00EAtre plus \u00E9lev\u00E9e.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         Spacer(Modifier.height(12.dp))
         Text(
             "Un anc\u00EAtre pr\u00E9sent plusieurs fois (mariage entre cousins) compte autant de fois qu'il appara\u00EEt. Toucher une ligne : la personne devient le centre de l'arbre.",

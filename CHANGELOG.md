@@ -1,5 +1,11 @@
 # Historique des versions
 
+## v0.226 — Implexe et consanguinité
+
+- **Écran Complétude de l'arbre** (centre de l'arbre) : taux d'implexe, places connues et ancêtres distincts par génération, liste des ancêtres présents plusieurs fois (toucher une ligne : la personne devient le centre).
+- **Consanguinité** : coefficient de Wright de la personne centrale, calculé d'après les seuls liens père et mère enregistrés (enfant de cousins germains : 6,25 % ; de frère et sœur : 25 %). Les ancêtres inconnus ne sont pas supposés : la valeur réelle peut être plus élevée.
+- Calcul hors du fil principal, avec garde contre les cycles et limite de durée.
+
 ## v0.225 — Opération nettoyage
 
 - **« Nettoyer la base… »** (Synthèse du Journal) : ouvre un aperçu, sans rien modifier. Les seules corrections automatiques sont les espaces superflus (début, fin, doubles) dans les noms, prénoms, professions, dates et lieux, appliquées uniquement après validation.

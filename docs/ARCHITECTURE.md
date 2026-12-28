@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 28 décembre 2026 (v0.225). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 28 décembre 2026 (v0.226). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (106 fichiers, ~28 300 lignes) ; tests JVM dans `app/src/test/…` (95 fichiers, 708 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (107 fichiers, ~28 300 lignes) ; tests JVM dans `app/src/test/…` (96 fichiers, 717 tests).
 
 ## Couches
 
@@ -55,6 +55,10 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.226
+
+- `Implexe.kt` (nouveau) : `analyserImplexe` (places connues, ancêtres distincts et répétés par génération, taux d'implexe, ancêtres présents plusieurs fois) ; `CalculParente` / `coefficientConsanguinite` (coefficient de Wright par récurrence sur la parenté père-mère, avec mémoire, garde contre les cycles et budget de calcul) ; `pourcentageFrancais`. Affichés dans `EcranCompletude` (VuesArbre2.kt), calcul hors du fil principal. Test : `ImplexeTest` (enfant de frère et sœur 25 %, de cousins germains 6,25 %, de père et fille 25 %).
 
 ## Ajouts v0.225
 
