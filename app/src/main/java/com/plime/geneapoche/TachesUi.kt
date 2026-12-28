@@ -127,16 +127,6 @@ fun EnteteGroupeDeployable(titre: String, nombre: Int, ouvert: Boolean, onBascul
     )
 }
 
-// En-tete de generation (comme l'onglet Manques).
-@Composable
-fun EnteteGeneration(titre: String, nombre: Int) {
-    Text(
-        titre + " : " + nombre.toString(),
-        Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 2.dp),
-        fontWeight = FontWeight.Bold, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary
-    )
-}
-
 // v0.184 : `version` change a chaque modification (statut, priorite, note) : sans lui, Compose ne
 // redessinait pas la ligne (meme objet Piste, champs modifies en place) et le statut ou la
 // priorite n'etaient mis a jour qu'apres un changement d'ecran.
@@ -234,7 +224,7 @@ fun DialogueTache(
                 ChampNoteAuto(
                     texte = t.enCours, cle = t.id,
                     onChange = { n -> t.enCours = n; t.enCoursDate = System.currentTimeMillis(); onModifie(); onSauver() },
-                    libelle = "Notes : pages, cotes, pistes...",
+                    libelle = "Notes : pages, cotes, pistes\u2026",
                     minLignes = 3,
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
                 )
@@ -263,142 +253,6 @@ fun DialogueTache(
         },
         confirmButton = { TextButton(onClick = onFermer) { Text("Fermer") } }
     )
-}
-
-@Composable
-fun OngletTaches(
-    pistes: List<Piste>,
-    personnes: List<Personne>,
-    onOuvrirPersonne: (Long) -> Unit,
-    onOuvrirRecherche: (Piste) -> Unit,
-    onSauver: () -> Unit,
-    onSupprimer: (Piste) -> Unit,
-    onAjouter: (Piste) -> Unit
-) {
-    var tick by remember { mutableStateOf(0) }
-    var filtreStatut by remember { mutableStateOf(0) }
-    var filtrePriorite by remember { mutableStateOf(0) }
-    var limite by remember(filtreStatut, filtrePriorite) { mutableStateOf(30) }
-    var edition by remember { mutableStateOf<Piste?>(null) }
-    var nouvelle by remember { mutableStateOf(false) }
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    // `tick` force le recalcul apres une modification d'une tache (champs mutables).
-    val ouvertes = remember(pistes.size, tick) { pistes.filter { tacheOuverte(it) } }
-    val liste = remember(pistes.size, tick, filtreStatut, filtrePriorite) {
-        ordonnerTaches(filtrerTaches(ouvertes, filtreStatut, filtrePriorite), personnes)
-    }
-
-    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).verticalScroll(rememberScrollState())) {
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                "Toutes les tâches : " + ouvertes.size.toString(),
-                Modifier.weight(1f), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary
-            )
-            TextButton(onClick = { nouvelle = true }) { Text("+ Nouvelle tâche") }
-        }
-        Text("Statut", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            listOf("Tous", "À faire", "En cours", "En attente").forEachIndexed { i, nom ->
-                val n = filtrerTaches(ouvertes, i, filtrePriorite).size
-                FilterChip(selected = filtreStatut == i, onClick = { filtreStatut = i }, label = { Text(nom + " (" + n + ")") })
-            }
-        }
-        Text("Priorité", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            listOf("Toutes", "Haute", "Normale", "Basse").forEachIndexed { i, nom ->
-                val n = filtrerTaches(ouvertes, filtreStatut, i).size
-                FilterChip(
-                    selected = filtrePriorite == i, onClick = { filtrePriorite = i }, label = { Text(nom + " (" + n + ")") },
-                    colors = if (i == 0) FilterChipDefaults.filterChipColors()
-                    else FilterChipDefaults.filterChipColors(selectedContainerColor = couleurPriorite(i).copy(alpha = 0.22f))
-                )
-            }
-        }
-        if (liste.isEmpty()) {
-            Text("Rien dans ce menu.", Modifier.padding(8.dp), style = MaterialTheme.typography.bodySmall)
-        }
-        // v0.165 : la liste est dans une colonne defilante NON paresseuse : on n'affiche que les
-        // premieres lignes (avec 5 000 personnes, plus de 5 000 pistes figeaient l'ecran).
-        regrouperParGeneration(liste.take(limite), personnes).forEach { g ->
-            EnteteGeneration(g.titre, g.taches.size)
-            // v0.216 : filtre « En cours » : seulement le titre de la recherche.
-            g.taches.forEach { t -> LigneTache(t, personnes, tick, titreSeul = filtreStatut == 2) { edition = it } }
-        }
-        if (liste.size > limite) {
-            TextButton(onClick = { limite += 30 }) {
-                Text("Afficher 30 de plus (reste " + (liste.size - limite).toString() + ")")
-            }
-        }
-        Spacer(Modifier.height(24.dp))
-    }
-
-    edition?.let { t ->
-        DialogueTache(
-            t = t, personnes = personnes,
-            onFermer = { edition = null },
-            onModifie = { tick++ },
-            onOuvrirPersonne = onOuvrirPersonne,
-            onOuvrirRecherche = onOuvrirRecherche,
-            onSauver = onSauver,
-            onSupprimer = onSupprimer
-        )
-    }
-
-    if (nouvelle) {
-        var recherche by remember { mutableStateOf("") }
-        var choisie by remember { mutableStateOf<Personne?>(null) }
-        var texte by remember { mutableStateOf("") }
-        val propositions = remember(recherche) {
-            if (recherche.isBlank()) emptyList() else filtrerPersonnes(personnes, recherche).take(6)
-        }
-        AlertDialog(
-            onDismissRequest = { nouvelle = false },
-            title = { Text("Nouvelle tâche") },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    OutlinedTextField(
-                        value = if (choisie != null) choisie!!.titre() else recherche,
-                        onValueChange = { choisie = null; recherche = it },
-                        label = { Text("Fiche (nom ou prénom)") }, singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    if (choisie == null) propositions.forEach { p ->
-                        TextButton(onClick = { choisie = p }) {
-                            Text((p.numeroAffiche().ifEmpty { "?" }) + "  " + p.titre(), fontSize = 13.sp)
-                        }
-                    }
-                    OutlinedTextField(
-                        value = texte, onValueChange = { texte = it },
-                        label = { Text("Que faire ?") },
-                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(enabled = choisie != null && texte.isNotBlank(), onClick = {
-                    val p = choisie
-                    if (p != null) {
-                        onAjouter(
-                            Piste(
-                                id = Stockage.prochainId(ctx), texte = texte.trim(), personneId = p.id,
-                                creation = System.currentTimeMillis(), type = "P",
-                                priorite = prioriteParDefaut(p, "")
-                            )
-                        )
-                        tick++
-                    }
-                    nouvelle = false
-                }) { Text("Ajouter") }
-            },
-            dismissButton = { TextButton(onClick = { nouvelle = false }) { Text("Annuler") } }
-        )
-    }
 }
 
 // v0.204 : observation Geneanet presentee comme une recherche du jour ; « Recherche » la convertit en recherche.

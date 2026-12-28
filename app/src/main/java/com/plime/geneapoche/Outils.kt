@@ -329,14 +329,14 @@ private fun EcartDates(personnes: List<Personne>, demanderNote: (String, Long) -
         "Dates compl\u00e8tes, mois et ann\u00e9e (mars 1842) ou ann\u00e9e seule (1821). Le bouton Fiche reprend une date de la base."
     )
     ChampDateFiche(
-        "D\u00e9part (naissance...)", a,
+        "D\u00e9part (naissance\u2026)", a,
         { a = it; libA = "" },
         personnes,
         { l, id -> libA = l; idA = id }
     )
     Spacer(Modifier.height(8.dp))
     ChampDateFiche(
-        "Arriv\u00e9e (mariage, \u00e9v\u00e9nement...)", b,
+        "Arriv\u00e9e (mariage, \u00e9v\u00e9nement\u2026)", b,
         { b = it; libB = "" },
         personnes,
         { l, _ -> libB = l }
@@ -463,11 +463,11 @@ private fun OutilParente(personnes: List<Personne>, demanderNote: (String, Long)
     val px = personneParId(personnes, idX)
     val py = personneParId(personnes, idY)
     OutlinedButton(onClick = { choixX = true }, Modifier.fillMaxWidth()) {
-        Text("Personne 1 : " + (if (px != null) libelleUnique(px) else "choisir..."))
+        Text("Personne 1 : " + (if (px != null) libelleUnique(px) else "choisir\u2026"))
     }
     Spacer(Modifier.height(8.dp))
     OutlinedButton(onClick = { choixY = true }, Modifier.fillMaxWidth()) {
-        Text("Personne 2 : " + (if (py != null) libelleUnique(py) else "choisir..."))
+        Text("Personne 2 : " + (if (py != null) libelleUnique(py) else "choisir\u2026"))
     }
     Spacer(Modifier.height(12.dp))
     if (choixX) {
@@ -586,7 +586,7 @@ private fun DialogueNoteOutil(
                 )
                 Spacer(Modifier.height(8.dp))
                 OutlinedButton(onClick = { choix = true }, Modifier.fillMaxWidth()) {
-                    Text("Fiche : " + (if (p != null) libelleUnique(p) else "choisir..."))
+                    Text("Fiche : " + (if (p != null) libelleUnique(p) else "choisir\u2026"))
                 }
             }
         },

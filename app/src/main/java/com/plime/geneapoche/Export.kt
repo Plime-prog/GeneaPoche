@@ -168,16 +168,6 @@ fun lieuHeredis(lieu: String, dept: String): String? {
 
 fun lieuPourExport(lieu: String, dept: String): String = lieuHeredis(lieu, dept) ?: lieuGedcom(lieu, dept)
 
-// Tag GEDCOM d'un type d'acte (SOUR DATA/EVEN).
-fun tagEvenement(type: String): String = when (type) {
-    "N" -> "BIRT"
-    "B" -> "BAPM"
-    "M" -> "MARR"
-    "D" -> "DEAT"
-    "S" -> "BURI"
-    else -> "EVEN"
-}
-
 // G2-02 : texte GEDCOM SUR : tout "@" d'une valeur est DOUBLE ("@@"),
 // sinon il serait interprete comme un pointeur a l'import.
 fun texteGedcom(s: String): String = s.replace("@", "@@")
@@ -273,7 +263,7 @@ fun construireGedcom(
     lignes.add("0 HEAD")
     lignes.add("1 SOUR GENEAPOCHE")
     lignes.add("2 NAME GeneaPoche")
-    lignes.add("2 VERS 0.227") // G2-02 : version REELLE de l'application ; un test verifie l'accord avec versionName
+    lignes.add("2 VERS 0.228") // G2-02 : version REELLE de l'application ; un test verifie l'accord avec versionName
     lignes.add("1 CHAR UTF-8")
     lignes.add("1 LANG fr")
     // G\u00E9n\u00E9aPoche 3 : double format d'export. 5.5.1 pour Heredis ;

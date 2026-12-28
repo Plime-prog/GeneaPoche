@@ -395,7 +395,7 @@ fun AppEcran(
         val notesC = notesLibres
         val carnetsC = modeleNotes.versJson()
         val negativesC = modeleNegatives.versJson()
-        occupation = "Sauvegarde automatique..."
+        occupation = "Sauvegarde automatique\u2026"
         scopeTravail.launch(Dispatchers.IO) {
             try {
                 val arbre = Uri.parse(dossierTxt)
@@ -1189,7 +1189,7 @@ fun AppEcran(
 
     fun exporterGedcom(uri: Uri, sousEnsemble: Set<Long>?, exclureVivants: Boolean = false, format: String = "5.5.1", phrase: String = "") {
         // G2-06 : export HORS du thread principal, indicateur a l'ecran.
-        occupation = "Export GEDCOM en cours..."
+        occupation = "Export GEDCOM en cours\u2026"
         // v0.132 : COPIE de la base prise tout de suite, sur le thread principal. Avant,
         // l'export lisait la liste vivante depuis un autre thread : un verrouillage ou
         // une modification pendant l'export pouvait la vider ou la perturber.
@@ -1262,7 +1262,7 @@ fun AppEcran(
 
     fun lireGedcom(uri: Uri) {
         // G2-06 : lecture et analyse HORS du thread principal.
-        occupation = "Import GEDCOM en cours..."
+        occupation = "Import GEDCOM en cours\u2026"
         scopeTravail.launch(Dispatchers.IO) {
             try {
                 // G1-17 : taille limite (10 Mo) et lecture par flux borne,
@@ -1328,7 +1328,7 @@ fun AppEcran(
     // choisie \u00E0 l'export. Phrase erronee = rien n'est import\u00E9.
     fun lireGedcomChiffre(uri: Uri, phrase: String) {
         if (phrase.isEmpty()) return
-        occupation = "Import GEDCOM chiffr\u00E9 en cours..."
+        occupation = "Import GEDCOM chiffr\u00E9 en cours\u2026"
         scopeTravail.launch(Dispatchers.IO) {
             try {
                 val octets = ctx.contentResolver.openInputStream(uri)?.use { entree ->
@@ -1410,7 +1410,7 @@ fun AppEcran(
     // ecriture chiffree de TOUTES les personnes) se fait HORS du fil principal, sous un voile qui bloque
     // les touches : avec 5 000 personnes, le faire sur le fil principal figeait l'ecran plus de 4 s.
     fun remplacerBase(importees: List<Personne>) {
-        occupation = "Enregistrement de " + importees.size + " personnes... (ne plus toucher l'\u00E9cran)"
+        occupation = "Enregistrement de " + importees.size + " personnes\u2026 (ne plus toucher l'\u00E9cran)"
         modele.blocage = true
         scopeTravail.launch(Dispatchers.Default) {
             try {
@@ -1472,7 +1472,7 @@ fun AppEcran(
     // G1-08 : sauvegarde chiffree exportable (.gpbak) protegee par phrase secrete.
     fun sauvegarderBase(uri: Uri, phrase: String) {
         // G2-06 : chiffrement PBKDF2 HORS du thread principal.
-        occupation = "Sauvegarde .gpbak en cours..."
+        occupation = "Sauvegarde .gpbak en cours\u2026"
         val notesC = notesLibres
         val carnetsC = modeleNotes.versJson()
         val negativesC = modeleNegatives.versJson()
@@ -1501,7 +1501,7 @@ fun AppEcran(
     // G1-08 : restauration d'une sauvegarde .gpbak (phrase secrete exige).
     fun restaurerSauvegardeBase(uri: Uri, phrase: String) {
         // G2-06 : dechiffrement HORS du thread principal.
-        occupation = "Restauration .gpbak en cours..."
+        occupation = "Restauration .gpbak en cours\u2026"
         scopeTravail.launch(Dispatchers.IO) {
             try {
                 val contenu = Sauvegarde.importer(ctx, uri, phrase)
@@ -2267,7 +2267,7 @@ fun AppEcran(
     LaunchedEffect(verrou.deverrouille) {
         if (verrou.deverrouille && !charge) {
             // G2-06 : dechiffrement HORS du thread principal.
-            occupation = "Chargement des donn\u00E9es..."
+            occupation = "Chargement des donn\u00E9es\u2026"
             val charges = withContext(Dispatchers.IO) {
                 Triple(Stockage.charger(ctx), Stockage.chargerJournal(ctx), Stockage.chargerSources(ctx))
             }
@@ -2627,7 +2627,7 @@ fun AppEcran(
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp)
                         Spacer(Modifier.width(12.dp))
-                        Text(occupation.ifEmpty { "Enregistrement en cours..." })
+                        Text(occupation.ifEmpty { "Enregistrement en cours\u2026" })
                     }
                 }
             }

@@ -158,8 +158,6 @@ object Stockage {
     @Volatile
     private var cleMaitre: javax.crypto.SecretKey? = null
 
-    fun deverrouilleStockage(): Boolean = cleMaitre != null
-
     fun verrouillerStockage() { cleMaitre = null }
 
     // ------------------------------------------------------------ Cle de chiffrement (AndroidKeyStore)
@@ -589,17 +587,6 @@ object Stockage {
             for (i in 0 until tableau.length()) liste.add(Piste.depuisJson(tableau.getJSONObject(i)))
             liste
         }
-
-    fun sauverJournal(ctx: Context, liste: List<Piste>): Boolean {
-        return try {
-            val tableau = JSONArray()
-            liste.forEach { tableau.put(it.versJson()) }
-            val chiffre = chiffrer(tableau.toString().toByteArray()) ?: return false
-            ecrireFichier(ctx, FICHIER_JOURNAL, chiffre)
-        } catch (e: Exception) {
-            false
-        }
-    }
 
     // --------------------------------------- 12.0 : actes (lecture legacy + purge)
     // Les actes ne sont PLUS stockes dans l'application (chantier 12.0) :

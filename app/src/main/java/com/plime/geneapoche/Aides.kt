@@ -5,15 +5,8 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-// G2-20 : SimpleDateFormat statique n est pas sur entre threads ; remplace
-// par DateTimeFormatter (immuable, sur partout).
-private val formatJour: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("dd/MM/yyyy").withLocale(Locale.FRANCE)
 private val formatJourHeure: DateTimeFormatter =
     DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withLocale(Locale.FRANCE)
-
-fun formaterDate(ts: Long): String =
-    if (ts > 0L) formatJour.format(Instant.ofEpochMilli(ts).atZone(ZoneId.systemDefault())) else ""
 
 fun formaterDateHeure(ts: Long): String =
     if (ts > 0L) formatJourHeure.format(Instant.ofEpochMilli(ts).atZone(ZoneId.systemDefault())) else ""
@@ -160,7 +153,7 @@ fun messageErreur(e: Exception, defaut: String): String {
     ) return libelle
     // v0.137 : exception non anticipee -- visible et exploitable.
     var detail = sansChemins(e.message ?: "").trim()
-    if (detail.length > 120) detail = detail.take(117) + "..."
+    if (detail.length > 120) detail = detail.take(117) + "\u2026"
     val type = e.javaClass.simpleName.ifEmpty { "Erreur interne" }
     return libelle + " (" + type + (if (detail.isNotEmpty()) " : " + detail else "") + ")"
 }

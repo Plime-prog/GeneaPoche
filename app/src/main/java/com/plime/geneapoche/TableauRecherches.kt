@@ -349,7 +349,6 @@ object TableauRecherches {
     }
 
     fun symboleResultat(r: String): String = when (r) { "+" -> "✔"; "-" -> "❌"; else -> "–" }
-    fun symbolePriorite(p: Int): String = when (p) { 1 -> "▲ Haute"; 3 -> "▼ Basse"; else -> "● Normale" }
 }
 
 data class ValeursSource(val registre: String, val debut: String, val fin: String, val lien: String)

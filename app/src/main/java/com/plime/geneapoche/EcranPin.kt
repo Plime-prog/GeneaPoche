@@ -136,7 +136,7 @@ fun DialogueCreationPin(onCree: (String) -> Unit) {
             // G1-19 : dire la verite sur la vie privee.
             Text(
                 "Les donn\u00E9es sont chiffr\u00E9es avec une cl\u00E9 li\u00E9e \u00E0 ce code : sans lui, elles sont ind\u00E9chiffrables (aucune r\u00E9cup\u00E9ration possible). " +
-                    "La recherche d'archives, elle, passe par le navigateur et lui transmet la commune, l'ann\u00E9e et le type d'acte.",
+                    "L'application n'a aucun acc\u00E8s \u00E0 Internet : rien ne quitte le t\u00E9l\u00E9phone, sauf les fichiers export\u00E9s par l'utilisateur.",
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(vertical = 8.dp)
             )
@@ -152,7 +152,7 @@ fun DialogueCreationPin(onCree: (String) -> Unit) {
                     }
                 },
                 enabled = pin1.isNotEmpty() && pin2.isNotEmpty() && !travail
-            ) { Text(if (travail) "Chiffrement en cours..." else "Cr\u00E9er le code") }
+            ) { Text(if (travail) "Chiffrement en cours\u2026" else "Cr\u00E9er le code") }
         }
     }
 }
@@ -392,7 +392,7 @@ fun EcranPin(ctx: Context, onDeverrouille: () -> Unit) {
                 ) {
                     CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                     Spacer(Modifier.width(12.dp))
-                    Text("D\u00E9verrouillage en cours...", style = MaterialTheme.typography.bodySmall)
+                    Text("D\u00E9verrouillage en cours\u2026", style = MaterialTheme.typography.bodySmall)
                 }
             }
             if (blocage > 0L) {

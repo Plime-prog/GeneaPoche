@@ -47,11 +47,6 @@ import androidx.compose.ui.unit.sp
 // Tout est prerempli (gris italique = deduit de la fiche, pas encore enregistre) ; toute saisie
 // modifie la recherche correspondante du journal : elle est donc partout dans l'application.
 
-private val COLONNES = listOf("Rés.", "Acte", "Com.", "Cne", "Reg.", "Pér.", "Lien", "Cons.", "St.", "Pr.")
-private val LARGEUR_LIBELLE = 74.dp
-private val HAUTEUR_LIGNE = 27.dp
-private val HAUTEUR_TITRE = 24.dp
-
 @Composable
 fun EcranTableauRecherches(
     pistes: List<Piste>,
@@ -225,22 +220,6 @@ private fun nouvellePiste(ctx: android.content.Context, p: Personne, cle: String
         priorite = prioriteParDefaut(p, "")
     )
 
-private fun periodeTexte(d: String, f: String): String = when {
-    d.isNotBlank() && f.isNotBlank() -> if (d.trim() == f.trim()) d.trim() else d.trim() + "–" + f.trim()
-    d.isNotBlank() -> "dès " + d.trim()
-    f.isNotBlank() -> "jusqu'en " + f.trim()
-    else -> ""
-}
-
-private fun couleurGroupe(g: String): Color = when (g) {
-    "identite" -> Color(0xFFF3E5F5)
-    "naissance", "bapteme" -> Color(0xFFE3F2FD)
-    "mariage" -> Color(0xFFFCE4EC)
-    "enfant" -> Color(0xFFFFF8E1)
-    "deces", "sepulture" -> Color(0xFFECEFF1)
-    else -> Color(0xFFF1F8E9)
-}
-
 private fun couleurPreuve(etat: Int): Color = when (etat) {
     Preuve.PROUVE -> CouleurVertFonce
     Preuve.A_PROUVER -> Color(0xFFE65100)
@@ -252,9 +231,6 @@ private fun libellePreuve(etat: Int): String = when (etat) {
     Preuve.A_PROUVER -> "⚠ À prouver"
     else -> "○ Manquant"
 }
-
-private fun couleurResultat(r: String): Color = when (r) { "+" -> CouleurVertFonce; "-" -> CouleurRouge; else -> CouleurGrisMoyen }
-
 
 @Composable
 fun ChoixPersonneTableau(personnes: List<Personne>, onChoisir: (Personne) -> Unit, onFermer: () -> Unit) {

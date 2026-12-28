@@ -660,7 +660,7 @@ fun EcranApplication(
             }
             if (!charge) {
                 Column(Modifier.fillMaxSize().padding(marges).padding(16.dp)) {
-                    Text("Chargement...")
+                    Text("Chargement\u2026")
                 }
             } else if (onglet == 0) {
                 if (personnes.isEmpty()) {
@@ -1542,7 +1542,7 @@ fun EcranApplication(
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = null, Modifier.size(20.dp))
                                     Spacer(Modifier.width(8.dp))
-                                    Text("Importer un GEDCOM (remplace la base)")
+                                    Text("Importer un GEDCOM (comparer, puis fusionner ou remplacer)")
                                 }
                             }
                             TextButton(
@@ -1594,7 +1594,7 @@ fun EcranApplication(
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Icon(Icons.Filled.DateRange, contentDescription = null, Modifier.size(20.dp))
                                     Spacer(Modifier.width(8.dp))
-                                    Text("Sauvegarde automatique...")
+                                    Text("Sauvegarde automatique\u2026")
                                 }
                             }
                             TextButton(
@@ -2029,21 +2029,6 @@ fun brancheDe(rootId: Long, personnes: List<Personne>): Set<Long> {
     }
     res.addAll(desc)
     return res
-}
-
-// Racine de branche d'une personne : l'ancetre le plus haut atteignable
-// (pere, sinon mere). La branche porte le nom de famille de cette racine.
-fun racineBranche(p: Personne, personnes: List<Personne>): Personne {
-    var courante = p
-    var gardeFou = 0
-    while (gardeFou < 60) {
-        gardeFou += 1
-        val parentId = if (courante.pere != 0L) courante.pere else courante.mere
-        if (parentId == 0L) return courante
-        val parent = personnes.firstOrNull { it.id == parentId } ?: return courante
-        courante = parent
-    }
-    return courante
 }
 
 @Composable

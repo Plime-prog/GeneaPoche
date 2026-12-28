@@ -160,18 +160,6 @@ fun anneeRepubli(s: String): Int? {
     return null
 }
 
-fun moisRepubli(s: String): Int? {
-    // v0.87 : les accents sont retires AVANT de filtrer (Vendemiaire,
-    // Pluviose, Ventose, Floreal saisis avec leurs accents etaient refuses).
-    val t = java.text.Normalizer.normalize(s.trim().lowercase(), java.text.Normalizer.Form.NFD)
-        .replace(RX_MARQUES, "").replace(RX_NON_LETTRES, "")
-    if (t.length < 3) return null
-    MoisRepubli.forEachIndexed { i, m -> if (m.startsWith(t)) return i + 1 }
-    // Jours complementaires (sansculottides) : "complementaire", "sansculottide".
-    if (t.startsWith("com") || t.startsWith("san") || t.startsWith("jou")) return 13
-    return null
-}
-
 private val memoRepub = MemoTexte<String>()
 
 fun repubAGregorien(s: String): String? = memoRepub.lire(s) { repubAGregorienBrut(it) }
@@ -428,21 +416,6 @@ data class Personne(
             "S" -> enregistreS = valeur
             "D" -> enregistreD = valeur
         }
-    }
-
-    fun aVerifier(): Boolean {
-        return etatIdentite == "rouge" || etatNaissance == "rouge" ||
-            etatBapteme == "rouge" || etatMariage == "rouge" ||
-            etatDeces == "rouge" || etatSepulture == "rouge"
-    }
-
-    fun etatDe(section: String): String = when (section) {
-        "identite" -> etatIdentite
-        "naissance" -> etatNaissance
-        "bapteme" -> etatBapteme
-        "mariage" -> etatMariage
-        "sepulture" -> etatSepulture
-        else -> etatDeces
     }
 
     fun changerEtat(section: String, valeur: String) {

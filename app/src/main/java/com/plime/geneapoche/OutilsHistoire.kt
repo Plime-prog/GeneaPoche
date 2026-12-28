@@ -97,7 +97,7 @@ fun OutilHistoire(personnes: List<Personne>, demanderNote: (String, Long) -> Uni
     // Rapprochement pour une personne.
     val p = personneParId(personnes, idP)
     OutlinedButton(onClick = { choix = true }, Modifier.fillMaxWidth()) {
-        Text("Personne : " + (if (p != null) libelleUnique(p) else "choisir..."))
+        Text("Personne : " + (if (p != null) libelleUnique(p) else "choisir\u2026"))
     }
     if (choix) {
         DialogueChoixPersonne("Personne", personnes, { idP = it.id; choix = false }, { choix = false })
@@ -462,7 +462,7 @@ fun OutilFamille(personnes: List<Personne>, demanderNote: (String, Long) -> Unit
     for (i in 0..2) {
         val p = personneParId(personnes, ids[i])
         OutlinedButton(onClick = { choix = i }, Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-            Text("Personne " + (i + 1).toString() + (if (i > 0) " (facultative)" else "") + " : " + (if (p != null) libelleUnique(p) else "choisir..."))
+            Text("Personne " + (i + 1).toString() + (if (i > 0) " (facultative)" else "") + " : " + (if (p != null) libelleUnique(p) else "choisir\u2026"))
         }
     }
     if (choix >= 0) {

@@ -11,7 +11,6 @@ val StatutsTache = listOf("A" to "À faire", "E" to "En cours", "B" to "En atten
 val PrioritesTache = listOf(1 to "Haute", 2 to "Normale", 3 to "Basse")
 
 fun libelleStatut(code: String): String = StatutsTache.firstOrNull { it.first == code }?.second ?: "À faire"
-fun libellePriorite(p: Int): String = PrioritesTache.firstOrNull { it.first == p }?.second ?: "Normale"
 
 // Tache OUVERTE : non terminee.
 fun tacheOuverte(t: Piste): Boolean = !t.faite
@@ -202,13 +201,6 @@ fun titreGenerationLaterale(g: Int): String = when {
 
 // Profondeur d'un numéro d'Aboville : « 1.2 » = 1 (enfant), « 1.2.3 » = 2 (petit-enfant).
 fun profondeurAboville(numero: String): Int = numero.trim().count { it == '.' }
-
-fun titreDescendance(d: Int): String = "D" + d.toString() + " – " + when (d) {
-    1 -> "Enfants"
-    2 -> "Petits-enfants"
-    3 -> "Arrière-petits-enfants"
-    else -> "Descendants"
-}
 
 // Regroupe les tâches (déjà ordonnées) d'UN sous-menu : Sosa par génération ; Enfants et Conjoints
 // par génération de descendants ; Autres en un seul groupe.
