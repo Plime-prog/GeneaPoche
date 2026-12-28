@@ -222,6 +222,7 @@ fun DialogueImportGedcom(
     nbActuel: Int,
     nbImportees: Int,
     rapport: List<String>,
+    comparaison: RapportComparaison? = null,
     onFusionner: () -> Unit,
     onRemplacer: () -> Unit,
     onAnnuler: () -> Unit
@@ -235,6 +236,13 @@ fun DialogueImportGedcom(
                         "Importer ce fichier : REMPLACER toute la base (" + nbActuel.toString() + " personnes) par les " + nbImportees.toString() + " personnes du fichier, ou FUSIONNER sans aucun doublon (les fiches existantes sont compl\u00E9t\u00E9es, jamais dupliqu\u00E9es). Une sauvegarde horodat\u00E9e sera cr\u00E9\u00E9e avant le remplacement (les 5 derni\u00E8res sont conserv\u00E9es et restaurables).",
                         style = MaterialTheme.typography.bodySmall
                     )
+                    // v0.224 : comparateur : ce que la fusion va ajouter, completer ou laisser en conflit.
+                    var detailComparaison by remember { mutableStateOf(false) }
+                    if (comparaison != null) {
+                        Text(resumeComparaison(comparaison), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
+                        TextButton(onClick = { detailComparaison = true }) { Text("Voir le d\u00E9tail") }
+                        if (detailComparaison) DialogueDetailComparaison(comparaison) { detailComparaison = false }
+                    }
                     // G2-04 : avertissement listant ce que l import ignore.
                     if (rapport.isNotEmpty()) {
                         Text(
