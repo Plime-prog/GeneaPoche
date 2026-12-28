@@ -310,7 +310,7 @@ private fun FicheSource(
             Champ("P\u00e9riode (1872, 1860-1872)", periode, { periode = it }, modifier = Modifier.weight(1f).padding(vertical = 2.dp))
         }
         Spacer(Modifier.height(4.dp))
-        Champ("D\u00e9p\u00f4t (Archives d\u00e9partementales du Cher...)", depot, { depot = it })
+        Champ("D\u00e9p\u00f4t (Archives d\u00e9partementales du Cher\u2026)", depot, { depot = it })
         Spacer(Modifier.height(4.dp))
         Champ("Cote (4 E 1234)", cote, { cote = it })
         Spacer(Modifier.height(4.dp))
@@ -465,7 +465,7 @@ fun DialogueCitation(
                 Text(personne.titre(), fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(8.dp))
                 OutlinedButton(onClick = { choixSource = true }, Modifier.fillMaxWidth()) {
-                    Text(if (source != null) libelleSource(source) else "Choisir une source...")
+                    Text(if (source != null) libelleSource(source) else "Choisir une source\u2026")
                 }
                 Spacer(Modifier.height(4.dp))
                 Text("Ce que la source documente", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -505,7 +505,7 @@ fun DialogueCitation(
                     )
                 }
                 Spacer(Modifier.height(8.dp))
-                Champ("Autre pr\u00e9cision (f\u00b0, page...)", page, { page = it })
+                Champ("Autre pr\u00e9cision (f\u00b0, page\u2026)", page, { page = it })
                 Spacer(Modifier.height(8.dp))
                 Champ("Extrait / transcription de l'acte", extrait, { extrait = it }, lignes = 3)
                 Spacer(Modifier.height(8.dp))
@@ -738,7 +738,7 @@ fun ChampsSourceActe(
     Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
         Text("Source de l'acte (facultatif)", fontSize = 12.sp, color = CouleurGrisFonce)
         OutlinedButton(onClick = { choix = true }, Modifier.fillMaxWidth()) {
-            Text(if (source != null) libelleSource(source) else "Choisir une source...")
+            Text(if (source != null) libelleSource(source) else "Choisir une source\u2026")
         }
         if (source != null) {
             TextButton(onClick = { onSource(0L) }) { Text("Retirer la source", fontSize = 12.sp) }

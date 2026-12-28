@@ -329,7 +329,7 @@ fun DialogueRappelPartage(
                     Text(
                         "Le fichier " + nomFichier + " a \u00E9t\u00E9 export\u00E9 le " +
                             java.text.SimpleDateFormat("dd/MM/yyyy").format(java.util.Date(dateMs)) +
-                            ". Une fois le fichier envoy\u00E9, penser \u00E0 le SUPPRIMER de l'appareil (T\u00E9l\u00E9chargements, messages, e-mails envoy\u00E9s...) : il contient les donn\u00E9es g\u00E9n\u00E9alogiques.",
+                            ". Une fois le fichier envoy\u00E9, penser \u00E0 le SUPPRIMER de l'appareil (T\u00E9l\u00E9chargements, messages, e-mails envoy\u00E9s\u2026) : il contient les donn\u00E9es g\u00E9n\u00E9alogiques.",
                         style = MaterialTheme.typography.bodySmall
                     )
                 },

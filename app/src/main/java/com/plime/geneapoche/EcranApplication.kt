@@ -660,7 +660,7 @@ fun EcranApplication(
             }
             if (!charge) {
                 Column(Modifier.fillMaxSize().padding(marges).padding(16.dp)) {
-                    Text("Chargement...")
+                    Text("Chargement\u2026")
                 }
             } else if (onglet == 0) {
                 if (personnes.isEmpty()) {
@@ -1594,7 +1594,7 @@ fun EcranApplication(
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Icon(Icons.Filled.DateRange, contentDescription = null, Modifier.size(20.dp))
                                     Spacer(Modifier.width(8.dp))
-                                    Text("Sauvegarde automatique...")
+                                    Text("Sauvegarde automatique\u2026")
                                 }
                             }
                             TextButton(

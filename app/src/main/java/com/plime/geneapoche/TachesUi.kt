@@ -224,7 +224,7 @@ fun DialogueTache(
                 ChampNoteAuto(
                     texte = t.enCours, cle = t.id,
                     onChange = { n -> t.enCours = n; t.enCoursDate = System.currentTimeMillis(); onModifie(); onSauver() },
-                    libelle = "Notes : pages, cotes, pistes...",
+                    libelle = "Notes : pages, cotes, pistes\u2026",
                     minLignes = 3,
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
                 )

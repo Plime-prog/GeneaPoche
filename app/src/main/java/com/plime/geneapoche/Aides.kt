@@ -153,7 +153,7 @@ fun messageErreur(e: Exception, defaut: String): String {
     ) return libelle
     // v0.137 : exception non anticipee -- visible et exploitable.
     var detail = sansChemins(e.message ?: "").trim()
-    if (detail.length > 120) detail = detail.take(117) + "..."
+    if (detail.length > 120) detail = detail.take(117) + "\u2026"
     val type = e.javaClass.simpleName.ifEmpty { "Erreur interne" }
     return libelle + " (" + type + (if (detail.isNotEmpty()) " : " + detail else "") + ")"
 }
