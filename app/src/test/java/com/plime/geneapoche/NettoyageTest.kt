@@ -5,8 +5,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NettoyageTest {
-    private fun p(id: Long, nom: String, prenoms: String, naiss: String = "", lieu: String = "") =
-        Personne(id = id, nom = nom, prenoms = prenoms, dateNaissance = naiss, lieuNaissance = lieu)
+    // La classe Personne normalise deja nom, prenoms, lieux et dates a la creation : les valeurs brutes (telles
+    // qu'une ancienne saisie ou un import ont pu les laisser) sont donc posees APRES la creation.
+    private fun p(id: Long, nom: String, prenoms: String, naiss: String = "", lieu: String = ""): Personne {
+        val q = Personne(id = id)
+        q.nom = nom; q.prenoms = prenoms; q.dateNaissance = naiss; q.lieuNaissance = lieu
+        return q
+    }
 
     @Test fun espacesNormalises() {
         assertEquals("DUPONT Jean", espacesNormalises("  DUPONT   Jean \u00A0"))
