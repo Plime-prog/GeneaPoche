@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 27 décembre 2026 (v0.223). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 28 décembre 2026 (v0.224). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (104 fichiers, ~28 300 lignes) ; tests JVM dans `app/src/test/…` (93 fichiers, 693 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (105 fichiers, ~28 300 lignes) ; tests JVM dans `app/src/test/…` (94 fichiers, 701 tests).
 
 ## Couches
 
@@ -55,6 +55,10 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.224
+
+- `ComparateurGedcom.kt` (nouveau) : `comparerGedcom` compare le fichier à la base avec la règle de reconnaissance de la fusion (même nom, mêmes prénoms, années de naissance compatibles) et classe chaque personne en nouvelle, identique, complétée ou en conflit (valeur de la base conservée) ; `resumeComparaison` (phrase de synthèse), `DialogueDetailComparaison` (détail, 150 lignes au plus), `IndexIdentites` (recherche par clé, utilisée aussi par `fusionnerImportees`). Affichage dans `DialogueImportGedcom` avant le choix Fusionner ou Remplacer. Test : `ComparateurGedcomTest`.
 
 ## Ajouts v0.223
 

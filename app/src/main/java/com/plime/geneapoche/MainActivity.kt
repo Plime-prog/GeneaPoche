@@ -2721,10 +2721,15 @@ fun AppEcran(
     }
 
     importConfirme?.let { importees ->
+        // v0.224 : comparaison calculee une fois par fichier importe, avant le choix Fusionner / Remplacer.
+        val comparaison = remember(importees) {
+            try { comparerGedcom(personnes, importees, modele.importSources.size, modele.importCitations.size) } catch (e: Exception) { null }
+        }
         DialogueImportGedcom(
             nbActuel = personnes.size,
             nbImportees = importees.size,
             rapport = importRapport,
+            comparaison = comparaison,
             onFusionner = {
                 fusionnerBase(importees)
                 importConfirme = null

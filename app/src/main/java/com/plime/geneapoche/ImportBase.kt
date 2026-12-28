@@ -18,19 +18,12 @@ fun fusionnerImportees(
     nouvelId: () -> Long
 ): ResultatFusionImport {
     val correspondances = mutableMapOf<Long, Long>()
-    fun anneesCompatibles(d1: String, d2: String): Boolean {
-        val a1 = anneeDe(d1)
-        val a2 = anneeDe(d2)
-        return a1 == null || a2 == null || a1 == a2
-    }
+    // v0.224 : index des identites (avant : un parcours de toute la base par personne importee).
+    val index = IndexIdentites(personnes)
     // Passe 1 : reconnaissance des personnes existantes et compl\u00E9tion
     // de leurs champs ENCORE VIDES uniquement.
     importees.forEach { imp ->
-        val doublon = personnes.firstOrNull { q ->
-            q.nom.trim().uppercase() == imp.nom.trim().uppercase() &&
-            q.prenoms.trim().uppercase() == imp.prenoms.trim().uppercase() &&
-            anneesCompatibles(q.dateNaissance, imp.dateNaissance)
-        }
+        val doublon = index.trouver(imp)
         if (doublon != null) {
             correspondances[imp.id] = doublon.id
             if (doublon.sosa.isBlank() && imp.sosa.isNotBlank()) doublon.sosa = imp.sosa

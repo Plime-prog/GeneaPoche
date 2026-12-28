@@ -1,5 +1,11 @@
 # Historique des versions
 
+## v0.224 — Comparateur GEDCOM avant import
+
+- **Comparaison avant l'import** : la fenêtre de confirmation d'un fichier GEDCOM affiche maintenant combien de personnes sont nouvelles, déjà présentes (identiques, complétées par le fichier) ou en conflit, avec le nombre de liens familiaux nouveaux, de sources et de citations. Le bouton « Voir le détail » liste les conflits (valeur de la base et valeur du fichier), les champs apportés et les nouvelles personnes.
+- Rien ne change dans la base tant que Fusionner ou Remplacer n'est pas choisi. En cas de conflit, la fusion conserve la valeur de la base (règle inchangée).
+- **Fusion plus rapide** : la reconnaissance des personnes déjà présentes utilise un index au lieu de parcourir toute la base pour chaque personne importée.
+
 ## v0.223 — « 5 du jour » Geneanet rapides, menu du thème supprimé
 
 - **Observations Geneanet (« 5 du jour », Synthèse)** : sur une base de 5 000 personnes dont 400 fiches portent un texte Geneanet, le calcul dépassait **60 secondes** (abandonné) sur un ordinateur ; il prend maintenant **environ 1,8 s** (même résultat : mêmes 311 observations). Causes corrigées : la mémoire des analyses de texte ne gardait que 64 blocs (tout était refait, et les mémos du calcul global ne servaient jamais) ; les expressions régulières des noms approchants étaient recompilées à chaque comparaison ; chaque personne reparcourait tous les blocs Geneanet de la base. Désormais : mémoire de 4 000 blocs, noms normalisés mémorisés, candidats regroupés par prénom, effectifs d'homonymes calculés une fois, et **index inverse** (chaque bloc désigne une fois les fiches qu'il concerne).
