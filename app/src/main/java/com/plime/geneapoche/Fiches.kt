@@ -1044,47 +1044,6 @@ fun EcranPersonne(
 // G\u00E9n\u00E9aPoche 3 : identit\u00E9 seule (nom, pr\u00E9noms, profession si
 // renseign\u00E9e), sans \u00E9tiquette ni bouton. Appui long : \u00E9dition.
 
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-fun CarteIdentite(
-    p: Personne,
-    onEditer: () -> Unit
-) {
-    Card(
-        Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        border = BorderStroke(1.dp, couleurPastille(p.sexe))
-    ) {
-        Column(
-            Modifier.fillMaxWidth().padding(8.dp).combinedClickable(
-                onClick = {},
-                onLongClick = onEditer,
-                onLongClickLabel = "Modifier l'identit\u00E9"
-            )
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                PastilleNumero(p = p, diametre = 28)
-                Spacer(Modifier.width(8.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(p.nom.uppercase(), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
-                    Text(p.prenoms, style = MaterialTheme.typography.bodySmall)
-                }
-            }
-            if (p.profession.trim().isNotEmpty()) {
-                Text(p.profession.trim(), style = MaterialTheme.typography.bodySmall)
-            }
-            // v0.98 : situation et domicile affiches dans la fiche
-            // (transversal, exportes aussi en NOTE Heredis).
-            if (p.situation.trim().isNotEmpty()) {
-                Text("Situation : " + p.situation.trim(), style = MaterialTheme.typography.bodySmall)
-            }
-            if (p.domicile.trim().isNotEmpty()) {
-                Text("Domicile : " + p.domicile.trim(), style = MaterialTheme.typography.bodySmall)
-            }
-        }
-    }
-}
-
 // ---------------------------------------------------------------- Cadre parents
 // G\u00E9n\u00E9aPoche 3 : p\u00E8re et m\u00E8re r\u00E9unis dans un seul cadre, affich\u00E9s
 // comme les enfants (pastille, titre, N. et D.). Toucher ouvre leur
@@ -1562,28 +1521,6 @@ fun evenementsFamille(p: Personne, personnes: List<Personne>): List<Pair<Int, St
         ligne(t.date, t.lieu, "", libelleTemoin(t))?.let { res.add(it) }
     }
     return res.sortedBy { it.first }
-}
-
-// Bloc de la frise : evenements de la famille, sans etre repliables.
-@Composable
-fun EvenementsFamille(p: Personne, personnes: List<Personne>) {
-    val evs = remember(p.id, personnes.size) { evenementsFamille(p, personnes) }
-    if (evs.isEmpty()) return
-    Card(
-        Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        border = BorderStroke(1.dp, CouleurBordVert)
-    ) {
-        Column(Modifier.fillMaxWidth().padding(8.dp)) {
-            evs.forEach { ev ->
-                Text(
-                    ev.second,
-                    Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-        }
-    }
 }
 
 // Extrait une ligne de la transcription du dernier acte du type (ex "T\u00E9moins : ...").

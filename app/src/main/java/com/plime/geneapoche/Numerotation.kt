@@ -10,12 +10,6 @@ fun sosaParent(p: Personne, mere: Boolean): String {
     return (if (mere) 2L * s + 1L else 2L * s).toString()
 }
 
-fun prefixeLateral(p: Personne): String {
-    val l = p.lateral.trim()
-    if (l.isNotEmpty()) return l
-    return p.sosa.trim()
-}
-
 fun sosaValide(s: String): Boolean {
     val t = s.trim()
     if (t.isEmpty()) return true

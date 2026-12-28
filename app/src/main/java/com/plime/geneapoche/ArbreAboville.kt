@@ -43,10 +43,6 @@ fun conjointsOrdonnes(p: Personne, personnes: List<Personne>): List<Personne> {
     return liste.filter { estSosa(it) } + liste.filter { !estSosa(it) }
 }
 
-// Contenu a deplier ? (au moins un conjoint ou un enfant)
-fun aContenuDepliable(p: Personne, personnes: List<Personne>): Boolean =
-    p.tousConjoints().isNotEmpty() || enfantsDe(p, personnes).isNotEmpty()
-
 @Composable
 fun NoeudAboville(
     p: Personne,

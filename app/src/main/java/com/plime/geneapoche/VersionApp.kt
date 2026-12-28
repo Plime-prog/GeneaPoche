@@ -18,5 +18,3 @@ fun versionApplication(ctx: Context): String = try {
 } catch (e: Exception) {
     "?"
 }
-
-fun jourCourant(): Long = java.time.LocalDate.now().toEpochDay()

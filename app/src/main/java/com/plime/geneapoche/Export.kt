@@ -168,16 +168,6 @@ fun lieuHeredis(lieu: String, dept: String): String? {
 
 fun lieuPourExport(lieu: String, dept: String): String = lieuHeredis(lieu, dept) ?: lieuGedcom(lieu, dept)
 
-// Tag GEDCOM d'un type d'acte (SOUR DATA/EVEN).
-fun tagEvenement(type: String): String = when (type) {
-    "N" -> "BIRT"
-    "B" -> "BAPM"
-    "M" -> "MARR"
-    "D" -> "DEAT"
-    "S" -> "BURI"
-    else -> "EVEN"
-}
-
 // G2-02 : texte GEDCOM SUR : tout "@" d'une valeur est DOUBLE ("@@"),
 // sinon il serait interprete comme un pointeur a l'import.
 fun texteGedcom(s: String): String = s.replace("@", "@@")

@@ -2031,21 +2031,6 @@ fun brancheDe(rootId: Long, personnes: List<Personne>): Set<Long> {
     return res
 }
 
-// Racine de branche d'une personne : l'ancetre le plus haut atteignable
-// (pere, sinon mere). La branche porte le nom de famille de cette racine.
-fun racineBranche(p: Personne, personnes: List<Personne>): Personne {
-    var courante = p
-    var gardeFou = 0
-    while (gardeFou < 60) {
-        gardeFou += 1
-        val parentId = if (courante.pere != 0L) courante.pere else courante.mere
-        if (parentId == 0L) return courante
-        val parent = personnes.firstOrNull { it.id == parentId } ?: return courante
-        courante = parent
-    }
-    return courante
-}
-
 @Composable
 // v0.215 : plus de coche « identite certifiee » ; liste Sosa : nombre de recherches ouvertes ; listes AZ et Autres :
 // indicateurs (renseignements n/N) et ni croix de suppression ni coche.
