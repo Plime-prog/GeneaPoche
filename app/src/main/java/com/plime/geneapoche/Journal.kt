@@ -860,6 +860,12 @@ fun EcranJournal(
                 )
             }
         }
+        // v0.225 : operation nettoyage (apercu avant toute modification).
+        if (vueJournal == 0) item {
+            var nettoyageOuvert by remember { mutableStateOf(false) }
+            TextButton(onClick = { nettoyageOuvert = true }) { Text("Nettoyer la base\u2026", fontSize = 12.sp) }
+            if (nettoyageOuvert) DialogueNettoyage(personnes, gardes, onAppliquer = { onSauver() }, onFermer = { nettoyageOuvert = false })
+        }
         // v0.184 : l'actualisation du diagnostic ne reste que dans la Synthese.
         if (vueJournal == 0) item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

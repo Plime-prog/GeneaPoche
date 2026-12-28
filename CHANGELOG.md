@@ -1,5 +1,11 @@
 # Historique des versions
 
+## v0.225 — Opération nettoyage
+
+- **« Nettoyer la base… »** (Synthèse du Journal) : ouvre un aperçu, sans rien modifier. Les seules corrections automatiques sont les espaces superflus (début, fin, doubles) dans les noms, prénoms, professions, dates et lieux, appliquées uniquement après validation.
+- **À examiner à la main** (jamais modifié par le nettoyage) : doublons possibles, dates non reconnues, communes écrites de plusieurs façons, fiches sans aucun lien familial, fiches sans nom.
+- Un champ modifié entre l'aperçu et l'application n'est pas touché.
+
 ## v0.224 — Comparateur GEDCOM avant import
 
 - **Comparaison avant l'import** : la fenêtre de confirmation d'un fichier GEDCOM affiche maintenant combien de personnes sont nouvelles, déjà présentes (identiques, complétées par le fichier) ou en conflit, avec le nombre de liens familiaux nouveaux, de sources et de citations. Le bouton « Voir le détail » liste les conflits (valeur de la base et valeur du fichier), les champs apportés et les nouvelles personnes.
