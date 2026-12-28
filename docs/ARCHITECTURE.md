@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 28 décembre 2026 (v0.226). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 28 décembre 2026 (v0.227). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (107 fichiers, ~28 300 lignes) ; tests JVM dans `app/src/test/…` (96 fichiers, 717 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (107 fichiers, ~28 300 lignes) ; tests JVM dans `app/src/test/…` (96 fichiers, 718 tests).
 
 ## Couches
 
@@ -55,6 +55,10 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.227
+
+- `Esthetique.kt` : échelle d'espacement commune (2, 4, 8, 12, 16, 24 dp) et d'icônes (16, 20, 24, 32, 40 dp), couleurs d'avertissement (`CouleurAvert*`) et d'accent (`CouleurAccent*`) nommées ; 243 marges, 24 tailles d'icônes et 33 couleurs brutes ramenées à ces valeurs (fichiers à géométrie fixe exclus : arbres, frise, édition, outils d'histoire). `EsthetiqueTest.espacementsIconesEtCouleursUniformes` interdit les valeurs hors échelle.
 
 ## Ajouts v0.226
 

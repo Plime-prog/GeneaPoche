@@ -85,7 +85,7 @@ fun OutilManques(personnes: List<Personne>, onOuvrirPersonne: (Long) -> Unit) {
         return
     }
     generations.forEach { gen ->
-        Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+        Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
             Text(
                 "G" + gen.numero.toString() + " – " + (if (gen.numero <= 5) nomGenerationManques(gen.numero) else "Ancêtres") +
                     " : " + gen.connus.toString() + " sur " + gen.attendus.toString() + " (" + gen.pourcent.toString() + " %)",
@@ -98,7 +98,7 @@ fun OutilManques(personnes: List<Personne>, onOuvrirPersonne: (Long) -> Unit) {
             gen.lignes.forEach { l ->
                 Text(
                     (l.personne.numeroBrut().ifBlank { "?" }) + " · " + l.personne.titre() + " — à trouver : " + l.manques.joinToString(", "),
-                    Modifier.fillMaxWidth().heightIn(min = 40.dp).clickable { onOuvrirPersonne(l.personne.id) }.padding(vertical = 6.dp),
+                    Modifier.fillMaxWidth().heightIn(min = 40.dp).clickable { onOuvrirPersonne(l.personne.id) }.padding(vertical = 8.dp),
                     style = MaterialTheme.typography.bodySmall
                 )
             }

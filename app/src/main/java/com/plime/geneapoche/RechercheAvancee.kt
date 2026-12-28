@@ -73,7 +73,7 @@ fun RechercheAvancee(personnes: List<Personne>, onOuvrirPersonne: (Long) -> Unit
         colors = CardDefaults.cardColors(containerColor = Color.White),
         border = BorderStroke(1.dp, CouleurGrisBord)
     ) {
-        Column(Modifier.fillMaxWidth().padding(10.dp)) {
+        Column(Modifier.fillMaxWidth().padding(12.dp)) {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 40.dp).clickable { ouvert = !ouvert },
                 verticalAlignment = Alignment.CenterVertically
@@ -87,10 +87,10 @@ fun RechercheAvancee(personnes: List<Personne>, onOuvrirPersonne: (Long) -> Unit
             if (ouvert) {
                 // v0.138 : menu plus compact (comme le diagnostic) : nom et lieu
                 // sur la meme ligne, libelles courts.
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Champ(
                         "Nom, m\u00E9tier\u2026", texte, { texte = it },
-                        modifier = Modifier.weight(1f).padding(vertical = 1.dp)
+                        modifier = Modifier.weight(1f).padding(vertical = 2.dp)
                     )
                     // v0.181 : commune CONTROLEE (liste des communes) ; un texte non choisi dans la liste
                     // n'est pas appliqué comme filtre.
@@ -98,7 +98,7 @@ fun RechercheAvancee(personnes: List<Personne>, onOuvrirPersonne: (Long) -> Unit
                         "Commune (choisir dans la liste)", lieu, { lieu = it },
                         erreur = communeAVerifier(lieu),
                         aide = if (communeAVerifier(lieu)) "Choisir une commune dans la liste" else "",
-                        modifier = Modifier.weight(1f).padding(vertical = 1.dp),
+                        modifier = Modifier.weight(1f).padding(vertical = 2.dp),
                         communes = true
                     )
                 }
@@ -106,23 +106,23 @@ fun RechercheAvancee(personnes: List<Personne>, onOuvrirPersonne: (Long) -> Unit
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Champ(
                         "Ann\u00E9e de", de, { de = it.filter { c -> c.isDigit() }.take(4) },
-                        modifier = Modifier.weight(1f).padding(vertical = 1.dp),
+                        modifier = Modifier.weight(1f).padding(vertical = 2.dp),
                         clavier = KeyboardOptions(keyboardType = KeyboardType.Number)
                     )
                     Champ(
                         "\u00E0", a, { a = it.filter { c -> c.isDigit() }.take(4) },
-                        modifier = Modifier.weight(1f).padding(vertical = 1.dp),
+                        modifier = Modifier.weight(1f).padding(vertical = 2.dp),
                         clavier = KeyboardOptions(keyboardType = KeyboardType.Number)
                     )
                 }
                 Spacer(Modifier.height(4.dp))
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(selected = statut == "", onClick = { statut = "" }, label = { Text("Tous") })
                     FilterChip(selected = statut == "certifiee", onClick = { statut = "certifiee" }, label = { Text("Certifi\u00E9e") })
                     FilterChip(selected = statut == "non", onClick = { statut = "non" }, label = { Text("Non certifi\u00E9e") })
                 }
                 Text("Acte manquant :", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TypesManquants.forEach { (code, lib) ->
                         FilterChip(
                             selected = manquants.contains(code),
@@ -138,7 +138,7 @@ fun RechercheAvancee(personnes: List<Personne>, onOuvrirPersonne: (Long) -> Unit
                 }
             }
             if (filtres.actif) {
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Text(
                     resultats.size.toString() + " personne(s)" + (if (resultats.size > 40) " (40 premi\u00E8res)" else ""),
                     fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant

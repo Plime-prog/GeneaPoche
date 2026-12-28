@@ -110,13 +110,13 @@ fun EcranTableauRecherches(
         // v0.210 : plus de tableau en colonnes : une carte par element, avec sa PROVENANCE (voir Provenance.kt).
         val preuves = lignes.map { l -> l to Provenance.preuve(l, p, personnes, sources, citations, TableauRecherches.piste(l, p, pistes)) }
         val bilan = Provenance.bilan(preuves.map { it.second })
-        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(
                 Triple("✔ Prouvé", bilan.prouvees, couleurPreuve(Preuve.PROUVE)),
                 Triple("⚠ À prouver", bilan.aProuver, couleurPreuve(Preuve.A_PROUVER)),
                 Triple("○ Manquant", bilan.manquantes, couleurPreuve(Preuve.MANQUANT))
             ).forEach { (nom, n, c) ->
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).background(c.copy(alpha = 0.12f)).padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).background(c.copy(alpha = 0.12f)).padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(n.toString(), fontWeight = FontWeight.Bold, fontSize = 18.sp, color = c)
                     Text(nom, fontSize = 11.sp, color = c)
                 }
@@ -124,7 +124,7 @@ fun EcranTableauRecherches(
         }
         Text(
             "Rien n'est certifi\u00E9 tant qu'aucun acte ni aucune source n'est cit\u00E9. Toute information d\u00E9duite, recopi\u00E9e de Geneanet ou sans source reste provisoire : \u00E0 prouver. Toucher une ligne pour noter la recherche.",
-            fontSize = 11.sp, color = CouleurGrisTexte, modifier = Modifier.padding(bottom = 6.dp)
+            fontSize = 11.sp, color = CouleurGrisTexte, modifier = Modifier.padding(bottom = 8.dp)
         )
         // Recensements, bapteme (B) et sepulture (S) sans aucune information ni saisie : une seule ligne les signale.
         val vides = preuves.filter { it.second.etat == Preuve.MANQUANT && TableauRecherches.piste(it.first, p, pistes) == null }
@@ -143,7 +143,7 @@ fun EcranTableauRecherches(
                     val texte = TableauRecherches.texteResume(genre, if (genre == "R") nbRec else nbBS) + (if (ouvert) "" else " : toucher pour afficher")
                     Text(
                         (if (ouvert) "▾ " else "▸ ") + texte, Modifier.fillMaxWidth().padding(vertical = 2.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFFF5F5F5))
-                            .clickable { if (genre == "R") ouvrirRec = !ouvrirRec else ouvrirBS = !ouvrirBS }.padding(10.dp),
+                            .clickable { if (genre == "R") ouvrirRec = !ouvrirRec else ouvrirBS = !ouvrirBS }.padding(12.dp),
                         fontSize = 12.sp, color = Color.Gray
                     )
                 }
@@ -157,7 +157,7 @@ fun EcranTableauRecherches(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(Modifier.width(5.dp).fillMaxHeight().background(coul))
-                Column(Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 6.dp)) {
+                Column(Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(l.libelle, Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Text(libellePreuve(pr.etat), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = coul)
@@ -271,7 +271,7 @@ fun ChoixPersonneTableau(personnes: List<Personne>, onChoisir: (Personne) -> Uni
                 trouvees.forEach { x ->
                     Text(
                         (x.numeroAffiche().let { if (it.isNotEmpty()) "$it · " else "" }) + libelleUnique(x),
-                        Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { onChoisir(x) }.padding(vertical = 10.dp)
+                        Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { onChoisir(x) }.padding(vertical = 12.dp)
                     )
                 }
             }
@@ -367,10 +367,10 @@ private fun DialogueLigneTableau(
                     if (communeAVerifier(commune)) Text("Commune non reconnue : la choisir dans la liste propos\u00E9e.", fontSize = 11.sp, color = CouleurRouge)
                 }
                 Champ("Registre (cote, série, tables…)", registre, { registre = it })
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Champ("Du (année)", debut, { debut = it.take(4); erreur = "" }, modifier = Modifier.weight(1f).padding(vertical = 1.dp),
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Champ("Du (année)", debut, { debut = it.take(4); erreur = "" }, modifier = Modifier.weight(1f).padding(vertical = 2.dp),
                         clavier = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
-                    Champ("Au (année)", fin, { fin = it.take(4); erreur = "" }, modifier = Modifier.weight(1f).padding(vertical = 1.dp),
+                    Champ("Au (année)", fin, { fin = it.take(4); erreur = "" }, modifier = Modifier.weight(1f).padding(vertical = 2.dp),
                         clavier = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
                 }
                 Champ("Lien ou cote (texte)", lien, { lien = it })

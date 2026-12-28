@@ -65,7 +65,7 @@ fun DialogueNegative(
         onDismissRequest = onFermer,
         title = { Text("Recherche sans résultat") },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     "Noter ce qui a \u00E9t\u00E9 consult\u00E9 sans rien trouver : le journal ne reproposera plus une recherche enti\u00E8rement couverte.",
                     fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -75,7 +75,7 @@ fun DialogueNegative(
                 if (!lieuDejaChoisi(commune)) sugg.forEach { c ->
                     Text(
                         c.nom + " (" + BaseCommunes.nomDept(c.dept) + ")",
-                        Modifier.fillMaxWidth().clickable { commune = c.nom + ", " + c.code + ", " + BaseCommunes.nomDept(c.dept); erreur = "" }.padding(vertical = 6.dp),
+                        Modifier.fillMaxWidth().clickable { commune = c.nom + ", " + c.code + ", " + BaseCommunes.nomDept(c.dept); erreur = "" }.padding(vertical = 8.dp),
                         fontSize = 13.sp, color = MaterialTheme.colorScheme.primary
                     )
                 }
@@ -83,7 +83,7 @@ fun DialogueNegative(
                     OutlinedTextField(debut, { debut = it.take(4); erreur = "" }, label = { Text("De (année)") }, singleLine = true, modifier = Modifier.weight(1f))
                     OutlinedTextField(fin, { fin = it.take(4); erreur = "" }, label = { Text("À (année)") }, singleLine = true, modifier = Modifier.weight(1f))
                 }
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     RegistreNegatif.TYPES.forEach { t ->
                         FilterChip(selected = type == t, onClick = { type = t; erreur = "" }, label = { Text(RegistreNegatif.nomType(t)) })
                     }
@@ -114,7 +114,7 @@ fun EcranNegatives(modele: ModeleNegatives, personnes: List<Personne>) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).verticalScroll(rememberScrollState())) {
         Text(
             "Recherches effectuées sans résultat : commune, période, type d'acte et registre. Le journal ne repropose pas une recherche entièrement couverte (même commune, même type d'acte, période incluse).",
-            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 6.dp)
+            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp)
         )
         Button(onClick = { ajout = true }, Modifier.fillMaxWidth()) { Text("Ajouter une recherche sans résultat") }
         if (modele.liste.isEmpty()) {
@@ -126,7 +126,7 @@ fun EcranNegatives(modele: ModeleNegatives, personnes: List<Personne>) {
         val detailles = remember { androidx.compose.runtime.mutableStateListOf<Long>() }
         if (modele.liste.isNotEmpty()) OutlinedTextField(
             q, { q = it }, label = { Text("Rechercher (commune, registre, note, personne)") }, singleLine = true,
-            modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
         )
         val tq = RegistreNegatif.communeNormalisee(q).ifEmpty { q.trim().lowercase() }
         val filtrees = modele.liste.filter { n ->
@@ -144,16 +144,16 @@ fun EcranNegatives(modele: ModeleNegatives, personnes: List<Personne>) {
             ) {
                 Text((if (ouvert) "▾ " else "▸ ") + nomGroupe, Modifier.weight(1f), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 Text(groupe.size.toString(), fontSize = 12.sp, color = Color.White, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.background(CouleurVertFonce, RoundedCornerShape(12.dp)).padding(horizontal = 8.dp, vertical = 1.dp))
+                    modifier = Modifier.background(CouleurVertFonce, RoundedCornerShape(12.dp)).padding(horizontal = 8.dp, vertical = 2.dp))
             }
             if (ouvert) groupe.sortedByDescending { it.date }.forEach { n ->
             Card(
-                Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                Modifier.fillMaxWidth().padding(vertical = 4.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 val detail = n.id in detailles
-                Column(Modifier.fillMaxWidth().clickable { if (detail) detailles.remove(n.id) else detailles.add(n.id) }.padding(10.dp)) {
+                Column(Modifier.fillMaxWidth().clickable { if (detail) detailles.remove(n.id) else detailles.add(n.id) }.padding(12.dp)) {
                     // v0.216 : liste groupee = TITRE de la recherche seul ; toucher le titre deplie le detail.
                     Text((if (detail) "▾ " else "▸ ") + RegistreNegatif.libelle(n), fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     if (detail && n.registre.isNotBlank()) Text("Registre : " + n.registre, fontSize = 12.sp)

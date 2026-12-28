@@ -68,11 +68,11 @@ fun CadrePliable(
 ) {
     var ouvert by remember(cle) { mutableStateOf(false) }
     Card(
-        Modifier.fillMaxWidth().padding(vertical = 3.dp),
+        Modifier.fillMaxWidth().padding(vertical = 4.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         border = BorderStroke(1.dp, CouleurBordVert)
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 2.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp)) {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { ouvert = !ouvert },
                 verticalAlignment = Alignment.CenterVertically
@@ -118,7 +118,7 @@ fun EnteteSynthese(p: Personne, nbRecherches: Int) {
             Text(plage + age + (if (vivant && ad == null) "  (vivant pr\u00E9sum\u00E9)" else ""),
                 fontWeight = FontWeight.Bold, fontSize = 18.sp, color = MaterialTheme.colorScheme.primary)
             lignes.forEach { Text(it, Modifier.padding(top = 2.dp), fontSize = 13.sp) }
-            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Pastille(if (identiteCertifiee(p)) "Identit\u00E9 certifi\u00E9e" else "Identit\u00E9 \u00E0 v\u00E9rifier",
                     if (identiteCertifiee(p)) CouleurVert else CouleurRouge)
                 Pastille(nInd.toString() + "/" + totalInd.toString() + " renseign\u00E9s", couleurCompteur(nInd, totalInd))
@@ -274,7 +274,7 @@ fun CarteFamilleBio(p: Personne, personnes: List<Personne>, onOuvrir: (Long) -> 
             colors = CardDefaults.cardColors(containerColor = Color.White),
             border = BorderStroke(1.dp, CouleurGrisBord)
         ) {
-            Column(Modifier.fillMaxWidth().padding(10.dp)) {
+            Column(Modifier.fillMaxWidth().padding(12.dp)) {
                 Text("P\u00E8re et m\u00E8re", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 parents.forEach { (l, q) -> LienFamille(l, q, onOuvrir) }
             }
@@ -286,7 +286,7 @@ fun CarteFamilleBio(p: Personne, personnes: List<Personne>, onOuvrir: (Long) -> 
             colors = CardDefaults.cardColors(containerColor = Color.White),
             border = BorderStroke(1.dp, CouleurGrisBord)
         ) {
-            Column(Modifier.fillMaxWidth().padding(10.dp)) {
+            Column(Modifier.fillMaxWidth().padding(12.dp)) {
                 Text("Conjoint", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 conjoints.forEach { q -> LienFamille(if (q.sexe == "F") "\u00C9pouse" else "\u00C9poux", q, onOuvrir) }
             }
@@ -302,7 +302,7 @@ fun CarteRecitBio(p: Personne, personnes: List<Personne>, avecHistoire: Boolean 
         colors = CardDefaults.cardColors(containerColor = Color.White),
         border = BorderStroke(1.dp, CouleurGrisBord)
     ) {
-        Column(Modifier.fillMaxWidth().padding(10.dp)) {
+        Column(Modifier.fillMaxWidth().padding(12.dp)) {
             Text("Sa vie", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             recit.forEach { Text(it, Modifier.padding(top = 4.dp), fontSize = 14.sp) }
             // v0.200 : notions historiques seulement si le bouton Histoire est actif.

@@ -84,31 +84,31 @@ fun OngletManques(p: Personne, personnes: List<Personne>, sources: List<Source>,
     val (n, total) = indicateurPersonne(p)
     val pourcent = if (total == 0) 100 else (n * 100) / total
     var deplie by rememberMemo("manques_" + p.id, false)
-    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         // v0.215 : « À compléter » est fondu dans la Synthèse : un seul bloc replié, sans titre ni barre en double.
-        Row(Modifier.fillMaxWidth().clickable { deplie = !deplie }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().clickable { deplie = !deplie }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text((if (deplie) "▾ " else "▸ ") + "Compléments à saisir (" + nombreManques(sections) + ") · $pourcent % renseigné", Modifier.weight(1f),
                 fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, fontSize = 14.sp)
         }
         if (!deplie) return@Column
         if (sections.isEmpty()) {
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), border = BorderStroke(1.dp, CouleurBordVert)) {
-                Text("✔ Rien ne manque sur cette fiche.", Modifier.padding(14.dp), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                Text("✔ Rien ne manque sur cette fiche.", Modifier.padding(12.dp), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
             }
         }
         sections.forEach { s ->
             Card(
-                Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                Modifier.fillMaxWidth().padding(vertical = 4.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, CouleurBordVert)
             ) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(s.titre, Modifier.weight(1f), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Text(s.elements.size.toString(), fontSize = 12.sp, color = Color.White, fontWeight = FontWeight.Bold,
-                            modifier = Modifier.background(CouleurRouge, RoundedCornerShape(12.dp)).padding(horizontal = 8.dp, vertical = 1.dp))
+                            modifier = Modifier.background(CouleurRouge, RoundedCornerShape(12.dp)).padding(horizontal = 8.dp, vertical = 2.dp))
                     }
                     s.elements.forEach { e ->
-                        Row(Modifier.padding(top = 3.dp), verticalAlignment = Alignment.Top) {
+                        Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.Top) {
                             Text("○ ", color = CouleurRouge, fontSize = 13.sp)
                             Text(e, fontSize = 13.sp)
                         }

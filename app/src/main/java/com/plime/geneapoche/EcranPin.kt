@@ -189,7 +189,7 @@ fun PaveNumerique(
     fun tactile() { vue.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP) }
     Column(
         Modifier.fillMaxWidth().padding(top = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         listOf(
             listOf('1', '2', '3'),
@@ -359,7 +359,7 @@ fun EcranPin(ctx: Context, onDeverrouille: () -> Unit) {
                         isError = erreur.isNotEmpty(),
                         modifier = Modifier.weight(1f)
                     )
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(12.dp))
                     Button(
                         onClick = { essayer() },
                         enabled = pin.isNotEmpty() && blocage == 0L && !travail
@@ -380,18 +380,18 @@ fun EcranPin(ctx: Context, onDeverrouille: () -> Unit) {
                 )
             }
             if (erreur.isNotEmpty()) {
-                Text(erreur, color = CouleurRouge, modifier = Modifier.padding(vertical = 6.dp).semantics { liveRegion = LiveRegionMode.Polite })
+                Text(erreur, color = CouleurRouge, modifier = Modifier.padding(vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite })
             }
             // v0.81 : le calcul de deverrouillage est visible (il reste
             // court, environ une demi-seconde, mais l'utilisateur sait que
             // l'app a bien pris l'appui en compte).
             if (travail) {
                 Row(
-                    Modifier.padding(vertical = 6.dp),
+                    Modifier.padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                    Spacer(Modifier.width(10.dp))
+                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                    Spacer(Modifier.width(12.dp))
                     Text("D\u00E9verrouillage en cours...", style = MaterialTheme.typography.bodySmall)
                 }
             }
@@ -399,7 +399,7 @@ fun EcranPin(ctx: Context, onDeverrouille: () -> Unit) {
                 Text(
                     "Trop d'essais. R\u00E9essayer dans " + blocage.toString() + " s.",
                     color = CouleurRouge,
-                    modifier = Modifier.padding(vertical = 6.dp).semantics { liveRegion = LiveRegionMode.Polite }
+                    modifier = Modifier.padding(vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite }
                 )
             }
             // v0.201 : le bouton clavier est juste sous le pave ; l'empreinte seule, tout en bas.

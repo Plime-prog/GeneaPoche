@@ -148,7 +148,7 @@ fun BlocGeneanet(p: Personne, rafraichir: Int = 0, sansBoutonVide: Boolean = fal
                                 l.auteur.ifBlank { "Geneanet n\u00B0 " + (i + 1) },
                                 Modifier.weight(1f).heightIn(min = 40.dp)
                                     .combinedClickable(onClick = { ouverte = !ouverte }, onLongClick = { nomEnEdition = true })
-                                    .padding(vertical = 10.dp),
+                                    .padding(vertical = 12.dp),
                                 maxLines = 1, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary
                             )
                             Text(if (ouverte) "\u25B2" else "\u25BC", Modifier.clickable { ouverte = !ouverte }.padding(8.dp), color = MaterialTheme.colorScheme.primary)
@@ -166,7 +166,7 @@ fun BlocGeneanet(p: Personne, rafraichir: Int = 0, sansBoutonVide: Boolean = fal
                                 val nouveau = t.trim()
                                 if (nouveau != cur.texte) remplacer(cur.copy(texte = nouveau, date = System.currentTimeMillis()))
                             },
-                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp), libelle = "Informations recopi\u00E9es de Geneanet",
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp), libelle = "Informations recopi\u00E9es de Geneanet",
                             style = MaterialTheme.typography.bodySmall, minLignes = 4, delaiMs = 1200L
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {

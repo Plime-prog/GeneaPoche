@@ -79,7 +79,7 @@ fun OutilPdf(personnes: List<Personne>, onPicker: (Boolean) -> Unit = {}) {
             "Le PDF est cr\u00E9\u00E9 sur ce t\u00E9l\u00E9phone, puis enregistr\u00E9 \u00E0 l'emplacement choisi ; il se transmet ensuite comme n'importe quel fichier.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Text("Personne centrale : " + (centre?.titre() ?: "aucune"), Modifier.padding(top = 10.dp), fontWeight = FontWeight.Bold)
+        Text("Personne centrale : " + (centre?.titre() ?: "aucune"), Modifier.padding(top = 12.dp), fontWeight = FontWeight.Bold)
         OutlinedTextField(
             value = recherche, onValueChange = { recherche = it }, singleLine = true,
             label = { Text("Chercher une autre personne") }, modifier = Modifier.fillMaxWidth()
@@ -92,26 +92,26 @@ fun OutilPdf(personnes: List<Personne>, onPicker: (Boolean) -> Unit = {}) {
                 )
             }
         }
-        Text("Générations (arbre et livre)", Modifier.padding(top = 10.dp))
+        Text("Générations (arbre et livre)", Modifier.padding(top = 12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(4, 5, 6).forEach { n ->
                 FilterChip(selected = generations == n, onClick = { generations = n }, label = { Text(n.toString()) })
             }
         }
-        Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Checkbox(checked = masquer, onCheckedChange = { masquer = it })
             Text("Masquer les personnes vivantes (recommandé)")
         }
         val nomFichier = (centre?.nom?.trim()?.ifEmpty { "personne" } ?: "personne").replace(Regex("[^A-Za-z0-9]+"), "_")
-        Button(onClick = { lancer(0, "fiche_" + nomFichier + ".pdf") }, enabled = centre != null, modifier = Modifier.fillMaxWidth().padding(top = 10.dp).heightIn(min = 48.dp)) {
+        Button(onClick = { lancer(0, "fiche_" + nomFichier + ".pdf") }, enabled = centre != null, modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 48.dp)) {
             Text("Fiche individuelle")
         }
-        Button(onClick = { lancer(1, "arbre_" + nomFichier + ".pdf") }, enabled = centre != null, modifier = Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = 48.dp)) {
+        Button(onClick = { lancer(1, "arbre_" + nomFichier + ".pdf") }, enabled = centre != null, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 48.dp)) {
             Text("Arbre sur " + generations + " générations")
         }
-        Button(onClick = { lancer(2, "livre_" + nomFichier + ".pdf") }, enabled = centre != null, modifier = Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = 48.dp)) {
+        Button(onClick = { lancer(2, "livre_" + nomFichier + ".pdf") }, enabled = centre != null, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 48.dp)) {
             Text("Petit livre de famille (récits)")
         }
-        if (message.isNotEmpty()) Text(message, Modifier.padding(top = 10.dp), color = MaterialTheme.colorScheme.primary)
+        if (message.isNotEmpty()) Text(message, Modifier.padding(top = 12.dp), color = MaterialTheme.colorScheme.primary)
     }
 }

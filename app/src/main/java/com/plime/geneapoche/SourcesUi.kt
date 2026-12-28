@@ -97,11 +97,11 @@ fun EcranSources(
     var ouverte by rememberMemo("src_ouverte", 0L)
     // v0.95 (12) : plus de Dialog plein ecran : l'ecran s'affiche comme
     // les autres onglets, la barre de navigation reste visible.
-    Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp)) {
     // v0.205 : menu Sources | Notes (les Notes ont quitté le Journal).
     var vueSrc by rememberMemo("src_vue", 0)
     if (notes != null) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(selected = vueSrc == 0, onClick = { vueSrc = 0 }, label = { Text("Sources") })
             FilterChip(selected = vueSrc == 1, onClick = { vueSrc = 1 }, label = { Text("Notes") })
         }
@@ -158,11 +158,11 @@ fun EcranSources(
                         items(liste, key = { it.id }) { s ->
                             val n = nombreCitations(citations, s.id)
                             Card(
-                                Modifier.fillMaxWidth().padding(vertical = 3.dp).clickable { ouverte = s.id },
+                                Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable { ouverte = s.id },
                                 colors = CardDefaults.cardColors(containerColor = Color.White),
                                 border = BorderStroke(1.dp, CouleurGrisClair)
                             ) {
-                                Column(Modifier.fillMaxWidth().padding(6.dp)) {
+                                Column(Modifier.fillMaxWidth().padding(8.dp)) {
                                     Text(libelleSource(s), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                                     val r = resumeSource(s)
                                     if (r.isNotEmpty()) Text(r, fontSize = 12.sp, color = CouleurGrisFonce)
@@ -294,7 +294,7 @@ private fun FicheSource(
                     onClick = { type = if (type == code) "" else code },
                     label = { Text(lib) }
                 )
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(8.dp))
             }
         }
         Spacer(Modifier.height(4.dp))
@@ -307,7 +307,7 @@ private fun FicheSource(
                 modifier = Modifier.weight(1f), communes = true
             )
             Spacer(Modifier.width(8.dp))
-            Champ("P\u00e9riode (1872, 1860-1872)", periode, { periode = it }, modifier = Modifier.weight(1f).padding(vertical = 1.dp))
+            Champ("P\u00e9riode (1872, 1860-1872)", periode, { periode = it }, modifier = Modifier.weight(1f).padding(vertical = 2.dp))
         }
         Spacer(Modifier.height(4.dp))
         Champ("D\u00e9p\u00f4t (Archives d\u00e9partementales du Cher...)", depot, { depot = it })
@@ -342,7 +342,7 @@ private fun FicheSource(
                 val p = personneParId(personnes, c.personneId)
                 if (p != null) {
                     Card(
-                        Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                        Modifier.fillMaxWidth().padding(vertical = 4.dp),
                         colors = CardDefaults.cardColors(containerColor = Color.White),
                         border = BorderStroke(1.dp, CouleurGrisClair)
                     ) {
@@ -428,7 +428,7 @@ private fun SelecteurFiabilite(valeur: Int, neutre: String, onChoix: (Int) -> Un
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
         FilterChip(selected = valeur !in 0..3, onClick = { onChoix(-1) }, label = { Text(neutre) })
         for (n in 0..3) {
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(8.dp))
             FilterChip(selected = valeur == n, onClick = { onChoix(n) }, label = { Text(libelleQualite(n)) })
         }
     }
@@ -463,7 +463,7 @@ fun DialogueCitation(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(personne.titre(), fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 OutlinedButton(onClick = { choixSource = true }, Modifier.fillMaxWidth()) {
                     Text(if (source != null) libelleSource(source) else "Choisir une source...")
                 }
@@ -472,7 +472,7 @@ fun DialogueCitation(
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
                     CiblesCitation.forEach { (code, lib) ->
                         FilterChip(selected = cible == code, onClick = { cible = code }, label = { Text(lib) })
-                        Spacer(Modifier.width(6.dp))
+                        Spacer(Modifier.width(8.dp))
                     }
                     personne.evenementsLibres.forEach { ev ->
                         val code = "E" + ev.id.toString()
@@ -480,7 +480,7 @@ fun DialogueCitation(
                             selected = cible == code, onClick = { cible = code },
                             label = { Text(ev.intitule.trim().ifEmpty { "\u00c9v\u00e9nement" }) }
                         )
-                        Spacer(Modifier.width(6.dp))
+                        Spacer(Modifier.width(8.dp))
                     }
                 }
                 Spacer(Modifier.height(4.dp))
@@ -488,7 +488,7 @@ fun DialogueCitation(
                     value = numeroActe, onValueChange = { numeroActe = it },
                     label = { Text("N\u00b0 d'acte") }, singleLine = true, modifier = Modifier.fillMaxWidth()
                 )
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
                         value = vue, onValueChange = { vue = it.filter { c -> c.isDigit() }.take(6) },
@@ -504,13 +504,13 @@ fun DialogueCitation(
                         modifier = Modifier.weight(1f)
                     )
                 }
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Champ("Autre pr\u00e9cision (f\u00b0, page...)", page, { page = it })
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Champ("Extrait / transcription de l'acte", extrait, { extrait = it }, lignes = 3)
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Champ("Notes", notes, { notes = it }, lignes = 2)
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Text("Fiabilit\u00e9 de cette citation", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 SelecteurFiabilite(fiabilite, "Comme la source") { fiabilite = it }
             }
@@ -608,7 +608,7 @@ private fun DialogueNouvelleSource(onCreer: (Source) -> Unit, onFermer: () -> Un
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
                     TypesSource.forEach { (code, lib) ->
                         FilterChip(selected = type == code, onClick = { type = if (type == code) "" else code }, label = { Text(lib) })
-                        Spacer(Modifier.width(6.dp))
+                        Spacer(Modifier.width(8.dp))
                     }
                 }
                 Champ(
@@ -661,7 +661,7 @@ fun BlocSourcesFiche(
         if (!sansBoutonVide) TextButton(onClick = { ajout = true }) { Text("+ Source", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) }
     } else {
     Card(
-        Modifier.fillMaxWidth().padding(vertical = 3.dp),
+        Modifier.fillMaxWidth().padding(vertical = 4.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         border = BorderStroke(1.dp, CouleurGrisClair)
     ) {
@@ -735,7 +735,7 @@ fun ChampsSourceActe(
 ) {
     var choix by remember { mutableStateOf(false) }
     val source = sourceParId(sources, sourceId)
-    Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
         Text("Source de l'acte (facultatif)", fontSize = 12.sp, color = CouleurGrisFonce)
         OutlinedButton(onClick = { choix = true }, Modifier.fillMaxWidth()) {
             Text(if (source != null) libelleSource(source) else "Choisir une source...")

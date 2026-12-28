@@ -83,12 +83,12 @@ fun AlerteErreurUi() {
         properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false, usePlatformDefaultWidth = false)
     ) {
         Surface(
-            Modifier.fillMaxSize().padding(10.dp),
-            color = Color(0xFFB71C1C),
+            Modifier.fillMaxSize().padding(12.dp),
+            color = CouleurAccentRouge,
             shape = RoundedCornerShape(12.dp),
             border = BorderStroke(5.dp, Color.White)
         ) {
-            Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("⚠ ERREUR DE L'APPLICATION", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 Text(
                     "Les donn\u00E9es sont enregistr\u00E9es au fil de la saisie, mais faire une sauvegarde .gpbak d\u00E8s que possible, " +
@@ -96,12 +96,12 @@ fun AlerteErreurUi() {
                     color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold
                 )
                 Column(
-                    Modifier.weight(1f).fillMaxWidth().background(Color(0x33000000), RoundedCornerShape(8.dp)).padding(10.dp)
+                    Modifier.weight(1f).fillMaxWidth().background(Color(0x33000000), RoundedCornerShape(8.dp)).padding(12.dp)
                         .verticalScroll(rememberScrollState())
                 ) {
                     SelectionContainer { Text(texte, color = Color.White, fontSize = 12.sp) }
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Button(
                         onClick = {
                             try {
@@ -111,12 +111,12 @@ fun AlerteErreurUi() {
                             }
                         },
                         Modifier.weight(1f).heightIn(min = 52.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFFB71C1C))
+                        colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = CouleurAccentRouge)
                     ) { Text("Copier le rapport", fontWeight = FontWeight.Bold) }
                     Button(
                         onClick = { AlerteErreur.acquitter(ctx) },
                         Modifier.weight(1f).heightIn(min = 52.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFFB71C1C))
+                        colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = CouleurAccentRouge)
                     ) { Text("Fermer", fontWeight = FontWeight.Bold) }
                 }
             }

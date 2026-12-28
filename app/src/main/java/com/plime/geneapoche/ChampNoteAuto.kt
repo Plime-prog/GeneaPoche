@@ -83,7 +83,7 @@ fun ChampNoteAuto(
                     Box(
                         Modifier.fillMaxWidth().heightIn(min = 36.dp)
                             .border(BorderStroke(1.dp, CouleurGrisBord), RoundedCornerShape(8.dp))
-                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                            .padding(horizontal = 8.dp, vertical = 8.dp),
                         contentAlignment = Alignment.CenterStart
                     ) {
                         if (etat.text.isEmpty() && indice != null) Text(indice, fontSize = 14.sp, color = Color.Gray)

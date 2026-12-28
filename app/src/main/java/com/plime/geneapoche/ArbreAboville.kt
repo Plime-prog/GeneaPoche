@@ -92,7 +92,7 @@ fun NoeudAboville(
             }
             // v0.216 : nombre de RECHERCHES OUVERTES (rien si aucune) ; plus de coche d'identite ni d'indicateur n/6.
             val nbRec = recherches[p.id] ?: 0
-            if (nbRec > 0) Surface(shape = RoundedCornerShape(50), color = Color(0xFF1565C0), modifier = Modifier.clickable { onFiche(p) }) {
+            if (nbRec > 0) Surface(shape = RoundedCornerShape(50), color = CouleurAccentBleu, modifier = Modifier.clickable { onFiche(p) }) {
                 Text(
                     "  " + nbRec + (if (nbRec > 1) " recherches" else " recherche") + "  ",
                     color = Color.White, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold

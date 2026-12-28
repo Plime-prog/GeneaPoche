@@ -159,7 +159,7 @@ fun DialogueNettoyage(personnes: List<Personne>, gardes: Set<String>, onApplique
                     Text("Aper\u00E7u : rien n'est modifi\u00E9 avant l'application des corrections.", style = MaterialTheme.typography.bodySmall)
                     Text(resumeNettoyage(r), modifier = Modifier.padding(top = 8.dp))
                     if (r.propositions.isNotEmpty()) {
-                        Text("Corrections automatiques (espaces)", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 10.dp))
+                        Text("Corrections automatiques (espaces)", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 12.dp))
                         for (p in r.propositions.take(20)) {
                             Text(p.libelle + " : \u00AB " + p.avant + " \u00BB \u2192 \u00AB " + p.apres + " \u00BB", style = MaterialTheme.typography.bodySmall)
                         }
@@ -167,7 +167,7 @@ fun DialogueNettoyage(personnes: List<Personne>, gardes: Set<String>, onApplique
                     }
                     val examiner = lignesExaminer(r, personnes)
                     if (examiner.isNotEmpty()) {
-                        Text("\u00C0 examiner \u00E0 la main (jamais modifi\u00E9 par le nettoyage)", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 10.dp))
+                        Text("\u00C0 examiner \u00E0 la main (jamais modifi\u00E9 par le nettoyage)", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 12.dp))
                         for (t in examiner) Text(t, style = MaterialTheme.typography.bodySmall)
                     }
                     if (r.propositions.isEmpty() && examiner.isEmpty()) Text("Rien \u00E0 nettoyer.", modifier = Modifier.padding(top = 8.dp))
