@@ -97,9 +97,9 @@ fun EcranEnCours(
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
         @Suppress("UNUSED_VARIABLE") val signal = SignalPistes.version + tickPistes
         val enCours = recherchesEnCours(pistes)
-        Text("Recherches en cours (" + enCours.size + ")", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 6.dp))
+        Text("Recherches en cours (" + enCours.size + ")", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 8.dp))
         Text("Toute recherche au statut « En cours » figure ici, et toute recherche ajoutée ici passe au statut « En cours ».", fontSize = 11.sp, color = GrisManquant)
-        if (enCours.isEmpty()) Text("Aucune recherche en cours.", Modifier.padding(vertical = 6.dp), color = GrisManquant)
+        if (enCours.isEmpty()) Text("Aucune recherche en cours.", Modifier.padding(vertical = 8.dp), color = GrisManquant)
         // v0.215 : seulement le titre de la recherche (la personne est dans le titre ; toucher ouvre le menu).
         enCours.forEach { ps -> LigneTache(ps, personnes, tickPistes, titreSeul = true) { onModifier(it) } }
         TextButton(onClick = { ajoutRecherche = true }) { Text("+ Recherche existante") }
@@ -152,7 +152,7 @@ private fun BlocLibre(b: BlocEnCours, personnes: List<Personne>, modele: ModeleN
         Modifier.fillMaxWidth().padding(vertical = 4.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, CouleurBordVert)
     ) {
-        Column(Modifier.fillMaxWidth().padding(10.dp)) {
+        Column(Modifier.fillMaxWidth().padding(12.dp)) {
             // v0.210 : le titre se modifie par appui long.
             Text(
                 (if (replie) "\u25B8 " else "\u25BE ") + b.titre.ifBlank { "Saisie libre" } + (if (b.titre.isBlank()) "  (appui long : titre)" else ""),

@@ -54,7 +54,7 @@ fun EcranStatistiques(
     Column(Modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             FilterChip(selected = vue == 0, onClick = { onVue(0) }, label = { Text("Base") })
             FilterChip(selected = vue == 1, onClick = { onVue(1) }, label = { Text("G\u00E9ographie") })
@@ -86,7 +86,7 @@ private fun LigneStat(libelle: String, valeur: String) {
 // Ligne "x sur y (n %)" avec une barre de progression.
 @Composable
 private fun LigneTaux(libelle: String, t: Taux) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(libelle, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             Text(
@@ -94,7 +94,7 @@ private fun LigneTaux(libelle: String, t: Taux) {
                 fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium
             )
         }
-        Spacer(Modifier.height(3.dp))
+        Spacer(Modifier.height(4.dp))
         Box(
             Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFFE6E2DC))
         ) {

@@ -13,8 +13,8 @@ android {
         applicationId = "com.plime.geneapoche"
         minSdk = 26
         targetSdk = 36
-        versionCode = 226
-        versionName = "0.226"
+        versionCode = 227
+        versionName = "0.227"
         // v0.173 : banc d'essai sur emulateur (voir docs/BANC-EMULATEUR.md), hors APK livres.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

@@ -19,6 +19,7 @@ Périmètre : France uniquement, actes N/B/M/D/S.
 - **Fiches par événements** : N/B/M/D/S regroupés dans l'ordre généalogique NBMDS, éditable par appui long via la saisie d'acte pré-remplie depuis la fiche.
 - **Saisie d'acte** : témoins, coche « Signe » derrière chaque personne citée, prêtre, officier d'état civil, transcription, conjoint survivant ou décédé persisté sur les actes D/S, enfant déclarant sur un décès ; actes enrichis (déclaration, légitimité, contrat de mariage, cérémonie, cimetière…).
 - **Numérotation automatique** : Sosa-Stradonitz et d'Aboville, rien ne se saisit.
+- **v0.227** : esthétique : échelle d'espacement et de taille d'icônes uniforme, couleurs d'avertissement et d'accent nommées.
 - **v0.226** : implexe et consanguinité (coefficient de Wright) dans l'écran Complétude de l'arbre.
 - **v0.225** : opération nettoyage (aperçu, puis correction des espaces superflus ; doublons, dates, communes et fiches isolées signalés).
 - **v0.224** : comparateur GEDCOM avant import (nouvelles personnes, déjà présentes, complétées, en conflit), import plus rapide.
@@ -136,7 +137,7 @@ Détails dans [SECURITY.md](SECURITY.md) et [PRIVACY.md](PRIVACY.md) (politique 
 
 ## Installation
 
-**Téléchargement direct de la dernière version (v0.226)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.226-release.apk` (signé) ou `GeneaPoche-v0.226-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
+**Téléchargement direct de la dernière version (v0.227)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.227-release.apk` (signé) ou `GeneaPoche-v0.227-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
 
 Sinon, depuis les sources :
 
@@ -151,7 +152,7 @@ Sinon, depuis les sources :
 
 - Android Kotlin + Jetpack Compose, Material 3 (palette verte ; clair ou sombre selon le réglage du système).
 - AGP 9.5.3, Kotlin 2.5.0, compileSdk 37.1, targetSdk 36, JDK 17, BOM Compose 2026.11.01.
-- CI GitHub Actions : lint, tests unitaires JVM (717), APK debug et release signé à chaque push.
+- CI GitHub Actions : lint, tests unitaires JVM (718), APK debug et release signé à chaque push.
 - Banc d'essai émulateur : [docs/BANC-EMULATEUR.md](docs/BANC-EMULATEUR.md).
 - Reste à faire et limites connues : [docs/RESTE-A-FAIRE.md](docs/RESTE-A-FAIRE.md).
 - Contribuer : voir [CONTRIBUTING.md](CONTRIBUTING.md). Historique détaillé des versions : [CHANGELOG.md](CHANGELOG.md).

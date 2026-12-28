@@ -45,7 +45,7 @@ fun OutilArchives() {
         Text(
             "Toucher un d\u00E9partement pour y noter le lien de ses archives (texte simple, jamais ouvert). " +
                 "Cadre vert : un lien est enregistré.",
-            fontSize = 12.sp, color = GrisManquant, modifier = Modifier.padding(bottom = 6.dp)
+            fontSize = 12.sp, color = GrisManquant, modifier = Modifier.padding(bottom = 8.dp)
         )
         if (modele == null) {
             Text("Les liens sont disponibles une fois l'application déverrouillée.", color = GrisManquant)
@@ -131,12 +131,12 @@ fun OutilCommunes() {
             val ouvert = titre in ouverts
             Text(
                 (if (ouvert) "\u25BE " else "\u25B8 ") + titre + " : " + liste.size,
-                Modifier.fillMaxWidth().clickable { ouverts = if (ouvert) ouverts - titre else ouverts + titre }.padding(vertical = 6.dp),
+                Modifier.fillMaxWidth().clickable { ouverts = if (ouvert) ouverts - titre else ouverts + titre }.padding(vertical = 8.dp),
                 fontWeight = FontWeight.Bold, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary
             )
             if (ouvert) liste.forEach { c ->
                 Column(
-                    Modifier.fillMaxWidth().padding(vertical = 3.dp).border(BorderStroke(1.dp, CouleurGrisBord))
+                    Modifier.fillMaxWidth().padding(vertical = 4.dp).border(BorderStroke(1.dp, CouleurGrisBord))
                         .combinedClickable(onClick = {}, onLongClick = {
                             if (!c.deReference) {
                                 edite = c; ancien = c.ancien; date = c.date; source = c.source; erreur = ""
@@ -144,7 +144,7 @@ fun OutilCommunes() {
                                 recherche = c.actuel
                             }
                         })
-                        .padding(6.dp)
+                        .padding(8.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(c.ancien + " \u2192 " + c.actuel, Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 13.sp)
@@ -162,7 +162,7 @@ fun OutilCommunes() {
             BaseCommunes.suggestions(recherche, 5).forEach { s ->
                 Text(
                     s.nom + " (" + BaseCommunes.nomDept(s.dept) + ")",
-                    Modifier.fillMaxWidth().clickable { actuelle = s; recherche = s.nom }.padding(horizontal = 8.dp, vertical = 6.dp),
+                    Modifier.fillMaxWidth().clickable { actuelle = s; recherche = s.nom }.padding(horizontal = 8.dp, vertical = 8.dp),
                     fontSize = 12.sp, color = MaterialTheme.colorScheme.primary
                 )
             }

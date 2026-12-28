@@ -111,7 +111,7 @@ fun TexteDeployable(texte: String, lignes: Int, taille: androidx.compose.ui.unit
 fun PastilleTache(texte: String, couleur: Color) {
     Surface(shape = RoundedCornerShape(50), color = couleur.copy(alpha = 0.14f)) {
         Text(
-            texte, Modifier.padding(horizontal = 7.dp, vertical = 1.dp),
+            texte, Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
             fontSize = 11.sp, fontWeight = FontWeight.Bold, color = couleur, maxLines = 1
         )
     }
@@ -122,7 +122,7 @@ fun PastilleTache(texte: String, couleur: Color) {
 fun EnteteGroupeDeployable(titre: String, nombre: Int, ouvert: Boolean, onBasculer: () -> Unit) {
     Text(
         (if (ouvert) "\u25BE " else "\u25B8 ") + titre + " : " + nombre.toString(),
-        Modifier.fillMaxWidth().clickable { onBasculer() }.padding(top = 10.dp, bottom = 6.dp),
+        Modifier.fillMaxWidth().clickable { onBasculer() }.padding(top = 12.dp, bottom = 8.dp),
         fontWeight = FontWeight.Bold, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary
     )
 }
@@ -132,7 +132,7 @@ fun EnteteGroupeDeployable(titre: String, nombre: Int, ouvert: Boolean, onBascul
 fun EnteteGeneration(titre: String, nombre: Int) {
     Text(
         titre + " : " + nombre.toString(),
-        Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
+        Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 2.dp),
         fontWeight = FontWeight.Bold, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary
     )
 }
@@ -147,7 +147,7 @@ fun LigneTache(t: Piste, personnes: List<Personne>, version: Int = 0, titreSeul:
     // v0.188 : pas de point d'interrogation pour une personne sans numero.
     val numero = pers?.numeroAffiche().orEmpty()
     Surface(
-        Modifier.fillMaxWidth().padding(top = 3.dp),
+        Modifier.fillMaxWidth().padding(top = 4.dp),
         shape = RoundedCornerShape(8.dp),
         color = MaterialTheme.colorScheme.surfaceContainer
     ) {
@@ -157,7 +157,7 @@ fun LigneTache(t: Piste, personnes: List<Personne>, version: Int = 0, titreSeul:
         ) {
             Box(Modifier.width(5.dp).fillMaxHeight().background(couleurPriorite(t.priorite)))
             if (numero.isNotEmpty()) Text(
-                numero, Modifier.width(44.dp).padding(start = 6.dp),
+                numero, Modifier.width(44.dp).padding(start = 8.dp),
                 fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary
             ) else Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f).padding(vertical = 4.dp, horizontal = 4.dp)) {
@@ -165,7 +165,7 @@ fun LigneTache(t: Piste, personnes: List<Personne>, version: Int = 0, titreSeul:
                 if (!titreSeul) Row(
                     Modifier.padding(top = 2.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     // v0.213 : plus d'epingles une fois la recherche terminee (preuve apportee).
                     if (epinglesVisibles(t)) {
@@ -203,7 +203,7 @@ fun DialogueTache(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text("Statut", fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StatutsTache.forEach { (code, nom) ->
                         FilterChip(
                             selected = statut == code,
@@ -216,8 +216,8 @@ fun DialogueTache(
                         )
                     }
                 }
-                Text("Priorité", fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Priorité", fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PrioritesTache.forEach { (p, nom) ->
                         FilterChip(
                             selected = priorite == p,
@@ -289,7 +289,7 @@ fun OngletTaches(
     }
 
     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).verticalScroll(rememberScrollState())) {
-        Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 "Toutes les tâches : " + ouvertes.size.toString(),
                 Modifier.weight(1f), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary
@@ -299,7 +299,7 @@ fun OngletTaches(
         Text("Statut", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             listOf("Tous", "À faire", "En cours", "En attente").forEachIndexed { i, nom ->
                 val n = filtrerTaches(ouvertes, i, filtrePriorite).size
@@ -309,7 +309,7 @@ fun OngletTaches(
         Text("Priorité", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             listOf("Toutes", "Haute", "Normale", "Basse").forEachIndexed { i, nom ->
                 val n = filtrerTaches(ouvertes, filtreStatut, i).size
@@ -404,14 +404,14 @@ fun OngletTaches(
 // v0.204 : observation Geneanet presentee comme une recherche du jour ; « Recherche » la convertit en recherche.
 @Composable
 fun LigneObservation(texte: String, numero: String, onOuvrir: () -> Unit, onConvertir: () -> Unit) {
-    Surface(Modifier.fillMaxWidth().padding(top = 3.dp), shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+    Surface(Modifier.fillMaxWidth().padding(top = 4.dp), shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
         Row(
             Modifier.fillMaxWidth().height(IntrinsicSize.Min).heightIn(min = 48.dp).clickable { onOuvrir() },
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(Modifier.width(5.dp).fillMaxHeight().background(CouleurVertFonce))
             if (numero.isNotEmpty()) Text(
-                numero, Modifier.width(44.dp).padding(start = 6.dp),
+                numero, Modifier.width(44.dp).padding(start = 8.dp),
                 fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary
             ) else Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f).padding(vertical = 4.dp, horizontal = 4.dp)) {

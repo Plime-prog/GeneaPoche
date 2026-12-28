@@ -73,7 +73,7 @@ fun DialogueChangerPin(
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
                     )
                     OutlinedTextField(
                         value = nouveauPin2,
@@ -82,7 +82,7 @@ fun DialogueChangerPin(
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
                     )
                 }
             },
@@ -201,7 +201,7 @@ fun DialogueNomsInconnus(
                     Text(
                         "Cr\u00E9er de nouvelles fiches (la num\u00E9rotation sera d\u00E9duite automatiquement) ? Pour synchroniser avec une fiche existante, annuler et la choisir dans la saisie.",
                         style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(top = 6.dp)
+                        modifier = Modifier.padding(top = 8.dp)
                     )
                 }
             },
@@ -370,10 +370,10 @@ fun DialogueChoixCujus(
                         OutlinedTextField(
                             value = recherche, onValueChange = { recherche = it }, singleLine = true,
                             label = { Text("Rechercher (pr\u00E9nom ou nom)") },
-                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
                         )
                         val trouvees = filtrerPersonnes(personnes, recherche)
-                        if (trouvees.isEmpty()) Text("Aucune personne trouv\u00E9e.", Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodySmall)
+                        if (trouvees.isEmpty()) Text("Aucune personne trouv\u00E9e.", Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall)
                         Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
                             trouvees.sortedWith(
                                 compareBy({ it.nom.trim().uppercase() }, { it.prenoms.trim().uppercase() })

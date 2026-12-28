@@ -221,7 +221,7 @@ fun SectionTitre(t: String) {
     Text(
         t,
         // v0.69 : formulaire compact - sections resserrees.
-        Modifier.padding(top = 6.dp),
+        Modifier.padding(top = 8.dp),
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary
     )
@@ -232,12 +232,12 @@ fun SectionTitre(t: String) {
 @Composable
 fun TitrePastille(t: String, rempli: Boolean) {
     Row(
-        Modifier.padding(top = 6.dp),
+        Modifier.padding(top = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             Modifier
-                .padding(end = 6.dp)
+                .padding(end = 8.dp)
                 .size(10.dp)
                 .clip(CircleShape)
                 .background(if (rempli) CouleurVert else MaterialTheme.colorScheme.onSurfaceVariant)
@@ -267,7 +267,7 @@ fun BlocParent(
     val age = ageActe(dateActe, e.ne)
     if (!avecNaissance && !avecDeces) {
         // Acte N/B : une seule ligne, ce que la d\u00E9claration dit des parents.
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Champ("Nom", e.nom, { e.nom = it }, modifier = Modifier.weight(1f))
             Champ("Pr\u00E9noms", e.prenoms, { e.prenoms = it }, modifier = Modifier.weight(1f))
             Champ("Profession", e.profession, { e.profession = it }, modifier = Modifier.weight(1f))
@@ -282,13 +282,13 @@ fun BlocParent(
             }
         }
         // v0.97 : l'acte porte l'âge, la situation et le domicile du parent.
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Champ("Âge", e.age, { e.age = it }, erreur = erreurAge(fiche?.dateNaissance ?: "", dateActe, e.age) != null, aide = erreurAge(fiche?.dateNaissance ?: "", dateActe, e.age) ?: "", modifier = Modifier.weight(0.7f))
             Champ("Situation", e.situation, { e.situation = it }, modifier = Modifier.weight(1f))
             Champ("Domicile", e.domicile, { e.domicile = it }, modifier = Modifier.weight(1.3f), communes = true)
         }
     } else {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Champ("Nom", e.nom, { e.nom = it }, modifier = Modifier.weight(1f))
             Champ("Pr\u00E9noms", e.prenoms, { e.prenoms = it }, modifier = Modifier.weight(1f))
             if (onCocheSigne != null) {
@@ -302,7 +302,7 @@ fun BlocParent(
             }
         }
         if (avecNaissance) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Champ(
                     "N\u00E9(e) le", e.ne, { e.ne = it },
                     erreur = !dateValide(e.ne),
@@ -312,7 +312,7 @@ fun BlocParent(
                 Champ("Lieu", e.lieu, { e.lieu = it }, modifier = Modifier.weight(1f), communes = true, onDept = { e.dept = it })
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (avecNaissance) {
                 Champ("Profession", e.profession, { e.profession = it }, modifier = Modifier.weight(1.2f))
             }
@@ -322,7 +322,7 @@ fun BlocParent(
             }
         }
         // v0.97 : \u00e2ge \u00e0 l'acte, situation et domicile (tous les types).
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Champ("\u00c2ge", e.age, { e.age = it }, erreur = erreurAge(fiche?.dateNaissance ?: "", dateActe, e.age) != null, aide = erreurAge(fiche?.dateNaissance ?: "", dateActe, e.age) ?: "", modifier = Modifier.weight(0.7f))
             Champ("Situation", e.situation, { e.situation = it }, modifier = Modifier.weight(1f))
             Champ("Domicile", e.domicile, { e.domicile = it }, modifier = Modifier.weight(1.3f), communes = true)
@@ -581,7 +581,7 @@ fun EcranSaisieActe(
         // pré-remplissage part de la mauvaise fiche, « Changer » recharge
         // tout le formulaire sur la bonne personne.
         Card(
-            Modifier.fillMaxWidth().padding(top = 6.dp),
+            Modifier.fillMaxWidth().padding(top = 8.dp),
             colors = CardDefaults.cardColors(
                 containerColor = if (exPersonne != null) CouleurCarte else Color.White
             ),
@@ -608,7 +608,7 @@ fun EcranSaisieActe(
             }
         }
 
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(selected = rapide, onClick = { rapide = true }, label = { Text("Rapide") })
             FilterChip(selected = !rapide, onClick = { rapide = false }, label = { Text("Compl\u00E9ter") })
         }
@@ -622,7 +622,7 @@ fun EcranSaisieActe(
         if (typeImpose == null) {
             Row(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 listOf(
                     "N" to "Naissance", "B" to "Bapt\u00EAme", "M" to "Mariage",
@@ -679,11 +679,11 @@ fun EcranSaisieActe(
                         fontSize = 12.sp
                     )
                 } else {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Champ("Classe (ann\u00E9e)", milClasse, { milClasse = it }, modifier = Modifier.weight(1f))
                         Champ("Matricule", milMatricule, { milMatricule = it }, modifier = Modifier.weight(1f))
                     }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Champ("R\u00E9giment / unit\u00E9", milRegiment, { milRegiment = it }, modifier = Modifier.weight(1f))
                         Champ("Grade", milGrade, { milGrade = it }, modifier = Modifier.weight(1f))
                     }
@@ -736,14 +736,14 @@ fun EcranSaisieActe(
         if (!rapide) when (type) {
             "N" -> {
                 SectionTitre("Déclaration")
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Champ("Déclarée le (jj/mm/aaaa)", declNDate, { declNDate = it }, erreur = declNDate.isNotBlank() && !dateValide(declNDate), modifier = Modifier.weight(1f))
                     Champ("à", declNHeure, { declNHeure = it }, modifier = Modifier.weight(0.6f))
                 }
             }
             "B" -> {
                 SectionTitre("Enfant")
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(selected = bLegitime == "légitime", onClick = { bLegitime = "légitime" }, label = { Text("Légitime") })
                     FilterChip(selected = bLegitime == "naturel", onClick = { bLegitime = "naturel" }, label = { Text("Naturel") })
                     if (bLegitime.isNotBlank()) {
@@ -758,7 +758,7 @@ fun EcranSaisieActe(
             }
             "D" -> {
                 SectionTitre("Déclaration de décès")
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Champ("Déclarée le (jj/mm/aaaa)", declDDate, { declDDate = it }, erreur = declDDate.isNotBlank() && !dateValide(declDDate), modifier = Modifier.weight(1f))
                     Champ("à", declDHeure, { declDHeure = it }, modifier = Modifier.weight(0.6f))
                 }
@@ -784,7 +784,7 @@ fun EcranSaisieActe(
                     }
                 }
                 Champ("Déclarant : nom", declarantNom, { declarantNom = it })
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Champ(
                         "Âge", declarantAge, { declarantAge = it },
                         erreur = erreurAge(declChoisi?.dateNaissance ?: "", declDDate.ifBlank { date }, declarantAge) != null,
@@ -793,7 +793,7 @@ fun EcranSaisieActe(
                     )
                     Champ("Profession", declarantProfession, { declarantProfession = it }, modifier = Modifier.weight(1f))
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Champ("Relation avec le défunt (fils, épouse…)", declarantRelation, { declarantRelation = it }, modifier = Modifier.weight(1f))
                     Champ("Domicile", declarantDomicile, { declarantDomicile = it }, modifier = Modifier.weight(1f), communes = true)
                 }
@@ -821,7 +821,7 @@ fun EcranSaisieActe(
                 SectionTitre("Inhumation")
                 Champ("Cérémonie le (jj/mm/aaaa)", ceremonieSDate, { ceremonieSDate = it }, erreur = ceremonieSDate.isNotBlank() && !dateValide(ceremonieSDate))
                 Champ("Cimetière (commune)", cimetiere, { cimetiere = it }, communes = true)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Champ("Concession", concession, { concession = it }, modifier = Modifier.weight(1f))
                     Champ("Ministre du culte", ministreCulte, { ministreCulte = it }, modifier = Modifier.weight(1.3f))
                 }
@@ -874,7 +874,7 @@ fun EcranSaisieActe(
                 Text("Homonymes : " + homonymesPers.size.toString() + " – choisir ou créer")
             }
         }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (type == "M") {
                 // v0.141 : plus d'etiquette verte "Marie (homme)" : le titre du bloc
                 // dit deja "Marie" ; le sexe du marie est toujours M.
@@ -968,14 +968,14 @@ fun EcranSaisieActe(
         // v0.99 : masquees en mode saisie rapide.
         if (type == "N" && !rapide) {
             TitrePastille("Mentions marginales", mentionMDate.isNotBlank() || mentionDDate.isNotBlank())
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Champ("Marg. M : date", mentionMDate, { mentionMDate = it }, erreur = mentionMDate.isNotBlank() && !dateValide(mentionMDate), modifier = Modifier.weight(1f))
                 Champ("lieu", mentionMLieu, { mentionMLieu = it }, modifier = Modifier.weight(1f), communes = true)
             }
             // v0.99 : mention marginale de mariage NOMINATIVE : nom et
             // pr\u00E9noms du conjoint, fiche existante \u00E0 choisir ou fiche
             // cr\u00E9\u00E9e \u00E0 l'enregistrement (anti-doublon).
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Champ("Marg. M : nom", mentionMNom, { mentionMNom = it }, modifier = Modifier.weight(1f))
                 Champ("pr\u00E9noms", mentionMPrenoms, { mentionMPrenoms = it }, modifier = Modifier.weight(1f))
             }
@@ -997,7 +997,7 @@ fun EcranSaisieActe(
                 )
 
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Champ("Marg. D : date", mentionDDate, { mentionDDate = it }, erreur = mentionDDate.isNotBlank() && !dateValide(mentionDDate), modifier = Modifier.weight(1f))
                 Champ("lieu", mentionDLieu, { mentionDLieu = it }, modifier = Modifier.weight(1f), communes = true)
             }
@@ -1027,11 +1027,11 @@ fun EcranSaisieActe(
             // deja decede avant le defunt ("veuf/veuve de X") : l'acte
             // porte l'un ou l'autre, pas seulement un survivant.
             TitrePastille("Conjoint", marieeNom.isNotBlank())
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(selected = conjointEnVie, onClick = { conjointEnVie = true }, label = { Text("En vie") })
                 FilterChip(selected = !conjointEnVie, onClick = { conjointEnVie = false }, label = { Text("D\u00E9c\u00E9d\u00E9 avant (veuf/veuve)") })
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Champ(
                     if (conjointEnVie) "Nom du conjoint survivant" else "Nom du conjoint d\u00E9c\u00E9d\u00E9",
                     marieeNom, { marieeNom = it }, modifier = Modifier.weight(1f)
@@ -1196,7 +1196,7 @@ fun EcranSaisieActe(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Champ(libelle, t.nom, { temoins[i] = t.copy(nom = it, id = 0L) }, modifier = Modifier.weight(1f))
                             Champ("Pr\u00E9noms", t.prenoms, { temoins[i] = t.copy(prenoms = it, id = 0L) }, modifier = Modifier.weight(1f))
                             // v0.76 : colonne Signe CALQUÉE sur le champ (même
@@ -1243,7 +1243,7 @@ fun EcranSaisieActe(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Champ("Nom du t\u00E9moin", t.nom, { temoins[i] = t.copy(nom = it, id = 0L) }, modifier = Modifier.weight(1f))
                         Champ("Pr\u00E9noms", t.prenoms, { temoins[i] = t.copy(prenoms = it, id = 0L) }, modifier = Modifier.weight(1f))
                         Champ("Profession", t.profession, { temoins[i] = t.copy(profession = it) }, modifier = Modifier.weight(1f))
@@ -1264,7 +1264,7 @@ fun EcranSaisieActe(
                     // v0.98 : idem pour le parrain/marraine d'un baptême.
                     // v0.150 : age et residence sur TOUS les actes (mariage, deces...).
                     run {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             // v0.99 : controle de coherence immediat de l'age
                             // du temoin (fiche existante retrouvee par nom).
                             Champ("Âge", t.age, { temoins[i] = t.copy(age = it) },
@@ -1324,7 +1324,7 @@ fun EcranSaisieActe(
             // mariage garde la sienne. Coche "Signe" align\u00E9e sur les champs.
             val roleOfficiel = if (type == "B" || type == "S") "Pr\u00EAtre" else "Officier d'\u00E9tat civil"
             TitrePastille(roleOfficiel, roleOfficielNom.isNotBlank())
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Champ("Nom", roleOfficielNom, { roleOfficielNom = it; roleOfficielId = 0L }, modifier = Modifier.weight(1f))
                 Champ("Pr\u00E9noms", roleOfficielPrenoms, { roleOfficielPrenoms = it; roleOfficielId = 0L }, modifier = Modifier.weight(1f))
                 if (type != "B" && type != "S") {
@@ -1341,7 +1341,7 @@ fun EcranSaisieActe(
                 }
             }
             // v0.150 : age et residence de l'officier / du pretre, personne existante proposee.
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Champ("Âge", roleOfficielAge, { roleOfficielAge = it }, modifier = Modifier.weight(0.6f))
                 Champ("Domicile", roleOfficielDomicile, { roleOfficielDomicile = it }, modifier = Modifier.weight(1.4f), communes = true)
             }
@@ -1720,7 +1720,7 @@ fun EcranSaisie(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         // v0.61 : menu en PUCES compactes (meme gabarit que le niveau de
         // preuve) - une seule ligne deroulante au lieu des grandes cartes.
         Row(Modifier.horizontalScroll(rememberScrollState())) {
@@ -1736,7 +1736,7 @@ fun EcranSaisie(
                     selected = false,
                     onClick = { onOuvrir(t, "") },
                     label = { Text(t + " \u00B7 " + l, fontSize = 11.sp) },
-                    modifier = Modifier.padding(end = 6.dp)
+                    modifier = Modifier.padding(end = 8.dp)
                 )
             }
             // v0.107 : SITUATION MILITAIRE (hommes seulement — la femme
@@ -1745,13 +1745,13 @@ fun EcranSaisie(
                 selected = false,
                 onClick = { onOuvrir("E", "Situation militaire") },
                 label = { Text("Militaire", fontSize = 11.sp) },
-                modifier = Modifier.padding(end = 6.dp)
+                modifier = Modifier.padding(end = 8.dp)
             )
             FilterChip(
                 selected = false,
                 onClick = { onOuvrir("E", "Recensement de population") },
                 label = { Text("Recensement", fontSize = 11.sp) },
-                modifier = Modifier.padding(end = 6.dp)
+                modifier = Modifier.padding(end = 8.dp)
             )
             // ENFANT : choisir le parent existant puis saisir sa naissance.
             FilterChip(
@@ -1764,7 +1764,7 @@ fun EcranSaisie(
             "Une personne existante est syst\u00E9matiquement propos\u00E9e : si son acte existe d\u00E9j\u00E0, il est \u00E9dit\u00E9, jamais dupliqu\u00E9.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 6.dp)
+            modifier = Modifier.padding(top = 8.dp)
         )
         Spacer(Modifier.height(16.dp))
     }

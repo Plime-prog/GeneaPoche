@@ -1,5 +1,13 @@
 # Historique des versions
 
+## v0.227 — Esthétique : marges, icônes, couleurs
+
+- **Marges** : une seule échelle (2, 4, 8, 12, 16, 24 dp) dans tous les écrans ordinaires ; les valeurs intermédiaires (1, 3, 5, 6, 7, 9, 10, 14, 20 dp) sont ramenées à l'échelle (243 réglages). Les écrans à géométrie fixe (arbres, frise, éditeur, outils d'histoire) ne changent pas.
+- **Icônes** : tailles ramenées à 16, 20, 24, 32 ou 40 dp (boutons-icônes de 32 dp au lieu de 30 dp, plus faciles à toucher).
+- **Couleurs** : les cartes d'avertissement ambre du diagnostic et les accents bleu, violet, orange, rouge sont nommés une seule fois (`Esthetique.kt`) ; 33 couleurs écrites en dur remplacées.
+- Un test interdit désormais les valeurs hors échelle. Pas de mode sombre à adapter : l'application suit le système.
+- Rien n'a pu être vérifié à l'œil ici : l'effet est à juger sur le téléphone.
+
 ## v0.226 — Implexe et consanguinité
 
 - **Écran Complétude de l'arbre** (centre de l'arbre) : taux d'implexe, places connues et ancêtres distincts par génération, liste des ancêtres présents plusieurs fois (toucher une ligne : la personne devient le centre).

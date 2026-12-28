@@ -126,7 +126,7 @@ fun EcranOutils(
                     Text(
                         "Boîte à outils", color = if (accueil) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
                         fontWeight = if (accueil) FontWeight.Bold else FontWeight.Normal, fontSize = 13.sp,
-                        modifier = Modifier.clickable(enabled = !accueil) { accueil = true }.padding(vertical = 6.dp)
+                        modifier = Modifier.clickable(enabled = !accueil) { accueil = true }.padding(vertical = 8.dp)
                     )
                     if (!accueil) {
                         Text("  ›  " + courant.groupe + "  ›  ", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -136,10 +136,10 @@ fun EcranOutils(
                 if (accueil) {
                     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
                         ENTREES_OUTILS.map { it.groupe }.distinct().forEach { g ->
-                            Text(g, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, fontSize = 15.sp, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
+                            Text(g, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, fontSize = 15.sp, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
                             ENTREES_OUTILS.filter { it.groupe == g }.forEach { e ->
                                 Surface(
-                                    Modifier.fillMaxWidth().padding(vertical = 3.dp).clickable { onOutil(e.numero); outilVu = e.numero; accueil = false },
+                                    Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable { onOutil(e.numero); outilVu = e.numero; accueil = false },
                                     shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
                                     border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                                 ) {
@@ -539,7 +539,7 @@ fun DialogueChoixPersonne(
                     liste.forEach { p ->
                         Text(
                             nomListe(p),
-                            Modifier.fillMaxWidth().clickable { onChoisi(p) }.padding(vertical = 10.dp)
+                            Modifier.fillMaxWidth().clickable { onChoisi(p) }.padding(vertical = 12.dp)
                         )
                     }
                     if (liste.isEmpty()) Text("Aucune fiche.")

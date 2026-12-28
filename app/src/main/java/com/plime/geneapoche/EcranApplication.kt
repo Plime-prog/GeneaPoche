@@ -555,7 +555,7 @@ fun EcranApplication(
                             Image(
                                 painter = painterResource(R.drawable.ic_launcher_foreground),
                                 contentDescription = null,
-                                modifier = Modifier.size(26.dp)
+                                modifier = Modifier.size(24.dp)
                             )
                             Spacer(Modifier.width(8.dp))
                             Column {
@@ -794,13 +794,13 @@ fun EcranApplication(
                                     onClick = { triPersonnes = 3; sosaRegroupe = true },
                                     label = { Text("Sosa (" + personnes.count { estSosa(it) } + ")") }
                                 )
-                                Spacer(Modifier.width(6.dp))
+                                Spacer(Modifier.width(8.dp))
                                 FilterChip(
                                     selected = triPersonnes == 0,
                                     onClick = { triPersonnes = 0 },
                                     label = { Text("A\u2013Z (" + personnes.size + ")") }
                                 )
-                                Spacer(Modifier.width(6.dp))
+                                Spacer(Modifier.width(8.dp))
                                 // v0.101 : Autres = personnes sans n\u00B0 (Sosa / d'Aboville).
                                 FilterChip(
                                     selected = triPersonnes == 4,
@@ -826,7 +826,7 @@ fun EcranApplication(
                                                     lettreChoisie = if (active) null else lettre
                                                 }
                                                 .background(if (active) CouleurVert else Color.Transparent)
-                                                .padding(horizontal = 4.dp, vertical = 1.dp),
+                                                .padding(horizontal = 4.dp, vertical = 2.dp),
                                             fontSize = 13.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = if (active) Color.White else if (utilisee) CouleurVertFonce else CouleurInactif
@@ -1134,7 +1134,7 @@ fun EcranApplication(
                                     onClick = { exportTout = true },
                                     label = { Text("Toutes (" + personnes.size.toString() + ")") }
                                 )
-                                Spacer(Modifier.width(6.dp))
+                                Spacer(Modifier.width(8.dp))
                                 FilterChip(
                                     selected = !exportTout,
                                     onClick = { exportTout = false },
@@ -1158,7 +1158,7 @@ fun EcranApplication(
                                     onClick = { formatGedcom = "5.5.1" },
                                     label = { Text("5.5.1 (Heredis)") }
                                 )
-                                Spacer(Modifier.width(6.dp))
+                                Spacer(Modifier.width(8.dp))
                                 FilterChip(
                                     selected = formatGedcom == "7.0.18",
                                     onClick = { formatGedcom = "7.0.18" },
@@ -1318,7 +1318,7 @@ fun EcranApplication(
                                     "L'image (acte, capture d'\u00e9cran) reste affich\u00e9e ici, zoomable, pendant la saisie en bas.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(top = 6.dp)
+                                    modifier = Modifier.padding(top = 8.dp)
                                 )
                             }
                         } else {
@@ -1384,7 +1384,7 @@ fun EcranApplication(
                                 Column(
                                     Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                                         .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f))
-                                        .padding(horizontal = 10.dp, vertical = 2.dp)
+                                        .padding(horizontal = 12.dp, vertical = 2.dp)
                                 ) {
                                     Text("Lumi\u00e8re", fontSize = 11.sp)
                                     Slider(value = lumiereImage, onValueChange = { lumiereImage = it }, valueRange = 0.5f..2f)
@@ -1517,7 +1517,7 @@ fun EcranApplication(
                         val ctxIncident = LocalContext.current
                         var incident by remember { mutableStateOf(Incidents.lire(ctxIncident)) }
                         if (incident != null) {
-                            Spacer(Modifier.height(6.dp))
+                            Spacer(Modifier.height(8.dp))
                             Text("Dernier incident (trace locale, sans donn\u00e9es g\u00e9n\u00e9alogiques) :", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
                             androidx.compose.foundation.text.selection.SelectionContainer {
                                 Text(incident!!.take(2500), style = MaterialTheme.typography.bodySmall, fontSize = 11.sp)
@@ -1530,7 +1530,7 @@ fun EcranApplication(
                                 Modifier.fillMaxWidth()
                             ) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Filled.Share, contentDescription = null, Modifier.size(18.dp))
+                                    Icon(Icons.Filled.Share, contentDescription = null, Modifier.size(20.dp))
                                     Spacer(Modifier.width(8.dp))
                                     Text("Exporter (tout ou une branche)")
                                 }
@@ -1540,7 +1540,7 @@ fun EcranApplication(
                                 Modifier.fillMaxWidth()
                             ) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = null, Modifier.size(18.dp))
+                                    Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = null, Modifier.size(20.dp))
                                     Spacer(Modifier.width(8.dp))
                                     Text("Importer un GEDCOM (remplace la base)")
                                 }
@@ -1550,7 +1550,7 @@ fun EcranApplication(
                                 Modifier.fillMaxWidth()
                             ) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Filled.Person, contentDescription = null, Modifier.size(18.dp))
+                                    Icon(Icons.Filled.Person, contentDescription = null, Modifier.size(20.dp))
                                     Spacer(Modifier.width(8.dp))
                                     Text("D\u00E9finir le de cujus et son n\u00B0 Sosa")
                                 }
@@ -1560,7 +1560,7 @@ fun EcranApplication(
                                 Modifier.fillMaxWidth()
                             ) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Filled.Lock, contentDescription = null, Modifier.size(18.dp))
+                                    Icon(Icons.Filled.Lock, contentDescription = null, Modifier.size(20.dp))
                                     Spacer(Modifier.width(8.dp))
                                     Text("Changer le code PIN")
                                 }
@@ -1570,7 +1570,7 @@ fun EcranApplication(
                                 Modifier.fillMaxWidth()
                             ) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Filled.Settings, contentDescription = null, Modifier.size(18.dp))
+                                    Icon(Icons.Filled.Settings, contentDescription = null, Modifier.size(20.dp))
                                     Spacer(Modifier.width(8.dp))
                                     Text("D\u00E9lai de verrouillage")
                                 }
@@ -1580,7 +1580,7 @@ fun EcranApplication(
                                 Modifier.fillMaxWidth()
                             ) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.AutoMirrored.Filled.List, contentDescription = null, Modifier.size(18.dp))
+                                    Icon(Icons.AutoMirrored.Filled.List, contentDescription = null, Modifier.size(20.dp))
                                     Spacer(Modifier.width(8.dp))
                                     Text("Sauvegarde chiffr\u00E9e (.gpbak)")
                                 }
@@ -1592,7 +1592,7 @@ fun EcranApplication(
                                 Modifier.fillMaxWidth()
                             ) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Filled.DateRange, contentDescription = null, Modifier.size(18.dp))
+                                    Icon(Icons.Filled.DateRange, contentDescription = null, Modifier.size(20.dp))
                                     Spacer(Modifier.width(8.dp))
                                     Text("Sauvegarde automatique...")
                                 }
@@ -1602,7 +1602,7 @@ fun EcranApplication(
                                 Modifier.fillMaxWidth()
                             ) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, Modifier.size(18.dp))
+                                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, Modifier.size(20.dp))
                                     Spacer(Modifier.width(8.dp))
                                     Text("Restaurer une sauvegarde (.gpbak)")
                                 }
@@ -1612,7 +1612,7 @@ fun EcranApplication(
                                 Modifier.fillMaxWidth()
                             ) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Filled.Refresh, contentDescription = null, Modifier.size(18.dp))
+                                    Icon(Icons.Filled.Refresh, contentDescription = null, Modifier.size(20.dp))
                                     Spacer(Modifier.width(8.dp))
                                     Text("Restaurer la base d'avant import")
                                 }
@@ -1622,7 +1622,7 @@ fun EcranApplication(
                                 Modifier.fillMaxWidth()
                             ) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Filled.Refresh, contentDescription = null, Modifier.size(18.dp))
+                                    Icon(Icons.Filled.Refresh, contentDescription = null, Modifier.size(20.dp))
                                     Spacer(Modifier.width(8.dp))
                                     Text("Restaurer la copie de secours (.bak)")
                                 }
@@ -1632,7 +1632,7 @@ fun EcranApplication(
                                 Modifier.fillMaxWidth()
                             ) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Filled.Delete, contentDescription = null, Modifier.size(18.dp))
+                                    Icon(Icons.Filled.Delete, contentDescription = null, Modifier.size(20.dp))
                                     Spacer(Modifier.width(8.dp))
                                     Text("Vider la base", color = CouleurRouge)
                                 }
@@ -1923,7 +1923,7 @@ fun EcranApplication(
                         Text(
                             "Ou choisir une personne existante :",
                             style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(top = 6.dp)
+                            modifier = Modifier.padding(top = 8.dp)
                         )
                     }
                     if (tousCandidats.size > 8) {
@@ -2059,12 +2059,12 @@ fun CartePersonne(p: Personne, onOuvrir: () -> Unit, onSupprimer: () -> Unit, re
     Card(
         Modifier.fillMaxWidth()
             .heightIn(min = 48.dp)
-            .padding(horizontal = 12.dp, vertical = 3.dp)
+            .padding(horizontal = 12.dp, vertical = 4.dp)
             .clickable { onOuvrir() },
         colors = CardDefaults.cardColors(containerColor = couleurCarte)
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(6.dp),
+            Modifier.fillMaxWidth().padding(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Vignette : rond au NUMERO (Sosa ou d'Aboville) ; PASTILLE
@@ -2093,7 +2093,7 @@ fun CartePersonne(p: Personne, onOuvrir: () -> Unit, onSupprimer: () -> Unit, re
                     )
                 }
             }
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
                     p.titre(),
@@ -2129,7 +2129,7 @@ fun CartePersonne(p: Personne, onOuvrir: () -> Unit, onSupprimer: () -> Unit, re
             }
             if (recherchesOuvertes > 0) Surface(
                 shape = RoundedCornerShape(50),
-                color = Color(0xFF1565C0)
+                color = CouleurAccentBleu
             ) {
                 Text(
                     "  " + recherchesOuvertes.toString() + (if (recherchesOuvertes > 1) " recherches" else " recherche") + "  ",
@@ -2150,10 +2150,10 @@ fun CartePersonne(p: Personne, onOuvrir: () -> Unit, onSupprimer: () -> Unit, re
                         modifier = Modifier.padding(vertical = 2.dp)
                     )
                 }
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(8.dp))
             }
-            Spacer(Modifier.width(6.dp))
-            if (sosa) IconButton(onClick = onSupprimer, Modifier.size(30.dp)) {
+            Spacer(Modifier.width(8.dp))
+            if (sosa) IconButton(onClick = onSupprimer, Modifier.size(32.dp)) {
                 Icon(Icons.Filled.Close, contentDescription = "Supprimer", Modifier.size(16.dp))
             }
         }

@@ -54,7 +54,7 @@ import androidx.compose.ui.unit.sp
 // Journal y sont AUSSI affichees et modifiees sur place (une seule note, partout a jour).
 
 private val PaletteCarnets = listOf(
-    Color(0xFF2E7D32), Color(0xFF1565C0), Color(0xFFEF6C00), Color(0xFF6A1B9A),
+    CouleurVert, CouleurAccentBleu, CouleurAccentOrange, CouleurAccentViolet,
     Color(0xFF00838F), Color(0xFFAD1457), Color(0xFF5D4037)
 )
 
@@ -195,7 +195,7 @@ fun EcranNotes(
         }
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             FilterChip(selected = carnetSel == null, onClick = { carnetSel = null; tagSel = null }, label = { Text("Toutes") })
             modele.carnets.forEach { c ->
@@ -227,7 +227,7 @@ fun EcranNotes(
         if (tags.isNotEmpty()) {
             Row(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 tags.take(30).forEach { (t, n) ->
                     FilterChip(
@@ -245,7 +245,7 @@ fun EcranNotes(
                 )
                 Text(
                     "Toucher \u00AB + Note \u00BB : titre, texte, \u00E9tiquettes et liens vers une fiche, une recherche, un acte ou une source. Tout est enregistr\u00E9 automatiquement.",
-                    Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodySmall,
+                    Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -301,13 +301,13 @@ fun EcranNotes(
 private fun CarteNote(e: Entree, onToucher: () -> Unit) {
     val couleur = couleurCarnet(e.carnet)
     Surface(
-        Modifier.fillMaxWidth().padding(top = 6.dp),
+        Modifier.fillMaxWidth().padding(top = 8.dp),
         shape = RoundedCornerShape(12.dp), color = Color.White,
         border = BorderStroke(1.dp, CouleurGrisBord), shadowElevation = 1.dp
     ) {
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).heightIn(min = 64.dp).clickable { onToucher() }) {
             Box(Modifier.width(6.dp).fillMaxHeight().background(couleur))
-            Column(Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 8.dp)) {
+            Column(Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 8.dp)) {
                 Text(
                     (if (e.epinglee) "★ " else "") + e.titre,
                     fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1
@@ -376,7 +376,7 @@ private fun EditeurNote(
                 if (p == null) { LaunchedEffect(Unit) { onRetour() }; return@Column }
                 EnteteEditeur("Note de la fiche", onRetour)
                 PastilleLien("Fiche · " + p.titre()) { onOuvrirPersonne(p.id) }
-                Text("Cette note est celle de la fiche : la modifier ici ou sur la fiche change la même note.", Modifier.padding(vertical = 6.dp), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Cette note est celle de la fiche : la modifier ici ou sur la fiche change la même note.", Modifier.padding(vertical = 8.dp), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 ChampNoteAuto(
                     texte = p.notesLibres, cle = cle, onChange = { p.notesLibres = it.trim(); onSauver() },
                     modifier = Modifier.fillMaxWidth(), minLignes = 12
@@ -388,7 +388,7 @@ private fun EditeurNote(
                 EnteteEditeur("Note de la recherche", onRetour)
                 Text(textePisteActuel(t, personnes), fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(vertical = 4.dp))
                 PastilleLien("Ouvrir la recherche") { onOuvrirRecherche(t) }
-                Text("Cette note est celle de la recherche : la modifier ici ou dans son menu change la même note.", Modifier.padding(vertical = 6.dp), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Cette note est celle de la recherche : la modifier ici ou dans son menu change la même note.", Modifier.padding(vertical = 8.dp), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 ChampNoteAuto(
                     texte = t.enCours, cle = cle,
                     onChange = { t.enCours = it; t.enCoursDate = System.currentTimeMillis(); onSauver() },
@@ -397,7 +397,7 @@ private fun EditeurNote(
             }
             else -> {
                 EnteteEditeur("Notes libres du Journal", onRetour)
-                Text("Texte libre, enregistré automatiquement.", Modifier.padding(vertical = 6.dp), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Texte libre, enregistré automatiquement.", Modifier.padding(vertical = 8.dp), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 ChampNoteAuto(
                     texte = notesLibres, cle = "J", onChange = { onNotesLibres(it) },
                     modifier = Modifier.fillMaxWidth(), minLignes = 12
@@ -423,7 +423,7 @@ private fun PastilleLien(texte: String, onToucher: () -> Unit) {
         shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
-        Text(texte, Modifier.padding(horizontal = 12.dp, vertical = 6.dp), fontSize = 13.sp, color = MaterialTheme.colorScheme.primary, maxLines = 1)
+        Text(texte, Modifier.padding(horizontal = 12.dp, vertical = 8.dp), fontSize = 13.sp, color = MaterialTheme.colorScheme.primary, maxLines = 1)
     }
 }
 
@@ -455,7 +455,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.EditeurCarnet(
             modifier = Modifier.fillMaxWidth(), libelle = "Titre", uneLigne = true, delaiMs = 500L
         )
         Text("Carnet", Modifier.padding(top = 8.dp), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             modele.carnets.forEach { c ->
                 FilterChip(
                     selected = note.carnet == c, onClick = { modele.modifier(note.id) { it.copy(carnet = c) } },
@@ -465,7 +465,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.EditeurCarnet(
             }
         }
         Text("Étiquettes", Modifier.padding(top = 8.dp), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             note.tags.forEach { t ->
                 FilterChip(
                     selected = true,
@@ -492,7 +492,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.EditeurCarnet(
         // Etiquettes deja utilisees ailleurs : un toucher pour reutiliser.
         val suggestions = Carnets.tagsPopulaires(modele.notes).map { it.first }.filter { s -> note.tags.none { it.equals(s, ignoreCase = true) } }.take(8)
         if (suggestions.isNotEmpty()) {
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 suggestions.forEach { t ->
                     FilterChip(selected = false, onClick = { modele.modifier(note.id) { n -> if (n.tags.any { x -> x.equals(t, ignoreCase = true) }) n else n.copy(tags = n.tags + t) } }, label = { Text("+ #" + t, fontSize = 12.sp) })
                 }
@@ -520,11 +520,11 @@ private fun androidx.compose.foundation.layout.ColumnScope.EditeurCarnet(
         ChampNoteAuto(
             texte = note.texte, cle = "x" + note.id,
             onChange = { t -> modele.modifier(note.id) { it.copy(texte = t) } },
-            modifier = Modifier.fillMaxWidth().padding(top = 10.dp), libelle = "Note", minLignes = 10
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp), libelle = "Note", minLignes = 10
         )
         Text(
             "Enregistrée automatiquement · modifiée " + dateRelative(note.modification) + " · créée le " + formaterDateHeure(note.creation).substringBefore(' '),
-            Modifier.padding(top = 6.dp, bottom = 24.dp), fontSize = 11.sp, color = Color.Gray
+            Modifier.padding(top = 8.dp, bottom = 24.dp), fontSize = 11.sp, color = Color.Gray
         )
     }
     if (confirmer) {
@@ -561,7 +561,7 @@ private fun DialogueAjoutLien(
         title = { Text("Ajouter un lien") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(LIEN_FICHE to "Fiche", LIEN_RECHERCHE to "Recherche", LIEN_ACTE to "Acte", LIEN_SOURCE to "Source").forEach { (t, nom) ->
                         FilterChip(selected = type == t, onClick = { type = t; saisie = ""; personneActe = null }, label = { Text(nom) })
                     }
@@ -569,7 +569,7 @@ private fun DialogueAjoutLien(
                 val pa = personneActe
                 if (type == LIEN_ACTE && pa != null) {
                     Text("Acte de " + pa.titre(), Modifier.padding(top = 8.dp), fontWeight = FontWeight.Bold)
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("N", "B", "M", "D", "S").forEach { s ->
                             FilterChip(selected = false, onClick = { onChoisi(LienNote(LIEN_ACTE, pa.id, s)) }, label = { Text(nomActeLien(s)) })
                         }
@@ -589,14 +589,14 @@ private fun DialogueAjoutLien(
                         else -> filtrerPersonnes(personnes, saisie).take(25)
                             .map { (it.dateNaissance.trim().ifBlank { "?" } + " \u00B7 " + it.titre()) to (if (type == LIEN_FICHE) LienNote(LIEN_FICHE, it.id) else null) }
                     }
-                    if (saisie.isBlank() && type != LIEN_SOURCE) Text("Taper quelques lettres pour chercher.", fontSize = 12.sp, color = Color.Gray, modifier = Modifier.padding(top = 6.dp))
+                    if (saisie.isBlank() && type != LIEN_SOURCE) Text("Taper quelques lettres pour chercher.", fontSize = 12.sp, color = Color.Gray, modifier = Modifier.padding(top = 8.dp))
                     resultats.forEachIndexed { i, (texte, lien) ->
                         Text(
                             texte, fontSize = 14.sp, maxLines = 2,
                             modifier = Modifier.fillMaxWidth().clickable {
                                 if (lien != null) onChoisi(lien)
                                 else filtrerPersonnes(personnes, saisie).getOrNull(i)?.let { personneActe = it }
-                            }.padding(vertical = 10.dp)
+                            }.padding(vertical = 12.dp)
                         )
                     }
                 }
@@ -627,7 +627,7 @@ fun BlocNotesLiees(type: String, id: Long, modifier: Modifier = Modifier, avantO
         }
         liees.take(6).forEach { n ->
             Row(
-                Modifier.fillMaxWidth().clickable { avantOuverture(); ouvrir("N:" + n.id) }.padding(vertical = 6.dp),
+                Modifier.fillMaxWidth().clickable { avantOuverture(); ouvrir("N:" + n.id) }.padding(vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(titreAffiche(n), Modifier.weight(1f), fontSize = 14.sp, maxLines = 1)

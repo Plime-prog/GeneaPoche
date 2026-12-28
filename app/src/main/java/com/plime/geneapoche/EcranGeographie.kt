@@ -82,7 +82,7 @@ fun EcranGeographie(
         Text(
             // v0.141 : intitule "Stat."
             "Stat.",
-            Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold
         )
@@ -183,7 +183,7 @@ fun EcranGeographie(
             ) {
                 Column(Modifier.fillMaxWidth()) {
                     Row(
-                        Modifier.fillMaxWidth().clickable { deploye = !deploye }.padding(10.dp),
+                        Modifier.fillMaxWidth().clickable { deploye = !deploye }.padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
@@ -197,7 +197,7 @@ fun EcranGeographie(
                         concernees.forEach { p ->
                             Text(
                                 libelleUnique(p),
-                                Modifier.fillMaxWidth().clickable { onOuvrirBio(p.id) }.padding(horizontal = 10.dp, vertical = 6.dp),
+                                Modifier.fillMaxWidth().clickable { onOuvrirBio(p.id) }.padding(horizontal = 12.dp, vertical = 8.dp),
                                 maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp
                             )
                         }

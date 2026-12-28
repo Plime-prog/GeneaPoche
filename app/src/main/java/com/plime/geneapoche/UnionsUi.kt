@@ -41,7 +41,7 @@ fun EditeurUnion(p: Personne, u: UnionResolue, onEnregistrer: () -> Unit) {
     var lieu by remember(p.id, id) { mutableStateOf(if (u.principale) "" else u.lieu) }
     var fin by remember(p.id, id) { mutableStateOf(u.fin) }
     var dateFin by remember(p.id, id) { mutableStateOf(u.dateFin) }
-    Column(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
+    Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
         if (u.principale) {
             Text(
                 "Le mariage se modifie dans le bloc Mariage.",
@@ -57,7 +57,7 @@ fun EditeurUnion(p: Personne, u: UnionResolue, onEnregistrer: () -> Unit) {
                 label = { Text("Lieu du mariage") }, modifier = Modifier.fillMaxWidth()
             )
         }
-        Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(selected = fin == "", onClick = { fin = "" }, label = { Text("En cours / d\u00E9c\u00E8s") })
             FilterChip(selected = fin == "divorce", onClick = { fin = "divorce" }, label = { Text("Divorce") })
             FilterChip(selected = fin == "annulation", onClick = { fin = "annulation" }, label = { Text("Annulation") })

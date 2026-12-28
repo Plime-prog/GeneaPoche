@@ -285,7 +285,7 @@ fun EcranPersonne(
                         // G\u00E9n\u00E9aPoche 11 (11.0) : coche de certification
                         // de l'identit\u00E9, \u00E0 droite du n/6. Toucher = choix
                         // manuel (auto -> coche -> croix -> auto).
-                        Spacer(Modifier.width(6.dp))
+                        Spacer(Modifier.width(8.dp))
                         IconButton(
                             onClick = {
                                 onValiderIdentite(
@@ -296,7 +296,7 @@ fun EcranPersonne(
                                     }
                                 )
                             },
-                            Modifier.size(36.dp)
+                            Modifier.size(40.dp)
                         ) {
                             // v0.204 : un acte (citation) enregistre pour la personne determine que l'identite est trouvee.
                             if (TableauRecherches.identiteTrouvee(p, citations)) {
@@ -399,7 +399,7 @@ fun EcranPersonne(
                     ) {
                         Text(
                             "Date \u00E0 corriger : " + datesKO.joinToString(", "),
-                            Modifier.padding(6.dp),
+                            Modifier.padding(8.dp),
                             color = Color.White,
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.Bold
@@ -475,7 +475,7 @@ fun EcranPersonne(
                                 val ev = p.evenementsLibres.firstOrNull { ("evl:" + it.id.toString()) == cle }
                                 if (ev != null) {
                                     Card(
-                                        Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                                        Modifier.fillMaxWidth().padding(vertical = 4.dp),
                                         colors = CardDefaults.cardColors(containerColor = Color.White),
                                         border = BorderStroke(1.dp, CouleurOrange)
                                     ) {
@@ -503,7 +503,7 @@ fun EcranPersonne(
                                                 fontWeight = FontWeight.Medium,
                                                 color = if (ev.date.trim().isEmpty() && ev.lieu.trim().isEmpty()) GrisManquant else Color.Unspecified
                                             )
-                                            Icon(Icons.Filled.Create, contentDescription = null, Modifier.size(14.dp), tint = GrisManquant)
+                                            Icon(Icons.Filled.Create, contentDescription = null, Modifier.size(16.dp), tint = GrisManquant)
                                         }
                                         // v0.214 : rappel de la CITATION (source) de l'evenement (recensement, acte...).
                                         citations.filter { it.personneId == p.id && it.cible == "E" + ev.id.toString() }.forEach { c ->
@@ -524,7 +524,7 @@ fun EcranPersonne(
                                 val so = c?.let { sourceParId(sources, it.sourceId) }
                                 if (c != null && so != null) {
                                     Card(
-                                        Modifier.fillMaxWidth().padding(vertical = 3.dp).combinedClickable(
+                                        Modifier.fillMaxWidth().padding(vertical = 4.dp).combinedClickable(
                                             onClick = {}, onLongClick = { citationChronoEditee = c.id }, onLongClickLabel = "Modifier la citation"
                                         ),
                                         colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -552,7 +552,7 @@ fun EcranPersonne(
                                     val remplisU = listOf(dU, u.lieu.trim(), u.dept.trim()).count { it.isNotEmpty() }
                                     val couleurU = if (remplisU >= 3) CouleurVert else if (remplisU >= 1) CouleurOrange else CouleurRouge
                                     Card(
-                                        Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                                        Modifier.fillMaxWidth().padding(vertical = 4.dp),
                                         colors = CardDefaults.cardColors(containerColor = Color.White),
                                         border = BorderStroke(1.dp, couleurU)
                                     ) {
@@ -584,13 +584,13 @@ fun EcranPersonne(
                                 val ef = evsFamille.getOrNull(iFam)
                                 if (ef != null) {
                                     Card(
-                                        Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                                        Modifier.fillMaxWidth().padding(vertical = 4.dp),
                                         colors = CardDefaults.cardColors(containerColor = Color.White),
                                         border = BorderStroke(1.dp, CouleurBordVert)
                                     ) {
                                         Text(
                                             ef.second,
-                                            Modifier.fillMaxWidth().padding(6.dp),
+                                            Modifier.fillMaxWidth().padding(8.dp),
                                             style = MaterialTheme.typography.bodySmall
                                         )
                                     }
@@ -605,7 +605,7 @@ fun EcranPersonne(
                                     border = BorderStroke(1.dp, if (e != null) couleurPastille(e.sexe) else GrisManquant)
                                 ) {
                                     Column(
-                                        Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(6.dp).clickable { onOuvrir(idE) }
+                                        Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(8.dp).clickable { onOuvrir(idE) }
                                     ) {
                                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                             if (e != null) {
@@ -618,8 +618,8 @@ fun EcranPersonne(
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 fontWeight = FontWeight.Bold
                                             )
-                                            IconButton(onClick = { onRetirer("enfant", idE) }, Modifier.size(28.dp)) {
-                                                Icon(Icons.Filled.Close, contentDescription = "Retirer cet enfant", Modifier.size(14.dp))
+                                            IconButton(onClick = { onRetirer("enfant", idE) }, Modifier.size(24.dp)) {
+                                                Icon(Icons.Filled.Close, contentDescription = "Retirer cet enfant", Modifier.size(16.dp))
                                             }
                                         }
                                         if (e != null) {
@@ -659,7 +659,7 @@ fun EcranPersonne(
                                 val b = personneParId(personnes, idB)
                                 if (b != null) {
                                     Card(
-                                        Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                                        Modifier.fillMaxWidth().padding(vertical = 4.dp),
                                         colors = CardDefaults.cardColors(containerColor = Color.White),
                                         border = BorderStroke(1.dp, CouleurOrange)
                                     ) {
@@ -672,7 +672,7 @@ fun EcranPersonne(
                                                 (if (aTxtPar.isNotEmpty()) " " + aTxtPar else "") +
                                                 " B \u2013 Bapt\u00EAme de " + b.titre() +
                                                 (if (b.temoinsB.indexOf(p.id) == 0) " (parrain)" else " (marraine)"),
-                                            Modifier.fillMaxWidth().padding(6.dp).clickable { onOuvrir(b.id) },
+                                            Modifier.fillMaxWidth().padding(8.dp).clickable { onOuvrir(b.id) },
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.primary
                                         )
@@ -707,14 +707,14 @@ fun EcranPersonne(
                                     else -> CouleurRouge
                                 }
                                 Card(
-                                    Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
                                     colors = CardDefaults.cardColors(containerColor = Color.White),
                                     border = BorderStroke(1.dp, couleurBlocEv)
                                 ) {
                                     Column(Modifier.fillMaxWidth().padding(8.dp)) {
                                         Row(
                                             Modifier.fillMaxWidth()
-                                                .padding(vertical = 1.dp)
+                                                .padding(vertical = 2.dp)
                                                 .combinedClickable(
                                                     onClick = { ouverts = if (ouverts.contains(t)) ouverts - t else ouverts + t },
                                                     onClickLabel = "Ouvrir ou replier ce bloc",
@@ -750,7 +750,7 @@ fun EcranPersonne(
                                                 Fiabilite.A_VERIFIER -> CouleurRouge
                                             }
                                             Box(Modifier.size(8.dp).clip(CircleShape).background(cFb))
-                                            Spacer(Modifier.width(3.dp))
+                                            Spacer(Modifier.width(4.dp))
                                             Text(fb.libelle, style = MaterialTheme.typography.labelSmall, color = cFb)
                                             Spacer(Modifier.width(8.dp))
                                         }
@@ -827,7 +827,7 @@ fun EcranPersonne(
                                 Icons.Filled.Add, contentDescription = null,
                                 Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary
                             )
-                            Spacer(Modifier.width(6.dp))
+                            Spacer(Modifier.width(8.dp))
                             Text(
                                 "Ajouter un \u00E9v\u00E9nement",
                                 color = MaterialTheme.colorScheme.primary,
@@ -886,7 +886,7 @@ fun EcranPersonne(
                                     o.texte,
                                     Modifier.fillMaxWidth().heightIn(min = 40.dp)
                                         .then(if (cible != 0L) Modifier.clickable { onOuvrir(cible) } else Modifier)
-                                        .padding(vertical = 6.dp),
+                                        .padding(vertical = 8.dp),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = if (cible != 0L) CouleurVertFonce else Color.Unspecified,
                                     textDecoration = if (cible != 0L) TextDecoration.Underline else null
@@ -1051,12 +1051,12 @@ fun CarteIdentite(
     onEditer: () -> Unit
 ) {
     Card(
-        Modifier.fillMaxWidth().padding(vertical = 3.dp),
+        Modifier.fillMaxWidth().padding(vertical = 4.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         border = BorderStroke(1.dp, couleurPastille(p.sexe))
     ) {
         Column(
-            Modifier.fillMaxWidth().padding(6.dp).combinedClickable(
+            Modifier.fillMaxWidth().padding(8.dp).combinedClickable(
                 onClick = {},
                 onLongClick = onEditer,
                 onLongClickLabel = "Modifier l'identit\u00E9"
@@ -1099,11 +1099,11 @@ fun CarteParents(
     onNouveauParent: (String) -> Unit
 ) {
     Card(
-        Modifier.fillMaxWidth().padding(vertical = 3.dp),
+        Modifier.fillMaxWidth().padding(vertical = 4.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         border = BorderStroke(1.dp, CouleurGrisBord)
     ) {
-        Column(Modifier.fillMaxWidth().padding(6.dp)) {
+        Column(Modifier.fillMaxWidth().padding(8.dp)) {
             listOf("P\u00E8re" to p.pere, "M\u00E8re" to p.mere).forEach { paire ->
                 val role = if (paire.first == "P\u00E8re") "pere" else "mere"
                 val idParent = paire.second
@@ -1122,7 +1122,7 @@ fun CarteParents(
                     if (q != null) {
                         PastilleNumero(p = q, diametre = 28)
                     } else {
-                        Box(Modifier.size(28.dp))
+                        Box(Modifier.size(24.dp))
                     }
                     Spacer(Modifier.width(8.dp))
                     Column(Modifier.weight(1f)) {
@@ -1570,7 +1570,7 @@ fun EvenementsFamille(p: Personne, personnes: List<Personne>) {
     val evs = remember(p.id, personnes.size) { evenementsFamille(p, personnes) }
     if (evs.isEmpty()) return
     Card(
-        Modifier.fillMaxWidth().padding(vertical = 3.dp),
+        Modifier.fillMaxWidth().padding(vertical = 4.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         border = BorderStroke(1.dp, CouleurBordVert)
     ) {
@@ -1578,7 +1578,7 @@ fun EvenementsFamille(p: Personne, personnes: List<Personne>) {
             evs.forEach { ev ->
                 Text(
                     ev.second,
-                    Modifier.fillMaxWidth().padding(vertical = 1.dp),
+                    Modifier.fillMaxWidth().padding(vertical = 2.dp),
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -1596,7 +1596,7 @@ fun LignePersonneG(
     anneeActe: Int?,
     onOuvrir: (() -> Unit)? = null
 ) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 1.dp)) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
         Text(libelle + " : ", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
         if (q == null) {
             Text("\u2014", style = MaterialTheme.typography.bodySmall, color = GrisManquant)
@@ -1632,7 +1632,7 @@ fun LignePersonneG(
 // Ligne toujours affichee : valeur ou em-dash gris si manquante.
 @Composable
 fun LigneG(libelle: String, valeur: String) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 1.dp)) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
         Text(libelle + " : ", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
         if (valeur.isBlank()) {
             Text("\u2014", style = MaterialTheme.typography.bodySmall, color = GrisManquant)
@@ -1694,7 +1694,7 @@ fun CarteEvenement(
             Text("Enregistr\u00E9", fontSize = 12.sp)
         }
         // Date et heure sur la meme ligne.
-        Row(Modifier.fillMaxWidth().padding(vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Date : ", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
             if (d.isEmpty() && h.isEmpty() && typeActe == "N" && p.naissanceCalculee.isNotBlank()) {
                 // v0.100 : date approximative calculee d'apres un age.
@@ -1714,7 +1714,7 @@ fun CarteEvenement(
         }
 
         // Commune avec numero de departement accole, ex. Roubaix (59).
-        Row(Modifier.fillMaxWidth().padding(vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Commune : ", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
             if (l.isEmpty()) {
                 Text("\u2014", style = MaterialTheme.typography.bodySmall, color = GrisManquant)
@@ -1777,7 +1777,7 @@ fun CarteEvenement(
                 anneeActe = anneeActe,
                 onOuvrir = { onOuvrir(p.pere) }
             )
-            Row(Modifier.fillMaxWidth().padding(vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 // G\u00E9n\u00E9aPoche 5 : la croix de retrait du p\u00E8re est
                 // SUPPRIM\u00C9E ; les boutons n'apparaissent que si le
                 // parent est inconnu.
@@ -1800,7 +1800,7 @@ fun CarteEvenement(
                 anneeActe = anneeActe,
                 onOuvrir = { onOuvrir(p.mere) }
             )
-            Row(Modifier.fillMaxWidth().padding(vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 // G\u00E9n\u00E9aPoche 5 : la croix de retrait de la m\u00E8re est
                 // SUPPRIM\u00C9E.
                 if (p.mere == 0L) {
@@ -1850,7 +1850,7 @@ fun CarteEvenement(
                 anneeActe = anneeActe,
                 onOuvrir = { onOuvrir(p.conjoint) }
             )
-            Row(Modifier.fillMaxWidth().padding(vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 // G\u00E9n\u00E9aPoche 5 : la croix de retrait du conjoint est
                 // SUPPRIM\u00C9E.
                 if (p.conjoint == 0L) {

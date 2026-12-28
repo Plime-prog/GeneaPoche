@@ -73,11 +73,11 @@ private fun CarteH(titre: String, contenu: @Composable () -> Unit) {
 }
 
 private fun couleurGenre(g: String): Color = when (g) {
-    "regime" -> Color(0xFF6A1B9A)
-    "guerre" -> Color(0xFFB71C1C)
-    "loi" -> Color(0xFF1565C0)
+    "regime" -> CouleurAccentViolet
+    "guerre" -> CouleurAccentRouge
+    "loi" -> CouleurAccentBleu
     "genea" -> Color(0xFF00796B)
-    else -> Color(0xFF2E7D32)
+    else -> CouleurVert
 }
 
 private fun dateEvenement(e: EvenementHistorique): String =
@@ -568,9 +568,9 @@ fun CheminParenteArbre(personnes: List<Personne>, x: Long, y: Long, communs: Lis
 }
 
 // v0.214 : couleurs des reperes.
-private val COULEUR_REPERE_P = Color(0xFF2E7D32)
-private val COULEUR_REPERE_D = Color(0xFFEF6C00)
-private val COULEUR_REPERE_H = Color(0xFF6A1B9A)
+private val COULEUR_REPERE_P = CouleurVert
+private val COULEUR_REPERE_D = CouleurAccentOrange
+private val COULEUR_REPERE_H = CouleurAccentViolet
 
 // Frise : un petit repere par evenement ; la periode [a, b] est ombree ; pincement = zoom (jusqu'aux jours), glissement = deplacement ;
 // toucher le repere le plus proche le selectionne (date et detail affiches dessous).
@@ -624,7 +624,7 @@ private fun FriseReperes(
         val w = size.width
         val h = size.height
         fun px(an: Float) = ((an - debut) / largeurVue).coerceIn(0f, 1f) * w
-        drawRect(Color(0xFFE0E0E0), androidx.compose.ui.geometry.Offset(0f, h / 2f - 1f), androidx.compose.ui.geometry.Size(w, 2f))
+        drawRect(CouleurGrisBord, androidx.compose.ui.geometry.Offset(0f, h / 2f - 1f), androidx.compose.ui.geometry.Size(w, 2f))
         // v0.216 : reperes LEGERS du temps : annees (ou 5, 10, 50 ans) et, apres zoom, mois.
         val pasAn = when { largeurVue > 300f -> 50; largeurVue > 120f -> 20; largeurVue > 50f -> 10; largeurVue > 24f -> 5; largeurVue > 10f -> 2; else -> 1 }
         val styleEt = androidx.compose.ui.text.TextStyle(fontSize = 9.sp, color = Color(0xFF9E9E9E))

@@ -40,4 +40,33 @@ class EsthetiqueTest {
         }
         assertTrue("Valeurs visuelles hors charte : $fautes", fautes.isEmpty())
     }
+
+    // v0.227 : echelle d'espacement (2, 4, 8, 12, 16, 24), icones (16, 20, 24, 32, 40), couleurs d'avertissement nommees.
+    @Test fun espacementsIconesEtCouleursUniformes() {
+        val fs = sources(); assumeTrue(fs != null)
+        val fautes = ArrayList<String>()
+        val interdits = setOf(1, 3, 5, 6, 7, 9, 10, 14, 20)
+        val interditsIcone = setOf(14, 18, 26, 28, 30, 36)
+        val espace = Regex("(padding\\([^()]*\\)|spacedBy\\(\\d+\\.dp|Spacer\\(Modifier\\.[a-z]+\\(\\d+\\.dp\\)\\))")
+        val nombre = Regex("(\\d+)\\.dp")
+        val icone = Regex("\\.size\\((\\d+)\\.dp\\)")
+        val ambre = Regex("Color\\(0xFF(FFF3E0|E6A23C|9C5A00|6B4A12|4A3000)\\)")
+        fs!!.forEach { f ->
+            if (f.name == "Theme.kt" || f.name == "Esthetique.kt") return@forEach
+            f.readLines().forEachIndexed { i, l ->
+                if (f.name !in geometrie) {
+                    espace.findAll(l).forEach { m ->
+                        nombre.findAll(m.value).forEach { n ->
+                            if (n.groupValues[1].toInt() in interdits) fautes.add(f.name + ":" + (i + 1) + " espacement " + n.value)
+                        }
+                    }
+                    icone.findAll(l).forEach { m ->
+                        if (m.groupValues[1].toInt() in interditsIcone) fautes.add(f.name + ":" + (i + 1) + " taille " + m.value)
+                    }
+                }
+                if (ambre.containsMatchIn(l)) fautes.add(f.name + ":" + (i + 1) + " couleur d'avertissement brute (utiliser CouleurAvert...)")
+            }
+        }
+        assertTrue("Espacements, ic\u00F4nes ou couleurs hors charte : $fautes", fautes.isEmpty())
+    }
 }
