@@ -1,5 +1,16 @@
 # Historique des versions
 
+## v0.228 — Nettoyage complet (dépôt, code, documents) et audit
+
+- **Texte erroné corrigé** : l'écran de création du code PIN affirmait que la recherche d'archives passait par le navigateur et lui transmettait la commune. C'était faux depuis la v0.33 ; la phrase dit maintenant que l'application n'a aucun accès à Internet.
+- **Menu principal** : « Importer un GEDCOM (remplace la base) » devient « Importer un GEDCOM (comparer, puis fusionner ou remplacer) ».
+- **Code mort supprimé** : 760 lignes de fonctions jamais appelées (ancien onglet Tâches, anciennes cartes du Journal, anciens dialogues d'édition, fonctions de calcul abandonnées).
+- **Textes** : « ... » remplacé par « … » dans 27 messages.
+- **Documents remis d'aplomb** : README (liste des fonctions réécrite, historique renvoyé au CHANGELOG), CONTRIBUTING (règles réelles : infinitif, charte, performance), ARCHITECTURE (nombre de lignes), RESTE-A-FAIRE (état, dépendances, branches, release courante). `docs/BRANCHES-A-SUPPRIMER-2026-12-10.md` supprimé (obsolète).
+- **Garde-fou nouveau** : `CoherenceDocumentationTest` fait échouer la CI si la version, les nombres de fichiers, de tests ou de lignes, ou la date écrits dans les documents ne correspondent pas au code.
+- **Audit** : `docs/AUDIT-2026-12-28.md` (priorités avant de proposer l'application à d'autres, liste des branches à supprimer).
+- Aucune fonction nouvelle.
+
 ## v0.227 — Esthétique : marges, icônes, couleurs
 
 - **Marges** : une seule échelle (2, 4, 8, 12, 16, 24 dp) dans tous les écrans ordinaires ; les valeurs intermédiaires (1, 3, 5, 6, 7, 9, 10, 14, 20 dp) sont ramenées à l'échelle (243 réglages). Les écrans à géométrie fixe (arbres, frise, éditeur, outils d'histoire) ne changent pas.
