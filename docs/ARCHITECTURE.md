@@ -1,6 +1,6 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 28 décembre 2026 (v0.229). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 29 décembre 2026 (v0.229). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
@@ -58,7 +58,7 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 
 ## Ajouts v0.229
 
--  (nouveau) : . Le menu de l'icône Paramétrages (, anciennement « GEDCOM (Heredis) ») est regroupé en rubriques : Échanger (export, import), Sauvegardes (.gpbak, automatique, trois restaurations), Sécurité (code PIN, délai de verrouillage), Base (de cujus), Diagnostic (dernier incident, affiché seulement s'il existe), Zone dangereuse (vider la base, en dernier).
+- `MenuPrincipal.kt` (nouveau) : `TitreSectionMenu`. Le menu de l'icône Paramétrages (`EcranApplication.kt`, anciennement « GEDCOM (Heredis) ») est regroupé en rubriques : Échanger (export, import), Sauvegardes (.gpbak, automatique, trois restaurations), Sécurité (code PIN, délai de verrouillage), Base (de cujus), Diagnostic (dernier incident, affiché seulement s'il existe), Zone dangereuse (vider la base, en dernier).
 - Écran Personnes vide (premier lancement) : trois boutons, Créer la première personne, Importer un fichier GEDCOM, Restaurer une sauvegarde (.gpbak), avec un rappel de confidentialité.
 
 ## Ajouts v0.228
