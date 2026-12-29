@@ -27,6 +27,7 @@ Périmètre : France uniquement, actes N/B/M/D/S.
 
 ## Dernières versions
 
+- **v0.231** : mises à jour de dépendances (BOM Compose, core-ktx, org.json).
 - **v0.230** : aide intégrée (Paramétrages > Aide : Premiers pas et Glossaire).
 - **v0.229** : premier lancement (créer, importer ou restaurer depuis l'écran vide) et menu Paramétrages en rubriques (Échanger, Sauvegardes, Sécurité, Base, Diagnostic).
 - **v0.228** : nettoyage du dépôt et des documents, texte erroné de l'écran de création du code PIN corrigé, code mort supprimé (760 lignes), test de cohérence des documents.
@@ -57,7 +58,7 @@ Détails dans [SECURITY.md](SECURITY.md) et [PRIVACY.md](PRIVACY.md) (politique 
 
 ## Installation
 
-**Téléchargement direct de la dernière version (v0.230)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.230-release.apk` (signé) ou `GeneaPoche-v0.230-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
+**Téléchargement direct de la dernière version (v0.231)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.231-release.apk` (signé) ou `GeneaPoche-v0.231-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
 
 Sinon, depuis les sources :
 
@@ -71,7 +72,7 @@ Sinon, depuis les sources :
 ## Développement
 
 - Android Kotlin + Jetpack Compose, Material 3 (palette verte ; clair ou sombre selon le réglage du système).
-- AGP 9.5.3, Kotlin 2.5.0, compileSdk 37.1, targetSdk 36, JDK 17, BOM Compose 2026.11.01.
+- AGP 9.5.3, Kotlin 2.5.0, compileSdk 37.1, targetSdk 36, JDK 17, BOM Compose 2026.12.00.
 - CI GitHub Actions : lint, tests unitaires JVM (728), APK debug et release signé à chaque push.
 - Banc d'essai émulateur : [docs/BANC-EMULATEUR.md](docs/BANC-EMULATEUR.md).
 - Reste à faire et limites connues : [docs/RESTE-A-FAIRE.md](docs/RESTE-A-FAIRE.md).

@@ -1,5 +1,11 @@
 # Historique des versions
 
+## v0.231 — Mises à jour de dépendances (Dependabot)
+
+- **Traitées ici** : BOM Compose 2026.11.01 → 2026.12.00 (PR #235), `androidx.core:core-ktx` 1.19.1 → 1.20.0 (PR #269), `org.json:json` (tests JVM seulement) 20260814 → 20261213 (PR #254).
+- **À fusionner par le propriétaire** (fichiers protégés : flux de travail et enveloppe Gradle) : #234 `setup-java` 6.3.0, #252 `setup-gradle` 6.5.0, #253 Gradle 9.9.4.
+- Aucune fonction modifiée.
+
 ## v0.230 — Aide intégrée : Premiers pas et Glossaire
 
 - **Paramétrages > Aide > Premiers pas** : sept étapes (démarrer, définir le de cujus, saisir, se repérer dans le Journal, visualiser, outils, protéger les données).
