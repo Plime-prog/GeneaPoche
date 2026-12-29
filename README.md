@@ -27,6 +27,7 @@ Périmètre : France uniquement, actes N/B/M/D/S.
 
 ## Dernières versions
 
+- **v0.229** : premier lancement (créer, importer ou restaurer depuis l'écran vide) et menu Paramétrages en rubriques (Échanger, Sauvegardes, Sécurité, Base, Diagnostic).
 - **v0.228** : nettoyage du dépôt et des documents, texte erroné de l'écran de création du code PIN corrigé, code mort supprimé (760 lignes), test de cohérence des documents.
 - **v0.227** : esthétique : échelle d'espacement et de taille d'icônes uniforme, couleurs d'avertissement et d'accent nommées.
 - **v0.226** : implexe et consanguinité (coefficient de Wright) dans l'écran Complétude de l'arbre.
@@ -55,7 +56,7 @@ Détails dans [SECURITY.md](SECURITY.md) et [PRIVACY.md](PRIVACY.md) (politique 
 
 ## Installation
 
-**Téléchargement direct de la dernière version (v0.228)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.228-release.apk` (signé) ou `GeneaPoche-v0.228-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
+**Téléchargement direct de la dernière version (v0.229)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.229-release.apk` (signé) ou `GeneaPoche-v0.229-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
 
 Sinon, depuis les sources :
 

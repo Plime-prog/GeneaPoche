@@ -68,6 +68,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -668,8 +669,27 @@ fun EcranApplication(
                         Modifier.fillMaxSize().padding(marges).padding(16.dp),
                         verticalArrangement = Arrangement.Center
                     ) {
-                        Text("Aucune personne pour le moment.")
-                        Text("Toucher le bouton + pour ajouter la premi\u00E8re personne (de cujus, n\u00B0 1).")
+                        // v0.229 : premier lancement : trois points de depart au lieu d'un simple texte.
+                        Text("Bienvenue : la base est vide.", style = MaterialTheme.typography.titleMedium)
+                        Text("Trois fa\u00E7ons de commencer :", Modifier.padding(top = 8.dp, bottom = 12.dp))
+                        Button(
+                            onClick = { onEditionCible(null); onEditionOuverte(true) },
+                            Modifier.fillMaxWidth()
+                        ) { Text("Cr\u00E9er la premi\u00E8re personne (de cujus, n\u00B0 1)") }
+                        OutlinedButton(
+                            onClick = { picker(true); lanceurImport.launch(arrayOf("*/*")) },
+                            Modifier.fillMaxWidth().padding(top = 8.dp)
+                        ) { Text("Importer un fichier GEDCOM (Heredis, Geneanet\u2026)") }
+                        OutlinedButton(
+                            onClick = { phraseSecrete = ""; demandePhraseImport = true },
+                            Modifier.fillMaxWidth().padding(top = 8.dp)
+                        ) { Text("Restaurer une sauvegarde (.gpbak)") }
+                        Text(
+                            "Tout reste sur ce t\u00E9l\u00E9phone, chiffr\u00E9 par le code PIN. L'ic\u00F4ne Param\u00E9trages (en haut) regroupe l'export, les sauvegardes et la s\u00E9curit\u00E9.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 16.dp)
+                        )
                     }
                 } else {
                     // Onglet PERSONNES : compteur, tri A-Z / Aboville / Branches, index, cartes.
@@ -1497,7 +1517,7 @@ fun EcranApplication(
                             .padding(horizontal = 24.dp)
                             .padding(bottom = 32.dp)
                     ) {
-                        Text("GEDCOM (Heredis)", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                        Text("Param\u00E9trages", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.height(4.dp))
                         Text(personnes.size.toString() + " personnes", fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(2.dp))
@@ -1513,18 +1533,7 @@ fun EcranApplication(
                             fontWeight = if (sauvegardeAncienne) FontWeight.Bold else null,
                             color = if (sauvegardeAncienne) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        // v0.104 : dernier arret brutal de l'application (trace locale).
-                        val ctxIncident = LocalContext.current
-                        var incident by remember { mutableStateOf(Incidents.lire(ctxIncident)) }
-                        if (incident != null) {
-                            Spacer(Modifier.height(8.dp))
-                            Text("Dernier incident (trace locale, sans donn\u00e9es g\u00e9n\u00e9alogiques) :", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
-                            androidx.compose.foundation.text.selection.SelectionContainer {
-                                Text(incident!!.take(2500), style = MaterialTheme.typography.bodySmall, fontSize = 11.sp)
-                            }
-                            TextButton(onClick = { Incidents.effacer(ctxIncident); incident = null }) { Text("Effacer cette trace") }
-                        }
-                        Spacer(Modifier.height(8.dp))
+                        TitreSectionMenu("\u00C9changer (GEDCOM)")
                             TextButton(
                                 onClick = { menuGedcom = false; exportDialogue = true },
                                 Modifier.fillMaxWidth()
@@ -1545,36 +1554,7 @@ fun EcranApplication(
                                     Text("Importer un GEDCOM (comparer, puis fusionner ou remplacer)")
                                 }
                             }
-                            TextButton(
-                                onClick = { menuGedcom = false; choisirCujus() },
-                                Modifier.fillMaxWidth()
-                            ) {
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Filled.Person, contentDescription = null, Modifier.size(20.dp))
-                                    Spacer(Modifier.width(8.dp))
-                                    Text("D\u00E9finir le de cujus et son n\u00B0 Sosa")
-                                }
-                            }
-                            TextButton(
-                                onClick = { menuGedcom = false; changerPin() },
-                                Modifier.fillMaxWidth()
-                            ) {
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Filled.Lock, contentDescription = null, Modifier.size(20.dp))
-                                    Spacer(Modifier.width(8.dp))
-                                    Text("Changer le code PIN")
-                                }
-                            }
-                            TextButton(
-                                onClick = { menuGedcom = false; reglagesVerrouillage() },
-                                Modifier.fillMaxWidth()
-                            ) {
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Filled.Settings, contentDescription = null, Modifier.size(20.dp))
-                                    Spacer(Modifier.width(8.dp))
-                                    Text("D\u00E9lai de verrouillage")
-                                }
-                            }
+                        TitreSectionMenu("Sauvegardes")
                             TextButton(
                                 onClick = { menuGedcom = false; phraseSecrete = ""; demandePhraseExport = true },
                                 Modifier.fillMaxWidth()
@@ -1627,6 +1607,50 @@ fun EcranApplication(
                                     Text("Restaurer la copie de secours (.bak)")
                                 }
                             }
+                        TitreSectionMenu("S\u00E9curit\u00E9")
+                            TextButton(
+                                onClick = { menuGedcom = false; changerPin() },
+                                Modifier.fillMaxWidth()
+                            ) {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Filled.Lock, contentDescription = null, Modifier.size(20.dp))
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("Changer le code PIN")
+                                }
+                            }
+                            TextButton(
+                                onClick = { menuGedcom = false; reglagesVerrouillage() },
+                                Modifier.fillMaxWidth()
+                            ) {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Filled.Settings, contentDescription = null, Modifier.size(20.dp))
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("D\u00E9lai de verrouillage")
+                                }
+                            }
+                        TitreSectionMenu("Base")
+                            TextButton(
+                                onClick = { menuGedcom = false; choisirCujus() },
+                                Modifier.fillMaxWidth()
+                            ) {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Filled.Person, contentDescription = null, Modifier.size(20.dp))
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("D\u00E9finir le de cujus et son n\u00B0 Sosa")
+                                }
+                            }
+                        // v0.229 : la trace du dernier incident passe en bas, rubrique Diagnostic (seulement s'il y en a une).
+                        val ctxIncident = LocalContext.current
+                        var incident by remember { mutableStateOf(Incidents.lire(ctxIncident)) }
+                        if (incident != null) {
+                            TitreSectionMenu("Diagnostic")
+                            Text("Dernier incident (trace locale, sans donn\u00e9es g\u00e9n\u00e9alogiques) :", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
+                            androidx.compose.foundation.text.selection.SelectionContainer {
+                                Text(incident!!.take(2500), style = MaterialTheme.typography.bodySmall, fontSize = 11.sp)
+                            }
+                            TextButton(onClick = { Incidents.effacer(ctxIncident); incident = null }) { Text("Effacer cette trace") }
+                        }
+                        TitreSectionMenu("Zone dangereuse")
                             TextButton(
                                 onClick = { menuGedcom = false; confirmeVider = true },
                                 Modifier.fillMaxWidth()
