@@ -82,6 +82,13 @@ class BancGrosFichierTest {
     // 5 000 personnes ecrites chiffrees (comme apres un import) ; l'application demarre ensuite VERROUILLEE.
     private fun preparerDonnees() {
         Log.i(TAG, "APPAREIL " + Build())
+        // v0.230 : on repart TOUJOURS de fichiers de donnees absents : un enregistrement de fond du test precedent
+        // pouvait croiser l'ecriture ci-dessous et laisser « Donnees illisibles » (vu a chaque banc de la v0.230).
+        try {
+            val noms = listOf("personnes.bin", "journal.bin", "sources.bin", "notes_libres.bin", "actes.bin")
+            val suffixes = listOf("", ".bak", ".tmp", ".old", ".importbak")
+            for (n in noms) for (s in suffixes) java.io.File(ctx.filesDir, n + s).delete()
+        } catch (_: Exception) {}
         // 1. donnees : PIN + 5 000 personnes ecrites chiffrees, comme apres un import
         val texte = inst.context.assets.open("Test.ged").readBytes().toString(Charsets.UTF_8)
         Stockage.definirPin(ctx, "246810") // deja defini lors d'un 2e test : sans importance
