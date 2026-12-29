@@ -13,7 +13,10 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import java.util.concurrent.atomic.AtomicLong
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
 import org.junit.runner.RunWith
 
 // v0.173 : BANC D'ESSAI SUR EMULATEUR. Charge Test.ged (5 000 personnes fictives), ouvre l'application
@@ -34,6 +37,20 @@ class BancGrosFichierTest {
     @Volatile private var surveille = true
     @Volatile private var derniereDump = 0L
     private val resultats = mutableListOf<Pair<String, Long>>()
+
+    // v0.230 : la cause d'un echec n'apparaissait pas dans le journal filtre sur BANC : on l'y ecrit.
+    @get:Rule val observateur = object : TestWatcher() {
+        override fun starting(d: Description) {
+            Log.i(TAG, "TEST debut " + d.methodName)
+            Thread.setDefaultUncaughtExceptionHandler { t, e ->
+                Log.e(TAG, "PLANTAGE fil " + t.name + " : " + Log.getStackTraceString(e).take(1800))
+            }
+        }
+        override fun failed(e: Throwable, d: Description) {
+            Log.e(TAG, "TEST ECHEC " + d.methodName + " : " + Log.getStackTraceString(e).take(1800))
+        }
+        override fun succeeded(d: Description) { Log.i(TAG, "TEST ok " + d.methodName) }
+    }
     
     private fun demarrerSentinelle() {
         val h = Handler(Looper.getMainLooper())
@@ -82,6 +99,14 @@ class BancGrosFichierTest {
     // 5 000 personnes ecrites chiffrees (comme apres un import) ; l'application demarre ensuite VERROUILLEE.
     private fun preparerDonnees() {
         Log.i(TAG, "APPAREIL " + Build())
+        // v0.230 : on repart TOUJOURS de fichiers de donnees absents : un enregistrement de fond du test precedent
+        // pouvait croiser l'ecriture ci-dessous et laisser « Donnees illisibles » (vu a chaque banc de la v0.230).
+        try {
+            // tous les fichiers de donnees (carnets.bin et negatives.bin manquaient a la liste : 2 fichiers illisibles)
+            ctx.filesDir.listFiles()?.filter { f ->
+                f.isFile && listOf(".bin", ".bak", ".tmp", ".old", ".importbak").any { f.name.contains(it) }
+            }?.forEach { it.delete() }
+        } catch (_: Exception) {}
         // 1. donnees : PIN + 5 000 personnes ecrites chiffrees, comme apres un import
         val texte = inst.context.assets.open("Test.ged").readBytes().toString(Charsets.UTF_8)
         Stockage.definirPin(ctx, "246810") // deja defini lors d'un 2e test : sans importance
@@ -428,9 +453,10 @@ class BancGrosFichierTest {
         // preparerDonnees ecrit juste apres une base complete et lisible,
         // plus rien ne peut etre « illisible » au demarrage.
         try {
-            val noms = listOf("personnes.bin", "journal.bin", "sources.bin", "notes_libres.bin", "actes.bin")
-            val suffixes = listOf("", ".bak", ".tmp", ".old", ".importbak")
-            for (n in noms) for (s in suffixes) java.io.File(ctx.filesDir, n + s).delete()
+            // tous les fichiers de donnees (carnets.bin et negatives.bin manquaient a la liste : 2 fichiers illisibles)
+            ctx.filesDir.listFiles()?.filter { f ->
+                f.isFile && listOf(".bin", ".bak", ".tmp", ".old", ".importbak").any { f.name.contains(it) }
+            }?.forEach { it.delete() }
         } catch (_: Exception) {}
         preparerDonnees()
         inventaireFichiers("apres preparation test 2")

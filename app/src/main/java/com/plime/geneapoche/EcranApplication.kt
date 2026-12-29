@@ -47,6 +47,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -441,6 +442,8 @@ fun EcranApplication(
     val suiviActivite = if (SUIVI_ACTIVITE_ACTIF) LocalModeleNegatives.current else null
     if (SUIVI_ACTIVITE_ACTIF) LaunchedEffect(idOuvert) { if (idOuvert != 0L) suiviActivite?.noterActivite(idOuvert, true) }
     var menuGedcom by remember { mutableStateOf(false) }
+    var aidePremiersPas by remember { mutableStateOf(false) }
+    var aideGlossaire by remember { mutableStateOf(false) }
     var exclureVivants by remember { mutableStateOf(false) }
     // G\u00E9n\u00E9aPoche 3 : double export GEDCOM (5.5.1 pour Heredis, ou
     // 7.0.18, derni\u00E8re version du standard au 01/11/2026).
@@ -1639,7 +1642,22 @@ fun EcranApplication(
                                     Text("D\u00E9finir le de cujus et son n\u00B0 Sosa")
                                 }
                             }
-                        // v0.229 : la trace du dernier incident passe en bas, rubrique Diagnostic (seulement s'il y en a une).
+                                        TitreSectionMenu("Aide")
+                            TextButton(onClick = { menuGedcom = false; aidePremiersPas = true }, Modifier.fillMaxWidth()) {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Filled.Info, contentDescription = null, Modifier.size(20.dp))
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("Premiers pas")
+                                }
+                            }
+                            TextButton(onClick = { menuGedcom = false; aideGlossaire = true }, Modifier.fillMaxWidth()) {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Filled.Search, contentDescription = null, Modifier.size(20.dp))
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("Glossaire")
+                                }
+                            }
+        // v0.229 : la trace du dernier incident passe en bas, rubrique Diagnostic (seulement s'il y en a une).
                         val ctxIncident = LocalContext.current
                         var incident by remember { mutableStateOf(Incidents.lire(ctxIncident)) }
                         if (incident != null) {
@@ -1665,6 +1683,8 @@ fun EcranApplication(
                     }
                 }
             }
+            if (aidePremiersPas) DialoguePremiersPas(onFermer = { aidePremiersPas = false })
+            if (aideGlossaire) DialogueGlossaire(onFermer = { aideGlossaire = false })
             // G1-08 : dialogue de phrase secrete (export/import .gpbak).
             if (demandePhraseExport || demandePhraseImport) {
                 AlertDialog(

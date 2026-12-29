@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 29 décembre 2026 (v0.229). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 29 décembre 2026 (v0.230). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (108 fichiers, ~33 200 lignes) ; tests JVM dans `app/src/test/…` (97 fichiers, 723 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (109 fichiers, ~33 300 lignes) ; tests JVM dans `app/src/test/…` (98 fichiers, 728 tests).
 
 ## Couches
 
@@ -55,6 +55,10 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.230
+
+- `AidePremiersPas.kt` (nouveau) : `PREMIERS_PAS` (7 étapes), `GLOSSAIRE` (26 termes triés sans accents ni casse), `filtrerGlossaire`, `DialoguePremiersPas`, `DialogueGlossaire`. Entrées « Premiers pas » et « Glossaire » dans la rubrique Aide du menu Paramétrages (`EcranApplication.kt`). Texte fixe, aucune date historique.
 
 ## Ajouts v0.229
 
