@@ -1,4 +1,4 @@
-# Reste à faire — état au 29 décembre 2026 (v0.230 : aide intégrée, Premiers pas et Glossaire)
+# Reste à faire — état au 29 décembre 2026 (v0.231 : mises à jour de dépendances)
 
 *Récapitulatif honnête : ce qui est fait, ce qui reste, ce qui n'est pas vérifié. Mis à jour à chaque version. Révision complète du 10 décembre 2026 (code, CHANGELOG, documents, dépôt comparés un à un).*
 
@@ -27,7 +27,7 @@ Tout le reste (performances, gels de la v0.160 à la v0.174) reste **vérifié p
 ## 1 bis. Idées à venir (liste du propriétaire)
 
 - ~~« En même temps »~~ : fait en v0.212 (Outils > En même temps, période et schéma relié).
-- **Liste priorisée (v0.230)** — 1 = le plus urgent :
+- **Liste priorisée (v0.231)** — 1 = le plus urgent :
   1. ~~Lenteur des calculs (v0.222 et v0.223)~~ : réglée, confirmée par le propriétaire (27 décembre 2026).
   2. ~~Comparateur GEDCOM avant import~~ : fait en v0.224 (résumé et détail dans la confirmation d'import).
   3. ~~Opération nettoyage~~ : fait en v0.225 (aperçu, correction des espaces ; doublons, dates, communes et fiches isolées signalés à la main). Suite possible : correction guidée des variantes de communes.
@@ -54,7 +54,7 @@ Tout le reste (performances, gels de la v0.160 à la v0.174) reste **vérifié p
 4. **Accessibilité** : environ 30 icônes décoratives ont un `contentDescription` nul (liste établie en v0.99) ; à compléter si des lecteurs d'écran doivent servir.
 5. **« Dernier incident »** : la cause du gel d'origine (v0.147–0.148) n'a jamais été confirmée sur le téléphone ; regarder ce bloc à chaque mise à jour.
 6. **Grosses bases (5 000 personnes)** : enregistrement incrémental écarté (décision du propriétaire) ; Personnes, Statistiques et Arbre peuvent encore recalculer à chaque affichage, à vérifier écran par écran si une base de cette taille revient. La base réelle (146 personnes) n'est pas concernée.
-7. **Dépendances** : v0.183 (AGP 9.5.3, Kotlin et compilateur Compose 2.5.0, BOM Compose 2026.11.01, compileSdk 37.1), Gradle 9.9.3. **Six PR Dependabot sont ouvertes au 28 décembre 2026** (#234 `setup-java` 6.3.0, #235 BOM Compose 2026.12.00, #252 `setup-gradle` 6.5.0, #253 Gradle 9.9.4, #254 `org.json` 20261213, #269 `core-ktx` 1.20.0) : à traiter dans une version dédiée, avec CI et banc ; les fichiers `gradle-wrapper.properties` et `.github/workflows/*` sont modifiés par le propriétaire.
+7. **Dépendances** : v0.183 (AGP 9.5.3, Kotlin et compilateur Compose 2.5.0, BOM Compose 2026.12.00 depuis la v0.231, `core-ktx` 1.20.0, compileSdk 37.1), Gradle 9.9.3. **Trois PR Dependabot restent à fusionner par le propriétaire** (#234 `setup-java` 6.3.0, #252 `setup-gradle` 6.5.0, #253 Gradle 9.9.4 ; #235, #254 et #269 sont repris par la v0.231) ; les fichiers `gradle-wrapper.properties` et `.github/workflows/*` sont modifiés par le propriétaire.
 8. **Tickets GitHub #75 et #76** : fermés le 10 décembre 2026 (branche `release-0.81` supprimée).
 9. **Cinq branches de l'audit du 15 novembre portaient des commits jamais fusionnés** (`refonte-fiche-v33`, `release-0.32`, `release-0.33`, `release-0.81`, `release-0.95`) ; elles ont été supprimées avec les autres le 10 décembre. Les tags `v0.32`, `v0.33`, `v0.81` et `v0.95` existent et conservent très probablement ces commits ; pour `refonte-fiche-v33`, **non vérifié**. Versions très anciennes, sans conséquence pour la v0.182.
 10. **Décomposition de `MainActivity.kt`** (voir `docs/ARCHITECTURE.md`) : en pause ; reste `remplacerBase`, la restauration depuis `.bak` et l'enregistrement d'acte. Règle : ne pas y toucher au-delà du nécessaire.
