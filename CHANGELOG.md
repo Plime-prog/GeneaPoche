@@ -1,5 +1,12 @@
 # Historique des versions
 
+## v0.229 — Premier lancement et menu Paramétrages
+
+- **Base vide (premier lancement)** : l'onglet Personnes propose trois boutons, « Créer la première personne », « Importer un fichier GEDCOM (Heredis, Geneanet…) » et « Restaurer une sauvegarde (.gpbak) », au lieu d'un simple texte. Un rappel indique que tout reste sur le téléphone, chiffré par le code PIN.
+- **Menu Paramétrages** (icône en haut) en rubriques : Échanger (export, import), Sauvegardes (chiffrée, automatique, trois restaurations), Sécurité (code PIN, délai de verrouillage), Base (de cujus), Diagnostic (dernier incident, seulement s'il existe), Zone dangereuse (« Vider la base », tout en bas). Le titre devient « Paramétrages », comme l'icône.
+- **Banc émulateur** : il appuie désormais sur « Wait » quand l'émulateur affiche « Pixel Launcher isn't responding » au démarrage (blocage vu aux v0.226, v0.227, v0.228 et deux fois en v0.229, sans lien avec l'application).
+- Aucune autre fonction modifiée. Suite de l'audit du 28 décembre 2026 (points 3 et 7).
+
 ## v0.228 — Nettoyage complet (dépôt, code, documents) et audit
 
 - **Texte erroné corrigé** : l'écran de création du code PIN affirmait que la recherche d'archives passait par le navigateur et lui transmettait la commune. C'était faux depuis la v0.33 ; la phrase dit maintenant que l'application n'a aucun accès à Internet.

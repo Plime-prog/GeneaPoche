@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 28 décembre 2026 (v0.228). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 29 décembre 2026 (v0.229). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (107 fichiers, ~33 100 lignes) ; tests JVM dans `app/src/test/…` (97 fichiers, 723 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (108 fichiers, ~33 200 lignes) ; tests JVM dans `app/src/test/…` (97 fichiers, 723 tests).
 
 ## Couches
 
@@ -55,6 +55,12 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.229
+
+- `MenuPrincipal.kt` (nouveau) : `TitreSectionMenu`. Le menu de l'icône Paramétrages (`EcranApplication.kt`, anciennement « GEDCOM (Heredis) ») est regroupé en rubriques : Échanger (export, import), Sauvegardes (.gpbak, automatique, trois restaurations), Sécurité (code PIN, délai de verrouillage), Base (de cujus), Diagnostic (dernier incident, affiché seulement s'il existe), Zone dangereuse (vider la base, en dernier).
+- `BancGrosFichierTest` : `attendreTexte` et `fermerBoiteAnr` (appui sur « Wait » si la boîte « isn't responding » du lanceur de l'émulateur apparaît).
+- Écran Personnes vide (premier lancement) : trois boutons, Créer la première personne, Importer un fichier GEDCOM, Restaurer une sauvegarde (.gpbak), avec un rappel de confidentialité.
 
 ## Ajouts v0.228
 

@@ -70,3 +70,7 @@ Plusieurs exécutions (branche `banc-annuler`, avec traces temporaires dans l'ap
 - sur la tablette comme sur le téléphone virtuel, le banc ne l'a **jamais vu** à l'écran, même en le guettant 90 secondes ; le seul message affiché ensuite est « Diagnostic de l'arbre : 7898 point(s) à examiner », en fin de parcours.
 
 Un correctif d'essai (afficher les messages seulement après la fin de l'enregistrement, et 10 s au lieu de 4 s) n'a **pas** permis de le voir non plus ; il n'a donc pas été conservé, faute de preuve qu'il améliore quoi que ce soit. Cause non établie côté banc. **Vérifié sur le téléphone le 9 décembre : le bouton « Annuler » fonctionne** (l'application n'est donc pas en cause ; l'émulateur sur 5 000 personnes, où chaque enregistrement bloque l'écran plusieurs secondes, empêche le banc de voir le message). L'annulation reste couverte par les tests JVM et par l'essai sur le téléphone.
+
+## Boîte « Pixel Launcher isn't responding » (v0.229)
+
+Sur l'émulateur chargé, le lanceur du système (et non GénéaPoche) affiche parfois « Pixel Launcher isn't responding » au démarrage ; le banc ne trouvait alors pas l'écran (journal : `ECRAN INTROUVABLE`, `paquet de l'application a l'ecran : android`, textes `Close app | Wait`). Constaté aux v0.226, v0.227, v0.228 et v0.229 ; un nouvel essai passait. Depuis la v0.229, `BancGrosFichierTest.attendreTexte` appuie sur « Wait » et continue d'attendre. Si le même échec revient, c'est que la boîte porte un autre texte : lire la ligne `tous les textes` du journal.
