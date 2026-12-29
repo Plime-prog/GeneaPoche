@@ -147,7 +147,7 @@ class BancGrosFichierTest {
                 // v0.176 : un lancement peut rester sur le lanceur (emulateur
                 // charge) : on relance une fois apres un retour a l'accueil
                 if (!device.wait(Until.hasObject(By.textContains("Entrer le code PIN")), 5_000) &&
-                    !device.wait(Until.hasObject(By.text("Journal")), 40_000)) {
+                    !attendreTexte("Journal", 40_000)) {
                     Log.w(TAG, "ECRAN ABSENT : relance de l'application")
                     device.pressHome()
                     SystemClock.sleep(2000)
@@ -155,7 +155,7 @@ class BancGrosFichierTest {
                     scenario = ActivityScenario.launch(MainActivity::class.java)
                     saisirPin()
                 }
-                val vu = device.wait(Until.hasObject(By.text("Journal")), 90_000)
+                val vu = attendreTexte("Journal", 90_000)
                 if (!vu) {
                     Log.e(TAG, "ECRAN INTROUVABLE (arbre de l'ecran ci-dessous)")
                     val sortie = java.io.ByteArrayOutputStream()
@@ -230,6 +230,27 @@ class BancGrosFichierTest {
 
     private fun effacer(@Suppress("UNUSED_PARAMETER") n: Int) = taper("")
 
+    // v0.229 : la boite systeme « Pixel Launcher isn't responding » (emulateur charge) bloquait le banc au demarrage
+    // (v0.226, v0.227, v0.228, v0.229) sans aucun lien avec l'application : on appuie sur « Wait » puis on continue d'attendre.
+    private fun fermerBoiteAnr() {
+        try {
+            if (device.hasObject(By.textContains("isn't responding"))) {
+                device.findObject(By.text("Wait"))?.click()
+                SystemClock.sleep(1000)
+            }
+        } catch (_: Exception) {}
+    }
+
+    private fun attendreTexte(texte: String, delaiMs: Long): Boolean {
+        val fin = SystemClock.uptimeMillis() + delaiMs
+        while (SystemClock.uptimeMillis() < fin) {
+            if (device.hasObject(By.text(texte))) return true
+            fermerBoiteAnr()
+            SystemClock.sleep(1500)
+        }
+        return device.hasObject(By.text(texte))
+    }
+
     private fun cacherClavier() {
         val etat = device.executeShellCommand("dumpsys input_method")
         if (etat.contains("mInputShown=true") || etat.contains("isInputViewShown=true")) {
@@ -283,7 +304,7 @@ class BancGrosFichierTest {
                 // v0.176 : un lancement peut rester sur le lanceur (emulateur
                 // charge) : on relance une fois apres un retour a l'accueil
                 if (!device.wait(Until.hasObject(By.textContains("Entrer le code PIN")), 5_000) &&
-                    !device.wait(Until.hasObject(By.text("Journal")), 40_000)) {
+                    !attendreTexte("Journal", 40_000)) {
                     Log.w(TAG, "ECRAN ABSENT : relance de l'application")
                     device.pressHome()
                     SystemClock.sleep(2000)
@@ -291,7 +312,7 @@ class BancGrosFichierTest {
                     scenario = ActivityScenario.launch(MainActivity::class.java)
                     saisirPin()
                 }
-                assertTrue("L'application ne s'est pas affichee", device.wait(Until.hasObject(By.text("Journal")), 90_000))
+                assertTrue("L'application ne s'est pas affichee", attendreTexte("Journal", 90_000))
             }
             etape("fin du chargement", 1000) { attendreFinEnregistrement() }
 
@@ -423,7 +444,7 @@ class BancGrosFichierTest {
                 // v0.176 : un lancement peut rester sur le lanceur (emulateur
                 // charge) : on relance une fois apres un retour a l'accueil
                 if (!device.wait(Until.hasObject(By.textContains("Entrer le code PIN")), 5_000) &&
-                    !device.wait(Until.hasObject(By.text("Journal")), 40_000)) {
+                    !attendreTexte("Journal", 40_000)) {
                     Log.w(TAG, "ECRAN ABSENT : relance de l'application")
                     device.pressHome()
                     SystemClock.sleep(2000)
@@ -431,7 +452,7 @@ class BancGrosFichierTest {
                     scenario = ActivityScenario.launch(MainActivity::class.java)
                     saisirPin()
                 }
-                assertTrue("L'application ne s'est pas affichee", device.wait(Until.hasObject(By.text("Journal")), 90_000))
+                assertTrue("L'application ne s'est pas affichee", attendreTexte("Journal", 90_000))
             }
             etape("fin du chargement", 1000) { attendreFinEnregistrement() }
 

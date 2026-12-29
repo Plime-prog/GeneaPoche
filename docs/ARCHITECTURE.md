@@ -59,6 +59,7 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 ## Ajouts v0.229
 
 - `MenuPrincipal.kt` (nouveau) : `TitreSectionMenu`. Le menu de l'icône Paramétrages (`EcranApplication.kt`, anciennement « GEDCOM (Heredis) ») est regroupé en rubriques : Échanger (export, import), Sauvegardes (.gpbak, automatique, trois restaurations), Sécurité (code PIN, délai de verrouillage), Base (de cujus), Diagnostic (dernier incident, affiché seulement s'il existe), Zone dangereuse (vider la base, en dernier).
+- `BancGrosFichierTest` : `attendreTexte` et `fermerBoiteAnr` (appui sur « Wait » si la boîte « isn't responding » du lanceur de l'émulateur apparaît).
 - Écran Personnes vide (premier lancement) : trois boutons, Créer la première personne, Importer un fichier GEDCOM, Restaurer une sauvegarde (.gpbak), avec un rappel de confidentialité.
 
 ## Ajouts v0.228
