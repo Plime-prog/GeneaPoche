@@ -13,7 +13,10 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import java.util.concurrent.atomic.AtomicLong
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
 import org.junit.runner.RunWith
 
 // v0.173 : BANC D'ESSAI SUR EMULATEUR. Charge Test.ged (5 000 personnes fictives), ouvre l'application
@@ -34,6 +37,20 @@ class BancGrosFichierTest {
     @Volatile private var surveille = true
     @Volatile private var derniereDump = 0L
     private val resultats = mutableListOf<Pair<String, Long>>()
+
+    // v0.230 : la cause d'un echec n'apparaissait pas dans le journal filtre sur BANC : on l'y ecrit.
+    @get:Rule val observateur = object : TestWatcher() {
+        override fun starting(d: Description) {
+            Log.i(TAG, "TEST debut " + d.methodName)
+            Thread.setDefaultUncaughtExceptionHandler { t, e ->
+                Log.e(TAG, "PLANTAGE fil " + t.name + " : " + Log.getStackTraceString(e).take(1800))
+            }
+        }
+        override fun failed(e: Throwable, d: Description) {
+            Log.e(TAG, "TEST ECHEC " + d.methodName + " : " + Log.getStackTraceString(e).take(1800))
+        }
+        override fun succeeded(d: Description) { Log.i(TAG, "TEST ok " + d.methodName) }
+    }
     
     private fun demarrerSentinelle() {
         val h = Handler(Looper.getMainLooper())
