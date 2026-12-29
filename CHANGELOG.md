@@ -1,5 +1,11 @@
 # Historique des versions
 
+## v0.230 — Aide intégrée : Premiers pas et Glossaire
+
+- **Paramétrages > Aide > Premiers pas** : sept étapes (démarrer, définir le de cujus, saisir, se repérer dans le Journal, visualiser, outils, protéger les données).
+- **Paramétrages > Aide > Glossaire** : 26 termes (Sosa-Stradonitz, d'Aboville, « 5 du jour », implexe, consanguinité, Complétude, Négatives, Manques, .gpbak et .gpged…) avec recherche sans accents ni casse. Textes fixes, hors connexion, sans date historique.
+- Nouveau fichier `AidePremiersPas.kt`, test `AidePremiersPasTest` (termes uniques et triés, aucune forme de vouvoiement). Suite de l'audit du 28 décembre 2026 (point 2, première partie ; reste la page « Équivalences avec Heredis »).
+
 ## v0.229 — Premier lancement et menu Paramétrages
 
 - **Base vide (premier lancement)** : l'onglet Personnes propose trois boutons, « Créer la première personne », « Importer un fichier GEDCOM (Heredis, Geneanet…) » et « Restaurer une sauvegarde (.gpbak) », au lieu d'un simple texte. Un rappel indique que tout reste sur le téléphone, chiffré par le code PIN.
