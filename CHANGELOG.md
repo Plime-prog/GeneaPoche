@@ -1,5 +1,11 @@
 # Historique des versions
 
+## v0.235 — Guide d'installation
+
+- Nouveau `docs/INSTALLATION.md` : télécharger le bon APK (release), autoriser l'installation, premier lancement (PIN, clé de récupération), mise à jour par-dessus, procédure de désinstallation avec sauvegarde `.gpbak`, vérification de la signature, dépannage.
+- Section « Installation » du README simplifiée, avec renvoi au guide.
+- À prévoir pour plus tard : proposer au propriétaire de créer lui-même sa clé de signature privée et ses secrets GitHub (les valeurs de la v0.234 sont passées par une conversation). Aucune fonction modifiée.
+
 ## v0.234 — Clé de signature privée effective
 
 - La v0.233 a été publiée avec la clé du dépôt : le secret `KEYSTORE_BASE64` était vide. **À ne pas installer.** À partir de la v0.234, l'APK release est signé par la clé privée des secrets GitHub (une désinstallation, sauvegarde `.gpbak` avant).

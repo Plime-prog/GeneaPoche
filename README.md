@@ -27,6 +27,7 @@ Périmètre : France uniquement, actes N/B/M/D/S.
 
 ## Dernières versions
 
+- **v0.235** : guide d'installation (`docs/INSTALLATION.md`).
 - **v0.234** : APK release signé par une clé privée (une désinstallation, sauvegarde .gpbak avant ; la v0.233, restée à l'ancienne clé, est à ignorer).
 - **v0.232** : fin des mises à jour Dependabot (Gradle 9.9.4, actions GitHub).
 - **v0.231** : mises à jour de dépendances (BOM Compose, core-ktx, org.json).
@@ -60,16 +61,9 @@ Détails dans [SECURITY.md](SECURITY.md) et [PRIVACY.md](PRIVACY.md) (politique 
 
 ## Installation
 
-**Téléchargement direct de la dernière version (v0.234)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.234-release.apk` (signé) ou `GeneaPoche-v0.234-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
+Guide pas à pas : [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
-Sinon, depuis les sources :
-
-1. Onglet **Actions** → dernier run vert → artefact **geneapoche-vX.Y-release** (APK signé) ou **geneapoche-vX.Y-debug** ; les versions taguées v* publient aussi l'APK release signé.
-2. Décompresser le ZIP, installer l'APK sur le téléphone (autoriser les sources inconnues).
-
-**Mise à jour : « Package non installé » (conflit de signature)** : depuis la **v0.140**, tous les APK (debug et release) sont signés par une **clé stable** embarquée dans le dépôt (vérifiée par la CI, voir `docs/SIGNATURE.md`) : les mises à jour s'installent par-dessus l'ancienne, sans désinstallation ni perte. **Exception : la v0.234 change de clé (release signé par une clé privée) : une seule désinstallation est nécessaire, après sauvegarde .gpbak.** La procédure ci-dessous concerne les mises à jour depuis une version antérieure à la v0.140 ou à la v0.234 (certificats différents) : (1) exporter une sauvegarde **.gpbak** avec phrase secrète et vérifier qu'elle n'est pas vide (par précaution, aussi un export GEDCOM) ; (2) désinstaller ; (3) installer le nouvel APK **release** ; (4) créer le PIN puis **importer la .gpbak** (personnes, sources, actes, images et journal sont restaurés).
-
-3. Premier lancement : créer un code PIN (6 chiffres minimum ou phrase secrète). Ne l'oubliez pas.
+En bref, dernière version (v0.235) : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest), télécharger `GeneaPoche-v0.235-release.apk` (ne pas prendre `GeneaPoche-v0.235-debug.apk`, signé par une autre clé), autoriser l'installation d'applications inconnues, installer, puis créer un code PIN (6 chiffres minimum ou phrase secrète ; à ne pas oublier). Les mises à jour s'installent par-dessus. Si Android refuse (« Application non installée »), exporter une sauvegarde **.gpbak** hors du téléphone, désinstaller, réinstaller l'APK release puis restaurer la sauvegarde ; c'était le cas pour le passage à la v0.234 (voir `docs/SIGNATURE.md`).
 
 ## Développement
 
