@@ -1,5 +1,10 @@
 # Historique des versions
 
+## v0.234 — Clé de signature privée effective
+
+- La v0.233 a été publiée avec la clé du dépôt : le secret `KEYSTORE_BASE64` était vide. **À ne pas installer.** À partir de la v0.234, l'APK release est signé par la clé privée des secrets GitHub (une désinstallation, sauvegarde `.gpbak` avant).
+- Aucune fonction modifiée. Détails dans `docs/SIGNATURE.md`.
+
 ## v0.233 — Clé de signature privée (APK release)
 
 - L'APK **release** est désormais signé avec une clé privée conservée dans les secrets GitHub (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`), et non plus avec la clé publique du dépôt. Le changement de clé impose **une** désinstallation (sauvegarde `.gpbak` avant).
