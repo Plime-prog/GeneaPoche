@@ -1,5 +1,10 @@
 # Historique des versions
 
+## v0.232 — Fin des mises à jour Dependabot
+
+- Les trois PR restantes ont été fusionnées par le propriétaire : Gradle 9.9.4 (#253), `actions/setup-java` 6.3.0 (#234), `gradle/actions/setup-gradle` 6.5.0 (#252). CI et banc émulateur verts sur la branche principale après ces fusions.
+- Documents mis à jour (Gradle 9.9.4). Aucune fonction modifiée.
+
 ## v0.231 — Mises à jour de dépendances (Dependabot)
 
 - **Traitées ici** : BOM Compose 2026.11.01 → 2026.12.00 (PR #235), `androidx.core:core-ktx` 1.19.1 → 1.20.0 (PR #269), `org.json:json` (tests JVM seulement) 20260814 → 20261213 (PR #254).

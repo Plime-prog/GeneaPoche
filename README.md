@@ -27,6 +27,7 @@ Périmètre : France uniquement, actes N/B/M/D/S.
 
 ## Dernières versions
 
+- **v0.232** : fin des mises à jour Dependabot (Gradle 9.9.4, actions GitHub).
 - **v0.231** : mises à jour de dépendances (BOM Compose, core-ktx, org.json).
 - **v0.230** : aide intégrée (Paramétrages > Aide : Premiers pas et Glossaire).
 - **v0.229** : premier lancement (créer, importer ou restaurer depuis l'écran vide) et menu Paramétrages en rubriques (Échanger, Sauvegardes, Sécurité, Base, Diagnostic).
@@ -58,7 +59,7 @@ Détails dans [SECURITY.md](SECURITY.md) et [PRIVACY.md](PRIVACY.md) (politique 
 
 ## Installation
 
-**Téléchargement direct de la dernière version (v0.231)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.231-release.apk` (signé) ou `GeneaPoche-v0.231-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
+**Téléchargement direct de la dernière version (v0.232)** : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest) — APK `GeneaPoche-v0.232-release.apk` (signé) ou `GeneaPoche-v0.232-debug.apk`. **Mise à jour depuis une version antérieure à la v0.140 : désinstaller une fois l'ancienne version après avoir exporté une sauvegarde `.gpbak` — voir `docs/SIGNATURE.md`.**
 
 Sinon, depuis les sources :
 
