@@ -444,6 +444,7 @@ fun EcranApplication(
     var menuGedcom by remember { mutableStateOf(false) }
     var aidePremiersPas by remember { mutableStateOf(false) }
     var aideGlossaire by remember { mutableStateOf(false) }
+    var aideHeredis by remember { mutableStateOf(false) }
     var exclureVivants by remember { mutableStateOf(false) }
     // G\u00E9n\u00E9aPoche 3 : double export GEDCOM (5.5.1 pour Heredis, ou
     // 7.0.18, derni\u00E8re version du standard au 01/11/2026).
@@ -1650,6 +1651,13 @@ fun EcranApplication(
                                     Text("Premiers pas")
                                 }
                             }
+                            TextButton(onClick = { menuGedcom = false; aideHeredis = true }, Modifier.fillMaxWidth()) {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Filled.Info, contentDescription = null, Modifier.size(20.dp))
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("\u00C9quivalences avec Heredis")
+                                }
+                            }
                             TextButton(onClick = { menuGedcom = false; aideGlossaire = true }, Modifier.fillMaxWidth()) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Icon(Icons.Filled.Search, contentDescription = null, Modifier.size(20.dp))
@@ -1685,6 +1693,7 @@ fun EcranApplication(
             }
             if (aidePremiersPas) DialoguePremiersPas(onFermer = { aidePremiersPas = false })
             if (aideGlossaire) DialogueGlossaire(onFermer = { aideGlossaire = false })
+            if (aideHeredis) DialogueEquivalencesHeredis(onFermer = { aideHeredis = false })
             // G1-08 : dialogue de phrase secrete (export/import .gpbak).
             if (demandePhraseExport || demandePhraseImport) {
                 AlertDialog(
