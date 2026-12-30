@@ -1,8 +1,6 @@
 package com.plime.geneapoche
 
 import androidx.compose.foundation.clickable
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -128,7 +126,7 @@ fun EcranOutils(
                     Text(
                         "Boîte à outils", color = if (accueil) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
                         fontWeight = if (accueil) FontWeight.Bold else FontWeight.Normal, fontSize = 13.sp,
-                        modifier = Modifier.clickable(enabled = !accueil, role = Role.Button) { accueil = true }.padding(vertical = 8.dp)
+                        modifier = Modifier.clickable(enabled = !accueil) { accueil = true }.padding(vertical = 8.dp)
                     )
                     if (!accueil) {
                         Text("  ›  " + courant.groupe + "  ›  ", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -141,17 +139,17 @@ fun EcranOutils(
                             Text(g, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, fontSize = 15.sp, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
                             ENTREES_OUTILS.filter { it.groupe == g }.forEach { e ->
                                 Surface(
-                                    Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable(role = Role.Button) { onOutil(e.numero); outilVu = e.numero; accueil = false },
+                                    Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable { onOutil(e.numero); outilVu = e.numero; accueil = false },
                                     shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
                                     border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                                 ) {
                                     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Text(e.icone, fontSize = 24.sp, modifier = Modifier.clearAndSetSemantics { })
+                                        Text(e.icone, fontSize = 24.sp)
                                         Column(Modifier.weight(1f).padding(start = 12.dp)) {
                                             Text(e.titre, fontWeight = FontWeight.Bold)
                                             Text(e.aide, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
-                                        Text("›", fontSize = 20.sp, color = MaterialTheme.colorScheme.primary, modifier = Modifier.clearAndSetSemantics { })
+                                        Text("›", fontSize = 20.sp, color = MaterialTheme.colorScheme.primary)
                                     }
                                 }
                             }

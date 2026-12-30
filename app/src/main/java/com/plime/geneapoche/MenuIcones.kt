@@ -16,10 +16,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -38,7 +34,7 @@ fun BarreIcones(entrees: List<EntreeIcone>, modifier: Modifier = Modifier) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 ligne.forEach { e ->
                     Surface(
-                        modifier = Modifier.weight(1f).semantics { selected = e.selectionne }.clickable(role = Role.Tab) { e.onClick() },
+                        modifier = Modifier.weight(1f).clickable { e.onClick() },
                         shape = RoundedCornerShape(12.dp),
                         color = if (e.selectionne) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
                         border = BorderStroke(if (e.selectionne) 2.dp else 1.dp, if (e.selectionne) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)
@@ -47,8 +43,7 @@ fun BarreIcones(entrees: List<EntreeIcone>, modifier: Modifier = Modifier) {
                             Modifier.heightIn(min = 56.dp).padding(horizontal = 2.dp, vertical = 4.dp),
                             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
                         ) {
-                            // v0.237 : l'emoji est decoratif : TalkBack ne lit que le libelle.
-                            Text(e.icone, fontSize = 22.sp, modifier = Modifier.clearAndSetSemantics { })
+                            Text(e.icone, fontSize = 22.sp)
                             Text(
                                 e.libelle, fontSize = 12.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
                                 fontWeight = if (e.selectionne) FontWeight.Bold else FontWeight.Normal

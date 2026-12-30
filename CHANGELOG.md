@@ -1,5 +1,12 @@
 # Historique des versions
 
+## v0.240 — Retour au code de la v0.236 (version stabilisée)
+
+- Constat du propriétaire : la v0.236 fonctionne ; la v0.237 plante dès le démarrage (avant tout écran), de même que la v0.238 et la v0.239 (qui reprenait le code de la v0.237). Le banc de test (APK debug) restait vert : la cause n'est pas établie.
+- La v0.240 reprend **exactement** le code de la v0.236, avec un numéro supérieur, pour s'installer par-dessus sans perte.
+- Seul le changement de la v0.237 (accessibilité : `MenuIcones.kt`, `Outils.kt`) est retiré, avec `AccessibiliteTest`. Il sera réintroduit et testé à part, sur APK release, avant toute autre évolution.
+- **À ignorer** : les APK des v0.237, v0.238 et v0.239.
+
 ## v0.239 — Retour au code de la v0.237 (plantage au démarrage de la v0.238)
 
 - La v0.238 (encodage `\uXXXX`, extraction d'`EtatApplication.kt` et `CartesPersonnes.kt`) a planté dès le démarrage, avant tout écran, sur le téléphone du propriétaire (APK release, installé par-dessus la v0.237). Cause non établie : le banc (APK debug) était vert.
