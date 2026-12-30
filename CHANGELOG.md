@@ -1,5 +1,11 @@
 # Historique des versions
 
+## v0.233 — Clé de signature privée (APK release)
+
+- L'APK **release** est désormais signé avec une clé privée conservée dans les secrets GitHub (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`), et non plus avec la clé publique du dépôt. Le changement de clé impose **une** désinstallation (sauvegarde `.gpbak` avant).
+- L'APK **debug** reste signé avec la clé du dépôt : il ne se met pas à jour par-dessus un APK release, et inversement. Installer toujours le **release**.
+- Aucune fonction modifiée. Détails dans `docs/SIGNATURE.md`.
+
 ## v0.232 — Fin des mises à jour Dependabot
 
 - Les trois PR restantes ont été fusionnées par le propriétaire : Gradle 9.9.4 (#253), `actions/setup-java` 6.3.0 (#234), `gradle/actions/setup-gradle` 6.5.0 (#252). CI et banc émulateur verts sur la branche principale après ces fusions.
