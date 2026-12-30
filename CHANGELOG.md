@@ -6,6 +6,7 @@
 - **Boîte à outils** : lignes annoncées comme boutons, emoji et chevron muets, fil d'Ariane « Boîte à outils » annoncé comme bouton.
 - **Vérification de l'audit** : les 28 `contentDescription = null` sont des icônes décoratives placées à côté d'un texte (le « null » évite une double annonce) ; tous les boutons-icônes ont une description. Un test (`AccessibiliteTest`) interdit désormais un `IconButton` sans description et garde les tuiles accessibles.
 - **Icônes emoji** : conservées. Des icônes vectorielles demanderaient la bibliothèque `material-icons-extended` (l'application n'embarque que `material-icons-core`, d'où un APK léger de 2,66 Mo) ; l'accessibilité étant réglée, le gain est seulement esthétique. Décision à rouvrir si l'aspect varie trop selon le fabricant du téléphone.
+- **Banc émulateur** : l'étape « Saisie : onglet » réessaie jusqu'à 8 fois (échec sporadique sur la tablette après une restauration de données, vu aussi en v0.231).
 - Rien d'autre n'est modifié. Non vérifié sur un téléphone avec TalkBack.
 
 ## v0.236 — Équivalences avec Heredis

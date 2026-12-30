@@ -521,7 +521,11 @@ class BancGrosFichierTest {
             }
 
             etape("Saisie : onglet") {
-                if (!toucher("Saisie")) { device.pressBack(); SystemClock.sleep(1000); assertTrue("ecran Saisie introuvable", toucher("Saisie")) }
+                // v0.237 : apres une restauration lourde (tablette), l'ecran met plus d'une seconde a revenir : 8 essais espaces.
+                var trouve = toucher("Saisie")
+                var essais = 0
+                while (!trouve && essais < 8) { device.pressBack(); SystemClock.sleep(2500); trouve = toucher("Saisie"); essais++ }
+                assertTrue("ecran Saisie introuvable", trouve)
             }
             // --- acte de naissance complet : creation de fiche verifiee
             etape("verification : la fiche BANCTEST est dans Personnes", 1500) {
