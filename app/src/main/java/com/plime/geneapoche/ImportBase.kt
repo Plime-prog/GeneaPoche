@@ -9,7 +9,8 @@ package com.plime.geneapoche
 // etre CONVERTIE : vers la personne deja presente quand elle est reconnue,
 // sinon vers le nouvel identifiant attribue a la personne ajoutee.
 
-class ResultatFusionImport(val completees: Int, val ajoutees: Int)
+// idFinal : identifiant du fichier -> identifiant dans la base apres fusion (v0.241, pour les sources).
+class ResultatFusionImport(val completees: Int, val ajoutees: Int, val idFinal: Map<Long, Long> = emptyMap())
 
 // [nouvelId] fournit un identifiant neuf (en production : le compteur global).
 fun fusionnerImportees(
@@ -124,7 +125,7 @@ fun fusionnerImportees(
             }
         }
     }
-    return ResultatFusionImport(correspondances.size, absentes.size)
+    return ResultatFusionImport(correspondances.size, absentes.size, importees.associate { it.id to cible(it.id) })
 }
 
 // v0.115 : choix du de cujus apres un REMPLACEMENT de base (logique extraite

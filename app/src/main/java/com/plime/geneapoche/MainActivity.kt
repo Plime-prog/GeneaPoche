@@ -1447,9 +1447,13 @@ fun AppEcran(
     fun fusionnerBase(importees: List<Personne>) {
         // Logique pure et testee : voir ImportBase.kt (fusionnerImportees).
         val res = fusionnerImportees(personnes, importees) { Stockage.prochainId(ctx) }
+        // v0.241 : sources et citations du fichier apportees aussi (sans doublon).
+        val resSources = fusionnerSources(sources, citations, modele.importSources, modele.importCitations, res.idFinal) { Stockage.prochainId(ctx) }
+        modele.importSources = emptyList()
+        modele.importCitations = emptyList()
         verifierLiensEtRapporter()
         enregistrer()
-        message = "Fusion termin\u00E9e : " + res.completees.toString() + " personne(s) compl\u00E9t\u00E9e(s), " + res.ajoutees.toString() + " ajout\u00E9e(s). Aucun doublon."
+        message = "Fusion termin\u00E9e : " + res.completees.toString() + " personne(s) compl\u00E9t\u00E9e(s), " + res.ajoutees.toString() + " ajout\u00E9e(s). Aucun doublon." + (if (resSources.sourcesAjoutees + resSources.citationsAjoutees > 0) " Sources : " + resSources.sourcesAjoutees.toString() + " ajout\u00E9e(s), " + resSources.citationsAjoutees.toString() + " citation(s)." else "")
     }
 
     // Vide entierement la base (personnes et journal), apres confirmation.
