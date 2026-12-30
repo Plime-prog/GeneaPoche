@@ -177,7 +177,7 @@ fun OutilEnMemeTemps(
     // v0.215 : synchronisation avec le menu Personnes : la personne ouverte en dernier devient la personne choisie.
     androidx.compose.runtime.LaunchedEffect(personneDefautId) { if (personneDefautId != 0L) baseId = personneDefautId }
     TitreOutilH(
-        "En même temps",
+        "En m\u00EAme temps",
         "Qui vivait pendant une p\u00E9riode ? Les ascendants (trois g\u00E9n\u00E9rations) sont reli\u00E9s entre eux ; d\u00E9placer la barre du temps. Seules les personnes ayant au moins une date sont affich\u00E9es."
     )
     val base = personneParId(personnes, baseId)
@@ -185,7 +185,7 @@ fun OutilEnMemeTemps(
     var vieDemandee by remember { mutableStateOf(0) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         OutlinedButton(onClick = { choix = true }, Modifier.weight(1f)) {
-            Text(base?.let { libelleUnique(it) } ?: "Choisir…", maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(base?.let { libelleUnique(it) } ?: "Choisir\u2026", maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         TextButton(onClick = { vieDemandee++ }) { Text("Sa vie") }
     }
@@ -207,7 +207,7 @@ fun OutilEnMemeTemps(
     }
     val domaine = domaineAnnees(groupe.map { it.personne })
     if (domaine == null) {
-        Text("Aucune de ces personnes n'a de date de naissance ou de décès.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
+        Text("Aucune de ces personnes n'a de date de naissance ou de d\u00E9c\u00E8s.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
         return
     }
     val reference = base
@@ -224,19 +224,19 @@ fun OutilEnMemeTemps(
     Spacer(Modifier.height(4.dp))
     // v0.215 : appui long sur le titre = saisie manuelle de la periode (plus de champs visibles en permanence).
     Text(
-        "Période : $a – $b", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { periodeDialogue = true }, onLongClickLabel = "Modifier la période")
+        "P\u00E9riode : $a \u2013 $b", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { periodeDialogue = true }, onLongClickLabel = "Modifier la p\u00E9riode")
     )
-    Text("Appui long sur le titre : modifier la période.", fontSize = 11.sp, color = Color.Gray)
+    Text("Appui long sur le titre : modifier la p\u00E9riode.", fontSize = 11.sp, color = Color.Gray)
     if (periodeDialogue) {
         var tA by remember { mutableStateOf(a.toString()) }
         var tB by remember { mutableStateOf(b.toString()) }
         AlertDialog(
             onDismissRequest = { periodeDialogue = false },
-            title = { Text("Période") },
+            title = { Text("P\u00E9riode") },
             text = {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(tA, { tA = it.filter { c -> c.isDigit() }.take(4) }, label = { Text("Début") }, singleLine = true, modifier = Modifier.weight(1f),
+                    OutlinedTextField(tA, { tA = it.filter { c -> c.isDigit() }.take(4) }, label = { Text("D\u00E9but") }, singleLine = true, modifier = Modifier.weight(1f),
                         keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
                     OutlinedTextField(tB, { tB = it.filter { c -> c.isDigit() }.take(4) }, label = { Text("Fin") }, singleLine = true, modifier = Modifier.weight(1f),
                         keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
@@ -270,7 +270,7 @@ fun OutilEnMemeTemps(
         if (histoireAffichee) {
             EvenementsHistoriques.filter { it.depts.isEmpty() || it.depts.any { d -> d in deptsFrise } }
                 .forEach { l.add(Repere(it.annee, it.annee * 10000L + it.mois * 100L + it.jour, dateEvenement(it) + "  " + it.titre, "H")) }
-            PeriodesHistoriques.forEach { l.add(Repere(it.debut.year, it.debut.year * 10000L + it.debut.monthValue * 100L + it.debut.dayOfMonth, "Changement de régime : " + it.nom + " (" + dateCourte(it.debut) + ")", "H")) }
+            PeriodesHistoriques.forEach { l.add(Repere(it.debut.year, it.debut.year * 10000L + it.debut.monthValue * 100L + it.debut.dayOfMonth, "Changement de r\u00E9gime : " + it.nom + " (" + dateCourte(it.debut) + ")", "H")) }
         }
         l.sortedBy { it.cle }
     }
@@ -295,16 +295,16 @@ fun OutilEnMemeTemps(
     repereChoisi?.let { rc ->
         Column(Modifier.fillMaxWidth().padding(vertical = 4.dp).border(BorderStroke(1.dp, CouleurGrisBord)).padding(6.dp)) {
             Text(
-                (if (rc.genre == "D") "Événement déduit : " else if (rc.genre == "H") "Histoire : " else "") + rc.texte,
+                (if (rc.genre == "D") "\u00C9v\u00E9nement d\u00E9duit : " else if (rc.genre == "H") "Histoire : " else "") + rc.texte,
                 fontSize = 13.sp
             )
             Row {
-                TextButton(onClick = { debut = rc.annee; fin = rc.annee }) { Text("Période = cette année", fontSize = 12.sp) }
+                TextButton(onClick = { debut = rc.annee; fin = rc.annee }) { Text("P\u00E9riode = cette ann\u00E9e", fontSize = 12.sp) }
             }
         }
     }
     if (mode == 0 && reference != null && decesInconnu(reference) && defaut != null) {
-        Text("Décès inconnu : la période par défaut s'arrête 80 ans après la naissance (modifiable).", fontSize = 11.sp, color = Color(0xFFE65100))
+        Text("D\u00E9c\u00E8s inconnu : la p\u00E9riode par d\u00E9faut s'arr\u00EAte 80 ans apr\u00E8s la naissance (modifiable).", fontSize = 11.sp, color = Color(0xFFE65100))
     }
     // Présents : au moins une date et vivants pendant la période.
     val verdicts = groupe.map { it to vivantEntre(presenceDe(it.personne), a, b) }
@@ -312,26 +312,26 @@ fun OutilEnMemeTemps(
     val sansDate = verdicts.count { it.second == null }
     Text(
         presents.size.toString() + " personne" + (if (presents.size > 1) "s" else "") + " en vie entre $a et $b" +
-            (if (sansDate > 0) " (" + sansDate + " sans aucune date, non affichée" + (if (sansDate > 1) "s" else "") + ")" else ""),
+            (if (sansDate > 0) " (" + sansDate + " sans aucune date, non affich\u00E9e" + (if (sansDate > 1) "s" else "") + ")" else ""),
         fontSize = 12.sp, modifier = Modifier.padding(vertical = 4.dp)
     )
     SchemaEnMemeTemps(groupe, presents.map { it.personne.id }.toSet(), reference?.id ?: 0L, a, b, { baseId = it }, onOuvrir)
     Text(
-        "Une seule date connue : la vie est supposée d'au plus $DUREE_MAX_VIE ans. « ~ » : année calculée, non saisie ; « ? » : inconnue.",
+        "Une seule date connue : la vie est suppos\u00E9e d'au plus $DUREE_MAX_VIE ans. \u00AB ~ \u00BB : ann\u00E9e calcul\u00E9e, non saisie ; \u00AB ? \u00BB : inconnue.",
         fontSize = 11.sp, color = CouleurGrisTexte, modifier = Modifier.padding(top = 4.dp)
     )
-    if (presents.isNotEmpty()) CarteH("Présents (" + presents.size + ")") {
+    if (presents.isNotEmpty()) CarteH("Pr\u00E9sents (" + presents.size + ")") {
         presents.sortedBy { presenceDe(it.personne).naissance ?: Int.MAX_VALUE }.forEach { m ->
             val pr = presenceDe(m.personne)
-            val age = pr.naissance?.let { n -> if (n <= a) " · " + (a - n).toString() + " ans en $a" else " · naît en $n" } ?: ""
+            val age = pr.naissance?.let { n -> if (n <= a) " \u00B7 " + (a - n).toString() + " ans en $a" else " \u00B7 na\u00EEt en $n" } ?: ""
             Text(
-                m.personne.titre() + " (" + libelleDates(m.personne) + ") – " + m.relation + age,
+                m.personne.titre() + " (" + libelleDates(m.personne) + ") \u2013 " + m.relation + age,
                 fontSize = 13.sp, modifier = Modifier.fillMaxWidth().clickable { onOuvrir(m.personne.id) }.padding(vertical = 3.dp)
             )
         }
     }
     val evts = evenementsPeriode(groupe.map { it.personne }, a, b)
-    if (evts.isNotEmpty()) CarteH("Événements dans la période (" + evts.size + ")") {
+    if (evts.isNotEmpty()) CarteH("\u00C9v\u00E9nements dans la p\u00E9riode (" + evts.size + ")") {
         Text("Toucher un \u00E9v\u00E9nement pour r\u00E9gler la p\u00E9riode sur son ann\u00E9e.", fontSize = 11.sp, color = CouleurGrisTexte)
         evts.take(40).forEach { e ->
             Text(
@@ -344,15 +344,15 @@ fun OutilEnMemeTemps(
     val histoire = EvenementsHistoriques.filter { it.annee in a..b && (it.depts.isEmpty() || it.depts.any { d -> d in depts }) }
     val regimes = PeriodesHistoriques.filter { it.debut.year in a..b }
     if (histoire.isNotEmpty() || regimes.isNotEmpty()) CarteH("Histoire") {
-        regimes.forEach { Text("\u25CF Changement de régime : " + it.nom + " (" + dateCourte(it.debut) + ")", fontSize = 13.sp, color = couleurGenre("regime")) }
+        regimes.forEach { Text("\u25CF Changement de r\u00E9gime : " + it.nom + " (" + dateCourte(it.debut) + ")", fontSize = 13.sp, color = couleurGenre("regime")) }
         histoire.take(30).forEach { e ->
             Text("\u25CF " + dateEvenement(e) + "  " + e.titre + (if (e.depts.isNotEmpty()) " (local)" else ""), fontSize = 13.sp, color = couleurGenre(e.genre))
         }
-        if (histoire.size > 30) Text("… et " + (histoire.size - 30) + " autres", fontSize = 12.sp)
+        if (histoire.size > 30) Text("\u2026 et " + (histoire.size - 30) + " autres", fontSize = 12.sp)
     }
     Spacer(Modifier.height(6.dp))
-    val note = "En même temps, $a–$b : " + presents.joinToString(" ; ") { it.personne.titre() + " (" + libelleDates(it.personne) + ")" }
-    Button(onClick = { demanderNote(note, 0L) }, Modifier.fillMaxWidth()) { Text("Ajouter ce résultat à la note de recherche") }
+    val note = "En m\u00EAme temps, $a\u2013$b : " + presents.joinToString(" ; ") { it.personne.titre() + " (" + libelleDates(it.personne) + ")" }
+    Button(onClick = { demanderNote(note, 0L) }, Modifier.fillMaxWidth()) { Text("Ajouter ce r\u00E9sultat \u00E0 la note de recherche") }
 }
 
 // Schéma : ascendants en pyramide (père à gauche, mère à droite) reliés à leurs enfants, unions marquées ⚭.
@@ -418,7 +418,7 @@ private fun SchemaEnMemeTemps(groupe: List<Participant>, visibles: Set<Long>, ce
                 val pere = parN[nPere]; val mere = parN[nPere + 1]
                 if (pere != null && mere != null && pere.personne.id in visibles && mere.personne.id in visibles) {
                     Text(
-                        "⚭", fontSize = 12.sp, color = CouleurGrisTexte,
+                        "\u26AD", fontSize = 12.sp, color = CouleurGrisTexte,
                         modifier = Modifier.offset(x = ((x(pere) + x(mere)) / 2f - 6f).dp, y = (y(pere) + HAUT_CARTE + (HAUT_RANG - HAUT_CARTE) * 0.35f - 9f).dp)
                     )
                 }

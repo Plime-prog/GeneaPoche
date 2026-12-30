@@ -35,9 +35,9 @@ fun manquesDe(p: Personne): List<String> {
     val m = mutableListOf<String>()
     if (p.dateNaissance.isBlank()) m.add("naissance")
     if (p.dateMariage.isBlank()) m.add("mariage")
-    if (p.dateDeces.isBlank() && decesAffichable(p)) m.add("décès")
-    if (p.pere == 0L) m.add("père")
-    if (p.mere == 0L) m.add("mère")
+    if (p.dateDeces.isBlank() && decesAffichable(p)) m.add("d\u00E9c\u00E8s")
+    if (p.pere == 0L) m.add("p\u00E8re")
+    if (p.mere == 0L) m.add("m\u00E8re")
     return m
 }
 
@@ -65,10 +65,10 @@ fun nomGenerationManques(g: Int): String = when (g) {
     0 -> "De cujus"
     1 -> "Parents"
     2 -> "Grands-parents"
-    3 -> "Arrière-grands-parents"
-    4 -> "Trisaïeux"
-    5 -> "Quadrisaïeux"
-    else -> "Génération " + (g + 1).toString() + " (" + (if (g < 7) "x" else "") + "arrière" + ")"
+    3 -> "Arri\u00E8re-grands-parents"
+    4 -> "Trisa\u00EFeux"
+    5 -> "Quadrisa\u00EFeux"
+    else -> "G\u00E9n\u00E9ration " + (g + 1).toString() + " (" + (if (g < 7) "x" else "") + "arri\u00E8re" + ")"
 }
 
 @Composable
@@ -87,7 +87,7 @@ fun OutilManques(personnes: List<Personne>, onOuvrirPersonne: (Long) -> Unit) {
     generations.forEach { gen ->
         Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
             Text(
-                "G" + gen.numero.toString() + " – " + (if (gen.numero <= 5) nomGenerationManques(gen.numero) else "Ancêtres") +
+                "G" + gen.numero.toString() + " \u2013 " + (if (gen.numero <= 5) nomGenerationManques(gen.numero) else "Anc\u00EAtres") +
                     " : " + gen.connus.toString() + " sur " + gen.attendus.toString() + " (" + gen.pourcent.toString() + " %)",
                 fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium
             )
@@ -97,7 +97,7 @@ fun OutilManques(personnes: List<Personne>, onOuvrirPersonne: (Long) -> Unit) {
             )
             gen.lignes.forEach { l ->
                 Text(
-                    (l.personne.numeroBrut().ifBlank { "?" }) + " · " + l.personne.titre() + " — à trouver : " + l.manques.joinToString(", "),
+                    (l.personne.numeroBrut().ifBlank { "?" }) + " \u00B7 " + l.personne.titre() + " \u2014 \u00E0 trouver : " + l.manques.joinToString(", "),
                     Modifier.fillMaxWidth().heightIn(min = 40.dp).clickable { onOuvrirPersonne(l.personne.id) }.padding(vertical = 8.dp),
                     style = MaterialTheme.typography.bodySmall
                 )

@@ -38,7 +38,7 @@ fun libelleDates(p: Personne): String {
     val dc = if (d == null) anneeDe(p.decesCalcule) else null
     val gauche = n?.toString() ?: nc?.let { "~$it" } ?: "?"
     val droite = d?.toString() ?: dc?.let { "~$it" } ?: "?"
-    return "$gauche–$droite"
+    return "$gauche\u2013$droite"
 }
 
 // Place d'une personne dans le schéma : rang 0 = la personne choisie, ses frères, sœurs et conjoints ;
@@ -49,10 +49,10 @@ fun rangDeN(n: Int): Int = 31 - Integer.numberOfLeadingZeros(n)
 
 fun relationDeN(n: Int): String = when {
     n == 1 -> "personne choisie"
-    n == 2 -> "père"
-    n == 3 -> "mère"
-    n in 4..7 -> if (n % 2 == 0) (if (n <= 5) "grand-père paternel" else "grand-père maternel") else (if (n <= 5) "grand-mère paternelle" else "grand-mère maternelle")
-    n in 8..15 -> if (n % 2 == 0) "arrière-grand-père" else "arrière-grand-mère"
+    n == 2 -> "p\u00E8re"
+    n == 3 -> "m\u00E8re"
+    n in 4..7 -> if (n % 2 == 0) (if (n <= 5) "grand-p\u00E8re paternel" else "grand-p\u00E8re maternel") else (if (n <= 5) "grand-m\u00E8re paternelle" else "grand-m\u00E8re maternelle")
+    n in 8..15 -> if (n % 2 == 0) "arri\u00E8re-grand-p\u00E8re" else "arri\u00E8re-grand-m\u00E8re"
     else -> ""
 }
 
@@ -77,10 +77,10 @@ fun groupeAutour(base: Personne, personnes: List<Personne>, avecProches: Boolean
         val parents = listOfNotNull(personneParId(personnes, base.pere), personneParId(personnes, base.mere))
         val freres = parents.flatMap { enfantsDe(it, personnes) }.distinctBy { it.id }.filter { it.id != base.id }
         freres.forEach { f ->
-            res.add(Participant(f, if (f.sexe == "F") "sœur" else if (f.sexe == "M") "frère" else "frère ou sœur", 0, 0, "fratrie"))
+            res.add(Participant(f, if (f.sexe == "F") "s\u0153ur" else if (f.sexe == "M") "fr\u00E8re" else "fr\u00E8re ou s\u0153ur", 0, 0, "fratrie"))
         }
         base.tousConjoints().mapNotNull { personneParId(personnes, it) }.forEach { c ->
-            res.add(Participant(c, if (c.sexe == "F") "épouse" else if (c.sexe == "M") "époux" else "conjoint(e)", 0, 0, "conjoint"))
+            res.add(Participant(c, if (c.sexe == "F") "\u00E9pouse" else if (c.sexe == "M") "\u00E9poux" else "conjoint(e)", 0, 0, "conjoint"))
         }
     }
     if (avecEnfants) {
@@ -140,7 +140,7 @@ fun evenementsPeriode(membres: List<Personne>, a: Int, b: Int): List<EvtPeriode>
     membres.forEach { p ->
         val pr = presenceDe(p)
         pr.naissance?.takeIf { it in a..b }?.let { res.add(EvtPeriode(it, "N", "Naissance de " + p.titre(), p.id)) }
-        pr.deces?.takeIf { it in a..b }?.let { res.add(EvtPeriode(it, "D", "Décès de " + p.titre(), p.id)) }
+        pr.deces?.takeIf { it in a..b }?.let { res.add(EvtPeriode(it, "D", "D\u00E9c\u00E8s de " + p.titre(), p.id)) }
         val m = anneeDe(p.dateMariage)
         if (m != null && m in a..b) {
             val c = p.conjoint

@@ -88,9 +88,9 @@ fun anneesCourtes(p: Personne): String {
     val n = anneeDe(p.dateNaissance.ifBlank { p.naissanceCalculee })
     val d = if (decesAffichable(p)) anneeDe(p.dateDeces) else null
     return when {
-        n != null && d != null -> n.toString() + "–" + d.toString()
-        n != null -> "° " + n.toString()
-        d != null -> "† " + d.toString()
+        n != null && d != null -> n.toString() + "\u2013" + d.toString()
+        n != null -> "\u00B0 " + n.toString()
+        d != null -> "\u2020 " + d.toString()
         else -> ""
     }
 }

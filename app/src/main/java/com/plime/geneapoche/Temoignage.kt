@@ -16,10 +16,10 @@ private fun evenementDe(q: Personne, type: String): Pair<String, String> = when 
 
 private fun libelleActe(type: String): String = when (type) {
     "N" -> "naissance"
-    "B" -> "baptême"
+    "B" -> "bapt\u00EAme"
     "M" -> "mariage"
-    "D" -> "décès"
-    else -> "sépulture"
+    "D" -> "d\u00E9c\u00E8s"
+    else -> "s\u00E9pulture"
 }
 
 // Actes dont p est temoin, un par acte (les deux epoux d'un mariage sont regroupes).
@@ -46,12 +46,12 @@ fun phraseTemoin(p: Personne, t: TemoignageActe): String {
     val anActe = anneeDe(t.date)
     val nais = anneeDe(p.dateNaissance) ?: RX3.find(p.naissanceCalculee)?.value?.toIntOrNull()
     val age = if (anActe != null && nais != null && anActe - nais in 0..120) (anActe - nais).toString() + " ans" else ""
-    val domicile = p.domicile.trim().let { if (it.isNotEmpty()) (if (p.sexe == "F") "domiciliée à " else "domicilié à ") + lieuAffiche(it) else "" }
+    val domicile = p.domicile.trim().let { if (it.isNotEmpty()) (if (p.sexe == "F") "domicili\u00E9e \u00E0 " else "domicili\u00E9 \u00E0 ") + lieuAffiche(it) else "" }
     val identite = listOf(p.titre(), age, p.profession.trim(), domicile).filter { it.isNotEmpty() }.joinToString(", ")
-    val lieu = lieuAffiche(t.lieu).let { if (it.isNotEmpty()) " à " + it else "" }
+    val lieu = lieuAffiche(t.lieu).let { if (it.isNotEmpty()) " \u00E0 " + it else "" }
     val quand = dateAffichee(t.date).let { if (it.isNotEmpty()) " le " + it else "" }
-    return identite + " a été témoin de l'acte de " + libelleActe(t.type) + " de " + listeNoms(t.noms) + lieu + quand + "."
+    return identite + " a \u00E9t\u00E9 t\u00E9moin de l'acte de " + libelleActe(t.type) + " de " + listeNoms(t.noms) + lieu + quand + "."
 }
 
 // Libelle court pour la chronologie.
-fun libelleTemoin(t: TemoignageActe): String = "Témoin de l'acte de " + libelleActe(t.type) + " de " + listeNoms(t.noms)
+fun libelleTemoin(t: TemoignageActe): String = "T\u00E9moin de l'acte de " + libelleActe(t.type) + " de " + listeNoms(t.noms)

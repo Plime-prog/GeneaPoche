@@ -33,42 +33,42 @@ fun sectionsManques(p: Personne, personnes: List<Personne>, sources: List<Source
     fun ajouter(titre: String, l: List<String>) { if (l.isNotEmpty()) res.add(SectionManques(titre, l)) }
     fun date(d: String, nom: String): String? = when {
         d.isBlank() -> "Date de $nom"
-        !dateComplete(d) -> "Date de $nom incomplète (« $d »)"
+        !dateComplete(d) -> "Date de $nom incompl\u00E8te (\u00AB $d \u00BB)"
         else -> null
     }
     fun lieu(l: String, dept: String, nom: String): String? = when {
         l.isBlank() -> "Lieu de $nom"
-        !lieuComplet(l, dept) -> "Lieu de $nom à préciser (commune avec son code)"
+        !lieuComplet(l, dept) -> "Lieu de $nom \u00E0 pr\u00E9ciser (commune avec son code)"
         else -> null
     }
     val adulte = !vivantMoinsDe30(p)
 
-    ajouter("Identité", listOfNotNull(
+    ajouter("Identit\u00E9", listOfNotNull(
         if (p.nom.isBlank()) "Nom" else null,
-        if (p.prenoms.isBlank()) "Prénoms" else null,
+        if (p.prenoms.isBlank()) "Pr\u00E9noms" else null,
         if (p.sexe.isBlank()) "Sexe" else null
     ))
     ajouter("Naissance", listOfNotNull(date(p.dateNaissance, "naissance"), lieu(p.lieuNaissance, p.deptNaissance, "naissance")))
     ajouter("Filiation", listOfNotNull(
-        if (p.pere == 0L) "Père" else null,
-        if (p.mere == 0L) "Mère" else null
+        if (p.pere == 0L) "P\u00E8re" else null,
+        if (p.mere == 0L) "M\u00E8re" else null
     ))
     val unions = p.conjoint != 0L || p.conjointsSupp.isNotEmpty()
     if (unions) ajouter("Union", listOfNotNull(date(p.dateMariage, "mariage"), lieu(p.lieuMariage, p.deptMariage, "mariage")))
-    else if (adulte && !p.sansAlliance) ajouter("Union", listOf("Conjoint (ou « Sans alliance » si la personne n'a pas été mariée)"))
+    else if (adulte && !p.sansAlliance) ajouter("Union", listOf("Conjoint (ou \u00AB Sans alliance \u00BB si la personne n'a pas \u00E9t\u00E9 mari\u00E9e)"))
     val enfants = p.enfants.mapNotNull { id -> personneParId(personnes, id) }
     val enfantsSansNaissance = enfants.filter { it.dateNaissance.isBlank() }.map { "Naissance de " + it.prenoms.trim().ifEmpty { it.nom } }
-    if (enfants.isEmpty() && adulte && !p.sansPosterite && unions) ajouter("Enfants", listOf("Enfants (ou « Sans postérité » si la personne n'en a pas eu)"))
+    if (enfants.isEmpty() && adulte && !p.sansPosterite && unions) ajouter("Enfants", listOf("Enfants (ou \u00AB Sans post\u00E9rit\u00E9 \u00BB si la personne n'en a pas eu)"))
     ajouter("Enfants", enfantsSansNaissance)
-    if (decesAffichable(p)) ajouter("Décès", listOfNotNull(date(p.dateDeces, "décès"), lieu(p.lieuDeces, p.deptDeces, "décès")))
+    if (decesAffichable(p)) ajouter("D\u00E9c\u00E8s", listOfNotNull(date(p.dateDeces, "d\u00E9c\u00E8s"), lieu(p.lieuDeces, p.deptDeces, "d\u00E9c\u00E8s")))
     ajouter("Profession", if (p.profession.isBlank() && adulte) listOf("Profession") else emptyList())
     val cites = citationsDe(citations, p.id)
-    ajouter("Sources", if (cites.isEmpty()) listOf("Aucune source rattachée à cette personne") else emptyList())
+    ajouter("Sources", if (cites.isEmpty()) listOf("Aucune source rattach\u00E9e \u00E0 cette personne") else emptyList())
     // v0.211 : l'acte de naissance est rattache des qu'il est coche « enregistre », qu'une citation vise la naissance
     // ou que la source citee est de type « naissance » (avant : seul le type de la source comptait).
     if (cites.isNotEmpty() && p.dateNaissance.isNotBlank() && !p.enregistreN &&
         cites.none { c -> c.cible == "N" || sourceParId(sources, c.sourceId)?.type == "naissance" }) {
-        ajouter("Sources", listOf("Acte de naissance non rattaché"))
+        ajouter("Sources", listOf("Acte de naissance non rattach\u00E9"))
     }
     // Rubriques regroupees : un seul bloc « Sources ».
     val fusion = LinkedHashMap<String, MutableList<String>>()
@@ -87,13 +87,13 @@ fun OngletManques(p: Personne, personnes: List<Personne>, sources: List<Source>,
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         // v0.215 : « À compléter » est fondu dans la Synthèse : un seul bloc replié, sans titre ni barre en double.
         Row(Modifier.fillMaxWidth().clickable { deplie = !deplie }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text((if (deplie) "▾ " else "▸ ") + "Compléments à saisir (" + nombreManques(sections) + ") · $pourcent % renseigné", Modifier.weight(1f),
+            Text((if (deplie) "\u25BE " else "\u25B8 ") + "Compl\u00E9ments \u00E0 saisir (" + nombreManques(sections) + ") \u00B7 $pourcent % renseign\u00E9", Modifier.weight(1f),
                 fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, fontSize = 14.sp)
         }
         if (!deplie) return@Column
         if (sections.isEmpty()) {
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), border = BorderStroke(1.dp, CouleurBordVert)) {
-                Text("✔ Rien ne manque sur cette fiche.", Modifier.padding(12.dp), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                Text("\u2714 Rien ne manque sur cette fiche.", Modifier.padding(12.dp), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
             }
         }
         sections.forEach { s ->
@@ -109,7 +109,7 @@ fun OngletManques(p: Personne, personnes: List<Personne>, sources: List<Source>,
                     }
                     s.elements.forEach { e ->
                         Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.Top) {
-                            Text("○ ", color = CouleurRouge, fontSize = 13.sp)
+                            Text("\u25CB ", color = CouleurRouge, fontSize = 13.sp)
                             Text(e, fontSize = 13.sp)
                         }
                     }

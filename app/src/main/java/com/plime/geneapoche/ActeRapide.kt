@@ -36,12 +36,12 @@ fun dejaSaisi(p: Personne, type: String): Pair<String, String>? = when (type) {
 }
 
 fun intituleActeRapide(type: String): String = when (type) {
-    "N" -> "Acte de naissance vu (à compléter)"
-    "M" -> "Acte de mariage vu (à compléter)"
-    "D" -> "Acte de décès vu (à compléter)"
-    "S" -> "Acte de sépulture vu (à compléter)"
-    "B" -> "Acte de baptême vu (à compléter)"
-    else -> "Acte vu (à compléter)"
+    "N" -> "Acte de naissance vu (\u00E0 compl\u00E9ter)"
+    "M" -> "Acte de mariage vu (\u00E0 compl\u00E9ter)"
+    "D" -> "Acte de d\u00E9c\u00E8s vu (\u00E0 compl\u00E9ter)"
+    "S" -> "Acte de s\u00E9pulture vu (\u00E0 compl\u00E9ter)"
+    "B" -> "Acte de bapt\u00EAme vu (\u00E0 compl\u00E9ter)"
+    else -> "Acte vu (\u00E0 compl\u00E9ter)"
 }
 
 class DiagnosticActeRapide(val message: String, val bloquant: Boolean)
@@ -57,19 +57,19 @@ fun diagnosticActeRapide(p: Personne, type: String, date: String, lieu: String):
     val d = normaliserDate(date).trim()
     val intitule = intituleActeRapide(type)
     if (d.isNotEmpty() && p.evenementsLibres.any { it.intitule == intitule && it.date.trim() == d && memeLieu(it.lieu, lieu) }) {
-        return DiagnosticActeRapide("Cet acte rapide est déjà enregistré pour cette date.", true)
+        return DiagnosticActeRapide("Cet acte rapide est d\u00E9j\u00E0 enregistr\u00E9 pour cette date.", true)
     }
     val existant = dejaSaisi(p, type) ?: return null
     if (existant.first.isEmpty() && existant.second.isEmpty()) return null
     val resume = (existant.first.ifEmpty { "date inconnue" }) +
-        (if (existant.second.isNotEmpty()) " à " + communeLisible(existant.second) else "")
+        (if (existant.second.isNotEmpty()) " \u00E0 " + communeLisible(existant.second) else "")
     if (d.isNotEmpty() && d == existant.first && memeLieu(existant.second, lieu)) {
-        return DiagnosticActeRapide("Déjà saisi dans la fiche : $resume. Rien à ajouter.", true)
+        return DiagnosticActeRapide("D\u00E9j\u00E0 saisi dans la fiche : $resume. Rien \u00E0 ajouter.", true)
     }
     if (d.isNotEmpty() && existant.first.isNotEmpty() && d != existant.first) {
         return DiagnosticActeRapide("La fiche indique d\u00E9j\u00E0 $resume. La date saisie diff\u00E8re : la corriger dans la fiche si l'acte la contredit.", true)
     }
-    return DiagnosticActeRapide("Déjà dans la fiche : $resume.", false)
+    return DiagnosticActeRapide("D\u00E9j\u00E0 dans la fiche : $resume.", false)
 }
 
 // Département déjà saisi dans la fiche pour ce type d'acte.
@@ -132,19 +132,19 @@ fun diagnosticMariageRapide(marie: Personne, mariee: Personne, date: String, lie
     if (couplesLies(marie, mariee)) {
         val (dEx, lEx, _) = donneesMariage(marie, mariee)
         if (dEx.isEmpty() && lEx.isEmpty()) return null
-        val resume = (dEx.ifEmpty { "date inconnue" }) + (if (lEx.isNotEmpty()) " à " + communeLisible(lEx) else "")
+        val resume = (dEx.ifEmpty { "date inconnue" }) + (if (lEx.isNotEmpty()) " \u00E0 " + communeLisible(lEx) else "")
         if (d.isNotEmpty() && d == dEx && memeLieu(lEx, lieu)) {
-            return DiagnosticActeRapide("Déjà saisi dans les fiches : $resume. Rien à ajouter.", true)
+            return DiagnosticActeRapide("D\u00E9j\u00E0 saisi dans les fiches : $resume. Rien \u00E0 ajouter.", true)
         }
         if (d.isNotEmpty() && dEx.isNotEmpty() && d != dEx) {
             return DiagnosticActeRapide("Les fiches indiquent d\u00E9j\u00E0 $resume pour ce couple. La date saisie diff\u00E8re : la corriger dans la fiche si l'acte la contredit.", true)
         }
-        return DiagnosticActeRapide("Déjà dans les fiches : $resume.", false)
+        return DiagnosticActeRapide("D\u00E9j\u00E0 dans les fiches : $resume.", false)
     }
     val autre = if (marie.tousConjoints().isNotEmpty()) marie else if (mariee.tousConjoints().isNotEmpty()) mariee else null
     if (autre != null) {
         return DiagnosticActeRapide(
-            (autre.prenoms + " " + autre.nom).trim() + " a déjà une union : ce mariage sera ajouté comme remariage.", false
+            (autre.prenoms + " " + autre.nom).trim() + " a d\u00E9j\u00E0 une union : ce mariage sera ajout\u00E9 comme remariage.", false
         )
     }
     return null
