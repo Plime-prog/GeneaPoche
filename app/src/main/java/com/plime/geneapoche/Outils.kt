@@ -69,13 +69,13 @@ private fun evenementsDatesDe(p: Personne): List<Pair<String, String>> {
 private class EntreeOutil(val numero: Int, val groupe: String, val icone: String, val titre: String, val aide: String)
 
 private val ENTREES_OUTILS = listOf(
-    EntreeOutil(0, "Calendriers et dates", "\uD83D\uDCC5", "Calendrier", "Date républicaine ↔ grégorienne"),
-    EntreeOutil(1, "Calendriers et dates", "\uD83E\uDDEE", "Dates", "Âge et écart entre deux dates ; date ± une durée"),
-    EntreeOutil(2, "Famille et parenté", "\uD83E\uDDEC", "Parenté", "Lien entre deux personnes de la base"),
-    EntreeOutil(5, "Famille et parenté", "\uD83D\uDC6A", "Famille", "Chronologie d'une famille (jusqu'à trois personnes)"),
-    EntreeOutil(4, "Famille et parenté", "\u23F3", "En même temps", "Qui vivait pendant une période ?"),
-    EntreeOutil(3, "Histoire et lieux", "\uD83C\uDFDB\uFE0F", "Histoire", "Repères de l'Histoire, hors ligne"),
-    EntreeOutil(7, "Histoire et lieux", "\uD83D\uDDC4\uFE0F", "Archives", "Archives départementales"),
+    EntreeOutil(0, "Calendriers et dates", "\uD83D\uDCC5", "Calendrier", "Date r\u00E9publicaine \u2194 gr\u00E9gorienne"),
+    EntreeOutil(1, "Calendriers et dates", "\uD83E\uDDEE", "Dates", "\u00C2ge et \u00E9cart entre deux dates ; date \u00B1 une dur\u00E9e"),
+    EntreeOutil(2, "Famille et parent\u00E9", "\uD83E\uDDEC", "Parent\u00E9", "Lien entre deux personnes de la base"),
+    EntreeOutil(5, "Famille et parent\u00E9", "\uD83D\uDC6A", "Famille", "Chronologie d'une famille (jusqu'\u00E0 trois personnes)"),
+    EntreeOutil(4, "Famille et parent\u00E9", "\u23F3", "En m\u00EAme temps", "Qui vivait pendant une p\u00E9riode ?"),
+    EntreeOutil(3, "Histoire et lieux", "\uD83C\uDFDB\uFE0F", "Histoire", "Rep\u00E8res de l'Histoire, hors ligne"),
+    EntreeOutil(7, "Histoire et lieux", "\uD83D\uDDC4\uFE0F", "Archives", "Archives d\u00E9partementales"),
     EntreeOutil(8, "Histoire et lieux", "\uD83D\uDCCD", "Communes", "Anciennes communes"),
     EntreeOutil(6, "Documents", "\uD83D\uDCC4", "PDF", "Documents PDF")
 )
@@ -114,7 +114,7 @@ fun EcranOutils(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Boîte à outils", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+                    Text("Bo\u00EEte \u00E0 outils", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
                     if (onFermer != null) {
                         TextButton(onClick = onFermer) { Text("Fermer") }
                     }
@@ -126,12 +126,12 @@ fun EcranOutils(
                 val courant = ENTREES_OUTILS.firstOrNull { it.numero == outil } ?: ENTREES_OUTILS.first()
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "Boîte à outils", color = if (accueil) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
+                        "Bo\u00EEte \u00E0 outils", color = if (accueil) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
                         fontWeight = if (accueil) FontWeight.Bold else FontWeight.Normal, fontSize = 13.sp,
                         modifier = Modifier.clickable(enabled = !accueil, role = Role.Button) { accueil = true }.padding(vertical = 8.dp)
                     )
                     if (!accueil) {
-                        Text("  ›  " + courant.groupe + "  ›  ", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("  \u203A  " + courant.groupe + "  \u203A  ", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(courant.icone + " " + courant.titre, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     }
                 }
@@ -151,7 +151,7 @@ fun EcranOutils(
                                             Text(e.titre, fontWeight = FontWeight.Bold)
                                             Text(e.aide, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
-                                        Text("›", fontSize = 20.sp, color = MaterialTheme.colorScheme.primary, modifier = Modifier.clearAndSetSemantics { })
+                                        Text("\u203A", fontSize = 20.sp, color = MaterialTheme.colorScheme.primary, modifier = Modifier.clearAndSetSemantics { })
                                     }
                                 }
                             }

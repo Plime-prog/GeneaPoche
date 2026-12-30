@@ -1,10 +1,10 @@
-# Reste à faire — état au 30 décembre 2026 (v0.237 : accessibilité)
+# Reste à faire — état au 30 décembre 2026 (v0.238 : maintenabilité)
 
 *Récapitulatif honnête : ce qui est fait, ce qui reste, ce qui n'est pas vérifié. Mis à jour à chaque version. Révision complète du 10 décembre 2026 (code, CHANGELOG, documents, dépôt comparés un à un).*
 
 ## État en une phrase
 
-**La v0.227 est installée, validée et stabilisée par le propriétaire (28 décembre 2026) ; les versions v0.181 à v0.227 sont en service.** La v0.228 (nettoyage) est installée et validée par le propriétaire ; la v0.229 (premier lancement, menu en rubriques) est la version courante. Restent, côté fonctions : les boucles Heredis (calendrier julien, format des communes), qui exigent un fichier Heredis réel, puis les outils de la Boîte à outils. Tout nouveau chantier part de la dernière version ; la v0.227 est la version de repli. 732 tests JVM (99 fichiers), CI verte, aucune permission INTERNET (seule permission : `USE_BIOMETRIC`).
+**La v0.227 est installée, validée et stabilisée par le propriétaire (28 décembre 2026) ; les versions v0.181 à v0.227 sont en service.** La v0.228 (nettoyage) est installée et validée par le propriétaire ; la v0.229 (premier lancement, menu en rubriques) est la version courante. Restent, côté fonctions : les boucles Heredis (calendrier julien, format des communes), qui exigent un fichier Heredis réel, puis les outils de la Boîte à outils. Tout nouveau chantier part de la dernière version ; la v0.227 est la version de repli. 733 tests JVM (100 fichiers), CI verte, aucune permission INTERNET (seule permission : `USE_BIOMETRIC`).
 
 ## 1. Confirmé sur le téléphone (Samsung SM-A325F)
 
@@ -27,7 +27,7 @@ Tout le reste (performances, gels de la v0.160 à la v0.174) reste **vérifié p
 ## 1 bis. Idées à venir (liste du propriétaire)
 
 - ~~« En même temps »~~ : fait en v0.212 (Outils > En même temps, période et schéma relié).
-- **Liste priorisée (v0.237)** — 1 = le plus urgent :
+- **Liste priorisée (v0.238)** — 1 = le plus urgent :
   1. ~~Lenteur des calculs (v0.222 et v0.223)~~ : réglée, confirmée par le propriétaire (27 décembre 2026).
   2. ~~Comparateur GEDCOM avant import~~ : fait en v0.224 (résumé et détail dans la confirmation d'import).
   3. ~~Opération nettoyage~~ : fait en v0.225 (aperçu, correction des espaces ; doublons, dates, communes et fiches isolées signalés à la main). Suite possible : correction guidée des variantes de communes.

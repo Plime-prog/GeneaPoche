@@ -35,8 +35,8 @@ fun DialogueActeRapide(
     var rechercheC by remember { mutableStateOf("") }
     var conjoint by remember { mutableStateOf<Personne?>(null) }
     val types = listOf(
-        "N" to "Naissance", "M" to "Mariage", "D" to "Décès",
-        "S" to "Sépulture", "B" to "Baptême", "E" to "Autre"
+        "N" to "Naissance", "M" to "Mariage", "D" to "D\u00E9c\u00E8s",
+        "S" to "S\u00E9pulture", "B" to "Bapt\u00EAme", "E" to "Autre"
     )
     val candidats = remember(recherche, cible) {
         if (cible != null) emptyList() else candidatsActeRapide(personnes, recherche)
@@ -83,7 +83,7 @@ fun DialogueActeRapide(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(
-                    "Acte vu, à compléter plus tard dans la fiche",
+                    "Acte vu, \u00E0 compl\u00E9ter plus tard dans la fiche",
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -97,7 +97,7 @@ fun DialogueActeRapide(
                 OutlinedTextField(
                     value = recherche,
                     onValueChange = { recherche = it; cible = null },
-                    label = { Text("Personne concernée") },
+                    label = { Text("Personne concern\u00E9e") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -144,7 +144,7 @@ fun DialogueActeRapide(
                     }
                     if (sexesIncompatibles) {
                         Text(
-                            "Les deux fiches sont du même sexe : un acte de mariage associe un homme et une femme.",
+                            "Les deux fiches sont du m\u00EAme sexe : un acte de mariage associe un homme et une femme.",
                             fontSize = 12.sp, color = MaterialTheme.colorScheme.error
                         )
                     }

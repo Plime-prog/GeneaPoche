@@ -21,12 +21,12 @@ fun genreRecherche(p: Piste): String {
 
 // Petite phrase d'accroche selon le genre : de quoi garder le plaisir de chercher.
 fun accrocheRecherche(p: Piste): String = when (genreRecherche(p)) {
-    "naissance" -> "Un début d'histoire : retrouver une naissance"
-    "mariage" -> "Une union à découvrir"
-    "deces" -> "Un dernier chapitre à écrire"
-    "parents" -> "Remonter d'une génération"
+    "naissance" -> "Un d\u00E9but d'histoire : retrouver une naissance"
+    "mariage" -> "Une union \u00E0 d\u00E9couvrir"
+    "deces" -> "Un dernier chapitre \u00E0 \u00E9crire"
+    "parents" -> "Remonter d'une g\u00E9n\u00E9ration"
     "famille" -> "Agrandir la famille"
-    else -> "À compléter"
+    else -> "\u00C0 compl\u00E9ter"
 }
 
 // Numero du jour dans le fuseau local (change à minuit local).

@@ -474,7 +474,7 @@ fun erreursSaisie(personnes: List<Personne>): List<ErreurSaisie> {
         p.evenementsLibres.forEach { ev ->
             val l = ev.lieu.trim()
             if (l.isNotEmpty() && !normalise.containsMatchIn(l)) {
-                res.add(ErreurSaisie(p.id, "evl:" + ev.id, "événement : " + ev.intitule.trim(), l, propositionLieu(l)))
+                res.add(ErreurSaisie(p.id, "evl:" + ev.id, "\u00E9v\u00E9nement : " + ev.intitule.trim(), l, propositionLieu(l)))
             }
         }
         val datesKO = datesInvalides(p)
@@ -956,7 +956,7 @@ fun EcranJournal(
                         Column(Modifier.weight(1f)) {
                             Text("Observations Geneanet", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                             Text(
-                                nbPers.toString() + (if (nbPers > 1) " personnes concernées" else " personne concernée"),
+                                nbPers.toString() + (if (nbPers > 1) " personnes concern\u00E9es" else " personne concern\u00E9e"),
                                 fontSize = 12.sp, color = GrisManquant
                             )
                         }

@@ -283,7 +283,7 @@ fun BlocParent(
         }
         // v0.97 : l'acte porte l'âge, la situation et le domicile du parent.
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Champ("Âge", e.age, { e.age = it }, erreur = erreurAge(fiche?.dateNaissance ?: "", dateActe, e.age) != null, aide = erreurAge(fiche?.dateNaissance ?: "", dateActe, e.age) ?: "", modifier = Modifier.weight(0.7f))
+            Champ("\u00C2ge", e.age, { e.age = it }, erreur = erreurAge(fiche?.dateNaissance ?: "", dateActe, e.age) != null, aide = erreurAge(fiche?.dateNaissance ?: "", dateActe, e.age) ?: "", modifier = Modifier.weight(0.7f))
             Champ("Situation", e.situation, { e.situation = it }, modifier = Modifier.weight(1f))
             Champ("Domicile", e.domicile, { e.domicile = it }, modifier = Modifier.weight(1.3f), communes = true)
         }
@@ -735,16 +735,16 @@ fun EcranSaisieActe(
         // v0.99 : masques en mode saisie rapide.
         if (!rapide) when (type) {
             "N" -> {
-                SectionTitre("Déclaration")
+                SectionTitre("D\u00E9claration")
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Champ("Déclarée le (jj/mm/aaaa)", declNDate, { declNDate = it }, erreur = declNDate.isNotBlank() && !dateValide(declNDate), modifier = Modifier.weight(1f))
-                    Champ("à", declNHeure, { declNHeure = it }, modifier = Modifier.weight(0.6f))
+                    Champ("D\u00E9clar\u00E9e le (jj/mm/aaaa)", declNDate, { declNDate = it }, erreur = declNDate.isNotBlank() && !dateValide(declNDate), modifier = Modifier.weight(1f))
+                    Champ("\u00E0", declNHeure, { declNHeure = it }, modifier = Modifier.weight(0.6f))
                 }
             }
             "B" -> {
                 SectionTitre("Enfant")
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = bLegitime == "légitime", onClick = { bLegitime = "légitime" }, label = { Text("Légitime") })
+                    FilterChip(selected = bLegitime == "l\u00E9gitime", onClick = { bLegitime = "l\u00E9gitime" }, label = { Text("L\u00E9gitime") })
                     FilterChip(selected = bLegitime == "naturel", onClick = { bLegitime = "naturel" }, label = { Text("Naturel") })
                     if (bLegitime.isNotBlank()) {
                         TextButton(onClick = { bLegitime = "" }) { Text("Effacer") }
@@ -757,10 +757,10 @@ fun EcranSaisieActe(
                 Champ("Dispenses", dispenses, { dispenses = it })
             }
             "D" -> {
-                SectionTitre("Déclaration de décès")
+                SectionTitre("D\u00E9claration de d\u00E9c\u00E8s")
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Champ("Déclarée le (jj/mm/aaaa)", declDDate, { declDDate = it }, erreur = declDDate.isNotBlank() && !dateValide(declDDate), modifier = Modifier.weight(1f))
-                    Champ("à", declDHeure, { declDHeure = it }, modifier = Modifier.weight(0.6f))
+                    Champ("D\u00E9clar\u00E9e le (jj/mm/aaaa)", declDDate, { declDDate = it }, erreur = declDDate.isNotBlank() && !dateValide(declDDate), modifier = Modifier.weight(1f))
+                    Champ("\u00E0", declDHeure, { declDHeure = it }, modifier = Modifier.weight(0.6f))
                 }
                 // v0.148 : le declarant peut etre N'IMPORTE QUELLE personne de la base
                 // qui a pu declarer le deces (enfant, conjoint, frere, gendre, voisin...).
@@ -768,7 +768,7 @@ fun EcranSaisieActe(
                 val declChoisi = if (declarantEnfantId != 0L) personneParId(personnes, declarantEnfantId) else null
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        if (declChoisi != null) "Personne existante : " + declChoisi.titre() else "Déclarant : personne existante ?",
+                        if (declChoisi != null) "Personne existante : " + declChoisi.titre() else "D\u00E9clarant : personne existante ?",
                         Modifier.weight(1f), style = MaterialTheme.typography.bodySmall,
                         color = if (declChoisi != null) CouleurVertFonce else MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -783,10 +783,10 @@ fun EcranSaisieActe(
                         }
                     }
                 }
-                Champ("Déclarant : nom", declarantNom, { declarantNom = it })
+                Champ("D\u00E9clarant : nom", declarantNom, { declarantNom = it })
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Champ(
-                        "Âge", declarantAge, { declarantAge = it },
+                        "\u00C2ge", declarantAge, { declarantAge = it },
                         erreur = erreurAge(declChoisi?.dateNaissance ?: "", declDDate.ifBlank { date }, declarantAge) != null,
                         aide = erreurAge(declChoisi?.dateNaissance ?: "", declDDate.ifBlank { date }, declarantAge) ?: "",
                         modifier = Modifier.weight(0.6f)
@@ -794,7 +794,7 @@ fun EcranSaisieActe(
                     Champ("Profession", declarantProfession, { declarantProfession = it }, modifier = Modifier.weight(1f))
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Champ("Relation avec le défunt (fils, épouse…)", declarantRelation, { declarantRelation = it }, modifier = Modifier.weight(1f))
+                    Champ("Relation avec le d\u00E9funt (fils, \u00E9pouse\u2026)", declarantRelation, { declarantRelation = it }, modifier = Modifier.weight(1f))
                     Champ("Domicile", declarantDomicile, { declarantDomicile = it }, modifier = Modifier.weight(1f), communes = true)
                 }
                 if (pickerDeclarant && defuntDecl != null) {
@@ -819,8 +819,8 @@ fun EcranSaisieActe(
             }
             "S" -> {
                 SectionTitre("Inhumation")
-                Champ("Cérémonie le (jj/mm/aaaa)", ceremonieSDate, { ceremonieSDate = it }, erreur = ceremonieSDate.isNotBlank() && !dateValide(ceremonieSDate))
-                Champ("Cimetière (commune)", cimetiere, { cimetiere = it }, communes = true)
+                Champ("C\u00E9r\u00E9monie le (jj/mm/aaaa)", ceremonieSDate, { ceremonieSDate = it }, erreur = ceremonieSDate.isNotBlank() && !dateValide(ceremonieSDate))
+                Champ("Cimeti\u00E8re (commune)", cimetiere, { cimetiere = it }, communes = true)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Champ("Concession", concession, { concession = it }, modifier = Modifier.weight(1f))
                     Champ("Ministre du culte", ministreCulte, { ministreCulte = it }, modifier = Modifier.weight(1.3f))
@@ -871,7 +871,7 @@ fun EcranSaisieActe(
         // existante ou en créer une nouvelle.
         if (homonymesPers.isNotEmpty()) {
             OutlinedButton(onClick = { homonymesOuvert = "pers" }) {
-                Text("Homonymes : " + homonymesPers.size.toString() + " – choisir ou créer")
+                Text("Homonymes : " + homonymesPers.size.toString() + " \u2013 choisir ou cr\u00E9er")
             }
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1215,7 +1215,7 @@ fun EcranSaisieActe(
                         OutlinedButton(onClick = { pickerTemoin = i }) { Text("Personne existante", fontSize = 12.sp) }
                         if (homosPm.isNotEmpty()) {
                             OutlinedButton(onClick = { homonymesOuvert = "pm:" + i.toString() }) {
-                                Text("Homonymes : " + homosPm.size.toString() + " – choisir ou créer")
+                                Text("Homonymes : " + homosPm.size.toString() + " \u2013 choisir ou cr\u00E9er")
                             }
                         }
                     }
@@ -1267,7 +1267,7 @@ fun EcranSaisieActe(
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             // v0.99 : controle de coherence immediat de l'age
                             // du temoin (fiche existante retrouvee par nom).
-                            Champ("Âge", t.age, { temoins[i] = t.copy(age = it) },
+                            Champ("\u00C2ge", t.age, { temoins[i] = t.copy(age = it) },
                                 erreur = erreurAge(
                                     personnes.firstOrNull { cleNom(it.nom) == cleNom(t.nom) && clePrenomsNom(it.prenoms) == clePrenomsNom(t.prenoms) }?.dateNaissance ?: "",
                                     date, t.age) != null,
@@ -1282,7 +1282,7 @@ fun EcranSaisieActe(
                     OutlinedButton(onClick = { pickerTemoin = i }) { Text("Personne existante", fontSize = 12.sp) }
                     if (homosT.isNotEmpty()) {
                         OutlinedButton(onClick = { homonymesOuvert = "t:" + i.toString() }) {
-                            Text("Homonymes : " + homosT.size.toString() + " – choisir ou créer")
+                            Text("Homonymes : " + homosT.size.toString() + " \u2013 choisir ou cr\u00E9er")
                         }
                     }
                 }
@@ -1342,7 +1342,7 @@ fun EcranSaisieActe(
             }
             // v0.150 : age et residence de l'officier / du pretre, personne existante proposee.
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Champ("Âge", roleOfficielAge, { roleOfficielAge = it }, modifier = Modifier.weight(0.6f))
+                Champ("\u00C2ge", roleOfficielAge, { roleOfficielAge = it }, modifier = Modifier.weight(0.6f))
                 Champ("Domicile", roleOfficielDomicile, { roleOfficielDomicile = it }, modifier = Modifier.weight(1.4f), communes = true)
             }
             OutlinedButton(onClick = { pickerTemoin = -2 }) { Text("Personne existante", fontSize = 12.sp) }
@@ -1416,7 +1416,7 @@ fun EcranSaisieActe(
                         if (type != "E" && roleOfficielNom.isNotBlank())
                             TemoinSaisie(nom = roleOfficielNom.trim(), prenoms = roleOfficielPrenoms.trim(), profession = roleOfficielProf.trim(),
                                 id = roleOfficielId, nouveau = roleOfficielNouveau, age = roleOfficielAge.trim(), domicile = roleOfficielDomicile.trim(),
-                                role = if (type == "B" || type == "S") "Pr\u00EAtre" else "Officier d'état civil") else null
+                                role = if (type == "B" || type == "S") "Pr\u00EAtre" else "Officier d'\u00E9tat civil") else null
                     ),
                     signataires = if (type == "N") signataires.filter { it != "M\u00E8re" } else signataires.toList(),
                     // v0.77 : drapeau "Créer une nouvelle fiche" ENFIN passé
@@ -1800,7 +1800,7 @@ fun DialogueChoixDeclarant(
     val liste = candidats.filter { f.isEmpty() || sansAccents(it.first.titre()).lowercase().contains(f) }.take(60)
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onFermer,
-        title = { Text("Qui a déclaré le décès ?") },
+        title = { Text("Qui a d\u00E9clar\u00E9 le d\u00E9c\u00E8s ?") },
         text = {
             Column {
                 androidx.compose.material3.OutlinedTextField(
@@ -1808,7 +1808,7 @@ fun DialogueChoixDeclarant(
                     label = { Text("Rechercher") }, singleLine = true, modifier = Modifier.fillMaxWidth()
                 )
                 Text(
-                    "Classées par lien avec le défunt ; sont exclues les personnes déjà décédées ou trop jeunes à cette date.",
+                    "Class\u00E9es par lien avec le d\u00E9funt ; sont exclues les personnes d\u00E9j\u00E0 d\u00E9c\u00E9d\u00E9es ou trop jeunes \u00E0 cette date.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 4.dp)
                 )

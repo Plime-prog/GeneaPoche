@@ -206,7 +206,7 @@ fun DialogueTache(
                         )
                     }
                 }
-                Text("Priorité", fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+                Text("Priorit\u00E9", fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PrioritesTache.forEach { (p, nom) ->
                         FilterChip(
@@ -231,7 +231,7 @@ fun DialogueTache(
                 // v0.185 : notes de carnet reliees a cette recherche.
                 BlocNotesLiees(LIEN_RECHERCHE, t.id, avantOuverture = onFermer)
                 if (t.enCoursDate > 0L) Text(
-                    "Enregistrée le " + formaterDateHeure(t.enCoursDate),
+                    "Enregistr\u00E9e le " + formaterDateHeure(t.enCoursDate),
                     fontSize = 11.sp, color = Color.Gray
                 )
                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 4.dp)) {
@@ -245,7 +245,7 @@ fun DialogueTache(
                 }
                 if (t.type == "A") {
                     Text(
-                        "Une recherche issue du Journal se termine quand l'information est renseignée dans la fiche.",
+                        "Une recherche issue du Journal se termine quand l'information est renseign\u00E9e dans la fiche.",
                         fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }

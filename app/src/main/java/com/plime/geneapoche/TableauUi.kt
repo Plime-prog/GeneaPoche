@@ -88,17 +88,17 @@ fun EcranTableauRecherches(
         }
         // v0.205 : titre « Synthèse » avec +Mariage et +Enfant sur la même ligne (pas avant 15 ans).
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Synthèse", Modifier.weight(1f), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleSmall)
+            Text("Synth\u00E8se", Modifier.weight(1f), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleSmall)
             if (!moins15) {
                 TextButton(onClick = {
                     val cle = "mariage:x" + System.currentTimeMillis()
-                    onAjouter(nouvellePiste(ctx, p, cle, "Mariage supplémentaire"))
-                    version++; edition = LigneTab(cle, "Mariage supplémentaire", "mariage", "M", ajoutee = true)
+                    onAjouter(nouvellePiste(ctx, p, cle, "Mariage suppl\u00E9mentaire"))
+                    version++; edition = LigneTab(cle, "Mariage suppl\u00E9mentaire", "mariage", "M", ajoutee = true)
                 }) { Text("+ Mariage", fontSize = 12.sp) }
                 TextButton(onClick = {
                     val cle = "enfant:x" + System.currentTimeMillis()
-                    onAjouter(nouvellePiste(ctx, p, cle, "Enfant supplémentaire"))
-                    version++; edition = LigneTab(cle, "Enfant supplémentaire", "enfant", ajoutee = true)
+                    onAjouter(nouvellePiste(ctx, p, cle, "Enfant suppl\u00E9mentaire"))
+                    version++; edition = LigneTab(cle, "Enfant suppl\u00E9mentaire", "enfant", ajoutee = true)
                 }) { Text("+ Enfant", fontSize = 12.sp) }
             }
         }
@@ -107,9 +107,9 @@ fun EcranTableauRecherches(
         val bilan = Provenance.bilan(preuves.map { it.second })
         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(
-                Triple("✔ Prouvé", bilan.prouvees, couleurPreuve(Preuve.PROUVE)),
-                Triple("⚠ À prouver", bilan.aProuver, couleurPreuve(Preuve.A_PROUVER)),
-                Triple("○ Manquant", bilan.manquantes, couleurPreuve(Preuve.MANQUANT))
+                Triple("\u2714 Prouv\u00E9", bilan.prouvees, couleurPreuve(Preuve.PROUVE)),
+                Triple("\u26A0 \u00C0 prouver", bilan.aProuver, couleurPreuve(Preuve.A_PROUVER)),
+                Triple("\u25CB Manquant", bilan.manquantes, couleurPreuve(Preuve.MANQUANT))
             ).forEach { (nom, n, c) ->
                 Column(Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).background(c.copy(alpha = 0.12f)).padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(n.toString(), fontWeight = FontWeight.Bold, fontSize = 18.sp, color = c)
@@ -137,7 +137,7 @@ fun EcranTableauRecherches(
                     if (genre == "R") resumeRecVu = true else resumeBSVu = true
                     val texte = TableauRecherches.texteResume(genre, if (genre == "R") nbRec else nbBS) + (if (ouvert) "" else " : toucher pour afficher")
                     Text(
-                        (if (ouvert) "▾ " else "▸ ") + texte, Modifier.fillMaxWidth().padding(vertical = 2.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFFF5F5F5))
+                        (if (ouvert) "\u25BE " else "\u25B8 ") + texte, Modifier.fillMaxWidth().padding(vertical = 2.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFFF5F5F5))
                             .clickable { if (genre == "R") ouvrirRec = !ouvrirRec else ouvrirBS = !ouvrirBS }.padding(12.dp),
                         fontSize = 12.sp, color = Color.Gray
                     )
@@ -227,9 +227,9 @@ private fun couleurPreuve(etat: Int): Color = when (etat) {
 }
 
 private fun libellePreuve(etat: Int): String = when (etat) {
-    Preuve.PROUVE -> "✔ Prouvé"
-    Preuve.A_PROUVER -> "⚠ À prouver"
-    else -> "○ Manquant"
+    Preuve.PROUVE -> "\u2714 Prouv\u00E9"
+    Preuve.A_PROUVER -> "\u26A0 \u00C0 prouver"
+    else -> "\u25CB Manquant"
 }
 
 @Composable
@@ -243,10 +243,10 @@ fun ChoixPersonneTableau(personnes: List<Personne>, onChoisir: (Personne) -> Uni
         title = { Text("Choisir la personne") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                OutlinedTextField(q, { q = it }, label = { Text("Nom ou prénom") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(q, { q = it }, label = { Text("Nom ou pr\u00E9nom") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 trouvees.forEach { x ->
                     Text(
-                        (x.numeroAffiche().let { if (it.isNotEmpty()) "$it · " else "" }) + libelleUnique(x),
+                        (x.numeroAffiche().let { if (it.isNotEmpty()) "$it \u00B7 " else "" }) + libelleUnique(x),
                         Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { onChoisir(x) }.padding(vertical = 12.dp)
                     )
                 }
@@ -293,9 +293,9 @@ private fun DialogueLigneTableau(
     // v0.204 : formulaire COMPACT, tous les champs dans le meme cadre (composant Champ : meme police, meme hauteur).
     val chipsResultat: @Composable (String, (String) -> Unit, Boolean) -> Unit = { valeur, change, avecHorodatage ->
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            FilterChip(selected = valeur == "", onClick = { change("") }, label = { Text("– Non consulté", fontSize = 11.sp, maxLines = 1, softWrap = false) })
-            FilterChip(selected = valeur == "+", onClick = { change("+"); if (avecHorodatage && consultation == 0L) consultation = System.currentTimeMillis() }, label = { Text("✔ Trouvé", fontSize = 11.sp, maxLines = 1, softWrap = false) })
-            FilterChip(selected = valeur == "-", onClick = { change("-"); if (avecHorodatage && consultation == 0L) consultation = System.currentTimeMillis() }, label = { Text("❌ Rien", fontSize = 11.sp, maxLines = 1, softWrap = false) })
+            FilterChip(selected = valeur == "", onClick = { change("") }, label = { Text("\u2013 Non consult\u00E9", fontSize = 11.sp, maxLines = 1, softWrap = false) })
+            FilterChip(selected = valeur == "+", onClick = { change("+"); if (avecHorodatage && consultation == 0L) consultation = System.currentTimeMillis() }, label = { Text("\u2714 Trouv\u00E9", fontSize = 11.sp, maxLines = 1, softWrap = false) })
+            FilterChip(selected = valeur == "-", onClick = { change("-"); if (avecHorodatage && consultation == 0L) consultation = System.currentTimeMillis() }, label = { Text("\u274C Rien", fontSize = 11.sp, maxLines = 1, softWrap = false) })
         }
     }
     AlertDialog(
@@ -303,19 +303,19 @@ private fun DialogueLigneTableau(
         title = { Text(ligne.libelle, fontSize = 14.sp, maxLines = 2) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("Résultat", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("R\u00E9sultat", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 chipsResultat(resultat, { resultat = it }, true)
                 if (resultat == "-" && ligne.type.isNotEmpty() && negatives != null) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = ajouterNegative, onCheckedChange = { ajouterNegative = it })
-                        Text("Ajouter au registre des recherches négatives", fontSize = 11.sp)
+                        Text("Ajouter au registre des recherches n\u00E9gatives", fontSize = 11.sp)
                     }
                 }
                 if (avecActe) {
                     Text("Acte", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     chipsResultat(acteRes, { acteRes = it }, false)
                 }
-                Champ("Comment ? (une méthode par ligne)", methode, { methode = it }, lignes = 2)
+                Champ("Comment ? (une m\u00E9thode par ligne)", methode, { methode = it }, lignes = 2)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     propositions.forEach { pr ->
                         FilterChip(
@@ -342,17 +342,17 @@ private fun DialogueLigneTableau(
                         erreur = communeAVerifier(commune))
                     if (communeAVerifier(commune)) Text("Commune non reconnue : la choisir dans la liste propos\u00E9e.", fontSize = 11.sp, color = CouleurRouge)
                 }
-                Champ("Registre (cote, série, tables…)", registre, { registre = it })
+                Champ("Registre (cote, s\u00E9rie, tables\u2026)", registre, { registre = it })
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Champ("Du (année)", debut, { debut = it.take(4); erreur = "" }, modifier = Modifier.weight(1f).padding(vertical = 2.dp),
+                    Champ("Du (ann\u00E9e)", debut, { debut = it.take(4); erreur = "" }, modifier = Modifier.weight(1f).padding(vertical = 2.dp),
                         clavier = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
-                    Champ("Au (année)", fin, { fin = it.take(4); erreur = "" }, modifier = Modifier.weight(1f).padding(vertical = 2.dp),
+                    Champ("Au (ann\u00E9e)", fin, { fin = it.take(4); erreur = "" }, modifier = Modifier.weight(1f).padding(vertical = 2.dp),
                         clavier = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
                 }
                 Champ("Lien ou cote (texte)", lien, { lien = it })
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        if (consultation > 0L) "Consulté le " + formaterDateHeure(consultation) else "Jamais consulté",
+                        if (consultation > 0L) "Consult\u00E9 le " + formaterDateHeure(consultation) else "Jamais consult\u00E9",
                         Modifier.weight(1f), fontSize = 11.sp
                     )
                     TextButton(onClick = { consultation = System.currentTimeMillis() }) { Text("Maintenant", fontSize = 11.sp) }
@@ -365,14 +365,14 @@ private fun DialogueLigneTableau(
                             label = { Text(nom, fontSize = 11.sp, maxLines = 1, softWrap = false) })
                     }
                 }
-                Text("Priorité", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Priorit\u00E9", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     PrioritesTache.forEach { (code, nom) ->
                         FilterChip(selected = priorite == code, onClick = { priorite = code }, leadingIcon = { Epingle(couleurPriorite(code), 10.dp) },
                             label = { Text(nom, fontSize = 11.sp, maxLines = 1, softWrap = false) })
                     }
                 }
-                Champ("Notes (liées à la recherche et à la fiche)", note, { note = it }, lignes = 2)
+                Champ("Notes (li\u00E9es \u00E0 la recherche et \u00E0 la fiche)", note, { note = it }, lignes = 2)
                 if (erreur.isNotEmpty()) Text(erreur, color = CouleurRouge, fontSize = 11.sp)
                 if (onSupprimerLigne != null) TextButton(onClick = onSupprimerLigne) { Text("Supprimer cette ligne", color = CouleurRouge) }
             }

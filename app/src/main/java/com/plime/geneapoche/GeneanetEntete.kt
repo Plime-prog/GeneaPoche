@@ -15,14 +15,14 @@ class DateGn(val j: Int?, val m: Int?, val a: Int) {
 
 class EvtGn(val libelle: String, val date: DateGn?, val lieux: List<String>)
 
-private val MOIS_GN = listOf("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre")
-private val RX_DATE_FR = Regex("(?i)^(?:(\\d{1,2})(?:er)?\\s+)?(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\\s+(\\d{4})")
+private val MOIS_GN = listOf("janvier", "f\u00E9vrier", "mars", "avril", "mai", "juin", "juillet", "ao\u00FBt", "septembre", "octobre", "novembre", "d\u00E9cembre")
+private val RX_DATE_FR = Regex("(?i)^(?:(\\d{1,2})(?:er)?\\s+)?(janvier|f\u00E9vrier|mars|avril|mai|juin|juillet|ao\u00FBt|septembre|octobre|novembre|d\u00E9cembre)\\s+(\\d{4})")
 private val RX_PAREN_DEBUT = Regex("^\\s*\\([^)]*\\)")
 private val RX_JMA = Regex("(\\d{1,2})/(\\d{1,2})/(\\d{4})")
 private val RX_MA = Regex("(\\d{1,2})/(\\d{4})")
 private val RX_ANNEE_SEULE = Regex("^(\\d{4})\\b")
 private val RX_CODE_COMMUNE = Regex("^[0-9][0-9AB]\\d{3}$")
-private val RX_EVT = Regex("(?i)^\\s*(né|née|né\\(e\\)|baptisé|baptisée|décédé|décédée|inhumé|inhumée|enterré|enterrée)\\s+(le|en)\\s+(.*)$")
+private val RX_EVT = Regex("(?i)^\\s*(n\u00E9|n\u00E9e|n\u00E9\\(e\\)|baptis\u00E9|baptis\u00E9e|d\u00E9c\u00E9d\u00E9|d\u00E9c\u00E9d\u00E9e|inhum\u00E9|inhum\u00E9e|enterr\u00E9|enterr\u00E9e)\\s+(le|en)\\s+(.*)$")
 
 // « 28 juillet 1697 (dimanche) - Carhaix-Plouguer, 29024, Finistère » -> (date, lieux)
 internal fun dateEtLieuxGn(reste: String): Pair<DateGn?, List<String>> {
@@ -39,7 +39,7 @@ internal fun dateEtLieuxGn(reste: String): Pair<DateGn?, List<String>> {
     }
     apres = apres.replace(RX_PAREN_DEBUT, "").trim()
     apres = apres.removePrefix("-").removePrefix(",").trim()
-    apres = apres.substringBefore(" avec ").substringBefore(", à l'âge").substringBefore(" à l'âge").substringBefore(" dont").trim().trimEnd(',')
+    apres = apres.substringBefore(" avec ").substringBefore(", \u00E0 l'\u00E2ge").substringBefore(" \u00E0 l'\u00E2ge").substringBefore(" dont").trim().trimEnd(',')
     val lieux = apres.split(",").map { it.trim() }.takeWhile { it.isNotEmpty() && !RX_CODE_COMMUNE.matches(it) }.take(3)
     return Pair(date, lieux)
 }
@@ -54,10 +54,10 @@ fun enteteGeneanet(texte: String): List<EvtGn> {
         val m = RX_EVT.find(l) ?: continue
         val mot = m.groupValues[1].lowercase()
         val lib = when {
-            mot.startsWith("né") -> "naissance"
-            mot.startsWith("baptis") -> "baptême"
-            mot.startsWith("déc") -> "décès"
-            else -> "sépulture"
+            mot.startsWith("n\u00E9") -> "naissance"
+            mot.startsWith("baptis") -> "bapt\u00EAme"
+            mot.startsWith("d\u00E9c") -> "d\u00E9c\u00E8s"
+            else -> "s\u00E9pulture"
         }
         val (d, lieux) = dateEtLieuxGn(m.groupValues[3])
         if (d != null) res.add(EvtGn(lib, d, lieux))
@@ -98,17 +98,17 @@ fun ecartsEvtGn(ficheDate: String, ficheLieu: String, e: EvtGn, lieuxTous: Boole
     val rem = mutableListOf<String>()
     when (etatDateGn(ficheDate, d)) {
         EtatDateGn.VIDE -> rem.add("date absente de la fiche")
-        EtatDateGn.PRECISE -> rem.add("date plus précise que la fiche (« " + ficheDate.trim() + " »)")
-        EtatDateGn.DIFF -> rem.add("date différente de la fiche (« " + ficheDate.trim() + " »)")
+        EtatDateGn.PRECISE -> rem.add("date plus pr\u00E9cise que la fiche (\u00AB " + ficheDate.trim() + " \u00BB)")
+        EtatDateGn.DIFF -> rem.add("date diff\u00E9rente de la fiche (\u00AB " + ficheDate.trim() + " \u00BB)")
         else -> {}
     }
     if (e.lieux.isNotEmpty()) {
         if (ficheLieu.isBlank()) rem.add("lieu absent de la fiche")
-        else if (!lieuConcordeGn(ficheLieu, e.lieux, lieuxTous)) rem.add("lieu différent de la fiche (« " + ficheLieu.trim() + " »)")
+        else if (!lieuConcordeGn(ficheLieu, e.lieux, lieuxTous)) rem.add("lieu diff\u00E9rent de la fiche (\u00AB " + ficheLieu.trim() + " \u00BB)")
     }
     return rem.joinToString(" ; ")
 }
 
 internal fun phraseEvtGn(e: EvtGn, ecarts: String, complement: String = ""): String =
     ": " + e.libelle + complement + " " + (e.date?.preposition() ?: "") + (e.date?.texte() ?: "") +
-        (if (e.lieux.isNotEmpty()) " à " + e.lieux.joinToString(", ") else "") + " (" + ecarts + ")."
+        (if (e.lieux.isNotEmpty()) " \u00E0 " + e.lieux.joinToString(", ") else "") + " (" + ecarts + ")."

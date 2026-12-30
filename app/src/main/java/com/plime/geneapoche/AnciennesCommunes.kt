@@ -20,7 +20,7 @@ data class ConversionCommune(
 }
 
 object AnciennesCommunes {
-    private const val SOURCE_ANNECY = "INSEE (code officiel géographique, commune 74010) ; liste des six communes : Geneawiki, page « 74010 - Annecy »"
+    private const val SOURCE_ANNECY = "INSEE (code officiel g\u00E9ographique, commune 74010) ; liste des six communes : Geneawiki, page \u00AB 74010 - Annecy \u00BB"
 
     // Fusion verifiee : le 1er janvier 2017, six communes forment la commune nouvelle d'Annecy (74010) :
     // Annecy (devenue commune deleguee), Annecy-le-Vieux, Cran-Gevrier, Meythet, Pringy et Seynod.
@@ -76,7 +76,7 @@ object AnciennesCommunes {
 
 // Lieux a l'etranger : « Lieu, Pays » ; le pays est l'un des noms ci-dessous ou un pays saisi librement.
 val PaysEtrangers = listOf(
-    "Allemagne", "Algérie", "Belgique", "Canada", "Espagne", "États-Unis", "Italie", "Luxembourg",
+    "Allemagne", "Alg\u00E9rie", "Belgique", "Canada", "Espagne", "\u00C9tats-Unis", "Italie", "Luxembourg",
     "Maroc", "Pays-Bas", "Pologne", "Portugal", "Royaume-Uni", "Suisse", "Tunisie"
 )
 

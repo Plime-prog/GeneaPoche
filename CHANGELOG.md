@@ -1,5 +1,12 @@
 # Historique des versions
 
+## v0.238 — Maintenabilité : encodage uniforme et fichiers allégés
+
+- **Encodage** : 421 lignes de 39 fichiers écrivaient leurs textes en UTF-8 brut ; elles passent en `\uXXXX` comme le reste (CONTRIBUTING.md). Le texte compilé est identique. Nouveau test `EncodageSourcesTest` : aucun caractère non ASCII hors commentaires.
+- **Découpage sans changement de code** : `EcranApplication.kt` passe de 2 215 à 1 877 lignes ; `EtatApplication.kt` (état, actions, barre d'onglets) et `CartesPersonnes.kt` (carte d'une personne, branche d'un grand-parent) sont extraits tels quels.
+- **Non fait, volontairement** : `MainActivity.kt` (2 789 lignes) n'est pas touché ; l'écran principal (`EcranApplication`, une seule fonction composable qui partage son état local) n'est pas fragmenté sans pouvoir le tester sur appareil. Plus gros fichiers au 30 décembre : MainActivity 2 789, EcranApplication 1 877, Fiches 1 840, SaisieActe 1 830, Journal 1 367.
+- Aucune fonction modifiée.
+
 ## v0.237 — Accessibilité (TalkBack) et décision sur les icônes
 
 - **Tuiles des menus Journal et Arbre** : rôle « onglet » et état « sélectionné » annoncés ; l'emoji décoratif n'est plus lu (seul le libellé l'est).

@@ -9,7 +9,7 @@ import java.text.Normalizer
 // libres du Journal ne sont PAS copiees ici : elles restent dans leur champ d'origine (source unique)
 // et le menu Notes les affiche et les modifie sur place.
 
-const val CARNET_DEFAUT = "Général"
+const val CARNET_DEFAUT = "G\u00E9n\u00E9ral"
 
 const val LIEN_FICHE = "P"
 const val LIEN_RECHERCHE = "R"
@@ -42,14 +42,14 @@ fun normaliserTag(t: String): String =
 fun titreAffiche(n: Note): String {
     if (n.titre.isNotBlank()) return n.titre.trim()
     val l = n.texte.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() }.orEmpty()
-    return if (l.isEmpty()) "Note sans titre" else if (l.length > 60) l.take(60) + "…" else l
+    return if (l.isEmpty()) "Note sans titre" else if (l.length > 60) l.take(60) + "\u2026" else l
 }
 
 // Apercu : le texte sans la premiere ligne si elle sert de titre.
 fun apercuNote(n: Note): String {
     val lignes = n.texte.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
     val reste = if (n.titre.isBlank() && lignes.isNotEmpty()) lignes.drop(1) else lignes
-    return reste.joinToString(" · ")
+    return reste.joinToString(" \u00B7 ")
 }
 
 private fun sansAccentsNote(s: String): String =

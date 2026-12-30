@@ -94,8 +94,8 @@ fun ancetresManquants(centre: Personne, personnes: List<Personne>, generations: 
             if (!vus.add(q.id)) return@forEach
             val pe = personneParId(personnes, q.pere)
             val me = personneParId(personnes, q.mere)
-            if (pe == null) res.add(Pair(q, "père")) else suivant.add(pe)
-            if (me == null) res.add(Pair(q, "mère")) else suivant.add(me)
+            if (pe == null) res.add(Pair(q, "p\u00E8re")) else suivant.add(pe)
+            if (me == null) res.add(Pair(q, "m\u00E8re")) else suivant.add(me)
         }
         courant = suivant
     }
@@ -105,10 +105,10 @@ fun ancetresManquants(centre: Personne, personnes: List<Personne>, generations: 
 fun nomGeneration(g: Int): String = when (g) {
     1 -> "Parents"
     2 -> "Grands-parents"
-    3 -> "Arrière-grands-parents"
-    4 -> "Trisaïeux"
-    5 -> "Quadrisaïeux"
-    else -> "Génération " + g.toString()
+    3 -> "Arri\u00E8re-grands-parents"
+    4 -> "Trisa\u00EFeux"
+    5 -> "Quadrisa\u00EFeux"
+    else -> "G\u00E9n\u00E9ration " + g.toString()
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -136,7 +136,7 @@ fun EcranDescendance(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Row(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { deplies = tous + centre.id }) { Text("Tout déplier") }
+            OutlinedButton(onClick = { deplies = tous + centre.id }) { Text("Tout d\u00E9plier") }
             OutlinedButton(onClick = { deplies = emptySet() }) { Text("Tout replier") }
         }
         lignes.forEach { l ->
@@ -145,7 +145,7 @@ fun EcranDescendance(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    if (l.nbEnfants == 0) "•" else if (l.deplie) "▼" else "▶",
+                    if (l.nbEnfants == 0) "\u2022" else if (l.deplie) "\u25BC" else "\u25B6",
                     Modifier.width(26.dp).clickable(enabled = l.nbEnfants > 0 && l.p.id != centre.id) {
                         deplies = if (l.deplie) deplies - l.p.id else deplies + l.p.id
                     },
@@ -199,7 +199,7 @@ fun EcranCompletude(
     val gens = remember(centre, personnes) { completudeAscendance(centre, personnes) }
     val manquants = remember(centre, personnes) { ancetresManquants(centre, personnes) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)) {
-        Text("Complétude des ancêtres de " + centre.titre(), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+        Text("Compl\u00E9tude des anc\u00EAtres de " + centre.titre(), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(6.dp))
         gens.forEach { g ->
             val part = if (g.possibles == 0) 0f else g.connus.toFloat() / g.possibles.toFloat()
@@ -214,18 +214,18 @@ fun EcranCompletude(
             )
         }
         Spacer(Modifier.height(6.dp))
-        Text("Parents à rechercher en priorité", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+        Text("Parents \u00E0 rechercher en priorit\u00E9", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
         if (manquants.isEmpty()) {
-            Text("Aucun parent manquant sur les 5 premières générations : bravo !", fontSize = 13.sp)
+            Text("Aucun parent manquant sur les 5 premi\u00E8res g\u00E9n\u00E9rations : bravo !", fontSize = 13.sp)
         }
         manquants.take(12).forEach { (q, role) ->
             Text(
-                "• " + role.replaceFirstChar { it.uppercase() } + " de " + q.titre(),
+                "\u2022 " + role.replaceFirstChar { it.uppercase() } + " de " + q.titre(),
                 Modifier.fillMaxWidth().clickable { onCentrerSur(q.id) }.padding(vertical = 5.dp),
                 fontSize = 14.sp
             )
         }
-        if (manquants.size > 12) Text("… et " + (manquants.size - 12).toString() + " autres.", fontSize = 12.sp)
+        if (manquants.size > 12) Text("\u2026 et " + (manquants.size - 12).toString() + " autres.", fontSize = 12.sp)
         Spacer(Modifier.height(12.dp))
         // v0.226 : implexe et consanguinite du centre (calcul hors du fil principal).
         val implexe by produceState<RapportImplexe?>(null, centre.id, personnes.size, VersionDonnees.version) {

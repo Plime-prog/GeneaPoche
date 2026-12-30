@@ -71,9 +71,9 @@ object TableauRecherches {
         val propres = pistes.filter { it.personneId == p.id && it.categorie.startsWith(PREFIXE) }
         fun ajoutees(prefixe: String) = propres.map { it.categorie.removePrefix(PREFIXE) }.filter { it.startsWith(prefixe) }.distinct()
 
-        res.add(LigneTab("identite", "Identité", "identite"))
+        res.add(LigneTab("identite", "Identit\u00E9", "identite"))
         res.add(LigneTab("naissance", "Naissance", "naissance", "N"))
-        res.add(LigneTab("bapteme", "Baptême", "bapteme", "B"))
+        res.add(LigneTab("bapteme", "Bapt\u00EAme", "bapteme", "B"))
 
         // Mariages : une ligne par union, plus les lignes ajoutees. Ni mariage ni enfant pour un mineur
         // (sauf s'ils existent deja dans la fiche).
@@ -88,7 +88,7 @@ object TableauRecherches {
                 res.add(LigneTab("mariage:" + u.conjoint.id, "Mariage avec " + u.conjoint.titre() + suite, "mariage", "M", conjointId = u.conjoint.id))
             }
         }
-        ajoutees("mariage:x").forEach { res.add(LigneTab(it, "Mariage supplémentaire", "mariage", "M", ajoutee = true)) }
+        ajoutees("mariage:x").forEach { res.add(LigneTab(it, "Mariage suppl\u00E9mentaire", "mariage", "M", ajoutee = true)) }
 
         // Enfants : une ligne par enfant connu, plus les lignes ajoutees.
         val enfants = enfantsChrono(p.enfants.mapNotNull { personneParId(personnes, it) })
@@ -100,15 +100,15 @@ object TableauRecherches {
         } else if (!mineur && !p.sansPosteriteEffectif()) {
             res.add(LigneTab("enfant:0", "Enfants", "enfant"))
         }
-        ajoutees("enfant:x").forEach { res.add(LigneTab(it, "Enfant supplémentaire", "enfant", ajoutee = true)) }
+        ajoutees("enfant:x").forEach { res.add(LigneTab(it, "Enfant suppl\u00E9mentaire", "enfant", ajoutee = true)) }
 
         // v0.202 : service militaire, pour les hommes majeurs seulement.
         if (p.sexe == "M" && !mineur) res.add(LigneTab("militaire", "Militaire", "militaire"))
 
         // Deces et sepulture : pas pour un contemporain de moins de 100 ans.
         if (!estContemporain(p, anneeCourante)) {
-            res.add(LigneTab("deces", "Décès", "deces", "D"))
-            res.add(LigneTab("sepulture", "Sépulture", "sepulture", "S"))
+            res.add(LigneTab("deces", "D\u00E9c\u00E8s", "deces", "D"))
+            res.add(LigneTab("sepulture", "S\u00E9pulture", "sepulture", "S"))
         }
 
         // Recensements : seulement les annees de recensement referencees pendant la vie de la personne.
@@ -208,7 +208,7 @@ object TableauRecherches {
     // v0.204 : une source choisie remplit Registre, Du, Au et Lien.
     fun champsDeSource(s: Source): ValeursSource {
         val annees = Regex("\\d{4}").findAll(s.periode).map { it.value }.toList()
-        val registre = listOf(s.titre.trim(), s.cote.trim()).filter { it.isNotEmpty() }.joinToString(" – ")
+        val registre = listOf(s.titre.trim(), s.cote.trim()).filter { it.isNotEmpty() }.joinToString(" \u2013 ")
         return ValeursSource(registre, annees.firstOrNull().orEmpty(), if (annees.size > 1) annees.last() else annees.firstOrNull().orEmpty(), s.url.trim())
     }
 
@@ -266,8 +266,8 @@ object TableauRecherches {
     // v0.205 : symbole d'un resultat ; une croix n'apparait que si elle est confirmee (identite ou recherche negative),
     // une coche que si le resultat « trouve » a ete saisi. Rien si rien n'est saisi.
     fun symboleConfirme(resultat: String, type: String, negatives: List<RechercheNegative>, personneId: Long): String = when {
-        resultat == "+" -> "✔"
-        resultat == "-" && (type.isEmpty() || negativeConfirmee(negatives, personneId, type)) -> "❌"
+        resultat == "+" -> "\u2714"
+        resultat == "-" && (type.isEmpty() || negativeConfirmee(negatives, personneId, type)) -> "\u274C"
         else -> ""
     }
 
@@ -288,8 +288,8 @@ object TableauRecherches {
     // reservees aux recherches negatives enregistrees et le lien d'un enfant a son acte de naissance.
     fun symboles(l: LigneTab, p: Personne, personnes: List<Personne>, v: ValeursLigne, ligneActe: Piste?,
                  negatives: List<RechercheNegative>, sources: List<Source>, citations: List<Citation>): List<String> {
-        fun rempli(tx: String?) = if (!tx.isNullOrBlank()) "✔" else ""
-        val res = if (l.cle == "identite") (if (v.resultat == "+") "✔" else if (v.resultat == "-") "❌" else "")
+        fun rempli(tx: String?) = if (!tx.isNullOrBlank()) "\u2714" else ""
+        val res = if (l.cle == "identite") (if (v.resultat == "+") "\u2714" else if (v.resultat == "-") "\u274C" else "")
                   else symboleConfirme(v.resultat, l.type, negatives, p.id)
         val la = ligneActe(l)
         val acte = if (la == null) "" else symboleConfirme(ligneActe?.resultat.orEmpty(), la.type, negatives, p.id)
@@ -297,7 +297,7 @@ object TableauRecherches {
             rempli(personneParId(personnes, l.enfantId)?.let { lienEnfant(it, sources, citations) })
         else rempli(v.lien)
         return listOf(res, acte, rempli(v.methode), rempli(v.commune), rempli(v.registre),
-            rempli(v.debut + v.fin), lien, if (v.consultation > 0L) "✔" else "")
+            rempli(v.debut + v.fin), lien, if (v.consultation > 0L) "\u2714" else "")
     }
 
     fun valeurs(l: LigneTab, p: Personne, personnes: List<Personne>, ps: Piste?, sources: List<Source>, citations: List<Citation>): ValeursLigne {
@@ -340,15 +340,15 @@ object TableauRecherches {
 
     // Controle de la saisie : message d'erreur, ou null.
     fun controler(v: ValeursLigne, avecCommune: Boolean): String? {
-        if (v.debut.isNotBlank() && !Regex("^\\d{4}$").matches(v.debut.trim())) return "L'année de début doit comporter 4 chiffres."
-        if (v.fin.isNotBlank() && !Regex("^\\d{4}$").matches(v.fin.trim())) return "L'année de fin doit comporter 4 chiffres."
+        if (v.debut.isNotBlank() && !Regex("^\\d{4}$").matches(v.debut.trim())) return "L'ann\u00E9e de d\u00E9but doit comporter 4 chiffres."
+        if (v.fin.isNotBlank() && !Regex("^\\d{4}$").matches(v.fin.trim())) return "L'ann\u00E9e de fin doit comporter 4 chiffres."
         val d = v.debut.trim().toIntOrNull(); val f = v.fin.trim().toIntOrNull()
-        if (d != null && f != null && d > f) return "L'année de début doit précéder l'année de fin."
+        if (d != null && f != null && d > f) return "L'ann\u00E9e de d\u00E9but doit pr\u00E9c\u00E9der l'ann\u00E9e de fin."
         if (avecCommune && v.commune.isNotBlank() && communeAVerifier(v.commune)) return "Commune non reconnue : la choisir dans la liste propos\u00E9e."
         return null
     }
 
-    fun symboleResultat(r: String): String = when (r) { "+" -> "✔"; "-" -> "❌"; else -> "–" }
+    fun symboleResultat(r: String): String = when (r) { "+" -> "\u2714"; "-" -> "\u274C"; else -> "\u2013" }
 }
 
 data class ValeursSource(val registre: String, val debut: String, val fin: String, val lien: String)

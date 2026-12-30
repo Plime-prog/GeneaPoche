@@ -448,11 +448,11 @@ fun avertissementCoherence(
 fun datesInvalides(p: Personne): List<String> {
     val res = mutableListOf<String>()
     if (!dateValide(p.dateNaissance)) res.add("naissance")
-    if (!dateValide(p.dateBapteme)) res.add("baptême")
+    if (!dateValide(p.dateBapteme)) res.add("bapt\u00EAme")
     if (!dateValide(p.dateMariage)) res.add("mariage")
-    if (!dateValide(p.dateDeces)) res.add("décès")
-    if (!dateValide(p.dateSepulture)) res.add("sépulture")
-    p.evenementsLibres.forEach { ev -> if (!dateValide(ev.date)) res.add("événement : " + ev.intitule) }
+    if (!dateValide(p.dateDeces)) res.add("d\u00E9c\u00E8s")
+    if (!dateValide(p.dateSepulture)) res.add("s\u00E9pulture")
+    p.evenementsLibres.forEach { ev -> if (!dateValide(ev.date)) res.add("\u00E9v\u00E9nement : " + ev.intitule) }
     return res
 }
 

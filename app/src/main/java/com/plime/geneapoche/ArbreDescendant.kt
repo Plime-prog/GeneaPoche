@@ -121,7 +121,7 @@ fun EcranArbreDescendant(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Générations", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("G\u00E9n\u00E9rations", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             listOf(2, 3, 4, 5).forEach { n ->
                 FilterChip(selected = profondeur == n, onClick = { profondeur = n }, label = { Text(n.toString()) })
             }
@@ -129,7 +129,7 @@ fun EcranArbreDescendant(
         val n = compterNoeuds(racine)
         Text(
             (if (racine.enfants.isEmpty() && racine.caches == 0) "Aucun enfant connu. " else n.toString() + " personne" + (if (n > 1) "s" else "") + ". ") +
-                "Toucher : centrer. Appui long : fiche. Pincer : zoom. « +n » : enfants non affichés.",
+                "Toucher : centrer. Appui long : fiche. Pincer : zoom. \u00AB +n \u00BB : enfants non affich\u00E9s.",
             Modifier.padding(horizontal = 12.dp), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Box(
