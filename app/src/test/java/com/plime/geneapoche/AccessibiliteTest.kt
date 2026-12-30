@@ -22,8 +22,9 @@ class AccessibiliteTest {
             val l = f.readLines()
             l.forEachIndexed { i, ligne ->
                 if (ligne.contains("IconButton(")) {
-                    val fenetre = l.subList(i, minOf(l.size, i + 14)).joinToString("\n")
-                    if (fenetre.contains("contentDescription = null")) fautes.add(f.name + ":" + (i + 1))
+                    // Premiere icone du bouton (dans les 25 lignes suivantes), puis ses 3 lignes.
+                    val j = (i until minOf(l.size, i + 25)).firstOrNull { Regex("\\bIcon\\(").containsMatchIn(l[it]) }
+                    if (j != null && l.subList(j, minOf(l.size, j + 3)).joinToString("\n").contains("contentDescription = null")) fautes.add(f.name + ":" + (i + 1))
                 }
             }
         }
