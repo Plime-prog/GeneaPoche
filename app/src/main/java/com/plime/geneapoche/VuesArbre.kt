@@ -84,7 +84,7 @@ fun EcranSablier(
 
     Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).horizontalScroll(rememberScrollState())) {
         Column(Modifier.width(total).padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            etiquette("Arri\u00E8re-grands-parents")
+            etiquette("Arrière-grands-parents")
             rangee(anneaux[2])
             etiquette("Grands-parents")
             rangee(anneaux[1])
@@ -130,17 +130,17 @@ fun EcranParenteVue(
         return
     }
     if (choix) {
-        DialogueChoixPersonne("Relier \u00E0 quelle personne ?", personnes, { idY = it.id; choix = false }, { choix = false })
+        DialogueChoixPersonne("Relier à quelle personne ?", personnes, { idY = it.id; choix = false }, { choix = false })
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)) {
-        Text("Chemin de parent\u00E9", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+        Text("Chemin de parenté", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
         Text(
-            "D\u00E9part : " + x.titre() + " (la personne au centre de l'arbre).",
+            "Départ : " + x.titre() + " (la personne au centre de l'arbre).",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         OutlinedButton(onClick = { choix = true }, Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-            Text(if (y == null) "Choisir la personne \u00E0 relier" else "Arriv\u00E9e : " + libelleUnique(y))
+            Text(if (y == null) "Choisir la personne à relier" else "Arrivée : " + libelleUnique(y))
         }
         if (y != null) {
             val noeuds = remember(personnes, x.id, y.id) {
@@ -152,7 +152,7 @@ fun EcranParenteVue(
             Text(r.phrase, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
             if (r.phraseInverse.isNotEmpty()) Text(r.phraseInverse, style = MaterialTheme.typography.bodyMedium)
             if (r.trouve && !r.alliance && r.degreCivil > 0) {
-                Text("Degr\u00E9 de parent\u00E9 (code civil) : " + r.degreCivil.toString(), style = MaterialTheme.typography.bodySmall)
+                Text("Degré de parenté (code civil) : " + r.degreCivil.toString(), style = MaterialTheme.typography.bodySmall)
             }
             val chemin = remember(personnes, x.id, y.id) { cheminParente(x.id, y.id, personnes) }
             if (chemin.size >= 2) {
@@ -165,9 +165,9 @@ fun EcranParenteVue(
                             val f = prec?.sexe == "F"
                             val m = prec?.sexe == "M"
                             val lien = when (e.lien) {
-                                "parent" -> if (f) "\u2191 fille de" else if (m) "\u2191 fils de" else "\u2191 enfant de"
-                                "enfant" -> if (f) "\u2193 m\u00E8re de" else if (m) "\u2193 p\u00E8re de" else "\u2193 parent de"
-                                else -> if (f) "\u26AD \u00E9pouse de" else if (m) "\u26AD \u00E9poux de" else "\u26AD conjoint de"
+                                "parent" -> if (f) "↑ fille de" else if (m) "↑ fils de" else "↑ enfant de"
+                                "enfant" -> if (f) "↓ mère de" else if (m) "↓ père de" else "↓ parent de"
+                                else -> if (f) "⚭ épouse de" else if (m) "⚭ époux de" else "⚭ conjoint de"
                             }
                             Text(lien, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                         }
@@ -177,7 +177,7 @@ fun EcranParenteVue(
                             modifier = Modifier.width(170.dp)
                         )
                         if (e.personneId in r.ancetresCommuns) {
-                            Text("anc\u00EAtre commun", fontSize = 11.sp, color = CouleurRouge)
+                            Text("ancêtre commun", fontSize = 11.sp, color = CouleurRouge)
                         }
                     }
                 }

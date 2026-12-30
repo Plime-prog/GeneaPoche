@@ -36,7 +36,7 @@ class EcrivainPdf(private val paysage: Boolean = false) {
     private fun terminerPage() {
         val p = page ?: return
         val pied = peinture(8f, false, CouleurAndroid.GRAY)
-        p.canvas.drawText("G\u00E9n\u00E9aPoche \u2014 page " + numero, marge, hauteur - 20f, pied)
+        p.canvas.drawText("GénéaPoche — page " + numero, marge, hauteur - 20f, pied)
         doc.finishPage(p)
         page = null
     }
@@ -98,38 +98,38 @@ private fun anneesPdf(p: Personne, masquer: Boolean): String {
     if (masquer && presumeVivant(p)) return ""
     val n = anneeDe(p.dateNaissance) ?: anneeDe(p.naissanceCalculee)
     val d = anneeDe(p.dateDeces)
-    return if (n == null && d == null) "" else (n?.toString() ?: "?") + "\u2013" + (d?.toString() ?: "")
+    return if (n == null && d == null) "" else (n?.toString() ?: "?") + "–" + (d?.toString() ?: "")
 }
 
 private fun ligneEv(nom: String, date: String, lieu: String): String? {
     val d = dateAffichee(date.trim())
     val l = if (lieu.isNotBlank()) lieuAffiche(lieu) else ""
     if (d.isEmpty() && l.isEmpty()) return null
-    return nom + " : " + listOf(d, l).filter { it.isNotEmpty() }.joinToString(" \u00E0 ")
+    return nom + " : " + listOf(d, l).filter { it.isNotEmpty() }.joinToString(" à ")
 }
 
 // ------------------------------------------------------------------ Fiche individuelle
 fun pdfFicheLignes(p: Personne, personnes: List<Personne>, masquer: Boolean): List<Pair<String, String>> {
     val res = mutableListOf<Pair<String, String>>()
     if (masquer && presumeVivant(p)) {
-        res.add("Information" to "Personne vivante : d\u00E9tails masqu\u00E9s.")
+        res.add("Information" to "Personne vivante : détails masqués.")
         return res
     }
     ligneEv("Naissance", p.dateNaissance, p.lieuNaissance)?.let { res.add("Naissance" to it.removePrefix("Naissance : ")) }
-    ligneEv("Bapt\u00EAme", p.dateBapteme, p.lieuBapteme)?.let { res.add("Bapt\u00EAme" to it.removePrefix("Bapt\u00EAme : ")) }
+    ligneEv("Baptême", p.dateBapteme, p.lieuBapteme)?.let { res.add("Baptême" to it.removePrefix("Baptême : ")) }
     val unions = unionsDe(p, personnes)
     unions.forEachIndexed { i, u ->
         val avec = nomPdf(u.conjoint, masquer)
         val base = listOf(dateAffichee(u.date.trim()), if (u.lieu.isNotBlank()) lieuAffiche(u.lieu) else "").filter { it.isNotEmpty() }.joinToString(" \u00E0 ")
         val fin = when (u.fin) {
             "divorce" -> " ; divorce" + (if (u.dateFin.isNotBlank()) " le " + dateAffichee(u.dateFin) else "")
-            "annulation" -> " ; annul\u00E9" + (if (u.dateFin.isNotBlank()) " le " + dateAffichee(u.dateFin) else "")
+            "annulation" -> " ; annulé" + (if (u.dateFin.isNotBlank()) " le " + dateAffichee(u.dateFin) else "")
             else -> ""
         }
         res.add((if (unions.size > 1) "Union " + (i + 1) else "Mariage") to ("avec " + avec + (if (base.isNotBlank()) ", " + base else "") + fin))
     }
-    ligneEv("D\u00E9c\u00E8s", p.dateDeces, p.lieuDeces)?.let { res.add("D\u00E9c\u00E8s" to it.removePrefix("D\u00E9c\u00E8s : ")) }
-    ligneEv("S\u00E9pulture", p.dateSepulture, p.lieuSepulture)?.let { res.add("S\u00E9pulture" to it.removePrefix("S\u00E9pulture : ")) }
+    ligneEv("Décès", p.dateDeces, p.lieuDeces)?.let { res.add("Décès" to it.removePrefix("Décès : ")) }
+    ligneEv("Sépulture", p.dateSepulture, p.lieuSepulture)?.let { res.add("Sépulture" to it.removePrefix("Sépulture : ")) }
     if (p.profession.isNotBlank()) res.add("Profession" to p.profession.trim())
     val parents = listOfNotNull(personneParId(personnes, p.pere), personneParId(personnes, p.mere)).joinToString(" et ") { nomPdf(it, masquer) }
     if (parents.isNotEmpty()) res.add("Parents" to parents)
@@ -140,7 +140,7 @@ fun pdfFicheLignes(p: Personne, personnes: List<Personne>, masquer: Boolean): Li
 
 private fun ecrireFiche(e: EcrivainPdf, p: Personne, personnes: List<Personne>, masquer: Boolean, avecRecit: Boolean, titreTaille: Float = 18f) {
     val num = p.numeroAffiche()
-    e.texte(nomPdf(p, masquer) + (if (num.isNotEmpty() && !(masquer && presumeVivant(p))) "  (n\u00B0 " + num + ")" else ""), titreTaille, true, 0xFF1B5E20.toInt(), apres = 6f)
+    e.texte(nomPdf(p, masquer) + (if (num.isNotEmpty() && !(masquer && presumeVivant(p))) "  (n° " + num + ")" else ""), titreTaille, true, 0xFF1B5E20.toInt(), apres = 6f)
     pdfFicheLignes(p, personnes, masquer).forEach { (k, v) ->
         e.texte(k + " : " + v, 10.5f, false, retrait = 8f, apres = 2f)
     }
@@ -148,14 +148,14 @@ private fun ecrireFiche(e: EcrivainPdf, p: Personne, personnes: List<Personne>, 
         val recit = recitBiographie(p, personnes)
         if (recit.isNotEmpty()) {
             e.espace(8f)
-            e.texte("R\u00E9cit", 12f, true, 0xFF1B5E20.toInt())
+            e.texte("Récit", 12f, true, 0xFF1B5E20.toInt())
             recit.forEach { e.texte(it, 10.5f, apres = 5f) }
         }
         val obs = observationsDe(p, personnes)
         if (obs.isNotEmpty()) {
             e.espace(6f)
             e.texte("Observations", 12f, true, 0xFF1B5E20.toInt())
-            obs.forEach { e.texte("\u2022 " + it.texte, 9.5f, retrait = 6f, apres = 2f) }
+            obs.forEach { e.texte("• " + it.texte, 9.5f, retrait = 6f, apres = 2f) }
         }
         if (p.notesLibres.isNotBlank()) {
             e.espace(6f)
@@ -191,7 +191,7 @@ fun pdfArbre(centre: Personne, personnes: List<Personne>, generations: Int, masq
     val e = EcrivainPdf(paysage = true)
     e.nouvellePage()
     val anc = ancetresParRang(centre, personnes, g)
-    e.dessinerTexte("Arbre de " + nomPdf(centre, masquerVivants) + " \u2014 " + g + " g\u00E9n\u00E9rations", e.marge, e.marge, 13f, true, 0xFF1B5E20.toInt())
+    e.dessinerTexte("Arbre de " + nomPdf(centre, masquerVivants) + " — " + g + " générations", e.marge, e.marge, 13f, true, 0xFF1B5E20.toInt())
     val haut = e.marge + 14f
     val bas = e.hauteur - 30f
     val colL = (e.largeur - e.marge * 2) / g
@@ -227,7 +227,7 @@ fun pdfArbre(centre: Personne, personnes: List<Personne>, generations: Int, masq
             var l1 = nom
             val maxW = colL - 12f
             while (l1.length > 3 && e.largeurTexte(l1, taille, true) > maxW) l1 = l1.dropLast(1)
-            if (l1.length < nom.length) l1 = l1.dropLast(1) + "\u2026"
+            if (l1.length < nom.length) l1 = l1.dropLast(1) + "…"
             e.dessinerTexte(l1, x, cy - 1f, taille, true)
             if (ann.isNotEmpty()) e.dessinerTexte(ann, x, cy + taille, taille - 0.5f, false, 0xFF555555.toInt())
         }
@@ -243,14 +243,14 @@ fun pdfLivre(centre: Personne, personnes: List<Personne>, generations: Int, masq
     e.espace(200f)
     e.texte("Livre de famille", 30f, true, 0xFF1B5E20.toInt(), apres = 14f)
     e.texte("Ascendance de " + nomPdf(centre, masquerVivants), 18f, apres = 10f)
-    e.texte(g.toString() + " g\u00E9n\u00E9rations \u2014 " + java.time.LocalDate.now().year, 12f, couleur = 0xFF555555.toInt())
+    e.texte(g.toString() + " générations — " + java.time.LocalDate.now().year, 12f, couleur = 0xFF555555.toInt())
     val anc = ancetresParRang(centre, personnes, g)
     for (niveau in 1..g) {
         val premier = 1 shl (niveau - 1)
         val dansNiveau = (premier until premier * 2).mapNotNull { k -> anc[k]?.let { k to it } }
         if (dansNiveau.isEmpty()) continue
         e.nouvellePage()
-        e.texte("G\u00E9n\u00E9ration " + niveau, 22f, true, 0xFF1B5E20.toInt(), apres = 8f)
+        e.texte("Génération " + niveau, 22f, true, 0xFF1B5E20.toInt(), apres = 8f)
         dansNiveau.forEach { (k, p) ->
             e.espace(8f)
             e.texte("Sosa " + k, 9f, false, 0xFF777777.toInt(), apres = 1f)

@@ -107,6 +107,180 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+// ------------------------------------------------------------ Application deverrouillee
+
+// v0.213 : en-tete de generation du menu Sosa (nombre de personnes, recherches ouvertes = indicateurs).
+class EnteteGen(val g: Int, val titre: String, val nb: Int, val indicateurs: Int)
+
+// Barre d'onglets de l'application : TOUJOURS visible en bas, fiche ouverte
+// ou non (dans ce cas, choisir un onglet ferme aussi la fiche).
+@Composable
+fun BarreOnglets(onglet: Int, onChoisir: (Int) -> Unit) {
+    NavigationBar {
+        NavigationBarItem(
+            selected = onglet == 0,
+            onClick = { onChoisir(0) },
+            icon = { Icon(Icons.Filled.Person, contentDescription = null) },
+            label = { Text("Personnes") }
+        )
+        NavigationBarItem(
+            selected = onglet == 1,
+            onClick = { onChoisir(1) },
+            icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) },
+            label = { Text("Journal") }
+        )
+        NavigationBarItem(
+            selected = onglet == 2,
+            onClick = { onChoisir(2) },
+            icon = { Icon(painterResource(R.drawable.ic_arbre), contentDescription = null) },
+            label = { Text("Arbre") }
+        )
+        // v0.95 (12) : la Boite a outils devient un onglet a part entiere.
+        NavigationBarItem(
+            selected = onglet == 3,
+            onClick = { onChoisir(3) },
+            icon = { Icon(Icons.Filled.DateRange, contentDescription = null) },
+            label = { Text("Outils") }
+        )
+        NavigationBarItem(
+            selected = onglet == 4,
+            onClick = { onChoisir(4) },
+            icon = { Icon(painterResource(R.drawable.ic_sources), contentDescription = null) },
+            label = { Text("Sources") }
+        )
+        // v0.101 : le bouton + devient le 6e onglet, Saisie.
+        NavigationBarItem(
+            selected = onglet == 5,
+            onClick = { onChoisir(5) },
+            icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+            label = { Text("Saisie") }
+        )
+    }
+}
+// G2-09 : l'etat de l'ecran (donnees affichees) regroupe en une seule classe,
+// pour ramener la signature d'EcranApplication a 2 parametres.
+class EtatApplication(
+    val personnes: List<Personne>,
+    val cujus: Personne?,
+    val pistes: List<Piste>,
+    val charge: Boolean,
+    val message: String,
+    val idOuvert: Long,
+    val onglet: Int,
+    val editionOuverte: Boolean,
+    val editionCible: Personne?,
+    val pickerRole: String,
+    val confirmSuppression: Personne?,
+    val arbreCentre: Long,
+    // G3-17 : largeur etendue (tablette/paysage) pour une mise en page
+    // adaptative (liste sur deux colonnes).
+    val deuxColonnes: Boolean = false,
+    // G3-19 : une suppression de personne vient d'avoir lieu (Snackbar
+    // avec "Annuler").
+    val annulationPossible: Boolean = false,
+    // v0.175 : un enregistrement (evenement, saisie rapide) peut etre annule.
+    val annulationEnregistrementPossible: Boolean = false,
+    // v0.175 : date (ms) de la derniere sauvegarde .gpbak (rappel).
+    val derniereSauvegarde: Long = 0L,
+    // v0.78 : paires de doublons "gard\u00E9es les deux" (diagnostic).
+    val doublonsGardes: Set<String> = emptySet(),
+    // v0.88 : anomalies a verifier ignorees (cles).
+    val anomaliesIgnorees: Set<String> = emptySet(),
+    // 12.1 : sauvegarde automatique (.gpbak) dans un dossier choisi.
+    val dossierSauvegarde: String = "",
+    val seuilSauvegarde: Int = 25,
+    val cleRecuperation: String = "",
+    // v0.92 : carnet de sources (sources reutilisables + citations).
+    val sources: List<Source> = emptyList(),
+    val citations: List<Citation> = emptyList(),
+    // v0.138 : bloc Notes libre de l'onglet Recherches.
+    val notesLibres: String = ""
+)
+
+// G2-09 : toutes les actions de l'ecran regroupees en une seule classe.
+class ActionsApplication(
+    val onMessage: (String) -> Unit,
+    val onIdOuvert: (Long) -> Unit,
+    val onRetourFiche: () -> Unit,
+    val onOnglet: (Int) -> Unit,
+    // v0.141 : memorisation du dernier ecran ouvert.
+    val onEditionOuverte: (Boolean) -> Unit,
+    val onEditionCible: (Personne?) -> Unit,
+    val onPickerRole: (String) -> Unit,
+    val onConfirmSuppression: (Personne?) -> Unit,
+    val enregistrer: () -> Unit,
+    val supprimer: (Personne) -> Unit,
+    val lier: (String, Long) -> Unit,
+    val delier: (String, Long) -> Unit,
+    val ajouterMariage: (String, String, String, String, String) -> Unit,
+    val nouveauParent: (String, String, String) -> Unit,
+    val nouveauTemoin: (String, Long, String, String) -> Unit,
+    val retirerTemoin: (String, Long) -> Unit,
+    val basculerSignature: (String, Long) -> Unit,
+    // v0.197 : etats etablis sans alliance / sans posterite.
+    val marquerEtatFamilial: (Personne, String, Boolean) -> Unit = { _, _, _ -> },
+    val majEvenement: (String, String, String, String, String, String) -> Unit,
+    // G\u00E9n\u00E9aPoche 3 : \u00E9v\u00E9nements libres de la chronologie.
+    val majEvenementLibre: (Personne, EvenementLibre) -> Unit,
+    val supprimerEvenementLibre: (Personne, Long) -> Unit,
+    val ajouterEnfant: (String, String, String, String) -> Unit,
+    val definirCujus: (Personne) -> Unit,
+    val choisirCujus: () -> Unit,
+    val renumeroter: (Long) -> Unit,
+    val supprimerPiste: (Piste) -> Unit,
+    // Chantier 12.0 : coche "Enregistré" par type d'acte sur la fiche.
+    val onBasculerEnregistre: (String) -> Unit = {},
+    val onArbreCentre: (Long) -> Unit,
+    val exporterGedcom: (Uri, Set<Long>?, Boolean, String, String) -> Unit,
+    val importerGedcom: (Uri) -> Unit,
+    val viderBase: () -> Unit,
+    val enregistrerActe: (ActeSaisie) -> Unit,
+    val sauvegarderBase: (Uri, String) -> Unit,
+    val restaurerSauvegarde: (Uri, String) -> Unit,
+    val restaurerImport: () -> Unit,
+    // v0.42 : restauration des copies de rotation (.bak), secours base vide.
+    val restaurerSecours: () -> Unit,
+    // v0.43 : true quand un selecteur de fichiers est ouvert : suspend le
+    // reverrouillage automatique (sinon la purge memoire vide la base).
+    val picker: (Boolean) -> Unit,
+    val changerPin: () -> Unit,
+    val reglagesVerrouillage: () -> Unit,
+    // G3-19 : annulation d'une suppression via le Snackbar.
+    val onAnnulerSuppression: () -> Unit,
+    // v0.175 : annulation d'un enregistrement (evenement libre, saisie
+    // rapide) via le meme Snackbar.
+    val onAnnulerEnregistrement: () -> Unit = {},
+    val onPurgerAnnulation: () -> Unit,
+    // G2-18 residuel : identifiants strictement croissants aussi pour les
+    // nouvelles personnes creees par le dialogue d'edition.
+    val prochainId: () -> Long,
+    val validerInfo: (Personne, String, Boolean) -> Unit,
+    // G\u00E9n\u00E9aPoche 11 : coche de certification de l'identit\u00E9
+    // ("auto"/"coche"/"croix") et fusion guid\u00E9e d'un doublon.
+    val validerIdentite: (Personne, String) -> Unit,
+    val fusionner: (Long, Long) -> Unit,
+    // v0.78 : garder les deux fiches d'une paire de doublons (d\u00E9finitif).
+    val garderDoublon: (Long, Long) -> Unit,
+    // v0.88 : Ignorer une anomalie a verifier, ou les reafficher toutes.
+    val ignorerAnomalie: (String) -> Unit,
+    val reafficherAnomalies: () -> Unit,
+    val sauverNotesLibres: (String) -> Unit = {},
+    // v0.90 : corriger en un clic un lieu d'ancienne saisie (journal).
+    val corrigerLieu: (Long, String, String) -> Unit = { _, _, _ -> },
+    // 12.1 : sauvegarde automatique apr\u00E8s N modifications dans un dossier
+    // choisi + cl\u00E9 de r\u00E9cup\u00E9ration \u00E0 imprimer.
+    val sauvegardeAuto: (Uri) -> Unit,
+    val sauvegardeAutoOff: () -> Unit,
+    val reglerSeuilSauvegarde: (Int) -> Unit,
+    val afficherCleSauvegarde: () -> Unit,
+    // v0.92 : carnet de sources. creerSource renvoie l'id attribue.
+    val creerSource: (Source) -> Long = { 0L },
+    val enregistrerSource: (Source) -> Unit = {},
+    val supprimerSource: (Long) -> Unit = {},
+    val enregistrerCitation: (Citation) -> Unit = {},
+    val supprimerCitation: (Long) -> Unit = {}
+)
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun EcranApplication(
@@ -1809,7 +1983,7 @@ fun EcranApplication(
                         OutlinedTextField(
                             value = filtreRole,
                             onValueChange = { filtreRole = it },
-                            label = { Text("Rechercher (nom ou pr\u00E9nom)") },
+                            label = { Text("Rechercher (nom ou prénom)") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -1875,3 +2049,167 @@ fun EcranApplication(
     }
     }
 }
+
+// ---------------------------------------------------------------- Liste : carte personne
+
+// Branche d'un grand-parent : lui, ses conjoints et TOUS ses descendants,
+// quel que soit leur nom (les liens font la branche, pas le nom de famille).
+fun brancheDe(rootId: Long, personnes: List<Personne>): Set<Long> {
+    // v0.155 : ascendants ET descendants du grand-parent, SANS aucun conjoint.
+    val res = mutableSetOf<Long>()
+    val parId = personnes.associateBy { it.id }
+    if (parId[rootId] == null) return res
+    res.add(rootId)
+    // Ascendants (pere / mere de proche en proche).
+    var haut = listOf(rootId)
+    while (haut.isNotEmpty()) {
+        haut = haut.flatMap { id -> listOfNotNull(parId[id]?.pere, parId[id]?.mere) }
+            .filter { it != 0L && it in parId && it !in res }.distinct()
+        res.addAll(haut)
+    }
+    // Descendants (enfants par pere / mere).
+    val enfantsDe = HashMap<Long, MutableList<Long>>()
+    personnes.forEach { q ->
+        if (q.pere != 0L) enfantsDe.getOrPut(q.pere) { mutableListOf() }.add(q.id)
+        if (q.mere != 0L) enfantsDe.getOrPut(q.mere) { mutableListOf() }.add(q.id)
+    }
+    var front = listOf(rootId)
+    val desc = mutableSetOf<Long>()
+    while (front.isNotEmpty()) {
+        val nouveaux = front.flatMap { enfantsDe[it].orEmpty() }.filter { it !in desc && it != rootId }.distinct()
+        desc.addAll(nouveaux)
+        front = nouveaux
+    }
+    res.addAll(desc)
+    return res
+}
+
+@Composable
+// v0.215 : plus de coche « identite certifiee » ; liste Sosa : nombre de recherches ouvertes ; listes AZ et Autres :
+// indicateurs (renseignements n/N) et ni croix de suppression ni coche.
+fun CartePersonne(p: Personne, onOuvrir: () -> Unit, onSupprimer: () -> Unit, recherchesOuvertes: Int = 0, sosa: Boolean = true) {
+    // Tout l'encadre rose pale (femme) ou bleu pale (homme), neutre sinon.
+    val couleurCarte = when (p.sexe) {
+        "F" -> CouleurRosePale
+        "M" -> CouleurBleuPale
+        else -> CouleurNeutrePale
+    }
+    Card(
+        Modifier.fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .clickable { onOuvrir() },
+        colors = CardDefaults.cardColors(containerColor = couleurCarte)
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Vignette : rond au NUMERO (Sosa ou d'Aboville) ; PASTILLE
+            // VIDE si la personne n'est ni Sosa ni d'Aboville (G\u00E9n\u00E9aPoche 5).
+            val vignette = p.numeroAffiche()
+            val couleurAvatar = when (p.sexe) {
+                "F" -> CouleurRose
+                "M" -> CouleurBleu
+                else -> CouleurNeutreDoux
+            }
+            Box(
+                Modifier.size(40.dp).clip(CircleShape).background(couleurAvatar),
+                contentAlignment = Alignment.Center
+            ) {
+                if (vignette.isNotEmpty()) {
+                    Text(
+                        vignette,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = when {
+                            vignette.length <= 3 -> 15.sp
+                            vignette.length <= 5 -> 12.sp
+                            else -> 12.sp
+                        },
+                        maxLines = 1
+                    )
+                }
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    p.titre(),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                val n = dateAffichee(p.dateNaissance.trim())
+                val m = dateAffichee(p.dateMariage.trim())
+                val d = dateAffichee(p.dateDeces.trim())
+                if (n.isNotEmpty() || m.isNotEmpty() || d.isNotEmpty()) {
+                    val morceaux = mutableListOf<String>()
+                    if (n.isNotEmpty()) morceaux.add("N. " + n)
+                    if (m.isNotEmpty()) morceaux.add("M. " + m)
+                    if (d.isNotEmpty() && decesAffichable(p)) morceaux.add("D. " + d)
+                    Text(morceaux.joinToString("  \u2013  "), style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            // G\u00E9n\u00E9aPoche 5 : \u00E9tiquette des renseignements
+            // (date + commune de N, M, D au maximum selon l'\u00E2ge),
+            // rouge (0) \u00E0 vert (total).
+            // v0.84 : indicateur IDENTIQUE \u00E0 la fiche - sur 6 (N, M, D)
+            // pour tous, sur 4 (N, D) pour un d\u00E9c\u00E9d\u00E9 avant 25 ans,
+            // sur 2 (N) pour un vivant de moins de 30 ans.
+            // v0.214 : nombre de RECHERCHES OUVERTES de la personne (rien d'affiche s'il n'y en a pas).
+            if (!sosa) {
+                val (nInd, totalInd) = indicateurPersonne(p)
+                Surface(shape = RoundedCornerShape(50), color = couleurCompteur(nInd, totalInd)) {
+                    Text("  " + nInd.toString() + "/" + totalInd.toString() + "  ", color = Color.White, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                }
+                Spacer(Modifier.width(4.dp))
+            }
+            if (recherchesOuvertes > 0) Surface(
+                shape = RoundedCornerShape(50),
+                color = CouleurAccentBleu
+            ) {
+                Text(
+                    "  " + recherchesOuvertes.toString() + (if (recherchesOuvertes > 1) " recherches" else " recherche") + "  ",
+                    color = Color.White,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            // v0.69 : pastille rouge "Date !" si la fiche porte une date hors format
+            // (ancien GEDCOM, champ libre) : a corriger au plus vite.
+            if (datesInvalides(p).isNotEmpty()) {
+                Surface(shape = RoundedCornerShape(50), color = CouleurRouge) {
+                    Text(
+                        "  Date !  ",
+                        color = Color.White,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(vertical = 2.dp)
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+            }
+            Spacer(Modifier.width(8.dp))
+            if (sosa) IconButton(onClick = onSupprimer, Modifier.size(32.dp)) {
+                Icon(Icons.Filled.Close, contentDescription = "Supprimer", Modifier.size(16.dp))
+            }
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -83,9 +83,9 @@ fun branchesAscendantes(personnes: List<Personne>): List<Branche> {
 }
 
 enum class MotifBranche(val libelle: String) {
-    PEU_CONSULTEE("peu consult\u00E9e"),
-    MANQUES("beaucoup de donn\u00E9es manquantes"),
-    ABANDONNEE("abandonn\u00E9e depuis longtemps")
+    PEU_CONSULTEE("peu consultée"),
+    MANQUES("beaucoup de données manquantes"),
+    ABANDONNEE("abandonnée depuis longtemps")
 }
 
 class SuggestionBranche(val motif: MotifBranche, val branche: Branche, val detail: String, val cible: Personne)
@@ -135,7 +135,7 @@ fun suggererBranches(personnes: List<Personne>, suivi: SuiviActivite, maintenant
             val d = derniere(b)
             val jours = ((maintenant - (if (d > 0L) d else suivi.depuis)) / JOUR_MS).toInt()
             res.add(SuggestionBranche(MotifBranche.ABANDONNEE, b,
-                if (d > 0L) "aucune activit\u00E9 depuis $jours jours" else "jamais ouverte depuis le d\u00E9but du suivi ($jours jours)", cibleDeBranche(b, sosaMax)))
+                if (d > 0L) "aucune activité depuis $jours jours" else "jamais ouverte depuis le début du suivi ($jours jours)", cibleDeBranche(b, sosaMax)))
         }
     }
     // 2. peu consultee : parmi les branches, la moins ouverte, si les comptes sont significatifs.

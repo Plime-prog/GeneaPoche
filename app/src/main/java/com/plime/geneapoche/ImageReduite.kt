@@ -70,7 +70,7 @@ object Incidents {
             }
             val defile = android.widget.ScrollView(activite).apply { addView(texte) }
             android.app.AlertDialog.Builder(activite)
-                .setTitle("L'application s'est arr\u00EAt\u00E9e la derni\u00E8re fois")
+                .setTitle("L'application s'est arrêtée la dernière fois")
                 .setView(defile)
                 .setPositiveButton("Copier la trace") { _, _ ->
                     val cm = activite.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager

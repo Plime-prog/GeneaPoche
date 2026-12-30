@@ -84,18 +84,18 @@ private class Entree(
 
 private fun nomActeLien(sous: String): String = when (sous) {
     "N" -> "Naissance"
-    "B" -> "Bapt\u00EAme"
+    "B" -> "Baptême"
     "M" -> "Mariage"
-    "D" -> "D\u00E9c\u00E8s"
-    "S" -> "S\u00E9pulture"
+    "D" -> "Décès"
+    "S" -> "Sépulture"
     else -> "Acte"
 }
 
 private fun libelleLien(l: LienNote, personnes: List<Personne>, pistes: List<Piste>, sources: List<Source>): String = when (l.type) {
-    LIEN_FICHE -> "Fiche \u00B7 " + (personneParId(personnes, l.id)?.titre() ?: "supprim\u00E9e")
-    LIEN_ACTE -> nomActeLien(l.sous) + " \u00B7 " + (personneParId(personnes, l.id)?.titre() ?: "supprim\u00E9e")
-    LIEN_RECHERCHE -> "Recherche \u00B7 " + (pistes.firstOrNull { it.id == l.id }?.let { textePisteActuel(it, personnes) } ?: "supprim\u00E9e")
-    LIEN_SOURCE -> "Source \u00B7 " + (sources.firstOrNull { it.id == l.id }?.titre?.ifBlank { "sans titre" } ?: "supprim\u00E9e")
+    LIEN_FICHE -> "Fiche · " + (personneParId(personnes, l.id)?.titre() ?: "supprimée")
+    LIEN_ACTE -> nomActeLien(l.sous) + " · " + (personneParId(personnes, l.id)?.titre() ?: "supprimée")
+    LIEN_RECHERCHE -> "Recherche · " + (pistes.firstOrNull { it.id == l.id }?.let { textePisteActuel(it, personnes) } ?: "supprimée")
+    LIEN_SOURCE -> "Source · " + (sources.firstOrNull { it.id == l.id }?.titre?.ifBlank { "sans titre" } ?: "supprimée")
     else -> "Lien"
 }
 
@@ -184,9 +184,9 @@ fun EcranNotes(
                 value = requete, onValueChange = { requete = it },
                 modifier = Modifier.weight(1f),
                 singleLine = true,
-                placeholder = { Text("Rechercher une note, une \u00E9tiquette\u2026") },
+                placeholder = { Text("Rechercher une note, une étiquette…") },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                trailingIcon = { if (requete.isNotEmpty()) TextButton(onClick = { requete = "" }) { Text("\u2715") } }
+                trailingIcon = { if (requete.isNotEmpty()) TextButton(onClick = { requete = "" }) { Text("✕") } }
             )
             Button(onClick = {
                 val n = modele.creer(carnet = carnetReel ?: CARNET_DEFAUT)
@@ -222,7 +222,7 @@ fun EcranNotes(
                 colors = FilterChipDefaults.filterChipColors(selectedContainerColor = couleurCarnet("Journal").copy(alpha = 0.22f))
             )
             TextButton(onClick = { nouveauCarnet = true }) { Text("+ Carnet") }
-            if (carnetReel != null && carnetReel != CARNET_DEFAUT) TextButton(onClick = { carnetGere = carnetReel }) { Text("G\u00E9rer \u00AB " + carnetReel + " \u00BB") }
+            if (carnetReel != null && carnetReel != CARNET_DEFAUT) TextButton(onClick = { carnetGere = carnetReel }) { Text("Gérer « " + carnetReel + " »") }
         }
         if (tags.isNotEmpty()) {
             Row(
@@ -273,18 +273,18 @@ fun EcranNotes(
         } else if (supprimer) {
             AlertDialog(
                 onDismissRequest = { supprimer = false; carnetGere = null },
-                title = { Text("Supprimer le carnet \u00AB " + c + " \u00BB ?") },
-                text = { Text("Ses notes ne sont pas supprim\u00E9es : elles passent dans \u00AB " + CARNET_DEFAUT + " \u00BB.") },
+                title = { Text("Supprimer le carnet « " + c + " » ?") },
+                text = { Text("Ses notes ne sont pas supprimées : elles passent dans « " + CARNET_DEFAUT + " ».") },
                 confirmButton = { TextButton(onClick = { modele.supprimerCarnet(c); carnetSel = null; supprimer = false; carnetGere = null }) { Text("Supprimer") } },
                 dismissButton = { TextButton(onClick = { supprimer = false; carnetGere = null }) { Text("Annuler") } }
             )
         } else {
             AlertDialog(
                 onDismissRequest = { carnetGere = null },
-                title = { Text("Carnet \u00AB " + c + " \u00BB") },
+                title = { Text("Carnet « " + c + " »") },
                 text = {
                     Column {
-                        if (c == CARNET_DEFAUT) Text("Le carnet \u00AB " + CARNET_DEFAUT + " \u00BB ne peut ni \u00EAtre renomm\u00E9 ni supprim\u00E9.")
+                        if (c == CARNET_DEFAUT) Text("Le carnet « " + CARNET_DEFAUT + " » ne peut ni être renommé ni supprimé.")
                         else {
                             TextButton(onClick = { renommer = true }) { Text("Renommer") }
                             TextButton(onClick = { supprimer = true }) { Text("Supprimer") }
@@ -309,7 +309,7 @@ private fun CarteNote(e: Entree, onToucher: () -> Unit) {
             Box(Modifier.width(6.dp).fillMaxHeight().background(couleur))
             Column(Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 8.dp)) {
                 Text(
-                    (if (e.epinglee) "\u2605 " else "") + e.titre,
+                    (if (e.epinglee) "★ " else "") + e.titre,
                     fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1
                 )
                 if (e.apercu.isNotBlank()) Text(
@@ -375,8 +375,8 @@ private fun EditeurNote(
                 val p = personneParId(personnes, id)
                 if (p == null) { LaunchedEffect(Unit) { onRetour() }; return@Column }
                 EnteteEditeur("Note de la fiche", onRetour)
-                PastilleLien("Fiche \u00B7 " + p.titre()) { onOuvrirPersonne(p.id) }
-                Text("Cette note est celle de la fiche : la modifier ici ou sur la fiche change la m\u00EAme note.", Modifier.padding(vertical = 8.dp), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                PastilleLien("Fiche · " + p.titre()) { onOuvrirPersonne(p.id) }
+                Text("Cette note est celle de la fiche : la modifier ici ou sur la fiche change la même note.", Modifier.padding(vertical = 8.dp), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 ChampNoteAuto(
                     texte = p.notesLibres, cle = cle, onChange = { p.notesLibres = it.trim(); onSauver() },
                     modifier = Modifier.fillMaxWidth(), minLignes = 12
@@ -388,7 +388,7 @@ private fun EditeurNote(
                 EnteteEditeur("Note de la recherche", onRetour)
                 Text(textePisteActuel(t, personnes), fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(vertical = 4.dp))
                 PastilleLien("Ouvrir la recherche") { onOuvrirRecherche(t) }
-                Text("Cette note est celle de la recherche : la modifier ici ou dans son menu change la m\u00EAme note.", Modifier.padding(vertical = 8.dp), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Cette note est celle de la recherche : la modifier ici ou dans son menu change la même note.", Modifier.padding(vertical = 8.dp), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 ChampNoteAuto(
                     texte = t.enCours, cle = cle,
                     onChange = { t.enCours = it; t.enCoursDate = System.currentTimeMillis(); onSauver() },
@@ -397,7 +397,7 @@ private fun EditeurNote(
             }
             else -> {
                 EnteteEditeur("Notes libres du Journal", onRetour)
-                Text("Texte libre, enregistr\u00E9 automatiquement.", Modifier.padding(vertical = 8.dp), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Texte libre, enregistré automatiquement.", Modifier.padding(vertical = 8.dp), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 ChampNoteAuto(
                     texte = notesLibres, cle = "J", onChange = { onNotesLibres(it) },
                     modifier = Modifier.fillMaxWidth(), minLignes = 12
@@ -410,7 +410,7 @@ private fun EditeurNote(
 @Composable
 private fun EnteteEditeur(titre: String, onRetour: () -> Unit, actions: @Composable () -> Unit = {}) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = onRetour) { Text("\u2039 Notes", fontWeight = FontWeight.Bold) }
+        TextButton(onClick = onRetour) { Text("‹ Notes", fontWeight = FontWeight.Bold) }
         Text(titre, Modifier.weight(1f), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         actions()
     }
@@ -444,7 +444,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.EditeurCarnet(
     var nouvelleEtiquette by remember(note.id) { mutableStateOf("") }
     EnteteEditeur("Note", onRetour) {
         TextButton(onClick = { modele.modifier(note.id) { it.copy(epinglee = !it.epinglee) } }) {
-            Text(if (note.epinglee) "\u2605 \u00C9pingl\u00E9e" else "\u2606 \u00C9pingler")
+            Text(if (note.epinglee) "★ Épinglée" else "☆ Épingler")
         }
         TextButton(onClick = { confirmer = true }) { Text("Supprimer") }
     }
@@ -464,13 +464,13 @@ private fun androidx.compose.foundation.layout.ColumnScope.EditeurCarnet(
                 )
             }
         }
-        Text("\u00C9tiquettes", Modifier.padding(top = 8.dp), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Étiquettes", Modifier.padding(top = 8.dp), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             note.tags.forEach { t ->
                 FilterChip(
                     selected = true,
                     onClick = { modele.modifier(note.id) { n -> n.copy(tags = n.tags - t) } },
-                    label = { Text("#" + t + "  \u2715", fontSize = 12.sp) }
+                    label = { Text("#" + t + "  ✕", fontSize = 12.sp) }
                 )
             }
             if (note.tags.isEmpty()) Text("aucune", fontSize = 12.sp, color = Color.Gray)
@@ -478,7 +478,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.EditeurCarnet(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 value = nouvelleEtiquette, onValueChange = { nouvelleEtiquette = it }, singleLine = true,
-                placeholder = { Text("Nouvelle \u00E9tiquette") }, modifier = Modifier.weight(1f)
+                placeholder = { Text("Nouvelle étiquette") }, modifier = Modifier.weight(1f)
             )
             TextButton(
                 onClick = {
@@ -514,7 +514,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.EditeurCarnet(
                         }
                     }
                 }
-                TextButton(onClick = { modele.modifier(note.id) { n -> n.copy(liens = n.liens - l) } }) { Text("\u2715") }
+                TextButton(onClick = { modele.modifier(note.id) { n -> n.copy(liens = n.liens - l) } }) { Text("✕") }
             }
         }
         ChampNoteAuto(
@@ -523,7 +523,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.EditeurCarnet(
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp), libelle = "Note", minLignes = 10
         )
         Text(
-            "Enregistr\u00E9e automatiquement \u00B7 modifi\u00E9e " + dateRelative(note.modification) + " \u00B7 cr\u00E9\u00E9e le " + formaterDateHeure(note.creation).substringBefore(' '),
+            "Enregistrée automatiquement · modifiée " + dateRelative(note.modification) + " · créée le " + formaterDateHeure(note.creation).substringBefore(' '),
             Modifier.padding(top = 8.dp, bottom = 24.dp), fontSize = 11.sp, color = Color.Gray
         )
     }
@@ -531,7 +531,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.EditeurCarnet(
         AlertDialog(
             onDismissRequest = { confirmer = false },
             title = { Text("Supprimer cette note ?") },
-            text = { Text("\u00AB " + titreAffiche(note) + " \u00BB sera supprim\u00E9e d\u00E9finitivement.") },
+            text = { Text("« " + titreAffiche(note) + " » sera supprimée définitivement.") },
             confirmButton = { TextButton(onClick = { confirmer = false; modele.supprimer(note.id); onRetour() }) { Text("Supprimer") } },
             dismissButton = { TextButton(onClick = { confirmer = false }) { Text("Annuler") } }
         )
@@ -578,7 +578,7 @@ private fun DialogueAjoutLien(
                 } else {
                     OutlinedTextField(
                         value = saisie, onValueChange = { saisie = it }, singleLine = true,
-                        placeholder = { Text(if (type == LIEN_RECHERCHE) "Mot de la recherche" else if (type == LIEN_SOURCE) "Titre de la source" else "Nom ou pr\u00E9nom") },
+                        placeholder = { Text(if (type == LIEN_RECHERCHE) "Mot de la recherche" else if (type == LIEN_SOURCE) "Titre de la source" else "Nom ou prénom") },
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
                     )
                     val resultats: List<Pair<String, LienNote?>> = when (type) {
@@ -618,11 +618,11 @@ fun BlocNotesLiees(type: String, id: Long, modifier: Modifier = Modifier, avantO
     Column(modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "Notes li\u00E9es" + (if (liees.isEmpty()) "" else " (" + liees.size + ")"),
+                "Notes liées" + (if (liees.isEmpty()) "" else " (" + liees.size + ")"),
                 Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary
             )
             var choix by remember { mutableStateOf(false) }
-            TextButton(onClick = { choix = true }) { Text("+ Note li\u00E9e") }
+            TextButton(onClick = { choix = true }) { Text("+ Note liée") }
             if (choix) DialogueRattacherNote(type, id) { choix = false }
         }
         liees.take(6).forEach { n ->
@@ -634,7 +634,7 @@ fun BlocNotesLiees(type: String, id: Long, modifier: Modifier = Modifier, avantO
                 Text(n.carnet, fontSize = 11.sp, color = couleurCarnet(n.carnet), fontWeight = FontWeight.Bold)
             }
         }
-        if (liees.size > 6) Text("\u2026 et " + (liees.size - 6) + " autres dans Sources > Notes", fontSize = 11.sp, color = Color.Gray)
+        if (liees.size > 6) Text("… et " + (liees.size - 6) + " autres dans Sources > Notes", fontSize = 11.sp, color = Color.Gray)
     }
 }
 

@@ -55,8 +55,8 @@ object AlerteErreur {
             val vu = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong("vu", 0L)
             if (f.lastModified() <= vu) return
             val t = f.readText()
-            val titre = if (t.startsWith("FIG")) "L'application est rest\u00E9e fig\u00E9e lors de la derni\u00E8re utilisation."
-                else "L'application s'est arr\u00EAt\u00E9e brutalement lors de la derni\u00E8re utilisation."
+            val titre = if (t.startsWith("FIG")) "L'application est restée figée lors de la dernière utilisation."
+                else "L'application s'est arrêtée brutalement lors de la dernière utilisation."
             courante.value = titre + "\n\n" + t.take(2500)
         } catch (e: Throwable) {
         }
@@ -89,7 +89,7 @@ fun AlerteErreurUi() {
             border = BorderStroke(5.dp, Color.White)
         ) {
             Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("\u26A0 ERREUR DE L'APPLICATION", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text("⚠ ERREUR DE L'APPLICATION", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 Text(
                     "Les donn\u00E9es sont enregistr\u00E9es au fil de la saisie, mais faire une sauvegarde .gpbak d\u00E8s que possible, " +
                         "puis relancer l'application si elle ne r\u00E9pond plus.",
@@ -106,7 +106,7 @@ fun AlerteErreurUi() {
                         onClick = {
                             try {
                                 val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                cm.setPrimaryClip(ClipData.newPlainText("Rapport d'erreur G\u00E9n\u00E9aPoche", texte))
+                                cm.setPrimaryClip(ClipData.newPlainText("Rapport d'erreur GénéaPoche", texte))
                             } catch (e: Throwable) {
                             }
                         },

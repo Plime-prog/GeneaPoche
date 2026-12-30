@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 30 décembre 2026 (v0.238). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 30 décembre 2026 (v0.240). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (111 fichiers, ~33 600 lignes) ; tests JVM dans `app/src/test/…` (100 fichiers, 733 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (109 fichiers, ~33 400 lignes) ; tests JVM dans `app/src/test/…` (98 fichiers, 730 tests).
 
 ## Couches
 
@@ -55,6 +55,14 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.240
+
+- Code identique à la v0.236 (stabilisée). Les changements d'accessibilité de la v0.237 (`MenuIcones.kt`, `Outils.kt`, `AccessibiliteTest`) sont retirés ; la v0.238 (découpage, encodage) est déjà annulée. Cause du plantage v0.237 non établie.
+
+## Ajouts v0.239
+
+- Retour au code de la v0.237 : `EtatApplication.kt`, `CartesPersonnes.kt` et `EncodageSourcesTest` (v0.238, ci-dessous) **n'existent plus** ; les textes en UTF-8 brut sont revenus. La v0.238 plantait au démarrage (cause à établir).
 
 ## Ajouts v0.238
 

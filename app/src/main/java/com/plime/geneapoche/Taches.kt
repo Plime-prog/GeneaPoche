@@ -7,10 +7,10 @@ package com.plime.geneapoche
 
 // v0.209 : « Suspendue » (S) : une recherche supprimee peut etre recreee tant que la donnee manque ; suspendue,
 // elle reste en place, ne se recree pas et n'est jamais proposee dans les « 5 du jour ».
-val StatutsTache = listOf("A" to "\u00C0 faire", "E" to "En cours", "B" to "En attente", "S" to "Suspendue")
+val StatutsTache = listOf("A" to "À faire", "E" to "En cours", "B" to "En attente", "S" to "Suspendue")
 val PrioritesTache = listOf(1 to "Haute", 2 to "Normale", 3 to "Basse")
 
-fun libelleStatut(code: String): String = StatutsTache.firstOrNull { it.first == code }?.second ?: "\u00C0 faire"
+fun libelleStatut(code: String): String = StatutsTache.firstOrNull { it.first == code }?.second ?: "À faire"
 
 // Tache OUVERTE : non terminee.
 fun tacheOuverte(t: Piste): Boolean = !t.faite
@@ -110,13 +110,13 @@ fun generationDe(p: Personne?): Int? {
 
 // v0.213 : G4 = trisaïeux, G5 = quadrisaïeux ; au-delà, « Ancêtres ».
 fun nomAncetres(g: Int): String = when (g) {
-    4 -> "Trisa\u00EFeux"
-    5 -> "Quadrisa\u00EFeux"
-    else -> "Anc\u00EAtres"
+    4 -> "Trisaïeux"
+    5 -> "Quadrisaïeux"
+    else -> "Ancêtres"
 }
 
 fun titreGeneration(g: Int): String =
-    "G" + g.toString() + " \u2013 " + (if (g <= 3) nomGenerationManques(g) else nomAncetres(g))
+    "G" + g.toString() + " – " + (if (g <= 3) nomGenerationManques(g) else nomAncetres(g))
 
 class GroupeGeneration(val titre: String, val taches: List<Piste>)
 
@@ -139,8 +139,8 @@ fun regrouperParGeneration(taches: List<Piste>, personnes: List<Personne>): List
     }
     val res = mutableListOf<GroupeGeneration>()
     parGen.forEach { (g, l) -> res.add(GroupeGeneration(titreGeneration(g), l)) }
-    if (lateraux.isNotEmpty()) res.add(GroupeGeneration("Lat\u00E9raux", lateraux))
-    if (sansNumero.isNotEmpty()) res.add(GroupeGeneration("Sans num\u00E9ro", sansNumero))
+    if (lateraux.isNotEmpty()) res.add(GroupeGeneration("Latéraux", lateraux))
+    if (sansNumero.isNotEmpty()) res.add(GroupeGeneration("Sans numéro", sansNumero))
     return res
 }
 
@@ -187,16 +187,16 @@ fun generationAboville(numero: String): Int? {
 }
 
 fun titreGenerationLaterale(g: Int): String = when {
-    g == 0 -> "G0 \u2013 G\u00E9n\u00E9ration du de cujus"
-    g == 1 -> "G1 \u2013 G\u00E9n\u00E9ration des parents"
-    g == 2 -> "G2 \u2013 G\u00E9n\u00E9ration des grands-parents"
-    g == 3 -> "G3 \u2013 G\u00E9n\u00E9ration des arri\u00E8re-grands-parents"
-    g == 4 -> "G4 \u2013 G\u00E9n\u00E9ration des trisa\u00EFeux"
-    g == 5 -> "G5 \u2013 G\u00E9n\u00E9ration des quadrisa\u00EFeux"
-    g > 5 -> "G" + g.toString() + " \u2013 G\u00E9n\u00E9ration des anc\u00EAtres"
-    g == -1 -> "G-1 \u2013 G\u00E9n\u00E9ration des enfants du de cujus"
-    g == -2 -> "G-2 \u2013 G\u00E9n\u00E9ration des petits-enfants du de cujus"
-    else -> "G" + g.toString() + " \u2013 Descendants du de cujus"
+    g == 0 -> "G0 – Génération du de cujus"
+    g == 1 -> "G1 – Génération des parents"
+    g == 2 -> "G2 – Génération des grands-parents"
+    g == 3 -> "G3 – Génération des arrière-grands-parents"
+    g == 4 -> "G4 – Génération des trisaïeux"
+    g == 5 -> "G5 – Génération des quadrisaïeux"
+    g > 5 -> "G" + g.toString() + " – Génération des ancêtres"
+    g == -1 -> "G-1 – Génération des enfants du de cujus"
+    g == -2 -> "G-2 – Génération des petits-enfants du de cujus"
+    else -> "G" + g.toString() + " – Descendants du de cujus"
 }
 
 // Profondeur d'un numéro d'Aboville : « 1.2 » = 1 (enfant), « 1.2.3 » = 2 (petit-enfant).
@@ -221,9 +221,9 @@ fun sousGroupes(categorie: Int, taches: List<Piste>, personnes: List<Personne>):
                 if (g == null) inconnues.add(t) else m.getOrPut(g) { mutableListOf() }.add(t)
             }
             val res = m.map { (g, l) -> GroupeGeneration(titreGenerationLaterale(g), l) }.toMutableList()
-            if (inconnues.isNotEmpty()) res.add(GroupeGeneration("Autres num\u00E9ros", inconnues))
+            if (inconnues.isNotEmpty()) res.add(GroupeGeneration("Autres numéros", inconnues))
             res
         }
-        else -> listOf(GroupeGeneration("Sans num\u00E9ro", taches))
+        else -> listOf(GroupeGeneration("Sans numéro", taches))
     }
 }

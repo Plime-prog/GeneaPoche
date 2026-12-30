@@ -21,14 +21,14 @@ class CitationGn(
 internal class NomAnnees(val nom: String, val naissance: Int?, val deces: Int?, val sexe: String, val naissanceApprox: Boolean = false, val decesApprox: Boolean = false)
 
 private val MOTS_VIDES = setOf(
-    "avec", "mari\u00E9", "mari\u00E9e", "\u00E9poux", "\u00E9pouse", "fils", "fille", "de", "d", "et", "le", "la", "n\u00E9", "n\u00E9e",
-    "veuf", "veuve", "conjoint", "conjointe", "mariage", "union", "ou", "l\u00E9gitime", "naturel", "naturelle",
-    "demi", "du", "des", "\u00E0", "x", "sosa", "homme", "femme"
+    "avec", "marié", "mariée", "époux", "épouse", "fils", "fille", "de", "d", "et", "le", "la", "né", "née",
+    "veuf", "veuve", "conjoint", "conjointe", "mariage", "union", "ou", "légitime", "naturel", "naturelle",
+    "demi", "du", "des", "à", "x", "sosa", "homme", "femme"
 )
 private val PARTICULES = setOf("de", "du", "des", "la", "le", "les", "d", "di", "van", "von", "del")
-private val RX_DEBUT_DATE = Regex("^[?~]?(\\d{3,4}|ca|vers|av|ap|avant|apr\u00E8s|dont)([-\u2013].*)?$|^[?~]$|^\\(\\d")
+private val RX_DEBUT_DATE = Regex("^[?~]?(\\d{3,4}|ca|vers|av|ap|avant|après|dont)([-–].*)?$|^[?~]$|^\\(\\d")
 private val RX_PART_PAREN = Regex("(?i)^\\((le|la|les|de|du|des|d')\\)$")
-private val RX_NOMBRE_SEUL_GN = Regex("^[?~]?\\d+([-\u2013]\\d+)?$")
+private val RX_NOMBRE_SEUL_GN = Regex("^[?~]?\\d+([-–]\\d+)?$")
 private val RX_QUATRE_CHIFFRES_GN = Regex("\\d{4}")
 private val RX_NAISS_SYMBOLE_GN = Regex("[\u00B0\u00BA]\\s*(~|ca\\.?\\s*|vers\\s*)?(\\d{4})", RegexOption.IGNORE_CASE)
 private val RX_DECES_SYMBOLE_GN = Regex("[\u2020\u271D]\\s*(~|ca\\.?\\s*|vers\\s*)?(\\d{4})", RegexOption.IGNORE_CASE)
@@ -40,7 +40,7 @@ private val RX_ANNEE_PAREN_GN = Regex("^\\(\\s*[?~]?\\d{4}\\s*\\)[,;:]?$")
 // La casse ne permet pas de distinguer prenoms et nom : on garde le nom COMPLET tel qu'ecrit ;
 // c'est la base qui dit si cette personne existe (comparaison par mots).
 internal fun extraireNomGn(brut: String, deuxMotsMini: Boolean = true): NomAnnees? {
-    var s = brut.trim().trimStart('-', '\u2022', '*', '\u00B7', ' ')
+    var s = brut.trim().trimStart('-', '•', '*', '·', ' ')
     val iAvec = RX_AVEC_GN.find(s)
     if (iAvec != null) s = s.substring(iAvec.range.last + 1).trim()
     val tokens = s.split(RX_ESPACES_GN).filter { it.isNotEmpty() }
@@ -48,7 +48,7 @@ internal fun extraireNomGn(brut: String, deuxMotsMini: Boolean = true): NomAnnee
     var sexe = ""
     var parenNaiss: Int? = null
     while (i < tokens.size) {
-        val t = tokens[i].lowercase().trimEnd('\'', '\u2019', ',', ':', ';', '.')
+        val t = tokens[i].lowercase().trimEnd('\'', '’', ',', ':', ';', '.')
         if (t == "homme") sexe = "M" else if (t == "femme") sexe = "F"
         else if (RX_ANNEE_PAREN_GN.matches(t) && (sexe.isNotEmpty() || i > 0)) { parenNaiss = RX_QUATRE_CHIFFRES_GN.find(t)?.value?.toInt() }
         else if (RX_NOMBRE_SEUL_GN.matches(t) && (sexe.isNotEmpty() || i > 0)) { /* v0.214 : numero (Sosa) ou annees apres « Homme/Femme » : jamais un prenom */ }
@@ -131,11 +131,11 @@ private fun enteteGn(ligne: String): Pair<Boolean, RelGn?>? {
 // les suivantes (oncles et tantes, enfants des grands-parents) ne sont ni grands-parents ni freres et soeurs.
 private val RX_GP_ONCLES = Regex("(?i)^\\s*[-\u2022*]?\\s*grands?[- ]parents?.*(oncles?|tantes?)")
 
-private val RX_MARIE_LIGNE = Regex("(?i)^\\s*(mari\u00E9|mari\u00E9e|pacs\u00E9|pacs\u00E9e|divorc\u00E9|divorc\u00E9e|fianc\u00E9|fianc\u00E9e|union libre)\\b")
-private val RX_FILS_DE = Regex("(?i)\\b(?:fils|fille)\\s+(?:l\u00E9gitime\\s+|naturel(?:le)?\\s+)?de\\s+(.+?)\\s+et\\s+de\\s+(.+?)(?:[.;]|$|,\\s)")
-private val RX_MARIE_AVEC = Regex("(?i)(?:\\b(?:mari\u00E9|mari\u00E9e|\u00E9poux|\u00E9pouse)\\b[^.;\\n]*?\\bavec|\\b(?:veuf|veuve)\\s+de)\\s+([^.;\\n,]+)")
-private val RX_FRATRIE_DE = Regex("(?i)\\b(?:demi-)?(?:fr\u00E8re|s\u0153ur|so[e]ur)\\s+de\\s+([^.;\\n,]+)")
-private val RX_PARENT_DE = Regex("(?i)\\b(?:p\u00E8re|m\u00E8re)\\s+de\\s+([^.;\\n,]+)")
+private val RX_MARIE_LIGNE = Regex("(?i)^\\s*(marié|mariée|pacsé|pacsée|divorcé|divorcée|fiancé|fiancée|union libre)\\b")
+private val RX_FILS_DE = Regex("(?i)\\b(?:fils|fille)\\s+(?:légitime\\s+|naturel(?:le)?\\s+)?de\\s+(.+?)\\s+et\\s+de\\s+(.+?)(?:[.;]|$|,\\s)")
+private val RX_MARIE_AVEC = Regex("(?i)(?:\\b(?:marié|mariée|époux|épouse)\\b[^.;\\n]*?\\bavec|\\b(?:veuf|veuve)\\s+de)\\s+([^.;\\n,]+)")
+private val RX_FRATRIE_DE = Regex("(?i)\\b(?:demi-)?(?:frère|sœur|so[e]ur)\\s+de\\s+([^.;\\n,]+)")
+private val RX_PARENT_DE = Regex("(?i)\\b(?:père|mère)\\s+de\\s+([^.;\\n,]+)")
 
 private val CACHE_CITATIONS = object : LinkedHashMap<String, List<CitationGn>>(32, 0.75f, true) {
     // v0.223 : 64 textes seulement -> avec plus de 64 blocs Geneanet, l'analyse etait refaite sans cesse ET les memos du calcul
@@ -362,9 +362,9 @@ fun etatLienGn(rel: RelGn, o: Personne, q: Personne, personnes: List<Personne>):
 }
 
 fun libelleRelGn(rel: RelGn, sexe: String): String = when (rel) {
-    RelGn.PARENT -> if (sexe == "M") "p\u00E8re" else if (sexe == "F") "m\u00E8re" else "parent"
-    RelGn.GRAND_PARENT -> if (sexe == "M") "grand-p\u00E8re" else if (sexe == "F") "grand-m\u00E8re" else "grand-parent"
-    RelGn.FRATRIE -> if (sexe == "M") "fr\u00E8re" else if (sexe == "F") "s\u0153ur" else "fr\u00E8re ou s\u0153ur"
+    RelGn.PARENT -> if (sexe == "M") "père" else if (sexe == "F") "mère" else "parent"
+    RelGn.GRAND_PARENT -> if (sexe == "M") "grand-père" else if (sexe == "F") "grand-mère" else "grand-parent"
+    RelGn.FRATRIE -> if (sexe == "M") "frère" else if (sexe == "F") "sœur" else "frère ou sœur"
     RelGn.ENFANT -> if (sexe == "M") "fils" else if (sexe == "F") "fille" else "enfant"
-    RelGn.CONJOINT -> if (sexe == "M") "\u00E9poux" else if (sexe == "F") "\u00E9pouse" else "conjoint(e)"
+    RelGn.CONJOINT -> if (sexe == "M") "époux" else if (sexe == "F") "épouse" else "conjoint(e)"
 }

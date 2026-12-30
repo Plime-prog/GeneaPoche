@@ -70,7 +70,7 @@ fun NoeudAboville(
                 .padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(if (!depliable) "\u00B7" else if (ouvert) "\u25BE" else "\u25B8", Modifier.width(18.dp), color = MaterialTheme.colorScheme.primary, fontSize = 16.sp)
+            Text(if (!depliable) "·" else if (ouvert) "▾" else "▸", Modifier.width(18.dp), color = MaterialTheme.colorScheme.primary, fontSize = 16.sp)
             val num = p.numeroAffiche()
             if (num.isNotEmpty()) {
                 Box(Modifier.size(30.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
@@ -82,8 +82,8 @@ fun NoeudAboville(
                 Text(p.titre(), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val n = anneeDe(p.dateNaissance)
                 val d = anneeDe(p.dateDeces)
-                val dates = (if (n != null) n.toString() else "") + (if (d != null) " \u2013 " + d else "")
-                val detail = (if (dates.isNotBlank()) dates else "") + (if (enfants.isNotEmpty()) (if (dates.isNotBlank()) " \u00B7 " else "") + enfants.size + " enfant" + (if (enfants.size > 1) "s" else "") else "")
+                val dates = (if (n != null) n.toString() else "") + (if (d != null) " – " + d else "")
+                val detail = (if (dates.isNotBlank()) dates else "") + (if (enfants.isNotEmpty()) (if (dates.isNotBlank()) " · " else "") + enfants.size + " enfant" + (if (enfants.size > 1) "s" else "") else "")
                 if (detail.isNotBlank()) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             // v0.216 : nombre de RECHERCHES OUVERTES (rien si aucune) ; plus de coche d'identite ni d'indicateur n/6.
@@ -109,7 +109,7 @@ fun NoeudAboville(
             ) {
                 conjoints.forEach { c ->
                     Text(
-                        "\u26AD " + (if (c.sexe == "F") "\u00C9pouse" else if (c.sexe == "M") "\u00C9poux" else "Conjoint") + " : " + c.titre() +
+                        "⚭ " + (if (c.sexe == "F") "Épouse" else if (c.sexe == "M") "Époux" else "Conjoint") + " : " + c.titre() +
                             (if (c.numeroBrut().isNotEmpty()) " (" + c.numeroBrut() + ")" else ""),
                         Modifier.fillMaxWidth().heightIn(min = 40.dp).clickable { onFiche(c) }.padding(vertical = 10.dp, horizontal = 4.dp),
                         style = MaterialTheme.typography.bodyMedium

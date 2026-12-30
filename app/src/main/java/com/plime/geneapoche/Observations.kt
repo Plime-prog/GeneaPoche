@@ -7,16 +7,16 @@ class Observation(val texte: String, val ficheId: Long)
 
 private fun libelleActeObs(type: String): String = when (type) {
     "N" -> "naissance"
-    "B" -> "bapt\u00EAme"
+    "B" -> "baptême"
     "M" -> "mariage"
-    "D" -> "d\u00E9c\u00E8s"
-    "S" -> "s\u00E9pulture"
+    "D" -> "décès"
+    "S" -> "sépulture"
     else -> "acte"
 }
 
 // "Identité créée d'après l'acte de naissance de X le 01/02/1900".
 fun origineCreation(type: String, nomConcerne: String, epouse: String, date: String): String =
-    "Identit\u00E9 cr\u00E9\u00E9e d'apr\u00E8s l'acte de " + libelleActeObs(type) + " de " + nomConcerne + epouse +
+    "Identité créée d'après l'acte de " + libelleActeObs(type) + " de " + nomConcerne + epouse +
         (if (date.isNotBlank()) " le " + date.trim() else "")
 
 // v0.177 : une date corrigée dans la fiche source (ou dans la fiche elle-même) met à jour le texte :
@@ -72,7 +72,7 @@ fun observationsDe(p: Personne, personnes: List<Personne>? = null): List<Observa
 // L'export ajoute pour Heredis une note de synthèse « GénéaPoche - Naissance calculée : … » ;
 // elle est redondante (les mêmes données repartent dans des balises propres à GénéaPoche) et,
 // relue à l'import, elle s'ajoutait aux notes à chaque aller-retour (triplons).
-private val PREFIXES_SYNTHESE = listOf("G\u00E9n\u00E9aPoche - ", "GeneaPoche - ", "G\u00E9n\u00E9aPoche - ")
+private val PREFIXES_SYNTHESE = listOf("GénéaPoche - ", "GeneaPoche - ", "GénéaPoche - ")
 
 // Vrai si la fiche porte déjà, dans ses champs, ce que dit la note de synthèse.
 fun aDonneesSynthese(p: Personne): Boolean =

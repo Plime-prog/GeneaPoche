@@ -101,7 +101,7 @@ data class LienGeneanet(
 
 // Resume d'une ligne pour l'en-tete replie.
 fun resumeGeneanet(l: List<LienGeneanet>): String =
-    l.size.toString() + (if (l.size > 1) " entr\u00E9es" else " entr\u00E9e")
+    l.size.toString() + (if (l.size > 1) " entrées" else " entrée")
 
 // Bloc « Geneanet » de la fiche : replie, numerote ; invisible tant qu'il est vide (un petit bouton
 // permet d'ajouter la premiere entree).

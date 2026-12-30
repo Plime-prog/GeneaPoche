@@ -22,22 +22,22 @@ fun relationDeclarant(defunt: Personne, q: Personne, personnes: List<Personne>):
     val enfants = idsEnfants(defunt, personnes)
     if (q.id in enfants) return g("fils", "fille", "enfant")
     if (defunt.tousConjoints().contains(q.id) || q.tousConjoints().contains(defunt.id))
-        return g("\u00E9poux", "\u00E9pouse", "conjoint")
-    if (defunt.pere == q.id || defunt.mere == q.id) return g("p\u00E8re", "m\u00E8re", "parent")
+        return g("époux", "épouse", "conjoint")
+    if (defunt.pere == q.id || defunt.mere == q.id) return g("père", "mère", "parent")
     val pd = parentsDe(defunt)
     val pq = parentsDe(q)
-    if (pd.isNotEmpty() && pq.any { it in pd }) return g("fr\u00E8re", "s\u0153ur", "fr\u00E8re ou s\u0153ur")
+    if (pd.isNotEmpty() && pq.any { it in pd }) return g("frère", "sœur", "frère ou sœur")
     if (pq.any { it in enfants }) return g("petit-fils", "petite-fille", "petit-enfant")
     val parId = personnes.associateBy { it.id }
     if (enfants.any { e -> parId[e]?.let { x -> x.tousConjoints().contains(q.id) || q.tousConjoints().contains(x.id) } == true })
         return g("gendre", "belle-fille", "gendre ou belle-fille")
     // neveu / niece : un parent de q est frere ou soeur du defunt
     if (pq.any { p -> parId[p]?.let { x -> pd.isNotEmpty() && parentsDe(x).any { it in pd } } == true })
-        return g("neveu", "ni\u00E8ce", "neveu ou ni\u00E8ce")
+        return g("neveu", "nièce", "neveu ou nièce")
     return ""
 }
 
-private val FEMININS = setOf("fille", "\u00E9pouse", "m\u00E8re", "s\u0153ur", "petite-fille", "belle-fille", "ni\u00E8ce")
+private val FEMININS = setOf("fille", "épouse", "mère", "sœur", "petite-fille", "belle-fille", "nièce")
 
 // "son fils", "sa fille".
 fun avecPossessif(relation: String): String {
@@ -48,12 +48,12 @@ fun avecPossessif(relation: String): String {
 
 private fun rang(relation: String): Int = when (relation) {
     "fils", "fille", "enfant" -> 0
-    "\u00E9poux", "\u00E9pouse", "conjoint" -> 1
-    "p\u00E8re", "m\u00E8re", "parent" -> 2
-    "fr\u00E8re", "s\u0153ur", "fr\u00E8re ou s\u0153ur" -> 3
+    "époux", "épouse", "conjoint" -> 1
+    "père", "mère", "parent" -> 2
+    "frère", "sœur", "frère ou sœur" -> 3
     "petit-fils", "petite-fille", "petit-enfant" -> 4
     "gendre", "belle-fille", "gendre ou belle-fille" -> 5
-    "neveu", "ni\u00E8ce", "neveu ou ni\u00E8ce" -> 6
+    "neveu", "nièce", "neveu ou nièce" -> 6
     else -> 9
 }
 
@@ -95,7 +95,7 @@ fun identiteDeclarant(nom: String, age: String, profession: String): String =
 
 private fun lieuMairie(defunt: Personne): String {
     val l = lieuAffiche(defunt.lieuDeces.trim())
-    return if (l.isNotEmpty()) " \u00E0 la mairie de " + l else ""
+    return if (l.isNotEmpty()) " à la mairie de " + l else ""
 }
 
 private fun quand(date: String): String {
@@ -110,7 +110,7 @@ fun phraseDecesDeclarePar(defunt: Personne, declarant: Personne?): String? {
     val prof = defunt.declarantProfession.ifBlank { declarant?.profession ?: "" }
     val qui = identiteDeclarant(nom, defunt.declarantAge, prof)
     val rel = avecPossessif(defunt.declarantRelation)
-    return "Son d\u00E9c\u00E8s a \u00E9t\u00E9 d\u00E9clar\u00E9 par " + qui + (if (rel.isNotEmpty()) ", " + rel + "," else "") +
+    return "Son décès a été déclaré par " + qui + (if (rel.isNotEmpty()) ", " + rel + "," else "") +
         lieuMairie(defunt) + quand(defunt.declDDate) + "."
 }
 
@@ -119,6 +119,6 @@ fun phraseADeclare(declarant: Personne, defunt: Personne): String {
     val prof = defunt.declarantProfession.ifBlank { declarant.profession }
     val qui = identiteDeclarant(declarant.titre(), defunt.declarantAge, prof)
     val rel = avecPossessif(defunt.declarantRelation)
-    return qui + (if (declarant.sexe == "F") " a d\u00E9clar\u00E9 " else " a d\u00E9clar\u00E9 ") + "le d\u00E9c\u00E8s de " + defunt.titre() +
+    return qui + (if (declarant.sexe == "F") " a déclaré " else " a déclaré ") + "le décès de " + defunt.titre() +
         (if (rel.isNotEmpty()) ", " + rel + "," else "") + lieuMairie(defunt) + quand(defunt.declDDate) + "."
 }

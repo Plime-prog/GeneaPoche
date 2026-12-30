@@ -30,8 +30,8 @@ object Identifiant {
     fun precision(p: Personne): String {
         val an = anneeDe(p.dateNaissance.ifBlank { p.naissanceCalculee })
         return when {
-            an != null -> "n\u00E9(e) en $an"
-            p.numeroAffiche().isNotEmpty() -> "n\u00B0 " + p.numeroAffiche()
+            an != null -> "né(e) en $an"
+            p.numeroAffiche().isNotEmpty() -> "n° " + p.numeroAffiche()
             else -> "fiche " + p.id
         }
     }
