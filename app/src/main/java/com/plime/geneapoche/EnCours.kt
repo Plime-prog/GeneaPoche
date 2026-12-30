@@ -98,7 +98,7 @@ fun EcranEnCours(
         @Suppress("UNUSED_VARIABLE") val signal = SignalPistes.version + tickPistes
         val enCours = recherchesEnCours(pistes)
         Text("Recherches en cours (" + enCours.size + ")", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 8.dp))
-        Text("Toute recherche au statut \u00AB En cours \u00BB figure ici, et toute recherche ajout\u00E9e ici passe au statut \u00AB En cours \u00BB.", fontSize = 11.sp, color = GrisManquant)
+        Text("Toute recherche au statut « En cours » figure ici, et toute recherche ajoutée ici passe au statut « En cours ».", fontSize = 11.sp, color = GrisManquant)
         if (enCours.isEmpty()) Text("Aucune recherche en cours.", Modifier.padding(vertical = 8.dp), color = GrisManquant)
         // v0.215 : seulement le titre de la recherche (la personne est dans le titre ; toucher ouvre le menu).
         enCours.forEach { ps -> LigneTache(ps, personnes, tickPistes, titreSeul = true) { onModifier(it) } }
@@ -106,7 +106,7 @@ fun EcranEnCours(
 
         Text("Notes", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 12.dp))
         if (modele == null) {
-            Text("Disponibles une fois l'application d\u00E9verrouill\u00E9e.", color = GrisManquant)
+            Text("Disponibles une fois l'application déverrouillée.", color = GrisManquant)
         } else {
             modele.blocsEnCours.toList().forEach { b -> key(b.id) { BlocLibre(b, personnes, modele, onOuvrirPersonne) } }
             TextButton(onClick = { modele.definirBloc(BlocEnCours(BlocsEnCours.nouvelId(modele.blocsEnCours), "", emptyList())) }) { Text("+ Note") }
@@ -117,14 +117,14 @@ fun EcranEnCours(
         val dispo = recherchesAjoutables(pistes)
         AlertDialog(
             onDismissRequest = { ajoutRecherche = false },
-            title = { Text("Mettre une recherche \u00AB En cours \u00BB") },
+            title = { Text("Mettre une recherche « En cours »") },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     if (dispo.isEmpty()) Text("Aucune autre recherche ouverte.")
                     dispo.take(60).forEach { ps ->
                         val p = personneParId(personnes, ps.personneId)
                         Text(
-                            (if (p != null) libelleUnique(p) else "?") + " \u2014 " + textePisteActuel(ps, personnes),
+                            (if (p != null) libelleUnique(p) else "?") + " — " + textePisteActuel(ps, personnes),
                             Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { ps.statut = "E"; SignalPistes.bump(); onSauver(); ajoutRecherche = false }.padding(vertical = 8.dp),
                             fontSize = 13.sp
                         )
@@ -167,7 +167,7 @@ private fun BlocLibre(b: BlocEnCours, personnes: List<Personne>, modele: ModeleN
             b.personnes.forEach { id ->
                 val p = personneParId(personnes, id)
                 Text(
-                    if (p != null) (p.numeroAffiche().let { if (it.isNotEmpty()) "$it \u00B7 " else "" }) + libelleUnique(p) else "Personne supprim\u00E9e",
+                    if (p != null) (p.numeroAffiche().let { if (it.isNotEmpty()) "$it · " else "" }) + libelleUnique(p) else "Personne supprimée",
                     Modifier.fillMaxWidth().heightIn(min = 40.dp).clickable(enabled = p != null) { onOuvrirPersonne(id) }.padding(vertical = 8.dp),
                     color = if (p != null) CouleurVertFonce else GrisManquant,
                     textDecoration = if (p != null) TextDecoration.Underline else null, fontSize = 14.sp

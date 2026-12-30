@@ -263,7 +263,7 @@ fun construireGedcom(
     lignes.add("0 HEAD")
     lignes.add("1 SOUR GENEAPOCHE")
     lignes.add("2 NAME GeneaPoche")
-    lignes.add("2 VERS 0.238") // G2-02 : version REELLE de l'application ; un test verifie l'accord avec versionName
+    lignes.add("2 VERS 0.239") // G2-02 : version REELLE de l'application ; un test verifie l'accord avec versionName
     lignes.add("1 CHAR UTF-8")
     lignes.add("1 LANG fr")
     // G\u00E9n\u00E9aPoche 3 : double format d'export. 5.5.1 pour Heredis ;
@@ -401,20 +401,20 @@ fun construireGedcom(
         val noteGp = mutableListOf<String>()
         if (p.situation.trim().isNotEmpty()) noteGp.add("Situation : " + p.situation.trim())
         if (p.domicile.trim().isNotEmpty()) noteGp.add("Domicile : " + p.domicile.trim())
-        if (p.naissanceCalculee.trim().isNotEmpty()) noteGp.add("Naissance calcul\u00E9e : " + p.naissanceCalculee.trim() + (if (p.naissanceCalculeeSource.trim().isNotEmpty()) " (" + p.naissanceCalculeeSource.trim() + ")" else ""))
-        if (p.declNDate.trim().isNotEmpty() || p.declNHeure.trim().isNotEmpty()) noteGp.add("D\u00E9claration de naissance : " + p.declNDate.trim() + (if (p.declNHeure.trim().isNotEmpty()) " \u00E0 " + p.declNHeure.trim() else ""))
-        if (p.bLegitime.trim().isNotEmpty()) noteGp.add("Bapt\u00EAme : enfant " + p.bLegitime.trim())
+        if (p.naissanceCalculee.trim().isNotEmpty()) noteGp.add("Naissance calculée : " + p.naissanceCalculee.trim() + (if (p.naissanceCalculeeSource.trim().isNotEmpty()) " (" + p.naissanceCalculeeSource.trim() + ")" else ""))
+        if (p.declNDate.trim().isNotEmpty() || p.declNHeure.trim().isNotEmpty()) noteGp.add("Déclaration de naissance : " + p.declNDate.trim() + (if (p.declNHeure.trim().isNotEmpty()) " à " + p.declNHeure.trim() else ""))
+        if (p.bLegitime.trim().isNotEmpty()) noteGp.add("Baptême : enfant " + p.bLegitime.trim())
         if (p.contratMariage.trim().isNotEmpty()) noteGp.add("Contrat de mariage : " + p.contratMariage.trim())
         if (p.dispenses.trim().isNotEmpty()) noteGp.add("Dispenses : " + p.dispenses.trim())
-        if (p.declDDate.trim().isNotEmpty() || p.declDHeure.trim().isNotEmpty()) noteGp.add("D\u00E9claration de d\u00E9c\u00E8s : " + p.declDDate.trim() + (if (p.declDHeure.trim().isNotEmpty()) " \u00E0 " + p.declDHeure.trim() else ""))
-        if (p.declarantNom.trim().isNotEmpty()) noteGp.add("D\u00E9clarant : " + p.declarantNom.trim() + (if (p.declarantProfession.trim().isNotEmpty()) ", " + p.declarantProfession.trim() else "") + (if (p.declarantDomicile.trim().isNotEmpty()) ", " + p.declarantDomicile.trim() else ""))
-        if (p.ceremonieSDate.trim().isNotEmpty()) noteGp.add("C\u00E9r\u00E9monie : " + p.ceremonieSDate.trim())
-        if (p.cimetiere.trim().isNotEmpty()) noteGp.add("Cimeti\u00E8re : " + p.cimetiere.trim())
+        if (p.declDDate.trim().isNotEmpty() || p.declDHeure.trim().isNotEmpty()) noteGp.add("Déclaration de décès : " + p.declDDate.trim() + (if (p.declDHeure.trim().isNotEmpty()) " à " + p.declDHeure.trim() else ""))
+        if (p.declarantNom.trim().isNotEmpty()) noteGp.add("Déclarant : " + p.declarantNom.trim() + (if (p.declarantProfession.trim().isNotEmpty()) ", " + p.declarantProfession.trim() else "") + (if (p.declarantDomicile.trim().isNotEmpty()) ", " + p.declarantDomicile.trim() else ""))
+        if (p.ceremonieSDate.trim().isNotEmpty()) noteGp.add("Cérémonie : " + p.ceremonieSDate.trim())
+        if (p.cimetiere.trim().isNotEmpty()) noteGp.add("Cimetière : " + p.cimetiere.trim())
         if (p.concession.trim().isNotEmpty()) noteGp.add("Concession : " + p.concession.trim())
         if (p.ministreCulte.trim().isNotEmpty()) noteGp.add("Ministre du culte : " + p.ministreCulte.trim())
         if (p.mentionMDate.trim().isNotEmpty()) noteGp.add("Mention marg. mariage : " + p.mentionMDate.trim() + (if (p.mentionMLieu.trim().isNotEmpty()) ", " + p.mentionMLieu.trim() else ""))
-        if (p.mentionDDate.trim().isNotEmpty()) noteGp.add("Mention marg. d\u00E9c\u00E8s : " + p.mentionDDate.trim() + (if (p.mentionDLieu.trim().isNotEmpty()) ", " + p.mentionDLieu.trim() else ""))
-        if (noteGp.isNotEmpty()) ajouterNote(lignes, 1, "NOTE", "G\u00E9n\u00E9aPoche - " + noteGp.joinToString(". "))
+        if (p.mentionDDate.trim().isNotEmpty()) noteGp.add("Mention marg. décès : " + p.mentionDDate.trim() + (if (p.mentionDLieu.trim().isNotEmpty()) ", " + p.mentionDLieu.trim() else ""))
+        if (noteGp.isNotEmpty()) ajouterNote(lignes, 1, "NOTE", "GénéaPoche - " + noteGp.joinToString(". "))
         // G2-02 : le bloc "sans titre" de la fiche part en NOTE (relue a l'import).
         if (p.notesLibres.trim().isNotEmpty()) ajouterNote(lignes, 1, "NOTE", p.notesLibres.trim())
         if (p.pere != 0L && p.mere != 0L &&

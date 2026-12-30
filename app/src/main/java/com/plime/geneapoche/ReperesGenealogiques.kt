@@ -29,7 +29,7 @@ fun reperesGenealogiquesDe(p: Personne, personnes: List<Personne>): List<String>
     val fin = anneeDe(p.dateDeces)
     val res = mutableListOf<String>()
     val prenom = p.prenoms.trim().split(" ").firstOrNull().orEmpty().ifBlank { "La personne" }
-    val ne = if (femme) "N\u00E9e" else "N\u00E9"
+    val ne = if (femme) "Née" else "Né"
 
     // Majorite civile.
     val majeur = when {
@@ -49,8 +49,8 @@ fun reperesGenealogiquesDe(p: Personne, personnes: List<Personne>): List<String>
         val seuil = majoriteMatrimoniale(anM, femme)
         val minimum = if (anM >= 1804) (if (femme) 15 else 18) else 0
         if (seuil != null && age >= minimum && age < seuil) {
-            res.add("\u00C0 son mariage (" + anM + "), " + prenom + " a " + (if (naiss.second) "environ " else "") + age +
-                " ans : en dessous de la majorit\u00E9 matrimoniale (" + seuil + " ans), le consentement de ses parents \u00E9tait requis" +
+            res.add("À son mariage (" + anM + "), " + prenom + " a " + (if (naiss.second) "environ " else "") + age +
+                " ans : en dessous de la majorité matrimoniale (" + seuil + " ans), le consentement de ses parents était requis" +
                 ".")
         }
     }
@@ -83,7 +83,7 @@ fun reperesGenealogiquesDe(p: Personne, personnes: List<Personne>): List<String>
         .map { if (it == 1871) 1872 else it }
     if (recensements.isNotEmpty()) {
         res.add("Peut figurer aux recensements nominatifs de " + recensements.first() +
-            (if (recensements.size > 1) " \u00E0 " + recensements.last() + " (" + recensements.size + " en tout)" else "") + ".")
+            (if (recensements.size > 1) " à " + recensements.last() + " (" + recensements.size + " en tout)" else "") + ".")
     }
 
     res.addAll(reperesVeuvage(p, personnes))

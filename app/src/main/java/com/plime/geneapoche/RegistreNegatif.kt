@@ -28,10 +28,10 @@ object RegistreNegatif {
 
     fun nomType(t: String): String = when (t) {
         "N" -> "Naissances"
-        "B" -> "Bapt\u00EAmes"
+        "B" -> "Baptêmes"
         "M" -> "Mariages"
-        "D" -> "D\u00E9c\u00E8s"
-        "S" -> "S\u00E9pultures"
+        "D" -> "Décès"
+        "S" -> "Sépultures"
         else -> "Tous les actes"
     }
 
@@ -45,7 +45,7 @@ object RegistreNegatif {
         return segs.firstOrNull().orEmpty()
     }
 
-    private val RX_ARRONDISSEMENT = Regex(" (\\d{1,2}) ?(er|e|eme|\u00E8me)$")
+    private val RX_ARRONDISSEMENT = Regex(" (\\d{1,2}) ?(er|e|eme|ème)$")
 
     // Segments d'une saisie, normalises : sans code, sans nom de departement ; la commune d'abord (le dernier
     // segment restant), puis les autres (precision), pour que chacun puisse etre compare aux communes connues.
@@ -76,10 +76,10 @@ object RegistreNegatif {
     fun valider(commune: String, debut: String, fin: String, type: String): String? {
         if (communeNormalisee(commune).isEmpty()) return "Indiquer la commune consult\u00E9e."
         if (type !in TYPES) return "Choisir le type d'acte."
-        if (debut.isNotBlank() && annee(debut) == null) return "L'ann\u00E9e de d\u00E9but doit comporter 4 chiffres."
-        if (fin.isNotBlank() && annee(fin) == null) return "L'ann\u00E9e de fin doit comporter 4 chiffres."
+        if (debut.isNotBlank() && annee(debut) == null) return "L'année de début doit comporter 4 chiffres."
+        if (fin.isNotBlank() && annee(fin) == null) return "L'année de fin doit comporter 4 chiffres."
         val d = annee(debut); val f = annee(fin)
-        if (d != null && f != null && d > f) return "L'ann\u00E9e de d\u00E9but doit pr\u00E9c\u00E9der l'ann\u00E9e de fin."
+        if (d != null && f != null && d > f) return "L'année de début doit précéder l'année de fin."
         return null
     }
 
@@ -121,12 +121,12 @@ object RegistreNegatif {
 
     fun libelle(n: RechercheNegative): String {
         val periode = when {
-            n.debut.isNotBlank() && n.fin.isNotBlank() -> n.debut.trim() + "\u2013" + n.fin.trim()
+            n.debut.isNotBlank() && n.fin.isNotBlank() -> n.debut.trim() + "–" + n.fin.trim()
             n.debut.isNotBlank() -> "depuis " + n.debut.trim()
             n.fin.isNotBlank() -> "jusqu'en " + n.fin.trim()
-            else -> "toutes p\u00E9riodes"
+            else -> "toutes périodes"
         }
-        return nomType(n.typeActe) + " \u00B7 " + n.commune.trim() + " \u00B7 " + periode
+        return nomType(n.typeActe) + " · " + n.commune.trim() + " · " + periode
     }
 
     private fun cleDoublon(n: RechercheNegative): String =

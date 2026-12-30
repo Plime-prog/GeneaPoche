@@ -70,12 +70,12 @@ fun membresLigneDeVie(choisie: Personne, personnes: List<Personne>): List<Membre
     }
     val pere = personneParId(personnes, choisie.pere)
     val mere = personneParId(personnes, choisie.mere)
-    ajouter(pere?.pere ?: 0L, "Grand-p\u00E8re pat.")
-    ajouter(pere?.mere ?: 0L, "Grand-m\u00E8re pat.")
-    ajouter(mere?.pere ?: 0L, "Grand-p\u00E8re mat.")
-    ajouter(mere?.mere ?: 0L, "Grand-m\u00E8re mat.")
-    ajouter(choisie.pere, "P\u00E8re")
-    ajouter(choisie.mere, "M\u00E8re")
+    ajouter(pere?.pere ?: 0L, "Grand-père pat.")
+    ajouter(pere?.mere ?: 0L, "Grand-mère pat.")
+    ajouter(mere?.pere ?: 0L, "Grand-père mat.")
+    ajouter(mere?.mere ?: 0L, "Grand-mère mat.")
+    ajouter(choisie.pere, "Père")
+    ajouter(choisie.mere, "Mère")
     // Fratrie : même père ou même mère (déjà renseigné), hors soi-même.
     personnes.filter { q ->
         q.id != choisie.id &&
@@ -83,14 +83,14 @@ fun membresLigneDeVie(choisie: Personne, personnes: List<Personne>): List<Membre
                 (choisie.mere != 0L && q.mere == choisie.mere))
     }.sortedBy { anneeDe(it.dateNaissance) ?: 9999 }.forEach { q ->
         if (res.none { it.p.id == q.id }) {
-            res.add(MembreVie(q, if (q.sexe == "F") "S\u0153ur" else "Fr\u00E8re"))
+            res.add(MembreVie(q, if (q.sexe == "F") "Sœur" else "Frère"))
         }
     }
     // v0.89 : conjoints de la personne choisie (tous), juste avant elle.
     choisie.tousConjoints().forEachIndexed { i, idC ->
         if (idC != 0L && res.none { it.p.id == idC }) {
             personneParId(personnes, idC)?.let { c ->
-                val base = if (c.sexe == "F") "\u00C9pouse" else "\u00C9poux"
+                val base = if (c.sexe == "F") "Épouse" else "Époux"
                 res.add(MembreVie(c, if (i == 0) base else base + " " + (i + 1)))
             }
         }

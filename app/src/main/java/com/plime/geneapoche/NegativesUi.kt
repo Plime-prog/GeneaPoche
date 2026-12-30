@@ -63,14 +63,14 @@ fun DialogueNegative(
     val sugg = remember(commune, baseOk) { if (baseOk) BaseCommunes.suggestions(partieSaisie(commune), 6) else emptyList() }
     AlertDialog(
         onDismissRequest = onFermer,
-        title = { Text("Recherche sans r\u00E9sultat") },
+        title = { Text("Recherche sans résultat") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     "Noter ce qui a \u00E9t\u00E9 consult\u00E9 sans rien trouver : le journal ne reproposera plus une recherche enti\u00E8rement couverte.",
                     fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                OutlinedTextField(commune, { commune = it; erreur = "" }, label = { Text("Commune consult\u00E9e") }, singleLine = true, modifier = Modifier.fillMaxWidth(), visualTransformation = SansCodeInsee())
+                OutlinedTextField(commune, { commune = it; erreur = "" }, label = { Text("Commune consultée") }, singleLine = true, modifier = Modifier.fillMaxWidth(), visualTransformation = SansCodeInsee())
                 // v0.213 : suggestions de la base des communes (toucher pour choisir).
                 if (!lieuDejaChoisi(commune)) sugg.forEach { c ->
                     Text(
@@ -80,15 +80,15 @@ fun DialogueNegative(
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(debut, { debut = it.take(4); erreur = "" }, label = { Text("De (ann\u00E9e)") }, singleLine = true, modifier = Modifier.weight(1f))
-                    OutlinedTextField(fin, { fin = it.take(4); erreur = "" }, label = { Text("\u00C0 (ann\u00E9e)") }, singleLine = true, modifier = Modifier.weight(1f))
+                    OutlinedTextField(debut, { debut = it.take(4); erreur = "" }, label = { Text("De (année)") }, singleLine = true, modifier = Modifier.weight(1f))
+                    OutlinedTextField(fin, { fin = it.take(4); erreur = "" }, label = { Text("À (année)") }, singleLine = true, modifier = Modifier.weight(1f))
                 }
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     RegistreNegatif.TYPES.forEach { t ->
                         FilterChip(selected = type == t, onClick = { type = t; erreur = "" }, label = { Text(RegistreNegatif.nomType(t)) })
                     }
                 }
-                OutlinedTextField(registre, { registre = it }, label = { Text("Registre consult\u00E9 (cote, s\u00E9rie, tables\u2026)") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(registre, { registre = it }, label = { Text("Registre consulté (cote, série, tables…)") }, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(note, { note = it }, label = { Text("Note") }, minLines = 2, modifier = Modifier.fillMaxWidth())
                 if (erreur.isNotEmpty()) Text(erreur, color = CouleurRouge, fontSize = 12.sp)
             }
@@ -113,12 +113,12 @@ fun EcranNegatives(modele: ModeleNegatives, personnes: List<Personne>) {
     var aSupprimer by remember { mutableStateOf<RechercheNegative?>(null) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).verticalScroll(rememberScrollState())) {
         Text(
-            "Recherches effectu\u00E9es sans r\u00E9sultat : commune, p\u00E9riode, type d'acte et registre. Le journal ne repropose pas une recherche enti\u00E8rement couverte (m\u00EAme commune, m\u00EAme type d'acte, p\u00E9riode incluse).",
+            "Recherches effectuées sans résultat : commune, période, type d'acte et registre. Le journal ne repropose pas une recherche entièrement couverte (même commune, même type d'acte, période incluse).",
             fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp)
         )
-        Button(onClick = { ajout = true }, Modifier.fillMaxWidth()) { Text("Ajouter une recherche sans r\u00E9sultat") }
+        Button(onClick = { ajout = true }, Modifier.fillMaxWidth()) { Text("Ajouter une recherche sans résultat") }
         if (modele.liste.isEmpty()) {
-            Text("Aucune recherche n\u00E9gative enregistr\u00E9e.", fontSize = 13.sp, color = GrisManquant, modifier = Modifier.padding(vertical = 12.dp))
+            Text("Aucune recherche négative enregistrée.", fontSize = 13.sp, color = GrisManquant, modifier = Modifier.padding(vertical = 12.dp))
         }
         // v0.215 : moteur de recherche + liste GROUPEE par commune, chaque groupe depliable.
         var q by remember { mutableStateOf("") }
@@ -134,7 +134,7 @@ fun EcranNegatives(modele: ModeleNegatives, personnes: List<Personne>) {
                 n.registre.contains(q.trim(), ignoreCase = true) || n.note.contains(q.trim(), ignoreCase = true) ||
                 (n.personneId != 0L && personneParId(personnes, n.personneId)?.titre()?.contains(q.trim(), ignoreCase = true) == true)
         }
-        if (modele.liste.isNotEmpty() && filtrees.isEmpty()) Text("Aucun r\u00E9sultat.", fontSize = 13.sp, color = GrisManquant, modifier = Modifier.padding(vertical = 8.dp))
+        if (modele.liste.isNotEmpty() && filtrees.isEmpty()) Text("Aucun résultat.", fontSize = 13.sp, color = GrisManquant, modifier = Modifier.padding(vertical = 8.dp))
         filtrees.groupBy { RegistreNegatif.communeNormalisee(it.commune) }.toSortedMap().forEach { (cle, groupe) ->
             val nomGroupe = groupe.first().commune.substringBefore(",").trim().ifEmpty { cle }
             val ouvert = q.isNotBlank() || cle in ouverts
@@ -142,7 +142,7 @@ fun EcranNegatives(modele: ModeleNegatives, personnes: List<Personne>) {
                 Modifier.fillMaxWidth().padding(top = 8.dp).clickable { if (cle in ouverts) ouverts.remove(cle) else ouverts.add(cle) },
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text((if (ouvert) "\u25BE " else "\u25B8 ") + nomGroupe, Modifier.weight(1f), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Text((if (ouvert) "▾ " else "▸ ") + nomGroupe, Modifier.weight(1f), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 Text(groupe.size.toString(), fontSize = 12.sp, color = Color.White, fontWeight = FontWeight.Bold,
                     modifier = Modifier.background(CouleurVertFonce, RoundedCornerShape(12.dp)).padding(horizontal = 8.dp, vertical = 2.dp))
             }
@@ -155,12 +155,12 @@ fun EcranNegatives(modele: ModeleNegatives, personnes: List<Personne>) {
                 val detail = n.id in detailles
                 Column(Modifier.fillMaxWidth().clickable { if (detail) detailles.remove(n.id) else detailles.add(n.id) }.padding(12.dp)) {
                     // v0.216 : liste groupee = TITRE de la recherche seul ; toucher le titre deplie le detail.
-                    Text((if (detail) "\u25BE " else "\u25B8 ") + RegistreNegatif.libelle(n), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text((if (detail) "▾ " else "▸ ") + RegistreNegatif.libelle(n), fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     if (detail && n.registre.isNotBlank()) Text("Registre : " + n.registre, fontSize = 12.sp)
                     val pers = if (n.personneId != 0L) personneParId(personnes, n.personneId) else null
                     if (detail && pers != null) Text("Pour : " + pers.titre(), fontSize = 12.sp)
                     if (detail && n.note.isNotBlank()) Text(n.note, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (detail && n.date > 0L) Text("Enregistr\u00E9e le " + formaterDateHeure(n.date), fontSize = 11.sp, color = Color.Gray)
+                    if (detail && n.date > 0L) Text("Enregistrée le " + formaterDateHeure(n.date), fontSize = 11.sp, color = Color.Gray)
                     if (detail) TextButton(onClick = { aSupprimer = n }) { Text("Supprimer", fontSize = 12.sp) }
                 }
             }
@@ -171,8 +171,8 @@ fun EcranNegatives(modele: ModeleNegatives, personnes: List<Personne>) {
     aSupprimer?.let { n ->
         AlertDialog(
             onDismissRequest = { aSupprimer = null },
-            title = { Text("Supprimer cette recherche n\u00E9gative ?") },
-            text = { Text(RegistreNegatif.libelle(n) + "\n\nLes recherches qu'elle couvrait pourront \u00EAtre repropos\u00E9es par le journal.") },
+            title = { Text("Supprimer cette recherche négative ?") },
+            text = { Text(RegistreNegatif.libelle(n) + "\n\nLes recherches qu'elle couvrait pourront être reproposées par le journal.") },
             confirmButton = { TextButton(onClick = { modele.supprimer(n.id); aSupprimer = null }) { Text("Supprimer") } },
             dismissButton = { TextButton(onClick = { aSupprimer = null }) { Text("Annuler") } }
         )

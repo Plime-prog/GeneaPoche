@@ -14,7 +14,7 @@
 
 - Tous les textes affichés sont à l'**infinitif ou nominaux** (« Saisir le code PIN », jamais « Saisissez ») : pas de vouvoiement ni d'impératif (`Revue218Test`).
 - Français soigné : accents sur les majuscules, « œ », « … » (et non trois points), pas de « soeur », « Echec », « Ecran » (`TextesFrancaisTest` ne connaît que les fautes déjà corrigées : relire à la main).
-- Les chaînes sont écrites dans le code Kotlin (pas dans `strings.xml`), accents en séquences `\uXXXX` partout hors commentaires (garde : `EncodageSourcesTest`).
+- Les chaînes sont écrites dans le code Kotlin (pas dans `strings.xml`), accents en séquences `\uXXXX`.
 
 ## Charte visuelle (`Esthetique.kt`, garde-fou `EsthetiqueTest`)
 

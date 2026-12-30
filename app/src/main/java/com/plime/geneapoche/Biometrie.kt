@@ -120,7 +120,7 @@ object Biometrie {
     ) {
         val executeur = ctx.mainExecutor
         val prompt = BiometricPrompt.Builder(ctx)
-            .setTitle("G\u00E9n\u00E9aPoche")
+            .setTitle("GénéaPoche")
             .setSubtitle(sousTitre)
             .setDescription("Poser le doigt sur le lecteur d'empreinte.")
             .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
@@ -130,7 +130,7 @@ object Biometrie {
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                     val c = result.cryptoObject?.cipher
-                    if (c == null) onEchec("Authentification biom\u00E9trique incompl\u00E8te.") else onSucces(c)
+                    if (c == null) onEchec("Authentification biométrique incomplète.") else onSucces(c)
                 }
 
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence?) {
@@ -197,7 +197,7 @@ object Biometrie {
         val cle = cleExistante() ?: run { desactiver(ctx); onEchec("Biom\u00E9trie r\u00E9initialis\u00E9e : saisir le code PIN."); return }
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.DECRYPT_MODE, cle, GCMParameterSpec(128, iv))
-        demander(ctx, cipher, "D\u00E9verrouiller G\u00E9n\u00E9aPoche", { c ->
+        demander(ctx, cipher, "Déverrouiller GénéaPoche", { c ->
             try {
                 onPin(String(c.doFinal(ct), Charsets.UTF_8))
             } catch (e: Exception) {

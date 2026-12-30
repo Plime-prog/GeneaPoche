@@ -1,5 +1,11 @@
 # Historique des versions
 
+## v0.239 — Retour au code de la v0.237 (plantage au démarrage de la v0.238)
+
+- La v0.238 (encodage `\uXXXX`, extraction d'`EtatApplication.kt` et `CartesPersonnes.kt`) a planté dès le démarrage, avant tout écran, sur le téléphone du propriétaire (APK release, installé par-dessus la v0.237). Cause non établie : le banc (APK debug) était vert.
+- La v0.239 reprend **exactement** le code de la v0.237 (qui fonctionnait) avec un numéro de version supérieur, pour pouvoir s'installer par-dessus sans perte. Si elle démarre, la cause est dans les changements de la v0.238, qui seront réintroduits séparément (encodage seul, puis découpage seul) pour la trouver.
+- **À ignorer** : l'APK de la v0.238.
+
 ## v0.238 — Maintenabilité : encodage uniforme et fichiers allégés
 
 - **Encodage** : 421 lignes de 39 fichiers écrivaient leurs textes en UTF-8 brut ; elles passent en `\uXXXX` comme le reste (CONTRIBUTING.md). Le texte compilé est identique. Nouveau test `EncodageSourcesTest` : aucun caractère non ASCII hors commentaires.

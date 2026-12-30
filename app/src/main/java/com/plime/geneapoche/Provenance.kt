@@ -30,10 +30,10 @@ object Provenance {
     }
 
     fun valeurEvenement(date: String, lieu: String): String =
-        listOf(date.trim(), lieu.trim()).filter { it.isNotEmpty() }.joinToString(" \u00B7 ")
+        listOf(date.trim(), lieu.trim()).filter { it.isNotEmpty() }.joinToString(" · ")
 
     private fun texteCitation(c: Citation, sources: List<Source>): String {
-        val s = sourceParId(sources, c.sourceId)?.let { libelleSource(it) } ?: "source cit\u00E9e"
+        val s = sourceParId(sources, c.sourceId)?.let { libelleSource(it) } ?: "source citée"
         val d = detailCitation(c)
         return if (d.isEmpty()) s else "$s, $d"
     }
@@ -41,26 +41,26 @@ object Provenance {
     // Origine d'une information NON prouvee : ce que l'on sait reellement de sa provenance.
     fun origineNonProuvee(p: Personne, nature: String): String = when {
         nature == "N" && p.dateNaissance.isBlank() && p.naissanceCalculee.isNotBlank() ->
-            "d\u00E9duite" + (if (p.naissanceCalculeeSource.isNotBlank()) " : " + p.naissanceCalculeeSource.trim() else " d'apr\u00E8s d'autres fiches")
+            "déduite" + (if (p.naissanceCalculeeSource.isNotBlank()) " : " + p.naissanceCalculeeSource.trim() else " d'après d'autres fiches")
         nature == "D" && p.dateDeces.isBlank() && p.decesCalcule.isNotBlank() ->
-            "d\u00E9duite" + (if (p.decesCalculeSource.isNotBlank()) " : " + p.decesCalculeSource.trim() else " d'apr\u00E8s d'autres fiches")
-        nature == "P" && p.creeDepuis.isNotBlank() -> "cr\u00E9\u00E9e depuis : " + p.creeDepuis.trim()
-        p.geneanet.any { !it.vide() } -> "saisie sans source (une recopie Geneanet figure sur la fiche : \u00E0 rapprocher d'un acte)"
+            "déduite" + (if (p.decesCalculeSource.isNotBlank()) " : " + p.decesCalculeSource.trim() else " d'après d'autres fiches")
+        nature == "P" && p.creeDepuis.isNotBlank() -> "créée depuis : " + p.creeDepuis.trim()
+        p.geneanet.any { !it.vide() } -> "saisie sans source (une recopie Geneanet figure sur la fiche : à rapprocher d'un acte)"
         else -> "saisie sans source"
     }
 
     private fun approximation(date: String): String =
-        if (date.isNotBlank() && !dateComplete(date)) " ; date approximative ou incompl\u00E8te : \u00E0 corriger" else ""
+        if (date.isNotBlank() && !dateComplete(date)) " ; date approximative ou incomplète : à corriger" else ""
 
     private fun evenement(
         p: Personne, nature: String, date: String, lieu: String, citees: List<Citation>, enregistre: Boolean,
         sources: List<Source>, valeurDeduite: String = ""
     ): Preuve {
-        val valeur = valeurEvenement(date, lieu).ifEmpty { if (valeurDeduite.isNotEmpty()) "$valeurDeduite (d\u00E9duite)" else "" }
+        val valeur = valeurEvenement(date, lieu).ifEmpty { if (valeurDeduite.isNotEmpty()) "$valeurDeduite (déduite)" else "" }
         val approx = approximation(date)
         return when {
-            citees.isNotEmpty() -> Preuve(Preuve.PROUVE, valeur, "acte cit\u00E9 : " + texteCitation(citees.first(), sources) + approx)
-            enregistre -> Preuve(Preuve.PROUVE, valeur, "acte enregistr\u00E9 (conserv\u00E9 hors de l'application)" + approx)
+            citees.isNotEmpty() -> Preuve(Preuve.PROUVE, valeur, "acte cité : " + texteCitation(citees.first(), sources) + approx)
+            enregistre -> Preuve(Preuve.PROUVE, valeur, "acte enregistré (conservé hors de l'application)" + approx)
             valeur.isNotEmpty() -> Preuve(Preuve.A_PROUVER, valeur, origineNonProuvee(p, nature) + approx)
             else -> Preuve(Preuve.MANQUANT, "", "aucune information")
         }
@@ -75,7 +75,7 @@ object Provenance {
             l.cle == "identite" -> {
                 val valeur = if (p.nom.isBlank() && p.prenoms.isBlank()) "" else p.titre()
                 when {
-                    miennes.isNotEmpty() -> Preuve(Preuve.PROUVE, valeur, "acte cit\u00E9 : " + texteCitation(miennes.first(), sources))
+                    miennes.isNotEmpty() -> Preuve(Preuve.PROUVE, valeur, "acte cité : " + texteCitation(miennes.first(), sources))
                     p.identiteVerifiee == "coche" && valeur.isNotEmpty() -> Preuve(Preuve.PROUVE, valeur, "identit\u00E9 valid\u00E9e sur la fiche")
                     valeur.isNotEmpty() -> Preuve(Preuve.A_PROUVER, valeur, origineNonProuvee(p, "P"))
                     else -> Preuve(Preuve.MANQUANT, "", "aucune information")
@@ -98,8 +98,8 @@ object Provenance {
                     val actes = citationsDe(citations, e.id).filter { it.cible == "N" || it.cible == "B" }
                     val valeur = e.titre()
                     when {
-                        actes.isNotEmpty() -> Preuve(Preuve.PROUVE, valeur, "acte de naissance ou de bapt\u00EAme de l'enfant cit\u00E9 : " + texteCitation(actes.first(), sources))
-                        e.enregistreN || e.enregistreB -> Preuve(Preuve.PROUVE, valeur, "acte de l'enfant enregistr\u00E9 (conserv\u00E9 hors de l'application)")
+                        actes.isNotEmpty() -> Preuve(Preuve.PROUVE, valeur, "acte de naissance ou de baptême de l'enfant cité : " + texteCitation(actes.first(), sources))
+                        e.enregistreN || e.enregistreB -> Preuve(Preuve.PROUVE, valeur, "acte de l'enfant enregistré (conservé hors de l'application)")
                         else -> Preuve(Preuve.A_PROUVER, valeur, "filiation saisie sans acte de l'enfant")
                     }
                 }

@@ -27,7 +27,8 @@ Périmètre : France uniquement, actes N/B/M/D/S.
 
 ## Dernières versions
 
-- **v0.238** : encodage uniforme des sources et fichiers allégés (aucune fonction modifiée).
+- **v0.239** : retour au code de la v0.237 (la v0.238 plantait au démarrage ; à ignorer).
+- **v0.238** : encodage uniforme et fichiers allégés (annulée par la v0.239).
 - **v0.237** : accessibilité TalkBack des menus et de la Boîte à outils.
 - **v0.236** : équivalences avec Heredis (Paramétrages > Aide ; `docs/EQUIVALENCES-HEREDIS.md`).
 - **v0.235** : guide d'installation (`docs/INSTALLATION.md`).
@@ -66,13 +67,13 @@ Détails dans [SECURITY.md](SECURITY.md) et [PRIVACY.md](PRIVACY.md) (politique 
 
 Guide pas à pas : [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
-En bref, dernière version (v0.238) : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest), télécharger `GeneaPoche-v0.238-release.apk` (ne pas prendre `GeneaPoche-v0.238-debug.apk`, signé par une autre clé), autoriser l'installation d'applications inconnues, installer, puis créer un code PIN (6 chiffres minimum ou phrase secrète ; à ne pas oublier). Les mises à jour s'installent par-dessus. Si Android refuse (« Application non installée »), exporter une sauvegarde **.gpbak** hors du téléphone, désinstaller, réinstaller l'APK release puis restaurer la sauvegarde ; c'était le cas pour le passage à la v0.234 (voir `docs/SIGNATURE.md`).
+En bref, dernière version (v0.239) : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest), télécharger `GeneaPoche-v0.239-release.apk` (ne pas prendre `GeneaPoche-v0.239-debug.apk`, signé par une autre clé), autoriser l'installation d'applications inconnues, installer, puis créer un code PIN (6 chiffres minimum ou phrase secrète ; à ne pas oublier). Les mises à jour s'installent par-dessus. Si Android refuse (« Application non installée »), exporter une sauvegarde **.gpbak** hors du téléphone, désinstaller, réinstaller l'APK release puis restaurer la sauvegarde ; c'était le cas pour le passage à la v0.234 (voir `docs/SIGNATURE.md`).
 
 ## Développement
 
 - Android Kotlin + Jetpack Compose, Material 3 (palette verte ; clair ou sombre selon le réglage du système).
 - AGP 9.5.3, Kotlin 2.5.0, compileSdk 37.1, targetSdk 36, JDK 17, BOM Compose 2026.12.00.
-- CI GitHub Actions : lint, tests unitaires JVM (733), APK debug et release signé à chaque push.
+- CI GitHub Actions : lint, tests unitaires JVM (732), APK debug et release signé à chaque push.
 - Banc d'essai émulateur : [docs/BANC-EMULATEUR.md](docs/BANC-EMULATEUR.md).
 - Reste à faire et limites connues : [docs/RESTE-A-FAIRE.md](docs/RESTE-A-FAIRE.md).
 - Contribuer : voir [CONTRIBUTING.md](CONTRIBUTING.md). Historique détaillé des versions : [CHANGELOG.md](CHANGELOG.md).

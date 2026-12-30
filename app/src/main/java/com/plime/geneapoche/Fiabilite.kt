@@ -7,11 +7,11 @@ package com.plime.geneapoche
 //   A_VERIFIER  : date saisie sans acte ni source, ou identite marquee a verifier.
 enum class Fiabilite(val libelle: String) {
     ACTE_VU("acte vu"),
-    DEDUIT("d\u00E9duit"),
-    A_VERIFIER("\u00E0 v\u00E9rifier")
+    DEDUIT("déduit"),
+    A_VERIFIER("à vérifier")
 }
 
-private val RX_QUALIFICATIF = Regex("(?i)\\b(vers|avant|apr[e\u00E8]s|environ|entre|circa|ca|ap\\.|av\\.)\\b|~|\\?")
+private val RX_QUALIFICATIF = Regex("(?i)\\b(vers|avant|apr[eè]s|environ|entre|circa|ca|ap\\.|av\\.)\\b|~|\\?")
 
 fun fiabiliteEvenement(p: Personne, type: String, citations: List<Citation> = emptyList()): Fiabilite? {
     val date = champsEvenement(p, type).date.trim()

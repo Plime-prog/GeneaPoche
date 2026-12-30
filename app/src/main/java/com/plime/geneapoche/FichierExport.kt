@@ -38,19 +38,19 @@ object FichierExport {
                 if (erreur == null) return null
             }
         } catch (e: Exception) {
-            erreur = "\u00C9criture impossible (" + (e.message ?: e.javaClass.simpleName) + ")."
+            erreur = "Écriture impossible (" + (e.message ?: e.javaClass.simpleName) + ")."
         }
         // 2) repli : flux classique (certains fournisseurs refusent le descripteur).
         try {
             val flux = ctx.contentResolver.openOutputStream(uri, "wt")
                 ?: ctx.contentResolver.openOutputStream(uri)
             if (flux == null) {
-                return erreur ?: "Le stockage choisi refuse l'\u00E9criture du fichier."
+                return erreur ?: "Le stockage choisi refuse l'écriture du fichier."
             }
             flux.use { it.write(octets); it.flush() }
             return verifier(ctx, uri, octets.size.toLong())
         } catch (e: Exception) {
-            return "\u00C9criture impossible (" + (e.message ?: e.javaClass.simpleName) + ")."
+            return "Écriture impossible (" + (e.message ?: e.javaClass.simpleName) + ")."
         }
     }
 
@@ -60,7 +60,7 @@ object FichierExport {
             ctx.contentResolver.openAssetFileDescriptor(uri, "r")?.use { it.length } ?: -1L
         } catch (e: Exception) { -1L }
         return if (lu in 0L until attendu)
-            "Fichier incomplet (" + lu + " octets \u00E9crits sur " + attendu + ") : r\u00E9essayer, ou choisir un autre emplacement (par exemple T\u00E9l\u00E9chargements)."
+            "Fichier incomplet (" + lu + " octets écrits sur " + attendu + ") : r\u00E9essayer, ou choisir un autre emplacement (par exemple T\u00E9l\u00E9chargements)."
         else null
     }
 

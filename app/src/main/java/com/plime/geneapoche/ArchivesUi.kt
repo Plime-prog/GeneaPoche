@@ -41,14 +41,14 @@ fun OutilArchives() {
     val modele = LocalModeleNegatives.current
     var choisi by remember { mutableStateOf<Pair<String, String>?>(null) }
     Column(Modifier.fillMaxWidth()) {
-        Text("Archives d\u00E9partementales", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        Text("Archives départementales", fontWeight = FontWeight.Bold, fontSize = 16.sp)
         Text(
             "Toucher un d\u00E9partement pour y noter le lien de ses archives (texte simple, jamais ouvert). " +
-                "Cadre vert : un lien est enregistr\u00E9.",
+                "Cadre vert : un lien est enregistré.",
             fontSize = 12.sp, color = GrisManquant, modifier = Modifier.padding(bottom = 8.dp)
         )
         if (modele == null) {
-            Text("Les liens sont disponibles une fois l'application d\u00E9verrouill\u00E9e.", color = GrisManquant)
+            Text("Les liens sont disponibles une fois l'application déverrouillée.", color = GrisManquant)
             return
         }
         departementsArchives().chunked(3).forEach { ligne ->
@@ -62,7 +62,7 @@ fun OutilArchives() {
                         contentAlignment = Alignment.CenterStart
                     ) {
                         Column {
-                            Text(d.first + (if (lien.isNotEmpty()) " \u2714" else ""), fontWeight = FontWeight.Bold, fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
+                            Text(d.first + (if (lien.isNotEmpty()) " ✔" else ""), fontWeight = FontWeight.Bold, fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
                             Text(d.second, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                     }
@@ -75,7 +75,7 @@ fun OutilArchives() {
         var texte by remember(d.first) { mutableStateOf(modele?.archives?.get(d.first).orEmpty()) }
         AlertDialog(
             onDismissRequest = { choisi = null },
-            title = { Text(d.first + " \u2013 " + d.second) },
+            title = { Text(d.first + " – " + d.second) },
             text = {
                 OutlinedTextField(
                     value = texte, onValueChange = { texte = it },
@@ -114,7 +114,7 @@ fun OutilCommunes() {
         Text(
             "Saisir une ancienne commune dans un lieu : sa commune actuelle est propos\u00E9e. " +
                 "La table de r\u00E9f\u00E9rence ne contient que des fusions v\u00E9rifi\u00E9es (source indiqu\u00E9e) ; il est possible d'en ajouter avec leur source officielle " +
-                "(INSEE, code officiel g\u00E9ographique, Journal officiel, archives d\u00E9partementales).",
+                "(INSEE, code officiel géographique, Journal officiel, archives départementales).",
             fontSize = 12.sp, color = GrisManquant, modifier = Modifier.padding(bottom = 8.dp)
         )
         val toutes = (modele?.anciennes?.toList().orEmpty()) + AnciennesCommunes.reference
@@ -126,7 +126,7 @@ fun OutilCommunes() {
                 .mapValues { (_, l) -> l.sortedBy { sansAccents(it.ancien).lowercase() } }
         }
         var ouverts by remember { mutableStateOf(setOf<String>()) }
-        Text(toutes.size.toString() + " ancienne(s) commune(s), de A \u00E0 Z", fontSize = 11.sp, color = GrisManquant)
+        Text(toutes.size.toString() + " ancienne(s) commune(s), de A à Z", fontSize = 11.sp, color = GrisManquant)
         groupes.forEach { (titre, liste) ->
             val ouvert = titre in ouverts
             Text(
@@ -173,7 +173,7 @@ fun OutilCommunes() {
         TextButton(onClick = {
             val a = actuelle
             val m = modele
-            if (m == null) { erreur = "Disponible une fois l'application d\u00E9verrouill\u00E9e." }
+            if (m == null) { erreur = "Disponible une fois l'application déverrouillée." }
             else {
                 val avant = edite
                 if (avant != null) m.supprimerConversion(avant)
