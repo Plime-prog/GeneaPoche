@@ -1,5 +1,13 @@
 # Historique des versions
 
+## v0.241 — Import GEDCOM en fusion : les sources et citations sont apportées
+
+- **Fusion** : les sources du fichier importé s'ajoutent à la base (une source est reconnue, donc non dupliquée, si titre, cote et commune sont identiques, sans accents ni casse) ; leurs citations sont rattachées aux bonnes fiches, sans doublon (même source, personne, cible, page et numéro d'acte). Un second import du même fichier n'ajoute rien. Rien n'est modifié ni supprimé dans la base.
+- Le message de fin d'import indique les sources et citations ajoutées.
+- Nouveau `FusionSources.kt` (fonction pure) ; `fusionnerImportees` renvoie aussi la correspondance des identifiants. 5 tests (`FusionSourcesTest`).
+- **Accessibilité** : abandonnée (décision du propriétaire, qui ne l'utilise pas ; la tentative de la v0.237 a été retirée).
+- Seul `MainActivity.kt` est touché, de quelques lignes dans `fusionnerBase`.
+
 ## v0.240 — Retour au code de la v0.236 (version stabilisée)
 
 - Constat du propriétaire : la v0.236 fonctionne ; la v0.237 plante dès le démarrage (avant tout écran), de même que la v0.238 et la v0.239 (qui reprenait le code de la v0.237). Le banc de test (APK debug) restait vert : la cause n'est pas établie.

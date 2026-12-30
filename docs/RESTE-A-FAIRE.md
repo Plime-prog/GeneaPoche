@@ -1,10 +1,10 @@
-# Reste à faire — état au 30 décembre 2026 (v0.240 : retour au code v0.236, stabilisée)
+# Reste à faire — état au 30 décembre 2026 (v0.241 : fusion GEDCOM avec sources)
 
 *Récapitulatif honnête : ce qui est fait, ce qui reste, ce qui n'est pas vérifié. Mis à jour à chaque version. Révision complète du 10 décembre 2026 (code, CHANGELOG, documents, dépôt comparés un à un).*
 
 ## État en une phrase
 
-**La v0.227 est installée, validée et stabilisée par le propriétaire (28 décembre 2026) ; les versions v0.181 à v0.227 sont en service.** La v0.228 (nettoyage) est installée et validée par le propriétaire ; la v0.229 (premier lancement, menu en rubriques) est la version courante. Restent, côté fonctions : les boucles Heredis (calendrier julien, format des communes), qui exigent un fichier Heredis réel, puis les outils de la Boîte à outils. Tout nouveau chantier part de la dernière version ; la v0.227 est la version de repli. 730 tests JVM (98 fichiers), CI verte, aucune permission INTERNET (seule permission : `USE_BIOMETRIC`).
+**La v0.227 est installée, validée et stabilisée par le propriétaire (28 décembre 2026) ; les versions v0.181 à v0.227 sont en service.** La v0.228 (nettoyage) est installée et validée par le propriétaire ; la v0.229 (premier lancement, menu en rubriques) est la version courante. Restent, côté fonctions : les boucles Heredis (calendrier julien, format des communes), qui exigent un fichier Heredis réel, puis les outils de la Boîte à outils. Tout nouveau chantier part de la dernière version ; la v0.227 est la version de repli. 735 tests JVM (99 fichiers), CI verte, aucune permission INTERNET (seule permission : `USE_BIOMETRIC`).
 
 ## 1. Confirmé sur le téléphone (Samsung SM-A325F)
 
@@ -27,7 +27,7 @@ Tout le reste (performances, gels de la v0.160 à la v0.174) reste **vérifié p
 ## 1 bis. Idées à venir (liste du propriétaire)
 
 - ~~« En même temps »~~ : fait en v0.212 (Outils > En même temps, période et schéma relié).
-- **Liste priorisée (v0.240)** — 1 = le plus urgent :
+- **Liste priorisée (v0.241)** — 1 = le plus urgent :
   1. ~~Lenteur des calculs (v0.222 et v0.223)~~ : réglée, confirmée par le propriétaire (27 décembre 2026).
   2. ~~Comparateur GEDCOM avant import~~ : fait en v0.224 (résumé et détail dans la confirmation d'import).
   3. ~~Opération nettoyage~~ : fait en v0.225 (aperçu, correction des espaces ; doublons, dates, communes et fiches isolées signalés à la main). Suite possible : correction guidée des variantes de communes.
@@ -51,8 +51,8 @@ Tout le reste (performances, gels de la v0.160 à la v0.174) reste **vérifié p
 
 1. **Anciens noms et fusions de communes** : en partie fait (v0.206 : Outils > Communes, saisie manuelle avec source obligatoire, « Étranger » ; seules cinq communes de référence sont préchargées : les fusions du 1er janvier 2017 vers Annecy) ; la saisie assistée ne reconnaît pas encore tous les anciens noms (la base `assets/communes/` est le COG actuel).
 2. **Refonte de la saisie par personne** (repoussée depuis la v0.15) : décider si l'écran scindé de la v0.95 la remplace.
-3. **Import GEDCOM en mode fusion : les sources ne sont pas apportées** (limite connue depuis la v0.89, toujours vraie dans le code : `ImportBase.kt` ne traite que les personnes). L'import par remplacement de la base, lui, les conserve.
-4. **Accessibilité** : environ 30 icônes décoratives ont un `contentDescription` nul (liste établie en v0.99) ; à compléter si des lecteurs d'écran doivent servir.
+3. ~~Import GEDCOM en mode fusion sans les sources~~ : fait en v0.241 (`FusionSources.kt`). À vérifier sur un vrai fichier Heredis ou Geneanet.
+4. **Accessibilité (abandonnée, décision du propriétaire du 30 décembre 2026)** : environ 30 icônes décoratives ont un `contentDescription` nul (liste établie en v0.99) ; à compléter si des lecteurs d'écran doivent servir.
 5. **« Dernier incident »** : la cause du gel d'origine (v0.147–0.148) n'a jamais été confirmée sur le téléphone ; regarder ce bloc à chaque mise à jour.
 6. **Grosses bases (5 000 personnes)** : enregistrement incrémental écarté (décision du propriétaire) ; Personnes, Statistiques et Arbre peuvent encore recalculer à chaque affichage, à vérifier écran par écran si une base de cette taille revient. La base réelle (146 personnes) n'est pas concernée.
 7. **Dépendances** : v0.183 (AGP 9.5.3, Kotlin et compilateur Compose 2.5.0, BOM Compose 2026.12.00 depuis la v0.231, `core-ktx` 1.20.0, compileSdk 37.1), Gradle 9.9.4. **Aucune PR Dependabot ouverte au 30 décembre 2026** (les six ont été traitées : #235, #254 et #269 par la v0.231 ; #234, #252 et #253 fusionnées par le propriétaire). Les fichiers `gradle-wrapper.properties` et `.github/workflows/*` sont modifiés par le propriétaire.
