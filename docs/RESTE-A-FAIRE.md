@@ -1,4 +1,4 @@
-# Reste à faire — état au 30 décembre 2026 (v0.234 : clé de signature privée effective)
+# Reste à faire — état au 30 décembre 2026 (v0.235 : guide d'installation)
 
 *Récapitulatif honnête : ce qui est fait, ce qui reste, ce qui n'est pas vérifié. Mis à jour à chaque version. Révision complète du 10 décembre 2026 (code, CHANGELOG, documents, dépôt comparés un à un).*
 
@@ -27,10 +27,11 @@ Tout le reste (performances, gels de la v0.160 à la v0.174) reste **vérifié p
 ## 1 bis. Idées à venir (liste du propriétaire)
 
 - ~~« En même temps »~~ : fait en v0.212 (Outils > En même temps, période et schéma relié).
-- **Liste priorisée (v0.234)** — 1 = le plus urgent :
+- **Liste priorisée (v0.235)** — 1 = le plus urgent :
   1. ~~Lenteur des calculs (v0.222 et v0.223)~~ : réglée, confirmée par le propriétaire (27 décembre 2026).
   2. ~~Comparateur GEDCOM avant import~~ : fait en v0.224 (résumé et détail dans la confirmation d'import).
   3. ~~Opération nettoyage~~ : fait en v0.225 (aperçu, correction des espaces ; doublons, dates, communes et fiches isolées signalés à la main). Suite possible : correction guidée des variantes de communes.
+  3 bis. **À proposer au propriétaire** : générer lui-même, sur son ordinateur, sa propre clé de signature privée et recréer les quatre secrets GitHub (la clé de la v0.234 a été produite dans une conversation ; acceptable pour un usage personnel, à refaire avant toute diffusion à des tiers : une désinstallation de plus).
   4. **Boucle Heredis avec calendrier julien** (cas réel jamais essayé ; il faut un fichier Heredis réel).
   5. **Vérifier le format de lieu Heredis** (v0.218 : code INSEE dans la colonne « Code postal », non vérifié sur un vrai Heredis).
   6. ~~Implexe et consanguinité~~ : fait en v0.226 (écran Complétude de l'arbre).
