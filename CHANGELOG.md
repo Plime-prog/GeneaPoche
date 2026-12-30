@@ -6,6 +6,7 @@
 - Le message de fin d'import indique les sources et citations ajoutées.
 - Nouveau `FusionSources.kt` (fonction pure) ; `fusionnerImportees` renvoie aussi la correspondance des identifiants. 5 tests (`FusionSourcesTest`).
 - **Accessibilité** : abandonnée (décision du propriétaire, qui ne l'utilise pas ; la tentative de la v0.237 a été retirée).
+- **Banc émulateur** : pause de 9 s avant le nettoyage des données (les enregistrements de fond du test précédent finissaient parfois après, d'où un « Données illisibles » sporadique sur la tablette).
 - Seul `MainActivity.kt` est touché, de quelques lignes dans `fusionnerBase`.
 
 ## v0.240 — Retour au code de la v0.236 (version stabilisée)

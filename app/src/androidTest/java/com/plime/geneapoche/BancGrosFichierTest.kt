@@ -99,6 +99,8 @@ class BancGrosFichierTest {
     // 5 000 personnes ecrites chiffrees (comme apres un import) ; l'application demarre ensuite VERROUILLEE.
     private fun preparerDonnees() {
         Log.i(TAG, "APPAREIL " + Build())
+        // v0.241 : les enregistrements de fond du test precedent (~5 s) doivent etre termines avant le nettoyage.
+        SystemClock.sleep(9000)
         // v0.230 : on repart TOUJOURS de fichiers de donnees absents : un enregistrement de fond du test precedent
         // pouvait croiser l'ecriture ci-dessous et laisser « Donnees illisibles » (vu a chaque banc de la v0.230).
         try {
