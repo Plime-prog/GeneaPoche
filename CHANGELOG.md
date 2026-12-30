@@ -1,5 +1,11 @@
 # Historique des versions
 
+## v0.236 — Équivalences avec Heredis
+
+- **Paramétrages > Aide > Équivalences avec Heredis** : 17 correspondances entre le vocabulaire de Heredis (individu, union, événements majeurs et mineurs, témoins, sources, numérotations, implexe, éventail, GEDCOM…) et GénéaPoche. Ce qui n'existe pas est dit « Non disponible » : numérotation Pélissier, médias, individu confidentiel, recherche et sauvegarde en ligne.
+- Colonne Heredis tirée de l'aide officielle de Heredis, colonne GénéaPoche vérifiée dans le code : sources et fichiers dans `docs/EQUIVALENCES-HEREDIS.md`.
+- Deux tests ajoutés (`AidePremiersPasTest`). Aucune autre fonction modifiée.
+
 ## v0.235 — Guide d'installation
 
 - Nouveau `docs/INSTALLATION.md` : télécharger le bon APK (release), autoriser l'installation, premier lancement (PIN, clé de récupération), mise à jour par-dessus, procédure de désinstallation avec sauvegarde `.gpbak`, vérification de la signature, dépannage.

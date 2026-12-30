@@ -119,3 +119,48 @@ fun DialogueGlossaire(onFermer: () -> Unit) {
         confirmButton = { TextButton(onClick = { onFermer() }) { Text("Fermer") } }
     )
 }
+
+// v0.236 : EQUIVALENCES AVEC HEREDIS. Colonne Heredis : vocabulaire de l'aide en ligne de Heredis (help.heredis.com :
+// \u00AB Comment sont structurees des donnees Heredis \u00BB, \u00AB Numerotation genealogique \u00BB, \u00AB Les differents champs de saisie \u00BB).
+// Colonne GenealoPoche : uniquement ce que le code fait (docs/EQUIVALENCES-HEREDIS.md). Aucune fonction de Heredis
+// n'est decrite au-dela de ces sources ; ce qui n'existe pas ici est dit \u00AB Non disponible \u00BB.
+class EquivalenceHeredis(val heredis: String, val geneapoche: String)
+
+val EQUIVALENCES_HEREDIS: List<EquivalenceHeredis> = listOf(
+    EquivalenceHeredis("Individu", "Fiche d'une personne (onglet Personnes ; cr\u00E9ation par Saisie > Personne compl\u00E8te)."),
+    EquivalenceHeredis("Union (couple)", "Unions de la fiche : plusieurs unions possibles, rep\u00E9r\u00E9es par une lettre d'union (6.2.4b)."),
+    EquivalenceHeredis("\u00C9v\u00E9nements majeurs (naissance, bapt\u00EAme, mariage, d\u00E9c\u00E8s, inhumation)", "Les cinq actes N, B, M, D et S de la fiche, avec leurs champs propres (d\u00E9clarant, mentions marginales, c\u00E9r\u00E9monie, cimeti\u00E8re\u2026)."),
+    EquivalenceHeredis("\u00C9v\u00E9nements mineurs ou personnalis\u00E9s (profession, domicile, testament\u2026)", "\u00C9v\u00E9nements libres \u00E0 intitul\u00E9 libre, rang\u00E9s dans la chronologie de la fiche ; la profession a aussi son champ."),
+    EquivalenceHeredis("T\u00E9moins d'un \u00E9v\u00E9nement", "T\u00E9moins de chaque acte (N, B, M, D, S) et signataires, choisis parmi les fiches."),
+    EquivalenceHeredis("Sources attach\u00E9es \u00E0 un \u00E9v\u00E9nement", "Onglet Sources : titre, type, commune, p\u00E9riode, d\u00E9p\u00F4t, cote, transcription et fiabilit\u00E9 de 0 \u00E0 3 (\u00E9chelle du GEDCOM). Les pastilles de fiabilit\u00E9 de la fiche : v\u00E9rifi\u00E9, d\u00E9duit, \u00E0 v\u00E9rifier."),
+    EquivalenceHeredis("Notes", "Bloc de notes libres de la fiche ; menu Notes du Journal (carnets, \u00E9tiquettes, liens)."),
+    EquivalenceHeredis("Liste des recherches \u00E0 effectuer", "Journal : \u00AB Manques \u00BB (ce qui manque, par rubrique et par g\u00E9n\u00E9ration) et \u00AB 5 du jour \u00BB."),
+    EquivalenceHeredis("Num\u00E9rotation Sosa-Stradonitz (calcul\u00E9e automatiquement)", "M\u00EAme principe : num\u00E9ro 1 pour le de cujus, 2n pour le p\u00E8re et 2n+1 pour la m\u00E8re. Se d\u00E9finit dans Param\u00E9trages > Base."),
+    EquivalenceHeredis("Num\u00E9rotation d'Aboville", "Calcul\u00E9e seule, avec lettre d'union pour les conjoints (6.2.4b)."),
+    EquivalenceHeredis("Num\u00E9rotation lettr\u00E9e dite P\u00E9lissier", "Non disponible."),
+    EquivalenceHeredis("Implexe", "Arbre > Compl\u00E9tude : implexe et coefficient de consanguinit\u00E9."),
+    EquivalenceHeredis("Arbre en \u00E9ventail", "Arbre > \u00C9ventail (ascendants, trois g\u00E9n\u00E9rations)."),
+    EquivalenceHeredis("Tableau de descendance", "Arbre > Descendance et Arbre descendant."),
+    EquivalenceHeredis("M\u00E9dias (photos, documents)", "Non disponible : aucun m\u00E9dia n'est rattach\u00E9 aux fiches."),
+    EquivalenceHeredis("Individu confidentiel (exclu des exports et impressions)", "Non disponible : aucun indicateur de confidentialit\u00E9."),
+    EquivalenceHeredis("Recherche et sauvegarde en ligne", "Non disponible, par choix : aucun acc\u00E8s \u00E0 Internet. Sauvegarde chiffr\u00E9e .gpbak et sauvegarde automatique dans un dossier. Le bloc Geneanet se recopie \u00E0 la main."),
+    EquivalenceHeredis("\u00C9change GEDCOM", "Param\u00E9trages > \u00C9changer : import avec comparaison pr\u00E9alable, export GEDCOM. Les champs propres \u00E0 G\u00E9n\u00E9aPoche sont rang\u00E9s dans des balises _GP, ignor\u00E9es par les autres logiciels.")
+)
+
+@Composable
+fun DialogueEquivalencesHeredis(onFermer: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = { onFermer() },
+        title = { Text("\u00C9quivalences avec Heredis") },
+        text = {
+            Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState())) {
+                Text("Vocabulaire de Heredis, puis ce que fait G\u00E9n\u00E9aPoche.", style = MaterialTheme.typography.bodySmall)
+                for (e in EQUIVALENCES_HEREDIS) {
+                    Text(e.heredis, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 8.dp))
+                    Text(e.geneapoche, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { onFermer() }) { Text("Fermer") } }
+    )
+}

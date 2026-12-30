@@ -42,4 +42,20 @@ class AidePremiersPasTest {
     @Test fun sept_etapes_de_premiers_pas() {
         assertEquals(7, PREMIERS_PAS.size)
     }
+
+    @Test fun equivalencesHeredisCompletesEtSansVouvoiement() {
+        assertTrue(EQUIVALENCES_HEREDIS.size >= 15)
+        assertEquals(EQUIVALENCES_HEREDIS.size, EQUIVALENCES_HEREDIS.map { it.heredis }.toSet().size)
+        for (e in EQUIVALENCES_HEREDIS) {
+            assertTrue(e.heredis, e.geneapoche.length > 10)
+            assertFalse(e.heredis, Regex("\\bvous\\b|\\bvotre\\b|\\bvos\\b", RegexOption.IGNORE_CASE).containsMatchIn(e.geneapoche))
+        }
+    }
+
+    @Test fun equivalencesDisentCeQuiNExistePas() {
+        val indisponibles = EQUIVALENCES_HEREDIS.filter { it.geneapoche.startsWith("Non disponible") }.map { it.heredis }
+        assertTrue(indisponibles.any { it.contains("lettr") })
+        assertTrue(indisponibles.any { it.contains("M\u00E9dias") })
+        assertTrue(indisponibles.any { it.contains("confidentiel") })
+    }
 }
