@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 30 décembre 2026 (v0.241). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 30 décembre 2026 (v0.242). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (110 fichiers, ~33 500 lignes) ; tests JVM dans `app/src/test/…` (99 fichiers, 735 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (110 fichiers, ~33 500 lignes) ; tests JVM dans `app/src/test/…` (100 fichiers, 739 tests).
 
 ## Couches
 
@@ -55,6 +55,10 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.242
+
+- `VersionApp.kt` : `nomFichierExport` (nom proposé à l'export : `v0242-210.gpbak`) ; appels dans `EcranApplication.kt` (4 lanceurs de création de fichier). `NomFichierExportTest`.
 
 ## Ajouts v0.241
 
