@@ -1,5 +1,11 @@
 # Historique des versions
 
+## v0.242 — Noms des fichiers exportés : version et nombre de personnes
+
+- **Export** (GEDCOM `.ged`, chiffré `.gpged`, sauvegarde `.gpbak`) : le nom proposé devient `v0242-210.gpbak` (version, puis nombre de personnes). Pour une branche : `v0242-branche.ged` (le nombre de personnes exportées n'est pas connu à ce stade).
+- Nouvelle fonction pure `nomFichierExport` (`VersionApp.kt`), 4 tests (`NomFichierExportTest`).
+- Glossaire d'aide : non touché (aucun terme ni écran modifié).
+
 ## v0.241 — Import GEDCOM en fusion : les sources et citations sont apportées
 
 - **Fusion** : les sources du fichier importé s'ajoutent à la base (une source est reconnue, donc non dupliquée, si titre, cote et commune sont identiques, sans accents ni casse) ; leurs citations sont rattachées aux bonnes fiches, sans doublon (même source, personne, cible, page et numéro d'acte). Un second import du même fichier n'ajoute rien. Rien n'est modifié ni supprimé dans la base.

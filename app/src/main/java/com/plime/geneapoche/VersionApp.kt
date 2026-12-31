@@ -18,3 +18,14 @@ fun versionApplication(ctx: Context): String = try {
 } catch (e: Exception) {
     "?"
 }
+
+// v0.242 : nom des fichiers exportes = version + nombre de personnes
+// (exemple : "0.236" et 210 personnes -> "v0236-210.gpbak"). Pour une branche,
+// le nombre de personnes exportees n'est pas connu a ce stade : suffixe
+// "-branche" a la place (exemple : "v0236-branche.ged").
+fun nomFichierExport(version: String, nbPersonnes: Int?, extension: String, suffixe: String? = null): String {
+    val v = "v" + version.filter { it.isDigit() }.ifEmpty { "0" }
+    val milieu = if (nbPersonnes != null) "-" + nbPersonnes else ""
+    val fin = if (suffixe != null) "-" + suffixe else ""
+    return v + milieu + fin + "." + extension
+}
