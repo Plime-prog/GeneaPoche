@@ -1,5 +1,11 @@
 # Historique des versions
 
+## v0.243 — Retour au code de la v0.241 (la v0.242 plantait à l'installation)
+
+- Code **identique à la v0.241** (version validée), avec un numéro plus élevé. Seuls les workflows ont changé depuis : Gradle 9.9.4 partout (corrigé par le propriétaire).
+- Le nommage des exports (v0.242) est retiré, dans l'attente de la cause du plantage.
+- Glossaire d'aide : non touché.
+
 ## v0.242 — Noms des fichiers exportés : version et nombre de personnes
 
 - **Export** (GEDCOM `.ged`, chiffré `.gpged`, sauvegarde `.gpbak`) : le nom proposé devient `v0242-210.gpbak` (version, puis nombre de personnes). Pour une branche : `v0242-branche.ged` (le nombre de personnes exportées n'est pas connu à ce stade).
