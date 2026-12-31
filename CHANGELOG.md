@@ -1,5 +1,12 @@
 # Historique des versions
 
+## v0.245 — Saisie d'un acte : listes de personnes réduites
+
+- **Mariage** : les homonymes proposés pour le marié sont des hommes seulement (fiches sans sexe incluses).
+- **Tous les actes** : les personnes proposées (choix d'une personne, homonymes, pères et mères, parents de la mariée, parrain et marraine, témoins) sont filtrées par la date de naissance : aucune personne née après l'année de l'acte, aucune de plus de 110 ans à cette date. Une date inconnue (acte ou naissance) ne retire jamais personne.
+- Nouvelle fonction pure `plausiblesALActe` (`LogiqueActe.kt`), 4 tests (`PlausiblesALActeTest`).
+- Glossaire d'aide : non touché.
+
 ## v0.244 — Noms des exports (reprise de la v0.242) et R8 sans optimisation
 
 - **Export** : noms `v0244-210.gpbak`, `v0244-210.ged`, `v0244-210.gpged` ; branche : `v0244-branche.ged`. Code identique à celui de la v0.242 (`nomFichierExport`, 4 tests).

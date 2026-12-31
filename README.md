@@ -27,6 +27,7 @@ Périmètre : France uniquement, actes N/B/M/D/S.
 
 ## Dernières versions
 
+- **v0.245** : saisie d'un acte, listes de personnes réduites (marié = homme, dates de naissance plausibles).
 - **v0.244** : noms des exports avec version et nombre de personnes ; R8 sans optimisation.
 - **v0.243** : retour au code de la v0.241 (la v0.242 plantait à l'installation).
 - **v0.242** : noms des fichiers exportés (annulée par la v0.243).
@@ -72,13 +73,13 @@ Détails dans [SECURITY.md](SECURITY.md) et [PRIVACY.md](PRIVACY.md) (politique 
 
 Guide pas à pas : [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
-En bref, dernière version (v0.244) : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest), télécharger `GeneaPoche-v0.244-release.apk` (ne pas prendre `GeneaPoche-v0.244-debug.apk`, signé par une autre clé), autoriser l'installation d'applications inconnues, installer, puis créer un code PIN (6 chiffres minimum ou phrase secrète ; à ne pas oublier). Les mises à jour s'installent par-dessus. Si Android refuse (« Application non installée »), exporter une sauvegarde **.gpbak** hors du téléphone, désinstaller, réinstaller l'APK release puis restaurer la sauvegarde ; c'était le cas pour le passage à la v0.234 (voir `docs/SIGNATURE.md`).
+En bref, dernière version (v0.245) : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest), télécharger `GeneaPoche-v0.245-release.apk` (ne pas prendre `GeneaPoche-v0.245-debug.apk`, signé par une autre clé), autoriser l'installation d'applications inconnues, installer, puis créer un code PIN (6 chiffres minimum ou phrase secrète ; à ne pas oublier). Les mises à jour s'installent par-dessus. Si Android refuse (« Application non installée »), exporter une sauvegarde **.gpbak** hors du téléphone, désinstaller, réinstaller l'APK release puis restaurer la sauvegarde ; c'était le cas pour le passage à la v0.234 (voir `docs/SIGNATURE.md`).
 
 ## Développement
 
 - Android Kotlin + Jetpack Compose, Material 3 (palette verte ; clair ou sombre selon le réglage du système).
 - AGP 9.5.3, Kotlin 2.5.0, compileSdk 37.1, targetSdk 36, JDK 17, BOM Compose 2026.12.00.
-- CI GitHub Actions : lint, tests unitaires JVM (739), APK debug et release signé à chaque push.
+- CI GitHub Actions : lint, tests unitaires JVM (743), APK debug et release signé à chaque push.
 - Banc d'essai émulateur : [docs/BANC-EMULATEUR.md](docs/BANC-EMULATEUR.md).
 - Reste à faire et limites connues : [docs/RESTE-A-FAIRE.md](docs/RESTE-A-FAIRE.md).
 - Contribuer : voir [CONTRIBUTING.md](CONTRIBUTING.md). Historique détaillé des versions : [CHANGELOG.md](CHANGELOG.md).
