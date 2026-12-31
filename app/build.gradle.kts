@@ -13,8 +13,8 @@ android {
         applicationId = "com.plime.geneapoche"
         minSdk = 26
         targetSdk = 36
-        versionCode = 243
-        versionName = "0.243"
+        versionCode = 244
+        versionName = "0.244"
         // v0.173 : banc d'essai sur emulateur (voir docs/BANC-EMULATEUR.md), hors APK livres.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -48,7 +48,7 @@ android {
             // ressources inutilisees), regles minimales dans proguard-rules.pro.
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro")
             // G1-03 : cle de signature dans les secrets GitHub (GP_KEYSTORE...).
             // Tant que les secrets n existent pas, repli sur la cle debug (APK installable, non debuggable).
             signingConfig = if (System.getenv("GP_KEYSTORE") != null) {
