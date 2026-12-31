@@ -58,7 +58,7 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 
 ## Ajouts v0.244
 
-- `VersionApp.kt` : `nomFichierExport` (repris de la v0.242). `proguard-rules.pro` : `-dontoptimize` ; `build.gradle.kts` : `proguard-android.txt`.
+- `VersionApp.kt` : `nomFichierExport` (repris de la v0.242). `proguard-rules.pro` : `-dontoptimize`.
 
 ## Ajouts v0.243
 

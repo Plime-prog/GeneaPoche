@@ -3,7 +3,7 @@
 ## v0.244 — Noms des exports (reprise de la v0.242) et R8 sans optimisation
 
 - **Export** : noms `v0244-210.gpbak`, `v0244-210.ged`, `v0244-210.gpged` ; branche : `v0244-branche.ged`. Code identique à celui de la v0.242 (`nomFichierExport`, 4 tests).
-- **Release** : R8 conserve réduction et renommage (APK léger) mais n'optimise plus le code (`-dontoptimize`, fichier `proguard-android.txt`). Hypothèse, non prouvée : les optimisations de R8 expliquent les plantages à l'ouverture des v0.237 et v0.242. Si la v0.244 plante encore, retour à la v0.243.
+- **Release** : R8 conserve réduction et renommage (APK léger) mais n'optimise plus le code (`-dontoptimize` dans `proguard-rules.pro`). Hypothèse, non prouvée : les optimisations de R8 expliquent les plantages à l'ouverture des v0.237 et v0.242. Si la v0.244 plante encore, retour à la v0.243.
 - Glossaire d'aide : non touché.
 
 ## v0.243 — Retour au code de la v0.241 (la v0.242 plantait à l'installation)
