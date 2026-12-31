@@ -1,4 +1,4 @@
-# Reste à faire — état au 30 décembre 2026 (v0.245 : listes de personnes réduites dans la saisie d'acte)
+# Reste à faire — état au 30 décembre 2026 (v0.246 : sauvegarde automatique corrigée)
 
 *Récapitulatif honnête : ce qui est fait, ce qui reste, ce qui n'est pas vérifié. Mis à jour à chaque version. Révision complète du 10 décembre 2026 (code, CHANGELOG, documents, dépôt comparés un à un).*
 
@@ -27,7 +27,7 @@ Tout le reste (performances, gels de la v0.160 à la v0.174) reste **vérifié p
 ## 1 bis. Idées à venir (liste du propriétaire)
 
 - ~~« En même temps »~~ : fait en v0.212 (Outils > En même temps, période et schéma relié).
-- **Liste priorisée (v0.245)** — 1 = le plus urgent :
+- **Liste priorisée (v0.246)** — 1 = le plus urgent :
   1. ~~Lenteur des calculs (v0.222 et v0.223)~~ : réglée, confirmée par le propriétaire (27 décembre 2026).
   2. ~~Comparateur GEDCOM avant import~~ : fait en v0.224 (résumé et détail dans la confirmation d'import).
   3. ~~Opération nettoyage~~ : fait en v0.225 (aperçu, correction des espaces ; doublons, dates, communes et fiches isolées signalés à la main). Suite possible : correction guidée des variantes de communes.

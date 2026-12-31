@@ -27,6 +27,7 @@ Périmètre : France uniquement, actes N/B/M/D/S.
 
 ## Dernières versions
 
+- **v0.246** : sauvegarde automatique, adresse du dossier corrigée.
 - **v0.245** : saisie d'un acte, listes de personnes réduites (marié = homme, dates de naissance plausibles).
 - **v0.244** : noms des exports avec version et nombre de personnes ; R8 sans optimisation.
 - **v0.243** : retour au code de la v0.241 (la v0.242 plantait à l'installation).
@@ -73,7 +74,7 @@ Détails dans [SECURITY.md](SECURITY.md) et [PRIVACY.md](PRIVACY.md) (politique 
 
 Guide pas à pas : [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
-En bref, dernière version (v0.245) : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest), télécharger `GeneaPoche-v0.245-release.apk` (ne pas prendre `GeneaPoche-v0.245-debug.apk`, signé par une autre clé), autoriser l'installation d'applications inconnues, installer, puis créer un code PIN (6 chiffres minimum ou phrase secrète ; à ne pas oublier). Les mises à jour s'installent par-dessus. Si Android refuse (« Application non installée »), exporter une sauvegarde **.gpbak** hors du téléphone, désinstaller, réinstaller l'APK release puis restaurer la sauvegarde ; c'était le cas pour le passage à la v0.234 (voir `docs/SIGNATURE.md`).
+En bref, dernière version (v0.246) : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest), télécharger `GeneaPoche-v0.246-release.apk` (ne pas prendre `GeneaPoche-v0.246-debug.apk`, signé par une autre clé), autoriser l'installation d'applications inconnues, installer, puis créer un code PIN (6 chiffres minimum ou phrase secrète ; à ne pas oublier). Les mises à jour s'installent par-dessus. Si Android refuse (« Application non installée »), exporter une sauvegarde **.gpbak** hors du téléphone, désinstaller, réinstaller l'APK release puis restaurer la sauvegarde ; c'était le cas pour le passage à la v0.234 (voir `docs/SIGNATURE.md`).
 
 ## Développement
 

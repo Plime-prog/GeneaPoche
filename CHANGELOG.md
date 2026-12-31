@@ -1,5 +1,12 @@
 # Historique des versions
 
+## v0.246 — Sauvegarde automatique : correction de l'URI du dossier
+
+- **Cause probable** : la création du fichier de sauvegarde recevait l'adresse de l'« arbre » du dossier choisi, alors que Android attend celle du « document » dossier (erreur « invalid URI »). Corrigé en convertissant l'adresse avant création.
+- Le nom du fichier contient désormais l'heure complète (`GeneaPoche-sauvegarde-20261231-143052.gpbak`) : plus de collision entre deux sauvegardes d'une même minute.
+- À confirmer sur téléphone (non reproductible ici) : activer la sauvegarde automatique dans le dossier Download puis vérifier la présence du fichier.
+- Glossaire d'aide : non touché.
+
 ## v0.245 — Saisie d'un acte : listes de personnes réduites
 
 - **Mariage** : les homonymes proposés pour le marié sont des hommes seulement (fiches sans sexe incluses).
