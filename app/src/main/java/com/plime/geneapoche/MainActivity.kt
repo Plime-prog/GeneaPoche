@@ -399,10 +399,18 @@ fun AppEcran(
         scopeTravail.launch(Dispatchers.IO) {
             try {
                 val arbre = Uri.parse(dossierTxt)
+                // v0.246 : createDocument attend l'URI d'un DOCUMENT (le dossier), pas
+                // celle de l'ARBRE donnee par le selecteur de dossier (« invalid URI »).
+                val parent = if (android.provider.DocumentsContract.isTreeUri(arbre)) {
+                    android.provider.DocumentsContract.buildDocumentUriUsingTree(
+                        arbre, android.provider.DocumentsContract.getTreeDocumentId(arbre)
+                    )
+                } else arbre
+                // v0.246 : heure complete (secondes) : deux sauvegardes d'une meme minute ne se heurtent plus.
                 val horodatage = java.time.LocalDateTime.now()
-                    .format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-Hmm"))
+                    .format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"))
                 val uri = android.provider.DocumentsContract.createDocument(
-                    ctx.contentResolver, arbre, "application/octet-stream",
+                    ctx.contentResolver, parent, "application/octet-stream",
                     "GeneaPoche-sauvegarde-" + horodatage + ".gpbak"
                 )
                 var ok = false
