@@ -421,3 +421,15 @@ fun ageProposeALActe(p: Personne, dateActe: String): String {
     val age = anActe - an
     return if (age in 0..120) age.toString() else ""
 }
+
+// v0.245 : personnes plausibles a la date d'un acte, pour reduire les listes
+// de choix : on retire celles nees APRES l'annee de l'acte et celles qui
+// auraient plus de 110 ans a cette date. Une date de naissance ou d'acte
+// inconnue ne retire jamais personne (rien n'est suppose).
+fun plausiblesALActe(personnes: List<Personne>, anneeActe: Int?, ageMax: Int = 110): List<Personne> {
+    if (anneeActe == null) return personnes
+    return personnes.filter { q ->
+        val n = anneeDe(q.dateNaissance)
+        n == null || (n <= anneeActe && anneeActe - n <= ageMax)
+    }
+}

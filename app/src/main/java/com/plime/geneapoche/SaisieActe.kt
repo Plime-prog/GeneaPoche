@@ -471,7 +471,11 @@ fun EcranSaisieActe(
     // le nom est saisi, MEME si les prenoms ne sont pas parfaitement
     // identiques : la correspondance est determinee par les DATES
     // (annee de naissance compatible, une date inconnue ne bloque pas).
-    val homonymesPers = candidatsCorrespondants(personnes, nom, prenoms, "", excluId = personneId)
+    // v0.245 : seules les personnes plausibles a la date de l'acte sont proposees
+    // (ni nee apres l'acte, ni trop agee) ; le marie d'un mariage est un homme.
+    val personnesPlausibles = remember(personnes, date) { plausiblesALActe(personnes, anneeDe(date)) }
+    val homonymesPers = candidatsCorrespondants(personnesPlausibles, nom, prenoms, "", excluId = personneId)
+        .let { if (type == "M") it.pourSexe("M") else it }
     // v0.77 : drapeau "Créer une nouvelle fiche" pour la personne concernée ;
     // il retombe tout seul si le nom ou les prénoms changent.
     var persNouvelle by remember(nom, prenoms) { mutableStateOf(false) }
@@ -918,7 +922,7 @@ fun EcranSaisieActe(
         // v0.107 : une fiche existante (meme nom, DATES compatibles) est
         // proposee systematiquement pour le pere, meme si les prenoms
         // ne sont pas parfaitement identiques.
-        val candidatsPere = candidatsCorrespondants(personnes, pere.nom, pere.prenoms, pere.ne, excluId = personneId).pourSexe("M")
+        val candidatsPere = candidatsCorrespondants(personnesPlausibles, pere.nom, pere.prenoms, pere.ne, excluId = personneId).pourSexe("M")
         if (candidatsPere.isNotEmpty()) {
             OutlinedButton(onClick = { homonymesOuvert = "pere" }) {
                 Text("P\u00E8re : " + candidatsPere.size.toString() + " fiche(s) existante(s) possible(s) \u2013 choisir ou cr\u00E9er", fontSize = 12.sp)
@@ -943,7 +947,7 @@ fun EcranSaisieActe(
                 { if (signataires.contains("M\u00E8re")) signataires.remove("M\u00E8re") else signataires.add("M\u00E8re") }
             } else null,
             fiche = ficheMere)
-        val candidatsMere = candidatsCorrespondants(personnes, mere.nom, mere.prenoms, mere.ne, excluId = personneId).pourSexe("F")
+        val candidatsMere = candidatsCorrespondants(personnesPlausibles, mere.nom, mere.prenoms, mere.ne, excluId = personneId).pourSexe("F")
         if (candidatsMere.isNotEmpty()) {
             OutlinedButton(onClick = { homonymesOuvert = "mere" }) {
                 Text("M\u00E8re : " + candidatsMere.size.toString() + " fiche(s) existante(s) possible(s) \u2013 choisir ou cr\u00E9er", fontSize = 12.sp)
@@ -1130,7 +1134,7 @@ fun EcranSaisieActe(
                     { if (signataires.contains("P\u00E8re de la mari\u00E9e")) signataires.remove("P\u00E8re de la mari\u00E9e") else signataires.add("P\u00E8re de la mari\u00E9e") }
                 } else null)
             // v0.107 : fiches existantes proposees (nom + DATES compatibles).
-            val candidatsPM = candidatsCorrespondants(personnes, pereMariee.nom, pereMariee.prenoms, pereMariee.ne, excluId = marieeId).pourSexe("M")
+            val candidatsPM = candidatsCorrespondants(personnesPlausibles, pereMariee.nom, pereMariee.prenoms, pereMariee.ne, excluId = marieeId).pourSexe("M")
             if (candidatsPM.isNotEmpty()) {
                 OutlinedButton(onClick = { homonymesOuvert = "pereMariee" }) {
                     Text("P\u00E8re de la mari\u00E9e : " + candidatsPM.size.toString() + " fiche(s) possible(s) \u2013 choisir ou cr\u00E9er", fontSize = 12.sp)
@@ -1154,7 +1158,7 @@ fun EcranSaisieActe(
                 onCocheSigne = if (type == "M") {
                     { if (signataires.contains("M\u00E8re de la mari\u00E9e")) signataires.remove("M\u00E8re de la mari\u00E9e") else signataires.add("M\u00E8re de la mari\u00E9e") }
                 } else null)
-            val candidatsMM = candidatsCorrespondants(personnes, mereMariee.nom, mereMariee.prenoms, mereMariee.ne, excluId = marieeId).pourSexe("F")
+            val candidatsMM = candidatsCorrespondants(personnesPlausibles, mereMariee.nom, mereMariee.prenoms, mereMariee.ne, excluId = marieeId).pourSexe("F")
             if (candidatsMM.isNotEmpty()) {
                 OutlinedButton(onClick = { homonymesOuvert = "mereMariee" }) {
                     Text("M\u00E8re de la mari\u00E9e : " + candidatsMM.size.toString() + " fiche(s) possible(s) \u2013 choisir ou cr\u00E9er", fontSize = 12.sp)
@@ -1190,7 +1194,7 @@ fun EcranSaisieActe(
                 // v0.76 : homonymes = même nom ET mêmes prénoms, proposés dans
                 // une FENÊTRE (une ligne compacte alignée à gauche, avec dates).
                 // v0.107 : correspondance par nom + DATES (prenoms tolérés).
-                val homosPm = candidatsCorrespondants(personnes, t.nom, t.prenoms, "")
+                val homosPm = candidatsCorrespondants(personnesPlausibles, t.nom, t.prenoms, "")
                 Row(
                     Modifier.fillMaxWidth().padding(vertical = 2.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -1237,7 +1241,7 @@ fun EcranSaisieActe(
         temoins.forEachIndexed { i, t ->
             // v0.76 : homonymes = même nom ET mêmes prénoms (fenêtre de choix).
             // v0.107 : correspondance par nom + DATES (prenoms tolérés).
-            val homosT = candidatsCorrespondants(personnes, t.nom, t.prenoms, "")
+            val homosT = candidatsCorrespondants(personnesPlausibles, t.nom, t.prenoms, "")
             Row(
                 Modifier.fillMaxWidth().padding(vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -1609,9 +1613,9 @@ fun EcranSaisieActe(
             // v0.142 : le marie est un HOMME (fiches sans sexe renseigne
             // incluses), la mariee une FEMME ; partir de la fiche d'une femme
             // place deja celle-ci comme mariee.
-            personnes = if (type != "M") personnes
-                else if (pickerCible == 0) personnes.pourSexe("M")
-                else personnes.pourSexe("F"),
+            personnes = if (type != "M") personnesPlausibles
+                else if (pickerCible == 0) personnesPlausibles.pourSexe("M")
+                else personnesPlausibles.pourSexe("F"),
             onChoisi = { cand ->
                 if (pickerCible == 0) {
                     val pf = prefillActe(cand, personnes, type, citations = citations)
