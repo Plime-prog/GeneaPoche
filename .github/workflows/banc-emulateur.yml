@@ -39,14 +39,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Gradle 9.9.3
+      - name: Gradle 9.9.4
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
-          gradle-version: '9.9.3'
+          gradle-version: '9.9.4'
 
       - name: Wrapper Gradle
         run: |
-          gradle wrapper --gradle-version 9.9.3 --no-daemon
+          gradle wrapper --gradle-version 9.9.4 --no-daemon
           chmod +x gradlew
 
       # KVM : indispensable pour un emulateur rapide sur le serveur.
