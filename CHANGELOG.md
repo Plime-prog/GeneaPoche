@@ -1,5 +1,12 @@
 # Historique des versions
 
+## v0.247 — Refonte « preuves », étape (a) : un seul décompte des 6 indicateurs
+
+- **Synthèse** : nouveau bloc « Preuves des 6 indicateurs (Sosa) » : dates et lieux de naissance, mariage et décès de chaque Sosa, comptés Prouvés / À prouver / Manquants avec le même moteur que la fiche (`Provenance.kt`), et nombre de Sosa dont tous les indicateurs sont prouvés.
+- Règles : indicateur Manquant si non renseigné ; Prouvé si l'événement est attesté par un acte ou une source cités ; sinon À prouver (saisi, déduit, recopié). Le décès n'est compté que s'il est attendu ; le mariage n'est pas compté pour une personne décédée avant 15 ans.
+- Nouveau `BilanBase.kt` (fonctions pures + bloc d'affichage), tests `BilanBaseTest`. Glossaire : terme « Indicateurs (les 6) » ajouté.
+- Suite de la refonte : (b) classement des « 5 du jour », (c) nouveaux menus, (d) recensement, (e) citation dans la chronologie.
+
 ## v0.246 — Sauvegarde automatique : correction de l'URI du dossier
 
 - **Cause probable** : la création du fichier de sauvegarde recevait l'adresse de l'« arbre » du dossier choisi, alors que Android attend celle du « document » dossier (erreur « invalid URI »). Corrigé en convertissant l'adresse avant création.

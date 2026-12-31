@@ -912,6 +912,9 @@ fun EcranJournal(
                 }
             }
         }
+        if (vueSynthese) {
+            item { BlocBilanBase(personnes, sources, citations) }
+        }
         if (vueSynthese && diag == null) {
             item {
                 Text(

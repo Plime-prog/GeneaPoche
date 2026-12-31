@@ -56,6 +56,7 @@ val GLOSSAIRE: List<TermeGlossaire> = listOf(
     TermeGlossaire("GEDCOM", "Format de fichier d'\u00E9change entre logiciels de g\u00E9n\u00E9alogie (version 5.5.1 ici), lu notamment par Heredis et Geneanet."),
     TermeGlossaire("Gpbak et gpged", "Fichiers chiffr\u00E9s par une phrase secr\u00E8te : .gpbak = sauvegarde compl\u00E8te de l'application ; .gpged = export GEDCOM chiffr\u00E9, qui ne s'ouvre que dans G\u00E9n\u00E9aPoche."),
     TermeGlossaire("Implexe", "Pr\u00E9sence d'un m\u00EAme anc\u00EAtre \u00E0 plusieurs places de l'arbre, \u00E0 la suite de mariages entre parents. Taux d'implexe = places r\u00E9p\u00E9t\u00E9es / places connues. Affich\u00E9 dans Arbre > Compl\u00E9tude."),
+    TermeGlossaire("Indicateurs (les 6)", "Dates et lieux de la naissance, du mariage et du d\u00E9c\u00E8s d\u2019une personne. Chacun est Prouv\u00E9 (acte ou source cit\u00E9s), \u00C0 prouver (saisi, d\u00E9duit ou recopi\u00E9 sans source) ou Manquant. La Synth\u00E8se en donne le bilan pour les Sosa."),
     TermeGlossaire("Manques", "Onglet de la fiche et menu du Journal qui listent ce qui manque, par rubrique et par g\u00E9n\u00E9ration."),
     TermeGlossaire("NBMDS", "Naissance, Bapt\u00EAme, Mariage, D\u00E9c\u00E8s, S\u00E9pulture : les cinq types d'actes suivis, rang\u00E9s dans l'ordre g\u00E9n\u00E9alogique."),
     TermeGlossaire("N\u00E9gatives (recherches)", "Registre des recherches sans r\u00E9sultat (commune, p\u00E9riode, type d'acte, registre consult\u00E9). Une recherche enti\u00E8rement couverte n'est plus repropos\u00E9e."),
