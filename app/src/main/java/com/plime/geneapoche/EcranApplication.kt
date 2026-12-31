@@ -292,6 +292,8 @@ fun EcranApplication(
     // v0.94 (12) : le menu Saisie quitte la barre d'onglets et devient
     // un plein ecran ouvert depuis le bouton +.
     var saisieType by remember { mutableStateOf<String?>(null) }
+    // v0.242 : numero de version lu une fois, pour nommer les fichiers exportes.
+    val versionPourExport = versionApplication(LocalContext.current)
     // v0.141 : recherche precise a declencher a l'ouverture de la fiche.
     var actionFicheEnAttente by remember { mutableStateOf<String?>(null) }
     var saisieParentEnfant by remember { mutableStateOf(0L) }
@@ -1227,10 +1229,10 @@ fun EcranApplication(
                                 demandePhraseGedcom = true
                             } else if (exportTout) {
                                 picker(true)
-                                lanceurGedcom.launch("geneapoche.ged")
+                                lanceurGedcom.launch(nomFichierExport(versionPourExport, personnes.size, "ged"))
                             } else {
                                 picker(true)
-                                lanceurGedcomBranche.launch("geneapoche-branche.ged")
+                                lanceurGedcomBranche.launch(nomFichierExport(versionPourExport, null, "ged", "branche"))
                             }
                         }) { Text("Exporter") }
                     },
@@ -1726,7 +1728,7 @@ fun EcranApplication(
                                 if (demandePhraseExport) {
                                     demandePhraseExport = false
                                     picker(true)
-                                    lanceurGpbakExport.launch("geneapoche.gpbak")
+                                    lanceurGpbakExport.launch(nomFichierExport(versionPourExport, personnes.size, "gpbak"))
                                 } else {
                                     demandePhraseImport = false
                                     picker(true)
@@ -1770,7 +1772,7 @@ fun EcranApplication(
                                 phraseSecreteGed = ""
                                 demandePhraseGedcom = false
                                 picker(true)
-                                if (gedChiffreBranche) lanceurGedcomBranche.launch("geneapoche-branche.gpged") else lanceurGedcom.launch("geneapoche.gpged")
+                                if (gedChiffreBranche) lanceurGedcomBranche.launch(nomFichierExport(versionPourExport, null, "gpged", "branche")) else lanceurGedcom.launch(nomFichierExport(versionPourExport, personnes.size, "gpged"))
                             },
                             enabled = phraseSecreteGed.length >= 6
                         ) { Text("Continuer") }
