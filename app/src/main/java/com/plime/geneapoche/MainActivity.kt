@@ -2427,9 +2427,13 @@ fun AppEcran(
             // G\u00E9n\u00E9aPoche 11 (11.1) : rappels de recherches \u00E0 faire,
             // annonc\u00E9s \u00E0 l'ouverture comme le diagnostic (r\u00E8gle des 75 ans).
             val limiteAlertes = anneeCourante() - 75
-            val nbRech = pistes.count { ps ->
-                !ps.faite && (anneeCiblePiste(ps) == null || anneeCiblePiste(ps)!! <= limiteAlertes)
-            }
+            // v0.250 : parcours protege : une modification de la liste des recherches pendant le comptage
+            // (banc, telephone moyen : ConcurrentModificationException au demarrage) ne doit plus fermer l'application.
+            val nbRech = try {
+                pistes.toList().count { ps ->
+                    !ps.faite && (anneeCiblePiste(ps) == null || anneeCiblePiste(ps)!! <= limiteAlertes)
+                }
+            } catch (e: ConcurrentModificationException) { 0 }
             if (nbRech > 0) {
                 val alerte = "Rappels : " + nbRech.toString() +
                     " recherche(s) prioritaire(s) \u00E0 faire (onglet Journal)."

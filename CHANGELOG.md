@@ -5,6 +5,7 @@
 - **Fiche (Recherches)** : dès qu'une source de type recensement, dont la période couvre l'année de la ligne (1871 et 1872 confondus, période « 1896-1901 » acceptée), est citée pour la personne, la ligne « Recensement AAAA » passe en **Prouvé**, avec la commune et la source ; ce n'est plus une recherche.
 - **Journal** : une recherche de recensement déjà sourcée disparaît des listes de recherches ouvertes (Toutes, etc.).
 - `Provenance.citationRecensement` et `rechercheRecensementFaite` ; 5 tests (`RecensementSourceTest`). Glossaire d'aide : non touché.
+- **Robustesse** : au démarrage, le comptage des recherches à rappeler (`MainActivity`) est protégé contre une `ConcurrentModificationException` (observée une fois au banc, téléphone moyen, 5 001 personnes, déjà présente avant cette version : un plantage sans message à l'ouverture est possible sur un appareil réel, cause non prouvée pour les plantages des v0.237 et v0.242).
 - Reste à faire de la refonte : (e) citation dans la chronologie avec âge, profession, situation, adresse ; statut/priorité selon le nouveau classement.
 
 ## v0.249 — Refonte « preuves », étape (c) : menus À confirmer, À trouver, Preuves
