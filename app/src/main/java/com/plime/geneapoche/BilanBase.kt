@@ -1,6 +1,9 @@
 package com.plime.geneapoche
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -20,32 +23,42 @@ import androidx.compose.ui.unit.dp
 // Le deces n'est compte que s'il est attendu (decesAffichable) ; le mariage n'est pas compte pour une
 // personne decedee avant 15 ans (age connu). Logique pure : rien n'est invente.
 
-fun indicateursBase(
+class Indicateur(val nature: String, val partie: String, val etat: Int, val valeur: String, val origine: String)
+
+// v0.249 : detail des 6 indicateurs (nature : Naissance, Mariage, D\u00E9c\u00E8s ; partie : date ou lieu).
+fun detailsBase(
     p: Personne, personnes: List<Personne>, sources: List<Source>, citations: List<Citation>
-): List<Int> {
-    val res = mutableListOf<Int>()
-    fun ajoute(l: LigneTab, date: String, lieu: String) {
+): List<Indicateur> {
+    val res = mutableListOf<Indicateur>()
+    fun ajoute(nature: String, l: LigneTab, date: String, lieu: String) {
         val pr = Provenance.preuve(l, p, personnes, sources, citations)
-        fun etat(v: String) = if (v.isBlank()) Preuve.MANQUANT else if (pr.etat == Preuve.PROUVE) Preuve.PROUVE else Preuve.A_PROUVER
-        res.add(etat(date)); res.add(etat(lieu))
+        fun ind(partie: String, v: String): Indicateur {
+            val etat = if (v.isBlank()) Preuve.MANQUANT else if (pr.etat == Preuve.PROUVE) Preuve.PROUVE else Preuve.A_PROUVER
+            return Indicateur(nature, partie, etat, v.trim(), if (v.isBlank()) "aucune information" else pr.origine)
+        }
+        res.add(ind("date", date)); res.add(ind("lieu", lieu))
     }
-    ajoute(LigneTab("naissance", "Naissance", "naissance", "N"), p.dateNaissance.ifBlank { p.naissanceCalculee }, p.lieuNaissance)
+    ajoute("Naissance", LigneTab("naissance", "Naissance", "naissance", "N"), p.dateNaissance.ifBlank { p.naissanceCalculee }, p.lieuNaissance)
     val nais = anneeDe(p.dateNaissance)
     val dec = anneeDe(p.dateDeces)
     val mortJeune = nais != null && dec != null && dec - nais < 15
     if (!mortJeune) {
         val u = unionsDe(p, personnes).firstOrNull()
         if (u != null) {
-            ajoute(LigneTab("mariage:" + u.conjoint.id, "Mariage", "mariage", "M", conjointId = u.conjoint.id), u.date, u.lieu)
+            ajoute("Mariage", LigneTab("mariage:" + u.conjoint.id, "Mariage", "mariage", "M", conjointId = u.conjoint.id), u.date, u.lieu)
         } else {
-            ajoute(LigneTab("mariage:0", "Mariage", "mariage", "M"), p.dateMariage, p.lieuMariage)
+            ajoute("Mariage", LigneTab("mariage:0", "Mariage", "mariage", "M"), p.dateMariage, p.lieuMariage)
         }
     }
     if (decesAffichable(p)) {
-        ajoute(LigneTab("deces", "D\u00E9c\u00E8s", "deces", "D"), p.dateDeces.ifBlank { p.decesCalcule }, p.lieuDeces)
+        ajoute("D\u00E9c\u00E8s", LigneTab("deces", "D\u00E9c\u00E8s", "deces", "D"), p.dateDeces.ifBlank { p.decesCalcule }, p.lieuDeces)
     }
     return res
 }
+
+fun indicateursBase(
+    p: Personne, personnes: List<Personne>, sources: List<Source>, citations: List<Citation>
+): List<Int> = detailsBase(p, personnes, sources, citations).map { it.etat }
 
 class BilanBase(val bilan: BilanPreuves, val personnes: Int, val personnesProuvees: Int)
 
@@ -80,5 +93,54 @@ fun BlocBilanBase(personnes: List<Personne>, sources: List<Source>, citations: L
             b.personnesProuvees.toString() + " Sosa sur " + b.personnes + " ont leurs indicateurs tous prouv\u00E9s. Dates et lieux de naissance, mariage et d\u00E9c\u00E8s ; m\u00EAme d\u00E9compte que la fiche (onglet Recherches).",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+    }
+}
+
+// v0.249 : ecrans du Journal > Recherches : \u00C0 confirmer (mode 0 : renseign\u00E9 sans source), \u00C0 trouver (mode 1 :
+// manquant), Preuves (mode 2 : prouv\u00E9, avec la source). Sosa seulement, m\u00EAme moteur que la fiche.
+class LigneSosaIndicateurs(val personne: Personne, val indicateurs: List<Indicateur>)
+
+fun sosaParEtat(
+    etat: Int, personnes: List<Personne>, sources: List<Source>, citations: List<Citation>
+): List<LigneSosaIndicateurs> =
+    personnes.filter { numeroSosa(it) != null }
+        .sortedBy { numeroSosa(it) }
+        .mapNotNull { p ->
+            val l = detailsBase(p, personnes, sources, citations).filter { it.etat == etat }
+            if (l.isEmpty()) null else LigneSosaIndicateurs(p, l)
+        }
+
+@Composable
+fun EcranIndicateurs(
+    mode: Int, personnes: List<Personne>, sources: List<Source>, citations: List<Citation>,
+    onOuvrirPersonne: (Long) -> Unit, modifier: Modifier = Modifier
+) {
+    val etat = when (mode) { 0 -> Preuve.A_PROUVER; 1 -> Preuve.MANQUANT; else -> Preuve.PROUVE }
+    val lignes = remember(mode, personnes.size, sources.size, citations.size, VersionDonnees.version) {
+        try { sosaParEtat(etat, personnes, sources, citations) } catch (e: Exception) { emptyList() }
+    }
+    val titre = when (mode) {
+        0 -> "\u26A0 \u00C0 confirmer : renseign\u00E9 mais sans acte ni source"
+        1 -> "\u25CB \u00C0 trouver : information manquante"
+        else -> "\u2714 Preuves : acte ou source cit\u00E9s"
+    }
+    LazyColumn(modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+        item {
+            Text(titre, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 6.dp))
+            Text(
+                "Sosa seulement ; dates et lieux de naissance, mariage et d\u00E9c\u00E8s. Toucher une personne pour ouvrir sa fiche.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (lignes.isEmpty()) Text("Rien \u00E0 afficher ici.", Modifier.padding(vertical = 12.dp))
+        }
+        items(lignes, key = { it.personne.id }) { l ->
+            Column(Modifier.fillMaxWidth().clickable { onOuvrirPersonne(l.personne.id) }.padding(vertical = 6.dp)) {
+                Text("Sosa " + l.personne.sosa.trim() + " \u2013 " + l.personne.titre(), fontWeight = FontWeight.Bold)
+                l.indicateurs.forEach { i ->
+                    val v = if (i.valeur.isEmpty()) "" else " : " + i.valeur
+                    Text(i.nature + " (" + i.partie + ")" + v + " \u2014 " + i.origine, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
     }
 }

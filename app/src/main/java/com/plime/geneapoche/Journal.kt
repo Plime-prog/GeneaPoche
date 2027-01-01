@@ -676,7 +676,7 @@ fun EcranJournal(
     // v0.100 : les trois chips restent TOUJOURS en haut, hors de la liste.
     Column(Modifier.fillMaxSize()) {
     // v0.216 : menu a icones et fil d'Ariane (meme principe que la Boite a outils).
-    val dansRecherches = vueJournal == 1 || vueJournal == 3 || vueJournal == 4 || vueJournal == 7
+    val dansRecherches = vueJournal == 1 || vueJournal == 3 || vueJournal == 4 || vueJournal == 7 || vueJournal in 10..12
     BarreIcones(
         listOf(
             EntreeIcone("\uD83D\uDCCB", "Synth\u00E8se", vueJournal == 0) { onVueJournal(0) },
@@ -697,6 +697,15 @@ fun EcranJournal(
             ),
             Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
         )
+        // v0.249 : preuves des 6 indicateurs des Sosa.
+        BarreIcones(
+            listOf(
+                EntreeIcone("\u26A0\uFE0F", "\u00C0 confirmer", vueJournal == 10) { onVueJournal(10) },
+                EntreeIcone("\u25CB", "\u00C0 trouver", vueJournal == 11) { onVueJournal(11) },
+                EntreeIcone("\u2714\uFE0F", "Preuves", vueJournal == 12) { onVueJournal(12) }
+            ),
+            Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+        )
     }
     FilAriane(
         "Journal",
@@ -706,6 +715,9 @@ fun EcranJournal(
             3 -> arrayOf("Recherches", "5 du jour")
             4 -> arrayOf("Recherches", "Manques")
             7 -> arrayOf("Recherches", "N\u00E9gatives")
+            10 -> arrayOf("Recherches", "\u00C0 confirmer")
+            11 -> arrayOf("Recherches", "\u00C0 trouver")
+            12 -> arrayOf("Recherches", "Preuves")
             9 -> arrayOf("En cours")
             2 -> arrayOf("Statistiques")
             else -> arrayOf<String>()
@@ -718,6 +730,9 @@ fun EcranJournal(
             modifier = Modifier.weight(1f)
         )
     } else
+    if (vueJournal in 10..12) {
+        EcranIndicateurs(vueJournal - 10, personnes, sources, citations, onOuvrirPersonne, Modifier.weight(1f))
+    } else
     if (vueJournal == 7) {
         val modeleNeg = LocalModeleNegatives.current
         Column(Modifier.weight(1f)) {
@@ -726,6 +741,7 @@ fun EcranJournal(
     } else
     if (vueJournal == 4) {
         Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp).verticalScroll(rememberScrollState())) {
+            BlocBilanBase(personnes, sources, citations)
             OutilManques(personnes, onOuvrirPersonne)
             Spacer(Modifier.height(24.dp))
         }

@@ -1,5 +1,12 @@
 # Historique des versions
 
+## v0.249 — Refonte « preuves », étape (c) : menus À confirmer, À trouver, Preuves
+
+- **Journal > Recherches** : trois nouveaux menus pour les Sosa, sur les 6 indicateurs (dates et lieux de naissance, mariage, décès) : **À confirmer** (renseigné sans acte ni source : saisi, déduit ou recopié), **À trouver** (manquant), **Preuves** (acte ou source cités, avec la source). Chaque ligne indique l'origine de l'information ; toucher une personne ouvre sa fiche.
+- **Totaux alignés** : le bloc de bilan (Prouvés / À prouver / Manquants) figure aussi en tête de « Manques », avec le même décompte que la Synthèse et la fiche.
+- Nouveaux `detailsBase`, `sosaParEtat`, `EcranIndicateurs` (`BilanBase.kt`) ; tests ajoutés. Glossaire : terme « Preuves (menus…) ».
+- Reste à faire de la refonte : statut et priorité des recherches selon le nouveau classement, (d) recensement, (e) citation dans la chronologie.
+
 ## v0.248 — Refonte « preuves », étape (b) : nouveau classement des « 5 du jour »
 
 - Les recherches proposées concernent **uniquement les Sosa** : plus aucun collatéral, conjoint ni leurs parents ou enfants.
