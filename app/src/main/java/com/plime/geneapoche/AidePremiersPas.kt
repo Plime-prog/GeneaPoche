@@ -38,7 +38,7 @@ val PREMIERS_PAS: List<Pair<String, String>> = listOf(
 
 // Ordre alphab\u00E9tique (sans accents ni casse) : v\u00E9rifi\u00E9 par AidePremiersPasTest.
 val GLOSSAIRE: List<TermeGlossaire> = listOf(
-    TermeGlossaire("5 du jour", "Cinq pistes de recherche propos\u00E9es chaque jour dans le Journal : 1 observation Geneanet, 1 changement de branche et 3 autres recherches."),
+    TermeGlossaire("5 du jour", "Cinq pistes de recherche propos\u00E9es chaque jour dans le Journal : 1 observation Geneanet, 1 changement de branche et 3 autres recherches. Les recherches propos\u00E9es concernent les Sosa : d\u2019abord confirmer les 6 indicateurs (dates et lieux de naissance, mariage, d\u00E9c\u00E8s), puis trouver conjoints, enfants et parents. Collat\u00E9raux, bapt\u00EAme, s\u00E9pulture, militaire et recensements n\u2019y figurent pas."),
     TermeGlossaire("Acte rapide", "Saisie d'un acte en quelques champs (environ 30 secondes) depuis l'onglet Saisie."),
     TermeGlossaire("Ascendant", "Anc\u00EAtre direct d'une personne : parent, grand-parent, arri\u00E8re-grand-parent\u2026"),
     TermeGlossaire("Bloc Geneanet", "Zone de la fiche o\u00F9 recopier \u00E0 la main un texte vu sur Geneanet (auteur, lien en simple texte, informations). L'application n'a aucun acc\u00E8s \u00E0 Internet : le lien n'est jamais ouvert."),

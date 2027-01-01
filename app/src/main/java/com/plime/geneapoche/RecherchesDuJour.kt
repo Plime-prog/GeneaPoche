@@ -129,14 +129,14 @@ fun autresDuJour(
 ): List<Piste> {
     val utilisables = ouvertes.filter { !it.faite && it.statut != "S" && it.id != idBranche }
     val vus = HashSet<Long>()
-    fun sosa(it: Piste) = personneParId(personnes, it.personneId)?.numeroBrut().orEmpty().isNotEmpty()
+    // v0.248 : seules les personnes Sosa (ni collateraux ni conjoints) ; plus de repli sur n'importe quelle recherche.
+    fun sosa(it: Piste) = personneParId(personnes, it.personneId)?.let { numeroSosa(it) } != null
     val niveaux = listOf(
         eligibles.filter { !it.categorie.startsWith("obs:") },
         utilisables.filter { !it.categorie.startsWith("obs:") && !it.categorie.endsWith("_acte") && sosa(it) },
         eligibles,
         utilisables.filter { !it.categorie.endsWith("_acte") && sosa(it) },
-        utilisables.filter { sosa(it) },
-        utilisables
+        utilisables.filter { sosa(it) }
     )
     val res = ArrayList<Piste>()
     for (n in niveaux) {

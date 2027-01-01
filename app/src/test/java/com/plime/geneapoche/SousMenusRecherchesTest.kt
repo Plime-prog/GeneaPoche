@@ -73,7 +73,7 @@ class SousMenusRecherchesTest {
         assertTrue(suggestionsPour(c, ps).isNotEmpty())
         assertEquals(CAT_CONJOINTS, categorieRecherche(c))
         assertTrue(!eligibleCinqDuJour(tache(1, 14), ps))
-        assertTrue(eligibleCinqDuJour(tache(2, 15), listOf(pers(15, lateral = "14.1.3"))))
+        assertTrue(!eligibleCinqDuJour(tache(2, 15), listOf(pers(15, lateral = "14.1.3")))) // v0.248 : ni descendant ni collatéral, seuls les Sosa
     }
 
     @Test

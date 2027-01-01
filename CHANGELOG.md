@@ -1,5 +1,13 @@
 # Historique des versions
 
+## v0.248 — Refonte « preuves », étape (b) : nouveau classement des « 5 du jour »
+
+- Les recherches proposées concernent **uniquement les Sosa** : plus aucun collatéral, conjoint ni leurs parents ou enfants.
+- **Niveau 1** : confirmer les 6 indicateurs (dates et lieux de naissance, mariage, décès), y compris la recherche de l'acte (les actes reviennent dans les « 5 du jour », retirés en v0.203). **Niveau 2** : trouver conjoints, enfants, père et mère des Sosa, seulement en complément s'il y a moins de 5 recherches de niveau 1 (la recherche du père et de la mère est de nouveau admise). Observations Geneanet conservées.
+- **Accessoires exclus** : baptême, sépulture, militaire, recensements. Le repli quand il manque des recherches ne prend plus que des recherches de Sosa.
+- Nouveaux `niveauCinqDuJour` et `restreindreParNiveau` (`Taches.kt`), tests `NiveauCinqDuJourTest`, trois anciens tests adaptés. Glossaire : « 5 du jour » mis à jour.
+- Reste à faire de la refonte : (c) nouveaux menus et statut/priorité, (d) recensement, (e) citation dans la chronologie.
+
 ## v0.247 — Refonte « preuves », étape (a) : un seul décompte des 6 indicateurs
 
 - **Synthèse** : nouveau bloc « Preuves des 6 indicateurs (Sosa) » : dates et lieux de naissance, mariage et décès de chaque Sosa, comptés Prouvés / À prouver / Manquants avec le même moteur que la fiche (`Provenance.kt`), et nombre de Sosa dont tous les indicateurs sont prouvés.
