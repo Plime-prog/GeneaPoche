@@ -65,12 +65,39 @@ class JournalHarmonisationTest {
     @Test fun cinqDuJourSansAscendantsNiSansNumero() {
         val ps = listOf(sosa(1, "3"), lateral(2), libre(3))
         assertTrue(eligibleCinqDuJour(piste(1, 1, "naissance_date"), ps))
-        assertFalse(eligibleCinqDuJour(piste(2, 2, "mariage_acte"), ps)) // v0.203 : plus d'actes dans les 5 du jour
-        assertTrue(eligibleCinqDuJour(piste(2, 2, "mariage_date"), ps))
-        assertFalse(eligibleCinqDuJour(piste(3, 1, "pere"), ps))
+        // v0.248 : seuls les Sosa ; l'acte d'un indicateur de base compte (on confirme), pas un collateral
+        assertTrue(eligibleCinqDuJour(piste(2, 1, "mariage_acte"), ps))
+        assertFalse(eligibleCinqDuJour(piste(2, 2, "mariage_date"), ps))
+        assertTrue(eligibleCinqDuJour(piste(3, 1, "pere"), ps))
         assertFalse(eligibleCinqDuJour(piste(4, 2, "mere"), ps))
+        assertFalse(eligibleCinqDuJour(piste(8, 1, "bapteme_date"), ps))
+        assertFalse(eligibleCinqDuJour(piste(9, 1, "recensement:1901"), ps))
         assertFalse(eligibleCinqDuJour(piste(5, 3, "naissance_date"), ps))
         assertFalse(eligibleCinqDuJour(piste(6, 99, "naissance_date"), ps))
         assertFalse(eligibleCinqDuJour(piste(7, 1, "naissance_date").also { it.faite = true }, ps))
+    }
+}
+
+class NiveauCinqDuJourTest {
+    private val sosa = Personne(id = 1, nom = "S", prenoms = "P", sosa = "3")
+    private val collat = Personne(id = 2, nom = "C", prenoms = "P", lateral = "2.1")
+    private fun piste(id: Long, pers: Long, cat: String) = Piste(id = id, texte = "t", personneId = pers, type = "A", categorie = cat)
+
+    @Test fun niveaux() {
+        val ps = listOf(sosa, collat)
+        assertEquals(1, niveauCinqDuJour(piste(1, 1, "naissance_lieu"), ps))
+        assertEquals(1, niveauCinqDuJour(piste(2, 1, "deces_acte"), ps))
+        assertEquals(2, niveauCinqDuJour(piste(3, 1, "enfants"), ps))
+        assertEquals(2, niveauCinqDuJour(piste(4, 1, "conjoint"), ps))
+        assertEquals(0, niveauCinqDuJour(piste(5, 1, "sepulture_date"), ps))
+        assertEquals(0, niveauCinqDuJour(piste(6, 2, "pere"), ps))
+    }
+
+    @Test fun niveauDeuxSeulementEnComplement() {
+        val ps = listOf(sosa)
+        val n1 = (1..5).map { piste(it.toLong(), 1, "naissance_date") }
+        val n2 = piste(10, 1, "enfants")
+        assertEquals(5, restreindreParNiveau(n1 + n2, ps).size)
+        assertEquals(3, restreindreParNiveau(n1.take(2) + n2, ps).size)
     }
 }

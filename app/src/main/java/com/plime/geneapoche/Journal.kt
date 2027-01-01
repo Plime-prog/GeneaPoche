@@ -594,7 +594,7 @@ fun EcranJournal(
         try { cercleSosaOuvert(personnes, sources, citations) } catch (e: Exception) { null }
     } else null
     val eligiblesCinq = if (vueJournal == 3) remember(empreinte, empreintePistes, cercleSosa) {
-        pistesDuCercle(ouvertes.filter { eligibleCinqDuJour(it, personnes) }, cercleSosa)
+        restreindreParNiveau(pistesDuCercle(ouvertes.filter { eligibleCinqDuJour(it, personnes) }, cercleSosa), personnes)
     } else emptyList()
     val ouvertesCinq = if (vueJournal == 3) remember(eligiblesCinq, cercleSosa) {
         if (cercleSosa != null) eligiblesCinq else limiterParGeneration(eligiblesCinq, personnes, 3, 4)

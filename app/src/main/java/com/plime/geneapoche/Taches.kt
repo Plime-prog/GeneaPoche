@@ -148,13 +148,35 @@ fun regrouperParGeneration(taches: List<Piste>, personnes: List<Personne>): List
 
 // Recherches admises dans les « 5 du jour » : ni recherche d'ascendants (« Rechercher son père /
 // sa mère »), ni personne sans numero.
-fun eligibleCinqDuJour(ps: Piste, personnes: List<Personne>): Boolean {
-    if (ps.faite || ps.statut == "S") return false
-    if (ps.categorie == "pere" || ps.categorie == "mere") return false
-    // v0.203 : plus de recherche d'actes dans les « 5 du jour ».
-    if (ps.categorie.endsWith("_acte")) return false
-    val p = personneParId(personnes, ps.personneId) ?: return false
-    return p.numeroBrut().isNotEmpty() && !estConjointNumerote(p)
+fun eligibleCinqDuJour(ps: Piste, personnes: List<Personne>): Boolean = niveauCinqDuJour(ps, personnes) > 0
+
+// v0.248 (refonte « preuves », etape b) : NIVEAU d'une recherche pour les « 5 du jour ».
+//  1 = confirmer les 6 indicateurs (dates et lieux de naissance, mariage, deces, y compris la recherche de l'acte)
+//      d'un SOSA ;
+//  2 = trouver les conjoints, les enfants, le pere et la mere d'un Sosa ;
+//  3 = observation Geneanet (conservee, comme avant : personne numerotee non conjointe) ;
+//  0 = jamais dans les « 5 du jour » : collateraux (toute personne sans numero Sosa), conjoints, et les recherches
+//      accessoires (bapteme, sepulture, militaire, recensements...).
+fun niveauCinqDuJour(ps: Piste, personnes: List<Personne>): Int {
+    if (ps.faite || ps.statut == "S") return 0
+    val p = personneParId(personnes, ps.personneId) ?: return 0
+    val c = ps.categorie
+    if (c.startsWith("obs:")) return if (p.numeroBrut().isNotEmpty() && !estConjointNumerote(p)) 3 else 0
+    if (numeroSosa(p) == null) return 0
+    return when {
+        c.startsWith("naissance") || c.startsWith("mariage") || c.startsWith("deces") -> 1
+        c.startsWith("conjoint") || c.startsWith("enfants") || c == "pere" || c == "mere" -> 2
+        else -> 0
+    }
+}
+
+// Les recherches de niveau 1 d'abord ; celles de niveau 2 ne viennent qu'en complement quand il y a moins de
+// 5 recherches de niveau 1 ; les observations Geneanet sont toujours gardees.
+fun restreindreParNiveau(eligibles: List<Piste>, personnes: List<Personne>): List<Piste> {
+    val n1 = eligibles.filter { niveauCinqDuJour(it, personnes) == 1 }
+    val n2 = eligibles.filter { niveauCinqDuJour(it, personnes) == 2 }
+    val obs = eligibles.filter { niveauCinqDuJour(it, personnes) == 3 }
+    return (if (n1.size >= 5) n1 else n1 + n2) + obs
 }
 
 // ---------------------------------------------------------------- sous-menus de « Toutes » (v0.184)
