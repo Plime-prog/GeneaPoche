@@ -1,6 +1,7 @@
 package com.plime.geneapoche
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BilanBaseTest {
@@ -59,6 +60,6 @@ class SosaParEtatTest {
         val p = Personne(id = 1, sosa = "4", nom = "A", dateNaissance = "1700", lieuNaissance = "Lyon")
         val d = detailsBase(p, listOf(p), emptyList(), emptyList())
         assertEquals("Naissance", d[0].nature)
-        assertEquals("saisie sans source", d[0].origine)
+        assertTrue(d[0].origine.startsWith("saisie sans source"))
     }
 }

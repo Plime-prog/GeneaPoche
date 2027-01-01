@@ -126,7 +126,7 @@ fun EcranIndicateurs(
     }
     LazyColumn(modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
         item {
-            Text(titre, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 6.dp))
+            Text(titre, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 4.dp))
             Text(
                 "Sosa seulement ; dates et lieux de naissance, mariage et d\u00E9c\u00E8s. Toucher une personne pour ouvrir sa fiche.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -134,7 +134,7 @@ fun EcranIndicateurs(
             if (lignes.isEmpty()) Text("Rien \u00E0 afficher ici.", Modifier.padding(vertical = 12.dp))
         }
         items(lignes, key = { it.personne.id }) { l ->
-            Column(Modifier.fillMaxWidth().clickable { onOuvrirPersonne(l.personne.id) }.padding(vertical = 6.dp)) {
+            Column(Modifier.fillMaxWidth().clickable { onOuvrirPersonne(l.personne.id) }.padding(vertical = 4.dp)) {
                 Text("Sosa " + l.personne.sosa.trim() + " \u2013 " + l.personne.titre(), fontWeight = FontWeight.Bold)
                 l.indicateurs.forEach { i ->
                     val v = if (i.valeur.isEmpty()) "" else " : " + i.valeur
