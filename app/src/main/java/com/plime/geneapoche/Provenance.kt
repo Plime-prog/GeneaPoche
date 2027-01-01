@@ -104,9 +104,38 @@ object Provenance {
                     }
                 }
             }
+            l.cle.startsWith("recensement:") && citationRecensement(l.annee, p, sources, citations) != null -> {
+                val c = citationRecensement(l.annee, p, sources, citations)!!
+                val lieu = sourceParId(sources, c.sourceId)?.commune.orEmpty().trim()
+                Preuve(Preuve.PROUVE, "Recensement " + l.annee + (if (lieu.isNotEmpty()) " \u00B7 " + lieu else ""), "recensement cit\u00E9 : " + texteCitation(c, sources))
+            }
             ps != null && ps.resultat == "+" -> Preuve(Preuve.A_PROUVER, "", "trouv\u00E9 par la recherche : citer la source pour le certifier")
             else -> Preuve(Preuve.MANQUANT, "", "aucune information")
         }
+    }
+
+    // v0.250 : une citation d'une source de type « recensement » dont la periode couvre l'annee de la ligne
+    // (1871 et 1872 : meme recensement, reporte). Une periode « 1896-1901 » couvre 1896 a 1901.
+    fun citationRecensement(annee: Int, p: Personne, sources: List<Source>, citations: List<Citation>): Citation? =
+        citationsDe(citations, p.id).firstOrNull { c ->
+            val so = sourceParId(sources, c.sourceId)
+            if (so == null || so.type != "recensement") false else {
+                val ans = RX3.findAll(so.periode).map { it.value.toInt() }.toList()
+                if (ans.isEmpty()) false else {
+                    val bas = ans.min(); val haut = ans.max()
+                    val cibles = if (annee == 1872 || annee == 1871) listOf(1871, 1872) else listOf(annee)
+                    cibles.any { it in bas..haut }
+                }
+            }
+        }
+
+    // Recherche de recensement DEJA sourcee : ce n'est plus une recherche mais un resultat (voir la fiche).
+    fun rechercheRecensementFaite(ps: Piste, personnes: List<Personne>, sources: List<Source>, citations: List<Citation>): Boolean {
+        val pref = TableauRecherches.PREFIXE + "recensement:"
+        if (!ps.categorie.startsWith(pref)) return false
+        val annee = ps.categorie.removePrefix(pref).toIntOrNull() ?: return false
+        val p = personneParId(personnes, ps.personneId) ?: return false
+        return citationRecensement(annee, p, sources, citations) != null
     }
 
     fun bilan(preuves: List<Preuve>): BilanPreuves = BilanPreuves(

@@ -563,7 +563,10 @@ fun EcranJournal(
     var tickPistes by remember { mutableStateOf(0) }
     var tacheEditee by remember { mutableStateOf<Piste?>(null) }
     val empreintePistes = pistes.fold(pistes.size) { h, ps -> h * 31 + (if (ps.faite) 1 else 0) + ps.id.toInt() } + (tickPistes + SignalPistes.version) * 7919
-    val ouvertes = remember(empreintePistes) { pistes.filter { !it.faite } }
+    // v0.250 : une recherche de recensement dont la source est deja citee n'est plus une recherche : c'est un resultat.
+    val ouvertes = remember(empreintePistes, sources.size, citations.size) {
+        pistes.filter { !it.faite && !Provenance.rechercheRecensementFaite(it, personnes, sources, citations) }
+    }
     val vueSynthese = vueJournal == 0
     val vueRecherches = vueJournal == 1 || vueJournal == 3
     // v0.181 : « Toutes » = toutes les recherches ouvertes, par priorite puis numero, regroupees par
