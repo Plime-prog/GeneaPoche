@@ -1,6 +1,7 @@
 package com.plime.geneapoche
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BilanBaseTest {
@@ -38,5 +39,27 @@ class BilanBaseTest {
         val bilan = bilanBaseSosa(listOf(a, b), emptyList(), emptyList())
         assertEquals(1, bilan.personnes)
         assertEquals(0, bilan.personnesProuvees)
+    }
+}
+
+class SosaParEtatTest {
+    @Test
+    fun separeAConfirmerATrouverEtPreuves() {
+        val p = Personne(id = 1, sosa = "4", nom = "A", dateNaissance = "1700", lieuNaissance = "Lyon")
+        val autre = Personne(id = 2, nom = "B", dateNaissance = "1700", lieuNaissance = "Lyon")
+        val liste = listOf(p, autre)
+        assertEquals(1, sosaParEtat(Preuve.A_PROUVER, liste, emptyList(), emptyList()).size)
+        assertEquals(1, sosaParEtat(Preuve.MANQUANT, liste, emptyList(), emptyList()).size)
+        assertEquals(0, sosaParEtat(Preuve.PROUVE, liste, emptyList(), emptyList()).size)
+        p.enregistreN = true
+        assertEquals(1, sosaParEtat(Preuve.PROUVE, liste, emptyList(), emptyList()).size)
+    }
+
+    @Test
+    fun detailsContiennentLOrigine() {
+        val p = Personne(id = 1, sosa = "4", nom = "A", dateNaissance = "1700", lieuNaissance = "Lyon")
+        val d = detailsBase(p, listOf(p), emptyList(), emptyList())
+        assertEquals("Naissance", d[0].nature)
+        assertTrue(d[0].origine.startsWith("saisie sans source"))
     }
 }

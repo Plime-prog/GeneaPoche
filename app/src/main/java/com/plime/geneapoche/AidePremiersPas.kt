@@ -62,6 +62,7 @@ val GLOSSAIRE: List<TermeGlossaire> = listOf(
     TermeGlossaire("N\u00E9gatives (recherches)", "Registre des recherches sans r\u00E9sultat (commune, p\u00E9riode, type d'acte, registre consult\u00E9). Une recherche enti\u00E8rement couverte n'est plus repropos\u00E9e."),
     TermeGlossaire("Parent\u00E9 (chemin)", "Vue du menu Arbre et outil qui expliquent le lien entre deux personnes de la base (par exemple \u00AB cousine germaine \u00BB)."),
     TermeGlossaire("Pastilles de fiabilit\u00E9", "Pastilles de couleur qui distinguent l'acte vu, l'information d\u00E9duite et l'information \u00E0 v\u00E9rifier."),
+    TermeGlossaire("Preuves (menus \u00C0 confirmer, \u00C0 trouver, Preuves)", "Trois menus du Journal, sous Recherches, pour les Sosa : \u00C0 confirmer (dates et lieux de naissance, mariage, d\u00E9c\u00E8s renseign\u00E9s mais sans acte ni source), \u00C0 trouver (informations manquantes) et Preuves (informations atteintes par un acte ou une source cit\u00E9s, avec la source)."),
     TermeGlossaire("Sablier", "Vue du menu Arbre : les anc\u00EAtres au-dessus de la personne centrale, ses descendants en dessous."),
     TermeGlossaire("Sosa-Stradonitz (num\u00E9rotation)", "Num\u00E9rotation des ascendants \u00E0 partir du de cujus (n\u00B0 1) : le p\u00E8re de la personne n porte le num\u00E9ro 2n et sa m\u00E8re le num\u00E9ro 2n+1."),
     TermeGlossaire("Synth\u00E8se", "Premier menu du Journal, avant Recherches, En cours et Stat.")
