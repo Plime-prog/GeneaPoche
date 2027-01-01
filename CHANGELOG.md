@@ -1,5 +1,12 @@
 # Historique des versions
 
+## v0.250 — Refonte « preuves », étape (d) : un recensement sourcé est un résultat
+
+- **Fiche (Recherches)** : dès qu'une source de type recensement, dont la période couvre l'année de la ligne (1871 et 1872 confondus, période « 1896-1901 » acceptée), est citée pour la personne, la ligne « Recensement AAAA » passe en **Prouvé**, avec la commune et la source ; ce n'est plus une recherche.
+- **Journal** : une recherche de recensement déjà sourcée disparaît des listes de recherches ouvertes (Toutes, etc.).
+- `Provenance.citationRecensement` et `rechercheRecensementFaite` ; 5 tests (`RecensementSourceTest`). Glossaire d'aide : non touché.
+- Reste à faire de la refonte : (e) citation dans la chronologie avec âge, profession, situation, adresse ; statut/priorité selon le nouveau classement.
+
 ## v0.249 — Refonte « preuves », étape (c) : menus À confirmer, À trouver, Preuves
 
 - **Journal > Recherches** : trois nouveaux menus pour les Sosa, sur les 6 indicateurs (dates et lieux de naissance, mariage, décès) : **À confirmer** (renseigné sans acte ni source : saisi, déduit ou recopié), **À trouver** (manquant), **Preuves** (acte ou source cités, avec la source). Chaque ligne indique l'origine de l'information ; toucher une personne ouvre sa fiche.
