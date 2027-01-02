@@ -57,7 +57,7 @@ fun prioriteSelonRang(p: Personne?): Int = when {
     else -> 3
 }
 
-fun prioriteParDefaut(p: Personne?, cle: String): Int = prioriteSelonRang(p)
+fun prioriteParDefaut(p: Personne?, cle: String): Int = prioriteSelonClassement(p, cle)
 
 // Bascule UNIQUE (v0.209) de toutes les recherches ouvertes sur la priorite selon le rang. Renvoie le nombre de changements.
 fun appliquerPrioritesSelonRang(pistes: List<Piste>, personnes: List<Personne>): Int {
@@ -163,11 +163,41 @@ fun niveauCinqDuJour(ps: Piste, personnes: List<Personne>): Int {
     val c = ps.categorie
     if (c.startsWith("obs:")) return if (p.numeroBrut().isNotEmpty() && !estConjointNumerote(p)) 3 else 0
     if (numeroSosa(p) == null) return 0
+    return niveauCategorie(c)
+}
+
+// v0.252 : niveau d'une CATEGORIE de recherche (1 = 6 indicateurs et leurs actes, 2 = conjoints, enfants, parents,
+// 3 = observation, 0 = accessoire). Le prefixe « tab: » des lignes du tableau de la fiche est ignore
+// (avant : ces lignes n'etaient jamais reconnues).
+fun niveauCategorie(categorie: String): Int {
+    val c = categorie.removePrefix(TableauRecherches.PREFIXE)
     return when {
-        c.startsWith("naissance") || c.startsWith("mariage") || c.startsWith("deces") -> 1
-        c.startsWith("conjoint") || c.startsWith("enfants") || c == "pere" || c == "mere" -> 2
+        c.startsWith("obs:") -> 3
+        c.startsWith("naissance") || c.startsWith("mariage") || c.startsWith("deces") ||
+            c == "acte_N" || c == "acte_D" || c.startsWith("acte_M") -> 1
+        c.startsWith("conjoint") || c.startsWith("enfant") || c == "pere" || c == "mere" -> 2
         else -> 0
     }
+}
+
+// v0.252 : PRIORITE par defaut selon le nouveau classement : haute = 6 indicateurs d'un Sosa ; normale = conjoints,
+// enfants, parents d'un Sosa (et observations) ; basse = accessoires, collateraux et autres personnes.
+fun prioriteSelonClassement(p: Personne?, categorie: String): Int {
+    if (p == null || !estSosa(p)) return 3
+    return when (niveauCategorie(categorie)) { 1 -> 1; 2, 3 -> 2; else -> 3 }
+}
+
+// Bascule UNIQUE (v0.252) : recalcule la priorite des recherches ouvertes encore NON TOUCHEES par l'utilisateur
+// (statut « a faire », sans note). Renvoie le nombre de changements.
+fun appliquerPrioritesSelonClassement(pistes: List<Piste>, personnes: List<Personne>): Int {
+    var n = 0
+    val parId = personnes.associateBy { it.id }
+    pistes.forEach { ps ->
+        if (ps.faite || ps.statut != "A" || ps.enCours.isNotBlank()) return@forEach
+        val cible = prioriteSelonClassement(parId[ps.personneId], ps.categorie)
+        if (ps.priorite != cible) { ps.priorite = cible; n++ }
+    }
+    return n
 }
 
 // Les recherches de niveau 1 d'abord ; celles de niveau 2 ne viennent qu'en complement quand il y a moins de

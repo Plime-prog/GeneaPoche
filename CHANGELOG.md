@@ -1,5 +1,13 @@
 # Historique des versions
 
+## v0.252 — Priorité selon le nouveau classement, menu Accessoires
+
+- **Priorité par défaut** des recherches : **haute** = les 6 indicateurs d'un Sosa (y compris les actes) ; **normale** = conjoints, enfants, père et mère d'un Sosa, observations Geneanet ; **basse** = accessoires (baptême, sépulture, militaire, recensements), collatéraux et autres personnes. Bascule unique au premier démarrage sur les recherches ouvertes non touchées par l'utilisateur (statut « à faire », sans note) ; les priorités choisies ne changent pas.
+- **Correction** : les lignes du tableau de la fiche (préfixe `tab:`) n'étaient pas reconnues par le classement des « 5 du jour » de la v0.248 (elles n'y figuraient jamais) ; elles le sont maintenant.
+- **Journal > Recherches** : nouveau menu **Accessoires** (recherches de baptême, sépulture, militaire, recensements des Sosa ; recensements déjà sourcés exclus).
+- `niveauCategorie`, `prioriteSelonClassement`, `appliquerPrioritesSelonClassement` (`Taches.kt`), `pistesAccessoires` (`BilanBase.kt`) ; 4 tests (`ClassementPrioritesTest`) ; 2 tests adaptés. Glossaire mis à jour.
+- Statut : inchangé (« à faire », « en cours », « en attente » restent au choix de l'utilisateur). Totaux des Tâches : non modifiés (les tâches sont des éléments saisis par l'utilisateur, à ne pas mélanger avec les recherches) — à préciser par un exemple de désaccord.
+
 ## v0.251 — Refonte « preuves », étape (e) : citation dans la chronologie avec les renseignements de la source
 
 - **Citation d'une source** : quatre nouveaux champs optionnels, **Âge**, **Profession**, **Situation familiale**, **Adresse** (renseignements donnés par la source sur la personne). Enregistrés dans la sauvegarde (anciennes sauvegardes lisibles) ; non exportés en GEDCOM.

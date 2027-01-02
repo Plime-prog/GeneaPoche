@@ -679,7 +679,7 @@ fun EcranJournal(
     // v0.100 : les trois chips restent TOUJOURS en haut, hors de la liste.
     Column(Modifier.fillMaxSize()) {
     // v0.216 : menu a icones et fil d'Ariane (meme principe que la Boite a outils).
-    val dansRecherches = vueJournal == 1 || vueJournal == 3 || vueJournal == 4 || vueJournal == 7 || vueJournal in 10..12
+    val dansRecherches = vueJournal == 1 || vueJournal == 3 || vueJournal == 4 || vueJournal == 7 || vueJournal in 10..13
     BarreIcones(
         listOf(
             EntreeIcone("\uD83D\uDCCB", "Synth\u00E8se", vueJournal == 0) { onVueJournal(0) },
@@ -705,7 +705,8 @@ fun EcranJournal(
             listOf(
                 EntreeIcone("\u26A0\uFE0F", "\u00C0 confirmer", vueJournal == 10) { onVueJournal(10) },
                 EntreeIcone("\u25CB", "\u00C0 trouver", vueJournal == 11) { onVueJournal(11) },
-                EntreeIcone("\u2714\uFE0F", "Preuves", vueJournal == 12) { onVueJournal(12) }
+                EntreeIcone("\u2714\uFE0F", "Preuves", vueJournal == 12) { onVueJournal(12) },
+                EntreeIcone("\uD83D\uDDC2\uFE0F", "Accessoires", vueJournal == 13) { onVueJournal(13) }
             ),
             Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
         )
@@ -721,6 +722,7 @@ fun EcranJournal(
             10 -> arrayOf("Recherches", "\u00C0 confirmer")
             11 -> arrayOf("Recherches", "\u00C0 trouver")
             12 -> arrayOf("Recherches", "Preuves")
+            13 -> arrayOf("Recherches", "Accessoires")
             9 -> arrayOf("En cours")
             2 -> arrayOf("Statistiques")
             else -> arrayOf<String>()
@@ -732,6 +734,9 @@ fun EcranJournal(
             onOuvrirPersonne = onOuvrirPersonne, onModifier = { tacheEditee = it }, onSauver = onSauver,
             modifier = Modifier.weight(1f)
         )
+    } else
+    if (vueJournal == 13) {
+        EcranAccessoires(pistes, personnes, sources, citations, onOuvrirPersonne, Modifier.weight(1f))
     } else
     if (vueJournal in 10..12) {
         EcranIndicateurs(vueJournal - 10, personnes, sources, citations, onOuvrirPersonne, Modifier.weight(1f))

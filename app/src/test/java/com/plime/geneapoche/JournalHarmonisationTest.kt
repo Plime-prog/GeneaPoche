@@ -42,16 +42,16 @@ class JournalHarmonisationTest {
     @Test fun prioriteParDefautSelonLeRang() {
         // v0.209 : Sosa haute, lateraux normale, autres basse (quelle que soit la recherche).
         assertEquals(3, prioriteParDefaut(libre(1), "naissance_acte"))
-        assertEquals(1, prioriteParDefaut(sosa(2, "6"), "pere"))
+        assertEquals(2, prioriteParDefaut(sosa(2, "6"), "pere"))
         assertEquals(1, prioriteParDefaut(sosa(2, "6"), "naissance_date"))
         assertEquals(3, prioriteParDefaut(libre(3), "pere"))
-        assertEquals(2, prioriteParDefaut(lateral(4), "mariage_lieu"))
+        assertEquals(3, prioriteParDefaut(lateral(4), "mariage_lieu"))
         assertEquals(3, prioriteParDefaut(null, "conjoint"))
     }
 
     @Test fun miseANiveauUniqueNeTouchePasLesChoix() {
         val ps = listOf(sosa(1, "3"), libre(2))
-        val a = piste(1, 1, "pere")
+        val a = piste(1, 1, "naissance_date")
         val b = piste(2, 2, "naissance_acte")
         val c = piste(3, 2, "pere")
         val d = piste(4, 1, "mere").also { it.priorite = 3 }
@@ -99,5 +99,44 @@ class NiveauCinqDuJourTest {
         val n2 = piste(10, 1, "enfants")
         assertEquals(5, restreindreParNiveau(n1 + n2, ps).size)
         assertEquals(3, restreindreParNiveau(n1.take(2) + n2, ps).size)
+    }
+}
+
+class ClassementPrioritesTest {
+    private val sosa = Personne(id = 1, nom = "S", sosa = "3")
+    private val collat = Personne(id = 2, nom = "C", lateral = "2.1")
+
+    @Test fun niveauxDesCategories() {
+        assertEquals(1, niveauCategorie("tab:naissance"))
+        assertEquals(1, niveauCategorie("tab:mariage:12"))
+        assertEquals(1, niveauCategorie("tab:acte_D"))
+        assertEquals(1, niveauCategorie("deces_lieu"))
+        assertEquals(2, niveauCategorie("tab:enfant:4"))
+        assertEquals(2, niveauCategorie("pere"))
+        assertEquals(3, niveauCategorie("obs:x"))
+        assertEquals(0, niveauCategorie("tab:bapteme"))
+        assertEquals(0, niveauCategorie("tab:recensement:1901"))
+    }
+
+    @Test fun prioritesSelonLeClassement() {
+        assertEquals(1, prioriteSelonClassement(sosa, "tab:naissance"))
+        assertEquals(2, prioriteSelonClassement(sosa, "conjoint"))
+        assertEquals(3, prioriteSelonClassement(sosa, "tab:sepulture"))
+        assertEquals(3, prioriteSelonClassement(collat, "naissance_date"))
+        assertEquals(3, prioriteSelonClassement(null, "naissance_date"))
+    }
+
+    @Test fun bascule_neTouchePasLesChoix() {
+        val a = Piste(id = 1, texte = "t", personneId = 1, categorie = "tab:sepulture")
+        val b = Piste(id = 2, texte = "t", personneId = 1, categorie = "tab:sepulture").also { it.enCours = "note" }
+        val n = appliquerPrioritesSelonClassement(listOf(a, b), listOf(sosa))
+        assertEquals(1, n)
+        assertEquals(3, a.priorite)
+        assertEquals(2, b.priorite)
+    }
+
+    @Test fun lesLignesDuTableauSontDesormaisReconnuesPourLes5DuJour() {
+        val ps = Piste(id = 1, texte = "t", personneId = 1, categorie = "tab:naissance")
+        assertEquals(1, niveauCinqDuJour(ps, listOf(sosa)))
     }
 }
