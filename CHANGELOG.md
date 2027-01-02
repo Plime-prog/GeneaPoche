@@ -1,5 +1,10 @@
 # Historique des versions
 
+## v0.254 — Fusion GEDCOM : écran plus figé
+
+- **Correction** (relevé du propriétaire, v0.253, gros fichier) : l'écran principal restait figé plus de 4 s pendant la fusion. Cause prouvée par la trace : une écriture disque de préférences (`commit`) **par personne ajoutée** pour attribuer son identifiant, sur le fil principal. Les identifiants sont maintenant réservés **par lots de 500** (une seule écriture par lot).
+- Limite : l'enregistrement final de la base se fait toujours sur le fil principal ; une très grosse base peut encore ralentir brièvement.
+
 ## v0.253 — Fusion GEDCOM solide (audit et corrections)
 
 - **Audit** complet de la fusion (voir `docs/AUDIT-FUSION-GEDCOM.md`) : défauts prouvés dans le code, puis corrigés.

@@ -1460,9 +1460,16 @@ fun AppEcran(
     // tous les liens (p\u00E8re, m\u00E8re, conjoint, enfants) sont remapp\u00E9s.
     fun fusionnerBase(importees: List<Personne>) {
         // Logique pure et testee : voir ImportBase.kt (fusionnerImportees).
-        val res = fusionnerImportees(personnes, importees) { Stockage.prochainId(ctx) }
+        // v0.254 : identifiants par LOTS de 500 (une seule ecriture de preferences par lot) ; avant, un commit disque par
+        // personne ajoutee bloquait l'ecran principal plus de 4 s sur un gros fichier. Des identifiants inutilises sont sans effet.
+        var lot = ArrayDeque<Long>()
+        val idParLot: () -> Long = {
+            if (lot.isEmpty()) lot = ArrayDeque(Stockage.prochainIds(ctx, 500))
+            lot.removeFirst()
+        }
+        val res = fusionnerImportees(personnes, importees, idParLot)
         // v0.241 : sources et citations du fichier apportees aussi (sans doublon).
-        val resSources = fusionnerSources(sources, citations, modele.importSources, modele.importCitations, res.idFinal) { Stockage.prochainId(ctx) }
+        val resSources = fusionnerSources(sources, citations, modele.importSources, modele.importCitations, res.idFinal, idParLot)
         modele.importSources = emptyList()
         modele.importCitations = emptyList()
         verifierLiensEtRapporter()
