@@ -365,6 +365,12 @@ fun AppEcran(
             appliquerPrioritesSelonRang(pistes, personnes)
             Stockage.marquerPrioritesRangMigrees(ctx)
         }
+        // v0.252 : bascule unique selon le nouveau classement (6 indicateurs des Sosa en haute, accessoires et
+        // collateraux en basse) ; les recherches deja modifiees par l'utilisateur ne sont pas touchees.
+        if (personnesTouchees == null && !Stockage.prioritesClassementMigrees(ctx)) {
+            appliquerPrioritesSelonClassement(pistes, personnes)
+            Stockage.marquerPrioritesClassementMigrees(ctx)
+        }
     }
 
     // G\u00E9n\u00E9aPoche 12 (12.1) : sauvegarde automatique. La copie .gpbak

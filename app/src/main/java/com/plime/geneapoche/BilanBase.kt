@@ -110,6 +110,43 @@ fun sosaParEtat(
             if (l.isEmpty()) null else LigneSosaIndicateurs(p, l)
         }
 
+// v0.252 : recherches ACCESSOIRES des Sosa (bapteme, sepulture, militaire, recensements...) : hors des 5 du jour.
+fun pistesAccessoires(pistes: List<Piste>, personnes: List<Personne>, sources: List<Source>, citations: List<Citation>): List<Piste> {
+    val parId = personnes.associateBy { it.id }
+    return pistes.filter { ps ->
+        !ps.faite && ps.categorie != "controle" && niveauCategorie(ps.categorie) == 0 &&
+            parId[ps.personneId]?.let { numeroSosa(it) != null } == true &&
+            !Provenance.rechercheRecensementFaite(ps, personnes, sources, citations)
+    }.sortedBy { numeroSosa(parId[it.personneId]!!) }
+}
+
+@Composable
+fun EcranAccessoires(
+    pistes: List<Piste>, personnes: List<Personne>, sources: List<Source>, citations: List<Citation>,
+    onOuvrirPersonne: (Long) -> Unit, modifier: Modifier = Modifier
+) {
+    val liste = remember(pistes.size, personnes.size, sources.size, citations.size, VersionDonnees.version) {
+        try { pistesAccessoires(pistes.toList(), personnes, sources, citations) } catch (e: Exception) { emptyList() }
+    }
+    LazyColumn(modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+        item {
+            Text("Accessoires : bapt\u00EAme, s\u00E9pulture, militaire, recensements", fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 4.dp))
+            Text(
+                "Recherches des Sosa moins importantes que la confirmation des 6 indicateurs ; absentes des 5 du jour. Toucher une ligne pour ouvrir la fiche.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (liste.isEmpty()) Text("Rien \u00E0 afficher ici.", Modifier.padding(vertical = 12.dp))
+        }
+        items(liste, key = { it.id }) { ps ->
+            val p = personnes.firstOrNull { it.id == ps.personneId }
+            Column(Modifier.fillMaxWidth().clickable { onOuvrirPersonne(ps.personneId) }.padding(vertical = 4.dp)) {
+                Text((p?.let { "Sosa " + it.sosa.trim() + " \u2013 " + it.titre() } ?: "Personne inconnue"), fontWeight = FontWeight.Bold)
+                Text(ps.texte, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
+
 @Composable
 fun EcranIndicateurs(
     mode: Int, personnes: List<Personne>, sources: List<Source>, citations: List<Citation>,
