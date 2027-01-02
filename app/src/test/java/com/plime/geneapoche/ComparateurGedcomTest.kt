@@ -45,14 +45,17 @@ class ComparateurGedcomTest {
         assertEquals(1, comparerGedcom(base, imp).nombre(StatutComparaison.NOUVELLE))
     }
 
-    @Test fun lIndexRetrouveLaPremierePersonneCompatible() {
-        val a = p(1, "DUPONT", "Jean", "1850")
-        val b = p(2, "DUPONT", "Jean", "1880")
-        val idx = IndexIdentites(listOf(a, b))
-        assertEquals(1L, idx.trouver(p(9, "DUPONT", "Jean", ""))!!.id)
-        assertEquals(2L, idx.trouver(p(9, "DUPONT", "Jean", "1880"))!!.id)
-        assertNull(idx.trouver(p(9, "DUPONT", "Jean", "1700")))
-        assertNotNull(idx.trouver(p(9, " dupont ", "JEAN", "1850")))
+    @Test fun homonymeSansDateEstAVerifierEtJamaisFusionne() {
+        val base = listOf(p(1, "DUPONT", "Jean", "1850"))
+        val r = comparerGedcom(base, listOf(p(9, "DUPONT", "Jean", "")))
+        assertEquals(1, r.nombre(StatutComparaison.A_VERIFIER))
+        assertEquals(0, r.nombre(StatutComparaison.IDENTIQUE))
+    }
+
+    @Test fun nomsAvecAccentsEtTiretsSontRapproches() {
+        val base = listOf(p(1, "DE LA FONTAINE", "Jean-Pierre", "1850"))
+        val r = comparerGedcom(base, listOf(p(9, "de la fontaine", "Jean Pierre", "1850")))
+        assertEquals(1, r.nombre(StatutComparaison.IDENTIQUE))
     }
 
     @Test fun lesConflitsSontListesEnPremier() {
