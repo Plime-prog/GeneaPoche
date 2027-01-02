@@ -1,10 +1,10 @@
 # Architecture de GénéaPoche
 
-*Mise à jour : 30 décembre 2026 (v0.252). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
+*Mise à jour : 30 décembre 2026 (v0.253). Document de référence pour les contributeurs ; l'historique fonctionnel est dans [CHANGELOG.md](../CHANGELOG.md).*
 
 ## Vue d'ensemble
 
-Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (111 fichiers, ~33 600 lignes) ; tests JVM dans `app/src/test/…` (104 fichiers, 764 tests).
+Application Android mono-module (`:app`), Kotlin + Jetpack Compose (Material 3). Une seule permission Android (`USE_BIOMETRIC`, empreinte/visage, sans réseau), aucune bibliothèque réseau ou de mesure. Données stockées localement, chiffrées. Code dans `app/src/main/java/com/plime/geneapoche/` (112 fichiers, ~34 200 lignes) ; tests JVM dans `app/src/test/…` (105 fichiers, 780 tests).
 
 ## Couches
 
@@ -55,6 +55,12 @@ Règle : un déplacement mécanique par version, jamais de changement de logique
 > Build : Kotlin intégré à AGP (pas de plugin `kotlin.android`), nouveau DSL, `buildscript` épingle KGP/Compose 2.5.0 ; aucune option `android.*=false` de compatibilité (retirées en v0.125).
 
 > Bilan d'étape complet (défauts trouvés, risques restants, actions du propriétaire) : [BILAN-2026-11-17.md](BILAN-2026-11-17.md).
+
+## Ajouts v0.253
+
+- `RapprochementGedcom.kt` : **moteur unique** de reconnaissance des personnes d'un GEDCOM déjà présentes (`rapprocher`, `evaluerCorrespondance`), partagé par `ImportBase.kt` (fusion) et `ComparateurGedcom.kt` (aperçu) ; remplace `IndexIdentites`. SÛRE = nom + prénoms compatibles (sans accents ni casse) et même année de naissance, ou au moins deux concordances ; contradiction (sexe, année de naissance, année de décès) = jamais rapprochée ; INCERTAINE = ajoutée comme fiche distincte et signalée.
+- `ImportBase.kt` : `fusionnerImportees` réécrite (conflits conservés et notés `[Fusion GEDCOM]`, unions et conjoints multiples repris, témoins et signataires, filiation en conflit non écrasée) ; `rendreCoherentApresFusion` (réciprocité parent/enfant et conjoints, auto-références, références orphelines, cycles) ; `ResultatFusionImport` gagne `aVerifier`, `conflits`, `homonymesPossibles`. `MainActivity.fusionnerBase` crée des pistes « controle ».
+- `Export.kt` (lecteur) : un identifiant `@I…@` répété n'écrase plus la première fiche. `FusionGedcomSolideTest`. Audit : [AUDIT-FUSION-GEDCOM.md](AUDIT-FUSION-GEDCOM.md).
 
 ## Ajouts v0.252
 

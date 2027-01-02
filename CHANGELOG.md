@@ -1,5 +1,16 @@
 # Historique des versions
 
+## v0.253 — Fusion GEDCOM solide (audit et corrections)
+
+- **Audit** complet de la fusion (voir `docs/AUDIT-FUSION-GEDCOM.md`) : défauts prouvés dans le code, puis corrigés.
+- **Aucun homonyme fusionné sans preuve** : une personne du fichier n'est reconnue comme déjà présente que si nom et prénoms concordent (sans accents, casse ni tirets) ET qu'elle a la même année de naissance ou au moins deux concordances (lieux, parents, conjoint, enfants). Sexe, année de naissance ou de décès contradictoires : jamais rapprochée. Les cas douteux sont **ajoutés comme fiches distinctes**, avec une ligne dans la note et une piste du Journal (catégorie contrôle).
+- **Aucune valeur écrasée ni perdue** : en cas de conflit, la valeur de la base est gardée, celle du fichier est notée dans la fiche (`[Fusion GEDCOM] …`) et signalée ; les dates plus précises et les notes du fichier sont conservées de la même façon. Fusion répétée : aucune ligne en double.
+- **Liens familiaux** : seconds mariages et conjoints multiples (avec date et lieu d'union), témoins et signataires repris ; filiation en conflit jamais écrasée ; réciprocité parent/enfant et conjoint/conjoint garantie ; aucun enfant sous deux familles, aucune auto-parenté, aucune boucle, aucune référence orpheline.
+- **Aperçu avant import** : même moteur que la fusion (nouveau statut « homonyme possible, non fusionné »).
+- **Lecteur GEDCOM** : un identifiant `@I…@` répété n'écrase plus la première fiche.
+- 16 tests (`FusionGedcomSolideTest`, `ComparateurGedcomTest`). Glossaire : terme « Fusion GEDCOM ».
+- Limite : les variantes d'orthographe au-delà des accents, de la casse et des tirets (Marie/Mary) ne sont pas reconnues (deux fiches, jamais une fusion abusive) ; un fichier réimporté contenant des personnes sans date ni famille commune sera de nouveau signalé.
+
 ## v0.252 — Priorité selon le nouveau classement, menu Accessoires
 
 - **Priorité par défaut** des recherches : **haute** = les 6 indicateurs d'un Sosa (y compris les actes) ; **normale** = conjoints, enfants, père et mère d'un Sosa, observations Geneanet ; **basse** = accessoires (baptême, sépulture, militaire, recensements), collatéraux et autres personnes. Bascule unique au premier démarrage sur les recherches ouvertes non touchées par l'utilisateur (statut « à faire », sans note) ; les priorités choisies ne changent pas.

@@ -263,7 +263,7 @@ fun construireGedcom(
     lignes.add("0 HEAD")
     lignes.add("1 SOUR GENEAPOCHE")
     lignes.add("2 NAME GeneaPoche")
-    lignes.add("2 VERS 0.252") // G2-02 : version REELLE de l'application ; un test verifie l'accord avec versionName
+    lignes.add("2 VERS 0.253") // G2-02 : version REELLE de l'application ; un test verifie l'accord avec versionName
     lignes.add("1 CHAR UTF-8")
     lignes.add("1 LANG fr")
     // G\u00E9n\u00E9aPoche 3 : double format d'export. 5.5.1 pour Heredis ;
@@ -756,7 +756,12 @@ fun importerGedcomRapporte(texte: String): ResultatImport {
             if (RX30.containsMatchIn(contenu)) {
                 val xref = RX43.find(contenu)?.groupValues?.get(1) ?: return@forEach
                 val ind = Ind()
-                indivs[xref] = ind
+                // v0.253 : un identifiant @I..@ repete dans le fichier ne doit PAS ecraser la premiere fiche (perte de donnees) :
+                // la seconde est conservee sous une cle distincte (les liens de famille visent la premiere).
+                var cleInd = xref
+                var rang = 2
+                while (indivs.containsKey(cleInd)) { cleInd = xref + "#" + rang; rang += 1 }
+                indivs[cleInd] = ind
                 indCourant = ind
                 famCourante = null
             } else if (RX31.containsMatchIn(contenu)) {

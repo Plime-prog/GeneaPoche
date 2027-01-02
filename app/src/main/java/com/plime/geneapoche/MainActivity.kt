@@ -1454,9 +1454,9 @@ fun AppEcran(
     }
 
     // G\u00E9n\u00E9aPoche 3 : import par FUSION intelligente. Les personnes
-    // d\u00E9j\u00E0 pr\u00E9sentes (m\u00EAme nom et pr\u00E9noms, date de naissance
-    // compatible) sont COMPL\u00C9T\u00C9ES champ par champ (jamais \u00E9cras\u00E9es),
-    // jamais dupliqu\u00E9es ; les autres sont ajout\u00E9es avec de nouveaux ids ;
+    // d\u00E9j\u00E0 pr\u00E9sentes (reconnues par RapprochementGedcom.kt : nom, pr\u00E9noms ET preuve
+    // suffisante ; les homonymes douteux ne sont JAMAIS fusionn\u00E9s) sont COMPL\u00C9T\u00C9ES champ par champ
+    // (jamais \u00E9cras\u00E9es) ; les autres sont ajout\u00E9es avec de nouveaux ids ;
     // tous les liens (p\u00E8re, m\u00E8re, conjoint, enfants) sont remapp\u00E9s.
     fun fusionnerBase(importees: List<Personne>) {
         // Logique pure et testee : voir ImportBase.kt (fusionnerImportees).
@@ -1466,8 +1466,17 @@ fun AppEcran(
         modele.importSources = emptyList()
         modele.importCitations = emptyList()
         verifierLiensEtRapporter()
+        // v0.253 : tout ce que la fusion n'a pas tranche seule (conflits, homonymes possibles, liens refuses) va au journal
+        // (categorie "controle"), jamais perdu ni ecrase en silence.
+        res.aVerifier.take(40).forEach { ligne ->
+            pistes.add(Piste(id = Stockage.prochainId(ctx), texte = "Fusion GEDCOM : " + ligne, creation = System.currentTimeMillis(), type = "A", categorie = "controle"))
+        }
+        if (res.aVerifier.size > 40) {
+            pistes.add(Piste(id = Stockage.prochainId(ctx), texte = "Fusion GEDCOM : " + (res.aVerifier.size - 40).toString() + " autre(s) point(s) \u00E0 v\u00E9rifier ; les valeurs du fichier sont aussi dans la note de chaque fiche concern\u00E9e.", creation = System.currentTimeMillis(), type = "A", categorie = "controle"))
+        }
         enregistrer()
-        message = "Fusion termin\u00E9e : " + res.completees.toString() + " personne(s) compl\u00E9t\u00E9e(s), " + res.ajoutees.toString() + " ajout\u00E9e(s). Aucun doublon." + (if (resSources.sourcesAjoutees + resSources.citationsAjoutees > 0) " Sources : " + resSources.sourcesAjoutees.toString() + " ajout\u00E9e(s), " + resSources.citationsAjoutees.toString() + " citation(s)." else "")
+        val aControler = if (res.aVerifier.isEmpty()) "" else " \u00C0 v\u00E9rifier : " + res.conflits.toString() + " conflit(s), " + res.homonymesPossibles.toString() + " homonyme(s) possible(s) non fusionn\u00E9(s) (journal, cat\u00E9gorie contr\u00F4le)."
+        message = "Fusion termin\u00E9e : " + res.completees.toString() + " personne(s) compl\u00E9t\u00E9e(s), " + res.ajoutees.toString() + " ajout\u00E9e(s)." + aControler + (if (resSources.sourcesAjoutees + resSources.citationsAjoutees > 0) " Sources : " + resSources.sourcesAjoutees.toString() + " ajout\u00E9e(s), " + resSources.citationsAjoutees.toString() + " citation(s)." else "")
     }
 
     // Vide entierement la base (personnes et journal), apres confirmation.
