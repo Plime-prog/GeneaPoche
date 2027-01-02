@@ -127,7 +127,12 @@ class Citation(
     var extrait: String = "",
     var notes: String = "",
     // -1 = reprend la fiabilite de la source ; 0 a 3 = echelle QUAY.
-    var fiabilite: Int = -1
+    var fiabilite: Int = -1,
+    // v0.251 : renseignements donnes par la source sur la personne (recensement, acte...).
+    var age: String = "",
+    var profession: String = "",
+    var situation: String = "",
+    var adresse: String = ""
 ) {
     fun versJson(): JSONObject {
         val o = JSONObject()
@@ -142,11 +147,16 @@ class Citation(
         o.put("extrait", extrait)
         o.put("notes", notes)
         o.put("fiabilite", fiabilite)
+        o.put("age", age)
+        o.put("profession", profession)
+        o.put("situation", situation)
+        o.put("adresse", adresse)
         return o
     }
 
     fun copie(): Citation = Citation(
-        id, sourceId, personneId, cible, page, numeroActe, vue, vueTotal, extrait, notes, fiabilite
+        id, sourceId, personneId, cible, page, numeroActe, vue, vueTotal, extrait, notes, fiabilite,
+        age, profession, situation, adresse
     )
 
     companion object {
@@ -161,7 +171,11 @@ class Citation(
             vueTotal = o.optInt("vueTotal", 0),
             extrait = o.optString("extrait", ""),
             notes = o.optString("notes", ""),
-            fiabilite = o.optInt("fiabilite", -1)
+            fiabilite = o.optInt("fiabilite", -1),
+            age = o.optString("age", ""),
+            profession = o.optString("profession", ""),
+            situation = o.optString("situation", ""),
+            adresse = o.optString("adresse", "")
         )
     }
 }
@@ -237,6 +251,18 @@ fun detailCitation(c: Citation): String {
     if (c.numeroActe.isNotBlank()) l.add("acte n\u00b0 " + c.numeroActe.trim())
     if (c.vue > 0) l.add("vue " + c.vue.toString() + (if (c.vueTotal > 0) "/" + c.vueTotal.toString() else ""))
     if (c.page.isNotBlank()) l.add(c.page.trim())
+    return l.joinToString(", ")
+}
+
+// v0.251 : renseignements de la source sur la personne, seulement ceux qui sont renseignes
+// (exemple : "\u00e2ge 35 ans, profession tisserand, situation mari\u00e9, adresse 4 rue Neuve").
+fun renseignementsCitation(c: Citation): String {
+    val l = mutableListOf<String>()
+    val a = c.age.trim()
+    if (a.isNotEmpty()) l.add("\u00e2ge " + (if (a.all { it.isDigit() }) a + " ans" else a))
+    if (c.profession.isNotBlank()) l.add("profession " + c.profession.trim())
+    if (c.situation.isNotBlank()) l.add("situation " + c.situation.trim())
+    if (c.adresse.isNotBlank()) l.add("adresse " + c.adresse.trim())
     return l.joinToString(", ")
 }
 

@@ -1,5 +1,12 @@
 # Historique des versions
 
+## v0.251 — Refonte « preuves », étape (e) : citation dans la chronologie avec les renseignements de la source
+
+- **Citation d'une source** : quatre nouveaux champs optionnels, **Âge**, **Profession**, **Situation familiale**, **Adresse** (renseignements donnés par la source sur la personne). Enregistrés dans la sauvegarde (anciennes sauvegardes lisibles) ; non exportés en GEDCOM.
+- **Chronologie de la fiche** : toute citation de la personne (source datée par sa période) figure dans la chronologie, à la date de la source, avec ses renseignements (âge, profession, situation, adresse) ; avant, seuls les recensements y figuraient. Le rappel de source sous un événement affiche aussi ces renseignements.
+- `renseignementsCitation` (`Sources.kt`), 4 tests (`CitationRenseignementsTest`). Glossaire : terme « Citation (d'une source) » ajouté.
+- **Refonte « preuves » terminée** (a à e). Restent : statut et priorité des recherches selon le nouveau classement, menu Accessoires, totaux alignés sur Tâches.
+
 ## v0.250 — Refonte « preuves », étape (d) : un recensement sourcé est un résultat
 
 - **Fiche (Recherches)** : dès qu'une source de type recensement, dont la période couvre l'année de la ligne (1871 et 1872 confondus, période « 1896-1901 » acceptée), est citée pour la personne, la ligne « Recensement AAAA » passe en **Prouvé**, avec la commune et la source ; ce n'est plus une recherche.

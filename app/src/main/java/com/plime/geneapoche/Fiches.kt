@@ -432,7 +432,7 @@ fun EcranPersonne(
                     val idsLibres = p.evenementsLibres.map { "E" + it.id.toString() }.toSet()
                     val citesOrphelines = citations.filter { c ->
                         c.personneId == p.id && c.cible !in idsLibres &&
-                            sourceParId(sources, c.sourceId)?.let { so -> so.type == "recensement" && Regex("(\\d{4})").containsMatchIn(so.periode) } == true
+                            sourceParId(sources, c.sourceId)?.let { so -> (so.type == "recensement" || c.cible == "P") && Regex("(\\d{4})").containsMatchIn(so.periode) } == true
                     }
                     citesOrphelines.forEach { c ->
                         val so = sourceParId(sources, c.sourceId)!!
@@ -509,7 +509,8 @@ fun EcranPersonne(
                                         citations.filter { it.personneId == p.id && it.cible == "E" + ev.id.toString() }.forEach { c ->
                                             val so = sourceParId(sources, c.sourceId)
                                             if (so != null) Text(
-                                                "Source : " + libelleSource(so) + (detailCitation(c).let { if (it.isEmpty()) "" else ", " + it }),
+                                                "Source : " + libelleSource(so) + (detailCitation(c).let { if (it.isEmpty()) "" else ", " + it }) +
+                                                    (renseignementsCitation(c).let { if (it.isEmpty()) "" else " \u2014 " + it }),
                                                 Modifier.fillMaxWidth().padding(start = 26.dp, end = 8.dp, bottom = 4.dp),
                                                 style = MaterialTheme.typography.bodySmall, color = GrisManquant
                                             )
@@ -533,9 +534,13 @@ fun EcranPersonne(
                                         Column(Modifier.fillMaxWidth().padding(8.dp)) {
                                             val anC = Regex("(\\d{4})").find(so.periode)?.groupValues?.get(1).orEmpty()
                                             Text(
-                                                anC + " Recensement" + (if (so.commune.isNotBlank()) " \u00E0 " + so.commune.trim() else ""),
+                                                anC + " " + (if (so.type == "recensement") "Recensement" else libelleTypeSource(so.type).ifEmpty { "Source" }) +
+                                                    (if (so.commune.isNotBlank()) " \u00E0 " + so.commune.trim() else ""),
                                                 style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium
                                             )
+                                            renseignementsCitation(c).let { r ->
+                                                if (r.isNotEmpty()) Text(r.replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.bodyMedium)
+                                            }
                                             Text(
                                                 "Source : " + libelleSource(so) + (detailCitation(c).let { if (it.isEmpty()) "" else ", " + it }),
                                                 style = MaterialTheme.typography.bodySmall, color = GrisManquant

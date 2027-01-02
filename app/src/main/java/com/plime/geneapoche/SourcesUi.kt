@@ -455,6 +455,10 @@ fun DialogueCitation(
     var extrait by remember { mutableStateOf(citation?.extrait ?: "") }
     var notes by remember { mutableStateOf(citation?.notes ?: "") }
     var fiabilite by remember { mutableStateOf(citation?.fiabilite ?: -1) }
+    var age by remember { mutableStateOf(citation?.age ?: "") }
+    var profession by remember { mutableStateOf(citation?.profession ?: "") }
+    var situation by remember { mutableStateOf(citation?.situation ?: "") }
+    var adresse by remember { mutableStateOf(citation?.adresse ?: "") }
     var choixSource by remember { mutableStateOf(false) }
     val source = sourceParId(sources, sourceId)
     AlertDialog(
@@ -505,6 +509,16 @@ fun DialogueCitation(
                     )
                 }
                 Spacer(Modifier.height(8.dp))
+                Text("Renseignements de la source sur la personne (si indiqu\u00e9s)", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.weight(1f)) { Champ("\u00c2ge", age, { age = it.take(12) }) }
+                    Box(Modifier.weight(2f)) { Champ("Profession", profession, { profession = it }) }
+                }
+                Spacer(Modifier.height(8.dp))
+                Champ("Situation familiale", situation, { situation = it })
+                Spacer(Modifier.height(8.dp))
+                Champ("Adresse", adresse, { adresse = it })
+                Spacer(Modifier.height(8.dp))
                 Champ("Autre pr\u00e9cision (f\u00b0, page\u2026)", page, { page = it })
                 Spacer(Modifier.height(8.dp))
                 Champ("Extrait / transcription de l'acte", extrait, { extrait = it }, lignes = 3)
@@ -524,7 +538,8 @@ fun DialogueCitation(
                             id = citation?.id ?: 0L, sourceId = sourceId, personneId = personne.id, cible = cible,
                             page = page.trim(), numeroActe = numeroActe.trim(),
                             vue = intOuZero(vue), vueTotal = intOuZero(vueTotal),
-                            extrait = extrait.trim(), notes = notes.trim(), fiabilite = fiabilite
+                            extrait = extrait.trim(), notes = notes.trim(), fiabilite = fiabilite,
+                            age = age.trim(), profession = profession.trim(), situation = situation.trim(), adresse = adresse.trim()
                         )
                     )
                 }

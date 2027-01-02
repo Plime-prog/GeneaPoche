@@ -2585,7 +2585,8 @@ fun AppEcran(
                 enregistrerCitation = { c ->
                     if (c.id == 0L) {
                         citations.add(Citation(Stockage.prochainId(ctx), c.sourceId, c.personneId, c.cible, c.page,
-                            c.numeroActe, c.vue, c.vueTotal, c.extrait, c.notes, c.fiabilite))
+                            c.numeroActe, c.vue, c.vueTotal, c.extrait, c.notes, c.fiabilite,
+                            c.age, c.profession, c.situation, c.adresse))
                     } else {
                         val i = citations.indexOfFirst { it.id == c.id }
                         if (i >= 0) citations[i] = c.copie() else citations.add(c.copie())
