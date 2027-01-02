@@ -1,5 +1,13 @@
 # Historique des versions
 
+## v0.255 — Fusion GEDCOM abandonnée : import sur base vide uniquement
+
+- **Décision du propriétaire** (2 janvier 2027) après l'audit de la v0.253 (`docs/AUDIT-GEDCOM-DEFAUTS-V0253.md`, `docs/AUDIT-FUSION-GEDCOM.md`) : le bouton « Fusionner » et la comparaison avant import disparaissent.
+- **Import GEDCOM** : possible **uniquement si la base est complètement vide** ; sinon message : exporter une sauvegarde `.gpbak`, vider la base, puis importer. Garde à la lecture (fichier clair ou chiffré) et au clic final.
+- **Code de fusion conservé**, non branché (`ImportBase.kt`, `FusionSources.kt`, `RapprochementGedcom.kt`, `ComparateurGedcom.kt`), pour une reprise éventuelle. Avant toute reprise : corriger IB-01, IB-02, FS-01 à FS-03.
+- Les défauts du lecteur GEDCOM (P-01 à P-10, PS-01 à PS-05) concernent aussi l'import sur base vide : ils restent à traiter un par un, avec tests, sans réécriture globale (voir `docs/RESTE-A-FAIRE.md`).
+- Glossaire : « Fusion GEDCOM » remplacé par « Import GEDCOM ».
+
 ## v0.254 — Fusion GEDCOM : écran plus figé
 
 - **Correction** (relevé du propriétaire, v0.253, gros fichier) : l'écran principal restait figé plus de 4 s pendant la fusion. Cause prouvée par la trace : une écriture disque de préférences (`commit`) **par personne ajoutée** pour attribuer son identifiant, sur le fil principal. Les identifiants sont maintenant réservés **par lots de 500** (une seule écriture par lot).

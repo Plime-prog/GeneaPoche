@@ -1,4 +1,4 @@
-# Reste à faire — état au 30 décembre 2026 (v0.254 : fusion GEDCOM sans blocage)
+# Reste à faire — état au 30 décembre 2026 (v0.255 : fusion GEDCOM abandonnée, import sur base vide)
 
 *Récapitulatif honnête : ce qui est fait, ce qui reste, ce qui n'est pas vérifié. Mis à jour à chaque version. Révision complète du 10 décembre 2026 (code, CHANGELOG, documents, dépôt comparés un à un).*
 
@@ -27,7 +27,8 @@ Tout le reste (performances, gels de la v0.160 à la v0.174) reste **vérifié p
 ## 1 bis. Idées à venir (liste du propriétaire)
 
 - ~~« En même temps »~~ : fait en v0.212 (Outils > En même temps, période et schéma relié).
-- **Liste priorisée (v0.254)** — 1 = le plus urgent :
+- **Liste priorisée (v0.255)** — 1 = le plus urgent :
+  00. **LECTEUR GEDCOM : défauts relevés par l'audit de la v0.253 (`docs/AUDIT-GEDCOM-DEFAUTS-V0253.md`)** — à corriger un par un, avec un test chacun, sans réécriture globale : P-01 (XREF FAM répété), P-02 et P-03 (FAMC, familles multiples), PS-01 (XREF SOUR répété), puis P-04, P-08, PS-04, PS-05, P-09, puis P-05 à P-07, P-10, PS-02, PS-03. La fusion (IB-01, IB-02, FS-01 à FS-03) reste abandonnée ; son code est conservé.
   0. **REFONTE « PREUVES » (priorité absolue, validée par le propriétaire le 31 décembre 2026) — LIVRÉE de la v0.247 à la v0.252 ; il ne reste que l'alignement des totaux des Tâches (un exemple de désaccord est nécessaire)** : les 6 indicateurs = dates et lieux de Naissance, Mariage, Décès ; tout doit être confirmé (saisi, déduit ou recopié de Geneanet = À prouver tant qu'aucun acte ou source n'est cité). Un seul moteur (`Provenance.kt`) pour tous les écrans. Livraison, une version chacune : (a) ~~bilan unique des 6 indicateurs dans la Synthèse~~ fait en v0.247 ; (b) ~~nouveau classement des « 5 du jour »~~ fait en v0.248 (1. confirmer les 6 indicateurs des Sosa, 2. conjoints, enfants et parents des Sosa, 3. accessoires : baptême, sépulture, militaire, recensements ; aucun collatéral ni leurs parents/enfants) ; (c) ~~menus À confirmer, À trouver, Preuves et bilan sur Manques~~ faits en v0.249 ; reste : statut et priorité des recherches selon le nouveau classement, menu Accessoires, totaux alignés sur Tâches ; (d) ~~recensement : source saisie = résultat~~ fait en v0.250 ; (e) ~~citation d'une source visible dans la chronologie~~ fait en v0.251, avec âge, profession, situation familiale et adresse si renseignés. Conserver et enrichir les observations Geneanet et déductions, avec leur provenance.
   0 bis. Livrés le 31 décembre 2026 : ~~noms d'export~~ (v0.244), ~~R8 sans optimisation~~ (v0.244, corrige les plantages à l'ouverture), ~~listes de personnes réduites dans la saisie d'acte~~ (v0.245), ~~sauvegarde automatique~~ (v0.246, validée par le propriétaire).
   1. ~~Lenteur des calculs (v0.222 et v0.223)~~ : réglée, confirmée par le propriétaire (27 décembre 2026).

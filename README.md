@@ -27,6 +27,7 @@ Périmètre : France uniquement, actes N/B/M/D/S.
 
 ## Dernières versions
 
+- **v0.255** : fusion GEDCOM abandonnée ; import GEDCOM réservé à une base vide.
 - **v0.254** : fusion GEDCOM sans blocage de l'écran (identifiants attribués par lots).
 - **v0.253** : fusion GEDCOM solide (aucun homonyme fusionné sans preuve, conflits conservés et notés, liens familiaux réciproques).
 - **v0.252** : priorités selon le nouveau classement ; menu Accessoires.
@@ -82,7 +83,7 @@ Détails dans [SECURITY.md](SECURITY.md) et [PRIVACY.md](PRIVACY.md) (politique 
 
 Guide pas à pas : [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
-En bref, dernière version (v0.254) : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest), télécharger `GeneaPoche-v0.254-release.apk` (ne pas prendre `GeneaPoche-v0.254-debug.apk`, signé par une autre clé), autoriser l'installation d'applications inconnues, installer, puis créer un code PIN (6 chiffres minimum ou phrase secrète ; à ne pas oublier). Les mises à jour s'installent par-dessus. Si Android refuse (« Application non installée »), exporter une sauvegarde **.gpbak** hors du téléphone, désinstaller, réinstaller l'APK release puis restaurer la sauvegarde ; c'était le cas pour le passage à la v0.234 (voir `docs/SIGNATURE.md`).
+En bref, dernière version (v0.255) : page [Releases](https://github.com/Plime-prog/GeneaPoche/releases/latest), télécharger `GeneaPoche-v0.255-release.apk` (ne pas prendre `GeneaPoche-v0.255-debug.apk`, signé par une autre clé), autoriser l'installation d'applications inconnues, installer, puis créer un code PIN (6 chiffres minimum ou phrase secrète ; à ne pas oublier). Les mises à jour s'installent par-dessus. Si Android refuse (« Application non installée »), exporter une sauvegarde **.gpbak** hors du téléphone, désinstaller, réinstaller l'APK release puis restaurer la sauvegarde ; c'était le cas pour le passage à la v0.234 (voir `docs/SIGNATURE.md`).
 
 ## Développement
 
