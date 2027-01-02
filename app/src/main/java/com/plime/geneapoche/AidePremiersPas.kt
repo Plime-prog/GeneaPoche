@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 class TermeGlossaire(val terme: String, val definition: String)
 
 val PREMIERS_PAS: List<Pair<String, String>> = listOf(
-    "1. D\u00E9marrer" to "Base vide : trois fa\u00E7ons de commencer depuis l'onglet Personnes : cr\u00E9er la premi\u00E8re personne (le de cujus, n\u00B0 Sosa 1), importer un fichier GEDCOM (Heredis, Geneanet\u2026) ou restaurer une sauvegarde .gpbak. \u00C0 l'import, une comparaison pr\u00E9c\u00E8de la fusion.",
+    "1. D\u00E9marrer" to "Base vide : trois fa\u00E7ons de commencer depuis l'onglet Personnes : cr\u00E9er la premi\u00E8re personne (le de cujus, n\u00B0 Sosa 1), importer un fichier GEDCOM (Heredis, Geneanet\u2026) ou restaurer une sauvegarde .gpbak. L'import d'un GEDCOM n'est possible que sur une base vide (pas de fusion).",
     "2. D\u00E9finir le de cujus" to "Param\u00E9trages (ic\u00F4ne en haut) > Base > \u00AB D\u00E9finir le de cujus et son n\u00B0 Sosa \u00BB. La num\u00E9rotation Sosa (ascendants) et d'Aboville (descendants) se calcule seule : rien ne se saisit \u00E0 la main.",
     "3. Saisir" to "Onglet Saisie : \u00AB Personne compl\u00E8te \u00BB, \u00AB Acte rapide \u00BB (quelques champs) ou \u00AB Source \u00BB. Les pastilles de fiabilit\u00E9 distinguent l'acte vu, l'information d\u00E9duite et l'information \u00E0 v\u00E9rifier.",
     "4. Se rep\u00E9rer" to "Onglet Journal : la Synth\u00E8se donne le diagnostic de la base ; \u00AB 5 du jour \u00BB propose chaque jour cinq pistes (1 observation Geneanet, 1 changement de branche, 3 autres recherches) ; \u00AB N\u00E9gatives \u00BB garde en m\u00E9moire les recherches sans r\u00E9sultat ; \u00AB Manques \u00BB liste ce qui manque, par rubrique.",
@@ -54,10 +54,10 @@ val GLOSSAIRE: List<TermeGlossaire> = listOf(
     TermeGlossaire("Descendant", "Personne issue d'une autre : enfant, petit-enfant, arri\u00E8re-petit-enfant\u2026"),
     TermeGlossaire("En cours", "Menu du Journal qui regroupe les recherches en cours."),
     TermeGlossaire("\u00C9ventail", "Vue du menu Arbre qui dispose les ascendants en \u00E9ventail sur trois g\u00E9n\u00E9rations."),
-    TermeGlossaire("Fusion GEDCOM", "Import qui r\u00E9unit un fichier et la base sans rien perdre. Une personne n\u0027est reconnue comme d\u00E9j\u00E0 pr\u00E9sente que sur preuves (nom et pr\u00E9noms, plus ann\u00E9e de naissance ou au moins deux concordances : lieux, parents, conjoint, enfants). Les homonymes douteux sont ajout\u00E9s comme fiches distinctes et signal\u00E9s \u00E0 v\u00E9rifier ; en cas de conflit, la valeur de la base est conserv\u00E9e et celle du fichier est not\u00E9e dans la fiche (lignes \u00AB [Fusion GEDCOM] \u00BB) et dans le Journal, cat\u00E9gorie contr\u00F4le."),
     TermeGlossaire("GEDCOM", "Format de fichier d'\u00E9change entre logiciels de g\u00E9n\u00E9alogie (version 5.5.1 ici), lu notamment par Heredis et Geneanet."),
     TermeGlossaire("Gpbak et gpged", "Fichiers chiffr\u00E9s par une phrase secr\u00E8te : .gpbak = sauvegarde compl\u00E8te de l'application ; .gpged = export GEDCOM chiffr\u00E9, qui ne s'ouvre que dans G\u00E9n\u00E9aPoche."),
     TermeGlossaire("Implexe", "Pr\u00E9sence d'un m\u00EAme anc\u00EAtre \u00E0 plusieurs places de l'arbre, \u00E0 la suite de mariages entre parents. Taux d'implexe = places r\u00E9p\u00E9t\u00E9es / places connues. Affich\u00E9 dans Arbre > Compl\u00E9tude."),
+    TermeGlossaire("Import GEDCOM", "Lecture d\u0027un fichier GEDCOM dans une base VIDE, sans fusion possible : une fusion sans perte n\u0027\u00E9tant pas garantie (audit de la v0.253), l\u0027import est refus\u00E9 si la base contient d\u00E9j\u00E0 des personnes. Pour r\u00E9utiliser un autre fichier : sauvegarde .gpbak, vidage de la base, puis import."),
     TermeGlossaire("Indicateurs (les 6)", "Dates et lieux de la naissance, du mariage et du d\u00E9c\u00E8s d\u2019une personne. Chacun est Prouv\u00E9 (acte ou source cit\u00E9s), \u00C0 prouver (saisi, d\u00E9duit ou recopi\u00E9 sans source) ou Manquant. La Synth\u00E8se en donne le bilan pour les Sosa."),
     TermeGlossaire("Manques", "Onglet de la fiche et menu du Journal qui listent ce qui manque, par rubrique et par g\u00E9n\u00E9ration."),
     TermeGlossaire("NBMDS", "Naissance, Bapt\u00EAme, Mariage, D\u00E9c\u00E8s, S\u00E9pulture : les cinq types d'actes suivis, rang\u00E9s dans l'ordre g\u00E9n\u00E9alogique."),
@@ -148,7 +148,7 @@ val EQUIVALENCES_HEREDIS: List<EquivalenceHeredis> = listOf(
     EquivalenceHeredis("M\u00E9dias (photos, documents)", "Non disponible : aucun m\u00E9dia n'est rattach\u00E9 aux fiches."),
     EquivalenceHeredis("Individu confidentiel (exclu des exports et impressions)", "Non disponible : aucun indicateur de confidentialit\u00E9."),
     EquivalenceHeredis("Recherche et sauvegarde en ligne", "Non disponible, par choix : aucun acc\u00E8s \u00E0 Internet. Sauvegarde chiffr\u00E9e .gpbak et sauvegarde automatique dans un dossier. Le bloc Geneanet se recopie \u00E0 la main."),
-    EquivalenceHeredis("\u00C9change GEDCOM", "Param\u00E9trages > \u00C9changer : import avec comparaison pr\u00E9alable, export GEDCOM. Les champs propres \u00E0 G\u00E9n\u00E9aPoche sont rang\u00E9s dans des balises _GP, ignor\u00E9es par les autres logiciels.")
+    EquivalenceHeredis("\u00C9change GEDCOM", "Param\u00E9trages > \u00C9changer : import GEDCOM (base vide uniquement), export GEDCOM. Les champs propres \u00E0 G\u00E9n\u00E9aPoche sont rang\u00E9s dans des balises _GP, ignor\u00E9es par les autres logiciels.")
 )
 
 @Composable

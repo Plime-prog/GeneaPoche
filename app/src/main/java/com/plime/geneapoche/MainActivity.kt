@@ -77,6 +77,9 @@ import java.io.ByteArrayOutputStream
 // v0.172 : au-dela de ce nombre de personnes, l'enregistrement declenche par un toucher se fait en arriere-plan.
 const val SEUIL_ENREGISTREMENT_DIFFERE = 1000
 
+// v0.255 : message unique quand un import est demand\u00E9 sur une base non vide.
+const val MESSAGE_IMPORT_BASE_NON_VIDE = "Import impossible : la base n'est pas vide. Exporter une sauvegarde .gpbak, puis vider la base (Param\u00E9trages, menu GEDCOM, Vider la base) avant d'importer un GEDCOM."
+
 class Verrou {
     var deverrouille by mutableStateOf(false)
     var dernierArret by mutableStateOf(0L)
@@ -1324,6 +1327,8 @@ fun AppEcran(
                 }
                 // R1 : etat Compose modifie uniquement sur le thread principal.
                 withContext(Dispatchers.Main) {
+                    // v0.255 : import r\u00E9serv\u00E9 \u00E0 une base COMPL\u00C8TEMENT VIDE (fusion abandonn\u00E9e apr\u00E8s audit v0.253).
+                    if (personnes.isNotEmpty()) { message = MESSAGE_IMPORT_BASE_NON_VIDE; return@withContext }
                     importConfirme = resultat.personnes
                     importRapport = resultat.ignores
                     modele.importSources = resultat.sources
@@ -1371,6 +1376,8 @@ fun AppEcran(
                     return@launch
                 }
                 withContext(Dispatchers.Main) {
+                    // v0.255 : import r\u00E9serv\u00E9 \u00E0 une base COMPL\u00C8TEMENT VIDE (fusion abandonn\u00E9e apr\u00E8s audit v0.253).
+                    if (personnes.isNotEmpty()) { message = MESSAGE_IMPORT_BASE_NON_VIDE; return@withContext }
                     importConfirme = resultat.personnes
                     importRapport = resultat.ignores
                     modele.importSources = resultat.sources
@@ -2760,21 +2767,14 @@ fun AppEcran(
     }
 
     importConfirme?.let { importees ->
-        // v0.224 : comparaison calculee une fois par fichier importe, avant le choix Fusionner / Remplacer.
-        val comparaison = remember(importees) {
-            try { comparerGedcom(personnes, importees, modele.importSources.size, modele.importCitations.size) } catch (e: Exception) { null }
-        }
+        // v0.255 : plus de comparaison ni de fusion (code conserv\u00E9, non branch\u00E9) ; import seulement si la base est vide.
         DialogueImportGedcom(
             nbActuel = personnes.size,
             nbImportees = importees.size,
             rapport = importRapport,
-            comparaison = comparaison,
-            onFusionner = {
-                fusionnerBase(importees)
-                importConfirme = null
-            },
+            onFusionner = { },
             onRemplacer = {
-                remplacerBase(importees)
+                if (personnes.isEmpty()) remplacerBase(importees) else message = MESSAGE_IMPORT_BASE_NON_VIDE
                 importConfirme = null
             },
             onAnnuler = { importConfirme = null }
